@@ -262,6 +262,7 @@ class Trial extends Base{
         const cost=offer=>offer.estimatedDeliveryS/(batched?Math.sqrt(offer.orders.length):1);
         offers.sort((a,b)=>cost(a)-cost(b)||a.order.releaseAtS-b.order.releaseAtS);
         for(const {order,orders,vehicle,trip,actionCount} of offers){
+          if(performance.now()>=deadlineMs)break;
           if(policy==="reserve"&&!this.reservesWaitingSpace(vehicle,trip))continue;
           if(this.commitDeliveryPrefix(vehicle,trip,actionCount,orders,limits)===null)continue;
           selections.push({order:order.id,vehicle:vehicle.id,atS:this.time,parcels:orders.length});
