@@ -112,11 +112,12 @@ assert.deepEqual(first.at,freeBay);
 assert(first.hold.every(record=>record.t0===firstDuration&&record.t1===Infinity));
 validateEgress(first);
 validateEgress(second);
-function serviceTrip(vehicle,order,pickup,hold){
+function serviceTrip(vehicle,order,pickup,hold,activeWorld=world){
   const trip=new M.Trip(vehicle.type,vehicle.at,vehicle.heading);
   const portId=pickup?order.pickupPortId:order.deliveryPortId;
-  world.visit(trip,vehicle,world.portMap.get(portId),[order],pickup,vehicle.cargo,false);
-  world.drive(trip,hold,vehicle,pickup?"deliveryDrive":"returning",pickup?[order]:[],false,"east");
+  activeWorld.visit(trip,vehicle,activeWorld.portMap.get(portId),[order],pickup,vehicle.cargo,false);
+  const cargoAfter=pickup?[...vehicle.cargo,order]:vehicle.cargo.filter(item=>item!==order);
+  activeWorld.drive(trip,hold,vehicle,pickup?"deliveryDrive":"returning",cargoAfter,false,"east");
   trip.turn("east","returning",D.transportProfiles.S.turn90S);
   assert(trip.valid);
   return trip;
@@ -196,6 +197,43 @@ assert.equal(sparse.status,"reserved");
 assert.equal(flexible.status,"waiting");
 assert(rankingWorld.pending.get(flexible.pickupPortId).includes(flexible));
 
+
+const batchWorld=new ManualWorld({...scenario,seed:20261112,warmupS:480,inputRate:28});
+const batchDriver=batchWorld.robots[0];
+const batch=["IN04-0015","IN04-0024"].map(id=>batchWorld.orders.find(order=>order.id===id));
+assert(batch.every(order=>order?.status==="waiting"&&order.pickupPortId==="IN04"&&order.deliveryPortId==="OUT07"));
+assert(D.cargoFits(D.transportProfiles.S,batch));
+const [parcelA,parcelB]=batch;
+function finishBatchStep(trip){
+  assert.equal(batchWorld.commitDeliveryPrefix(batchDriver,trip,trip.events.length,batch,options(30)),batchWorld.time);
+  batchWorld.advance(batchDriver.plan.until);
+}
+finishBatchStep(serviceTrip(batchDriver,parcelA,true,freeBay,batchWorld));
+assert.deepEqual(batchDriver.cargo,[parcelA]);
+assert.equal(parcelB.status,"reserved");
+assert.equal(parcelB.carrier,batchDriver.id);
+
+const takeRemaining=serviceTrip(batchDriver,parcelB,true,firstHome,batchWorld);
+const batchHold=batchDriver.hold;
+assert.equal(batchWorld.commitDeliveryPrefix(batchDriver,takeRemaining,takeRemaining.events.length,[parcelB],options(30)),null);
+assert.equal(batchDriver.hold,batchHold);
+assert.deepEqual(batchDriver.cargo,[parcelA]);
+assert.equal(parcelB.status,"reserved");
+assert.equal(batchDriver.plan,null);
+finishBatchStep(takeRemaining);
+assert.deepEqual(batchDriver.cargo,batch);
+
+finishBatchStep(serviceTrip(batchDriver,parcelA,false,freeBay,batchWorld));
+assert.equal(parcelA.status,"delivered");
+assert.deepEqual(batchDriver.cargo,[parcelB]);
+assert.equal(batchDriver.phase,"awaitingPrefix");
+assert.deepEqual(batchDriver.orderIds,batch.map(order=>order.id));
+finishBatchStep(serviceTrip(batchDriver,parcelB,false,firstHome,batchWorld));
+assert.equal(parcelB.status,"delivered");
+assert.equal(batchDriver.phase,"idle");
+assert.deepEqual(batchDriver.cargo,[]);
+assert.deepEqual(batchDriver.orderIds,[]);
+assert.equal(batchWorld.summary().delivered,2);
 
 const [charger]=D.charges;
 D.charges.length=1;
