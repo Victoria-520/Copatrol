@@ -45,14 +45,17 @@ if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
 function percentile(sorted,fraction){
   return sorted.length?sorted[Math.ceil(sorted.length*fraction)-1]:null;
 }
-function timeCalls(target,name,samples){
-  const original=target[name];
-  target[name]=function(...args){
+function timedCall(original,samples){
+  return function(...args){
     const start=performance.now();
     const result=original.apply(this,args);
     samples.push(performance.now()-start);
     return result;
   };
+}
+function timeCalls(target,name,samples){
+  const original=target[name];
+  target[name]=timedCall(original,samples);
   return ()=>{target[name]=original};
 }
 function distribution(samples){
@@ -62,9 +65,23 @@ function distribution(samples){
 }
 function measure(scenario,limit){
   const target=WarehouseSimulation.World.prototype;
-  const samples={schedule:[],dispatch:[],path:[],findPath:[],findBooking:[],checkout:[]};
+  const reservations=WarehouseMotion.Reservations.prototype;
+  const samples={schedule:[],dispatch:[],path:[],findPath:[],findBooking:[],checkout:[],
+    reservationWhole:[],reservationPrepare:[],reservationPreparedTail:[]};
   const activeSchedule=[];
-  const planningCalls=()=>samples.dispatch.length+samples.path.length+samples.findBooking.length+samples.checkout.length;
+  const departureWaits=[];
+  let waitingAtEnd=0;
+  const originalCommit=target.commitBooking;
+  target.commitBooking=function(vehicle,trip,label,booking){
+    const startAtS=originalCommit.call(this,vehicle,trip,label,booking);
+    if(trip.deliveryMission){
+      departureWaits.push(Math.max(0,Math.min(startAtS,limit)-this.time));
+      if(startAtS>limit)waitingAtEnd++;
+    }
+    return startAtS;
+  };
+  const planningCalls=()=>samples.dispatch.length+samples.path.length+samples.findBooking.length+
+    samples.checkout.length+samples.reservationWhole.length+samples.reservationPrepare.length;
   const originalSchedule=target.schedule;
   target.schedule=function(){
     const before=planningCalls();
@@ -80,8 +97,18 @@ function measure(scenario,limit){
     timeCalls(target,"path",samples.path),
     timeCalls(WarehouseMotion,"findPath",samples.findPath),
     timeCalls(target,"findBooking",samples.findBooking),
-    timeCalls(target,"checkout",samples.checkout)
+    timeCalls(target,"checkout",samples.checkout),
+    timeCalls(reservations,"earliest",samples.reservationWhole)
   ];
+  const originalPrepare=reservations.prepareEarliest;
+  if(originalPrepare){
+    const prepare=timedCall(originalPrepare,samples.reservationPrepare);
+    reservations.prepareEarliest=function(...args){
+      const findStart=prepare.apply(this,args);
+      return findStart&&timedCall(findStart,samples.reservationPreparedTail);
+    };
+    reset.push(()=>{reservations.prepareEarliest=originalPrepare});
+  }
   const start=performance.now();
   try{
     const business=run(scenario,limit,true);
@@ -91,12 +118,15 @@ function measure(scenario,limit){
     const cpu=os.cpus();
     return {...business,metrics:{
       ...business.metrics,
+      departureWait:{...secondsDistribution(departureWaits),waitingAtEnd,
+        vehicleSeconds:departureWaits.reduce((sum,seconds)=>sum+seconds,0)},
       timing:{wallMs,...timing},
       environment:{node:process.version,platform:process.platform,arch:process.arch,osRelease:os.release(),
         cpu:cpu[0]?.model??null,logicalCpus:cpu.length}
     }};
   }finally{
     target.schedule=originalSchedule;
+    target.commitBooking=originalCommit;
     for(const restore of reset)restore();
   }
 }
