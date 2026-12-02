@@ -254,7 +254,7 @@ class World{
     if(!(candidate instanceof M.Trip)||candidate.type!==v.type||
       !Number.isInteger(actionCount)||actionCount<1||actionCount>candidate.events.length)return null;
     const prefix=new M.Trip(v.type,v.at,v.heading);
-    const cargo=[...v.cargo], remaining=new Set(orders);
+    const cargo=[...v.cargo], remaining=new Set(orders.filter(order=>order.status!=="delivered"));
     let progresses=false;
     for(const action of candidate.events.slice(0,actionCount)){
       if(!M.same(action.from,prefix.point)||action.fromHeading!==prefix.heading||
@@ -313,20 +313,28 @@ class World{
     return prefix;
   }
   commitDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs}){
+    const mission=v.prefixOrders;
     if(!Number.isFinite(horizonS)||horizonS<=0||!Number.isFinite(deadlineMs)||performance.now()>=deadlineMs||
-      this.byId.get(v.id)!==v||!profile(v)||v.plan||v.phase!=="idle"||v.cargo.length||v.orderIds.length||
-      (this.scenario.fault?.robotId===v.id&&this.fault?.phase!=="done"))return null;
-    if(!orders.length||new Set(orders).size!==orders.length||!D.cargoFits(profile(v),orders)||
-      orders.some(order=>order.status!=="waiting"||order.carrier!==null||
-        !this.pending.get(order.pickupPortId)?.includes(order)))return null;
+      this.byId.get(v.id)!==v||!profile(v)||v.plan||v.phase!==(mission?"awaitingPrefix":"idle")||
+      (this.scenario.fault?.robotId===v.id&&this.fault?.phase!=="done")||
+      !orders.length||new Set(orders).size!==orders.length||!D.cargoFits(profile(v),orders))return null;
+    if(mission){
+      if(orders.length!==mission.length||!v.cargo.every(order=>mission.includes(order)&&order.status==="onboard")||
+        orders.some(order=>!mission.includes(order)||order.carrier!==v.id||
+          !["reserved","onboard","delivered"].includes(order.status)||
+          (order.status==="onboard"&&!v.cargo.includes(order))))return null;
+    }else if(v.cargo.length||v.orderIds.length||orders.some(order=>order.status!=="waiting"||order.carrier!==null||
+      !this.pending.get(order.pickupPortId)?.includes(order)))return null;
     const prefix=this.deliveryPrefix(v,candidate,actionCount,orders);
     if(!prefix||prefix.seconds>horizonS||this.predictEnergy(prefix)>v.energy-RESERVE)return null;
     const booking=this.findBooking(v,prefix,{searchSeconds:horizonS-prefix.seconds});
     if(!booking||booking.start+prefix.seconds>this.time+horizonS+M.EPS||performance.now()>=deadlineMs)return null;
     prefix.deliveryMission=true;
-    const label=orders.map(order=>order.id).join(" / ");
+    const label=mission?v.destination:orders.map(order=>order.id).join(" / ");
     this.commitBooking(v,prefix,label,booking);
     v.plan.deliveryPrefix=true;
+    if(mission)return booking.start;
+    v.prefixOrders=orders.slice();
     for(const order of orders){
       order.status="reserved";order.carrier=v.id;
       const queue=this.pending.get(order.pickupPortId);
@@ -546,11 +554,13 @@ class World{
       this.complete(v,e.done);
     }
     if(plan.index===events.length){
-      if(plan.deliveryPrefix&&this.orders.some(order=>v.orderIds.includes(order.id)&&order.status!=="delivered")){
-        v.plan=null;v.phase="awaitingPrefix";
-        return;
-      }
-      if(plan.trip.deliveryMission&&!plan.deliveryPrefix){
+      if(plan.deliveryPrefix){
+        if(v.prefixOrders.some(order=>order.status!=="delivered")){
+          v.plan=null;v.phase="awaitingPrefix";
+          return;
+        }
+        v.prefixOrders=null;
+      }else if(plan.trip.deliveryMission){
         const end=plan.trip.deliveryEnd;
         if(end?.bayId){
           this.handoffMetrics.localStops++;

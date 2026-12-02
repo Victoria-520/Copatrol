@@ -20,7 +20,8 @@ const world=new ManualWorld({id:"prefix",name:"Prefix regression",warmupS:135,
   durationS:60,inputRate:12,seed:20261111,verifiedPrefixHolds});
 const [first,second]=world.robots;
 const orders=world.orders.filter(order=>order.status==="waiting"&&order.eligibleTypes.includes("S"));
-const [firstOrder,secondOrder]=orders;
+const firstOrder=orders.find(order=>order.pickupPortId==="IN04"&&order.deliveryPortId==="OUT07");
+const secondOrder=orders.find(order=>order!==firstOrder&&order.pickupPortId==="IN04");
 assert(firstOrder&&secondOrder,"Fixture needs two waiting orders");
 
 function travel(vehicle,to,heading="east"){
@@ -93,4 +94,48 @@ assert.deepEqual(first.at,freeBay);
 assert(first.hold.every(record=>record.t0===firstDuration&&record.t1===Infinity));
 validateEgress(first);
 validateEgress(second);
+function serviceTrip(vehicle,order,pickup,hold){
+  const trip=new M.Trip(vehicle.type,vehicle.at,vehicle.heading);
+  const portId=pickup?order.pickupPortId:order.deliveryPortId;
+  world.visit(trip,vehicle,world.portMap.get(portId),[order],pickup,vehicle.cargo,false);
+  world.drive(trip,hold,vehicle,pickup?"deliveryDrive":"returning",pickup?[order]:[],false,"east");
+  trip.turn("east","returning",D.transportProfiles.S.turn90S);
+  assert(trip.valid);
+  return trip;
+}
+
+const wrongService=serviceTrip(first,secondOrder,true,firstHome);
+assert.equal(world.commitDeliveryPrefix(first,wrongService,wrongService.events.length,[firstOrder],options(30)),null);
+assert.equal(firstOrder.status,"reserved");
+assert.equal(secondOrder.status,"waiting");
+
+const pickup=serviceTrip(first,firstOrder,true,firstHome);
+assert.equal(world.commitDeliveryPrefix(first,pickup,pickup.events.length,[firstOrder],options(30)),firstDuration);
+const service=first.plan.trip.events.find(action=>action.done?.kind==="pickup");
+const pickupUntil=first.plan.until;
+world.advance(first.plan.start+(service.t0+service.t1)/2);
+assert.equal(firstOrder.status,"reserved","Cargo changes only after pickup completion");
+assert.equal(world.commitDeliveryPrefix(first,pickup,pickup.events.length,[firstOrder],options(30)),null);
+world.advance(pickupUntil);
+assert.deepEqual(first.cargo,[firstOrder]);
+assert.equal(firstOrder.status,"onboard");
+assert.equal(firstOrder.carrier,first.id);
+assert.equal(first.phase,"awaitingPrefix");
+
+const delivery=serviceTrip(first,firstOrder,false,freeBay);
+const currentHold=first.hold;
+assert.equal(world.commitDeliveryPrefix(first,delivery,delivery.events.length,[firstOrder],options(1)),null);
+assert.equal(first.hold,currentHold);
+assert.deepEqual(first.cargo,[firstOrder]);
+assert.equal(firstOrder.status,"onboard");
+assert.deepEqual(first.orderIds,[firstOrder.id]);
+assert.equal(world.commitDeliveryPrefix(first,delivery,delivery.events.length,[firstOrder],options(30)),pickupUntil);
+world.advance(first.plan.until);
+assert.equal(firstOrder.status,"delivered");
+assert.equal(firstOrder.carrier,first.id);
+assert.deepEqual(first.cargo,[]);
+assert.deepEqual(first.orderIds,[]);
+assert.equal(first.phase,"idle");
+assert.equal(world.summary().delivered,1);
+assertWaiting(second,secondOrder);
 console.log("Delivery prefix reservation regression passed.");
