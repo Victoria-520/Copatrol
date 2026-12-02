@@ -16,8 +16,9 @@ class ManualWorld extends WarehouseSimulation.World{
 
 const verifiedPrefixHolds=[firstHome,secondHome,freeBay].map(at=>
   ({at,heading:"east",vehicleTypes:["S"]}));
-const world=new ManualWorld({id:"prefix",name:"Prefix regression",warmupS:135,
-  durationS:60,inputRate:12,seed:20261111,verifiedPrefixHolds});
+const scenario={id:"prefix",name:"Prefix regression",warmupS:135,
+  durationS:60,inputRate:12,seed:20261111,verifiedPrefixHolds};
+const world=new ManualWorld(scenario);
 const [first,second]=world.robots;
 const orders=world.orders.filter(order=>order.status==="waiting"&&order.eligibleTypes.includes("S"));
 const firstOrder=orders.find(order=>order.pickupPortId==="IN04"&&order.deliveryPortId==="OUT07");
@@ -54,6 +55,11 @@ assert(blocked.valid);
 assert.equal(world.commitDeliveryPrefix(first,blocked,blocked.events.length,[firstOrder],options(20)),null);
 assertWaiting(first,firstOrder);
 
+const holdOnly=new M.Trip(first.type,first.at,first.heading);
+holdOnly.stop(1,"pickupDrive",[]);
+assert.equal(world.commitDeliveryPrefix(first,holdOnly,holdOnly.events.length,[firstOrder],options(20)),null);
+assertWaiting(first,firstOrder);
+
 const firstTrip=travel(first,freeBay);
 assert(firstTrip.valid);
 const actionCount=firstTrip.events.length, firstDuration=firstTrip.seconds;
@@ -67,9 +73,21 @@ wrongStart.turn("east","pickupDrive",D.transportProfiles.S.turn90S);
 assert.equal(world.commitDeliveryPrefix(first,wrongStart,wrongStart.events.length,[firstOrder],options(20)),null);
 assertWaiting(first,firstOrder);
 
+const energy=first.energy;
+first.energy=10.25+world.predictEnergy({events:firstTrip.events.slice(0,actionCount)});
+assert.equal(world.commitDeliveryPrefix(first,firstTrip,actionCount,[firstOrder],options(20)),null);
+assertWaiting(first,firstOrder);
+first.energy=energy;
 assert.equal(world.commitDeliveryPrefix(first,firstTrip,actionCount,[firstOrder],options(20)),0);
 assert.equal(first.plan.trip.events.length,actionCount);
 assert.equal(first.plan.until,firstDuration);
+for(const records of world.bookings.cells.values()){
+  for(const record of records){
+    if(record.owner===first.id){
+      assert(record.t1<=firstDuration||first.hold.includes(record),"Only the terminal hold may outlast the prefix");
+    }
+  }
+}
 assert.equal(firstOrder.status,"reserved");
 assert.equal(firstOrder.carrier,first.id);
 assert(!world.pending.get(firstOrder.pickupPortId).includes(firstOrder));
@@ -138,4 +156,19 @@ assert.deepEqual(first.orderIds,[]);
 assert.equal(first.phase,"idle");
 assert.equal(world.summary().delivered,1);
 assertWaiting(second,secondOrder);
+
+const [charger]=D.charges;
+D.charges.length=1;
+const [dockX,dockY]=charger.port.map((x,i)=>x-M.V[charger.heading][i]*D.nominal.S.length/2);
+Object.assign(D.fleet[1],{x:dockX,y:dockY,heading:charger.heading});
+const blockedWorld=new ManualWorld(scenario);
+const [driver,parked]=blockedWorld.robots;
+assert(M.boxesClear([M.footprint(parked.type,parked.at,parked.heading)]));
+const waiting=blockedWorld.orders.find(order=>order.id===firstOrder.id);
+const waypoint=travel(driver,freeBay);
+assert(blockedWorld.findBooking(driver,waypoint));
+assert.equal(blockedWorld.commitDeliveryPrefix(driver,waypoint,waypoint.events.length,[waiting],options(20)),null);
+assert.equal(waiting.status,"waiting");
+assert.equal(driver.plan,null);
+assert.equal(parked.plan,null);
 console.log("Delivery prefix reservation regression passed.");

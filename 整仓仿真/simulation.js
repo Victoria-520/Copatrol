@@ -207,14 +207,18 @@ class World{
     }
     return best;
   }
+  approachCharger(trip,v,dock,cargo,avoidHomes){
+    const p=profile(v), face=M.V[dock.heading];
+    this.drive(trip,dock.approach,v,"chargeDrive",cargo,avoidHomes,dock.heading);
+    if(!trip.valid)return;
+    const at=dock.port.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+    trip.turn(dock.heading,"chargeDrive",p.turn90S);
+    trip.move(at,p.dockReverseMps,"chargeDrive",{resources:[dock.id]});
+  }
   buildCharge(v,dock,avoidHomes=false){
     const t=new M.Trip(v.type,v.at,v.heading), p=profile(v);
-    this.drive(t,dock.approach,v,"chargeDrive",[],avoidHomes,dock.heading);
+    this.approachCharger(t,v,dock,[],avoidHomes);
     if(!t.valid)return t;
-    const face=M.V[dock.heading];
-    const at=dock.port.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
-    t.turn(dock.heading,"chargeDrive",p.turn90S);
-    t.move(at,p.dockReverseMps,"chargeDrive",{resources:[dock.id]});
     const seconds=(93-v.energy)/1.1+3;
     t.stop(seconds,"charging",[dock.id],{kind:"charge",dock:dock.id});
     t.move(dock.approach,p.dockReverseMps,"chargeDrive",{reverse:true,resources:[dock.id]});
@@ -310,7 +314,27 @@ class World{
       hold.vehicleTypes.includes(v.type)&&M.same(hold.at,prefix.point));
     if(!progresses||!knownHold||!M.boxesClear([body])||prefix.events.at(-1).resources.length||
       M.narrowAreas.some(area=>M.intersects(body,area.box)))return null;
-    return prefix;
+    return {prefix,cargo};
+  }
+  canRechargeFrom(v,prefix,cargo,readyAtS,energy,deadlineMs){
+    const docks=[...D.charges].sort((a,b)=>M.distance(prefix.point,a.approach)-M.distance(prefix.point,b.approach));
+    const waitLimit=this.scenario.bookingHorizonS??210;
+    for(const dock of docks){
+      if(performance.now()>=deadlineMs)return false;
+      const route=new M.Trip(v.type,prefix.point,prefix.heading);
+      const face=M.V[dock.heading];
+      const target=dock.port.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+      if(M.distance(prefix.point,target)*METER_ENERGY>energy-RESERVE)continue;
+      this.approachCharger(route,v,dock,cargo,true);
+      if(!route.valid)continue;
+      const energyAtDock=energy-this.predictEnergy(route);
+      if(energyAtDock<RESERVE)continue;
+      const chargeTime=Math.max(3,(93-energyAtDock)/1.1+3);
+      route.stop(chargeTime,"charging",[dock.id]);
+      route.move(dock.approach,profile(v).dockReverseMps,"chargeDrive",{reverse:true,resources:[dock.id]});
+      if(route.valid&&this.bookings.earliest(this.tripEntries(route),readyAtS,v.id,waitLimit)!==null)return true;
+    }
+    return false;
   }
   commitDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs}){
     const mission=v.prefixOrders;
@@ -325,10 +349,14 @@ class World{
           (order.status==="onboard"&&!v.cargo.includes(order))))return null;
     }else if(v.cargo.length||v.orderIds.length||orders.some(order=>order.status!=="waiting"||order.carrier!==null||
       !this.pending.get(order.pickupPortId)?.includes(order)))return null;
-    const prefix=this.deliveryPrefix(v,candidate,actionCount,orders);
-    if(!prefix||prefix.seconds>horizonS||this.predictEnergy(prefix)>v.energy-RESERVE)return null;
+    const validated=this.deliveryPrefix(v,candidate,actionCount,orders);
+    if(!validated||performance.now()>=deadlineMs)return null;
+    const {prefix,cargo}=validated, energy=v.energy-this.predictEnergy(prefix);
+    if(prefix.seconds>horizonS||energy<RESERVE)return null;
     const booking=this.findBooking(v,prefix,{searchSeconds:horizonS-prefix.seconds});
-    if(!booking||booking.start+prefix.seconds>this.time+horizonS+M.EPS||performance.now()>=deadlineMs)return null;
+    if(!booking||booking.start+prefix.seconds>this.time+horizonS+M.EPS||
+      !this.canRechargeFrom(v,prefix,cargo,booking.start+prefix.seconds,energy,deadlineMs)||
+      performance.now()>=deadlineMs)return null;
     prefix.deliveryMission=true;
     const label=mission?v.destination:orders.map(order=>order.id).join(" / ");
     this.commitBooking(v,prefix,label,booking);
