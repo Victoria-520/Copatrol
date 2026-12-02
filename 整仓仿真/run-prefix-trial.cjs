@@ -6,9 +6,10 @@ require("./motion.js");
 require("./simulation.js");
 
 const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
-const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west"]=process.argv.slice(2);
+const includeAudit=process.argv.includes("--audit");
+const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west"]=process.argv.slice(2).filter(arg=>arg!=="--audit");
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg);
-assert(["regret","earliest","forecast","adaptive"].includes(policy),"Expected regret, earliest, forecast or adaptive");
+assert(["regret","earliest","forecast","adaptive","batched","pressure"].includes(policy),"Expected regret, earliest, forecast, adaptive, batched or pressure");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
 assert(["west","zones"].includes(fixture),"Expected west or zones fixture");
 const horizonS=30, budgetMs=200;
@@ -92,7 +93,9 @@ class Trial extends Base{
     const start=this.bookings.earliest(demand,arrival,v.id,waitLimit);
     return {unloadedAt:(start??arrival+waitLimit)+entry+duration,endAt:(start??arrival+waitLimit)+release};
   }
-  deliveryForecast(v,order,trip,pickup,needsService){
+  deliveryForecast(v,orders,trip,pickup,needsService){
+    const order=orders[0], pickupS=orders.reduce((sum,o)=>sum+o.pickupS,0);
+    const dropoffS=orders.reduce((sum,o)=>sum+o.dropoffS,0);
     const booking=this.findBooking(v,trip,{searchSeconds:horizonS-trip.seconds});
     if(!booking)return Infinity;
     const inlet=this.portMap.get(order.pickupPortId),outlet=this.portMap.get(order.deliveryPortId);
@@ -101,27 +104,31 @@ class Trial extends Base{
     const pickupApproach=approachPoint(inlet),deliveryApproach=approachPoint(outlet);
     let distanceToOutlet=M.distance(trip.point,deliveryApproach);
     if(pickup&&needsService){
-      const arrival=elapsed+M.distance(trip.point,pickupApproach)/D.movementSpeed(v.type,[]);
-      elapsed=this.forecastPort(v,inlet,arrival,[],order.pickupS).endAt;
+      const arrival=elapsed+M.distance(trip.point,pickupApproach)/D.movementSpeed(v.type,v.cargo);
+      elapsed=this.forecastPort(v,inlet,arrival,v.cargo,pickupS).endAt;
       distanceToOutlet=M.distance(pickupApproach,deliveryApproach);
     }
-    const arrival=elapsed+distanceToOutlet/D.movementSpeed(v.type,[order]);
-    return this.forecastPort(v,outlet,arrival,[order],order.dropoffS).unloadedAt-this.time;
+    const cargo=pickup?[...v.cargo,...orders]:v.cargo;
+    const arrival=elapsed+distanceToOutlet/D.movementSpeed(v.type,cargo);
+    return this.forecastPort(v,outlet,arrival,cargo,dropoffS).unloadedAt-this.time;
   }
-  serviceCandidates(v,order,pickup,deadlineMs,useForecast){
+  serviceCandidates(v,orders,pickup,deadlineMs,useForecast,allowTransit=true){
+    const order=orders[0], pickupS=orders.reduce((sum,o)=>sum+o.pickupS,0);
+    const dropoffS=orders.reduce((sum,o)=>sum+o.dropoffS,0);
     const inlet=this.portMap.get(order.pickupPortId), outlet=this.portMap.get(order.deliveryPortId);
     const port=pickup?inlet:outlet;
     const base=new M.Trip(v.type,v.at,v.heading);
-    this.visit(base,v,port,[order],pickup,v.cargo,false);
+    this.visit(base,v,port,orders,pickup,v.cargo,false);
     const nearby=this.scenario.verifiedPrefixHolds.filter(hold=>hold.vehicleTypes.includes(v.type))
       .map(hold=>hold.at).sort((a,b)=>M.distance(a,port.at)-M.distance(b,port.at));
     const candidates=[];
-    const p=D.transportProfiles[v.type], cargoAfter=pickup?[order]:[];
+    const p=D.transportProfiles[v.type];
+    const cargoAfter=pickup?[...v.cargo,...orders]:v.cargo.filter(o=>!orders.includes(o));
     const parked=this.bookings.parkedBoxes(this.time,[v.id]);
     const offer=(trip,estimate,needsService)=>{
-      const estimatedDeliveryS=useForecast?this.deliveryForecast(v,order,trip,pickup,needsService):estimate;
+      const estimatedDeliveryS=useForecast?this.deliveryForecast(v,orders,trip,pickup,needsService):estimate;
       if(Number.isFinite(estimatedDeliveryS))
-        candidates.push({order,vehicle:v,trip,estimatedDeliveryS,actionCount:trip.events.length});
+        candidates.push({order,orders,vehicle:v,trip,estimatedDeliveryS,actionCount:trip.events.length});
     };
     if(base.valid&&base.seconds<horizonS)for(const at of nearby){
       if(candidates.length===2||performance.now()>=deadlineMs)break;
@@ -132,10 +139,10 @@ class Trial extends Base{
       trip.turn("east","returning",p.turn90S);
       if(!trip.valid||trip.seconds>horizonS)continue;
       const estimatedDeliveryS=pickup?trip.seconds+M.distance(at,outlet.at)/D.movementSpeed(v.type,cargoAfter)
-        +order.dropoffS:trip.seconds;
+        +dropoffS:trip.seconds;
       offer(trip,estimatedDeliveryS,false);
     }
-    if(candidates.length)return candidates;
+    if(candidates.length||!allowTransit)return candidates;
     const remaining=M.distance(v.at,port.at), speed=D.movementSpeed(v.type,v.cargo);
     for(const at of nearby){
       if(candidates.length===2||performance.now()>=deadlineMs)break;
@@ -145,8 +152,8 @@ class Trial extends Base{
       this.drive(trip,at,v,pickup?"pickupDrive":"deliveryDrive",v.cargo,false,"east");
       trip.turn("east","returning",p.turn90S);
       if(!trip.valid||trip.seconds>horizonS)continue;
-      const finalLeg=pickup?M.distance(at,outlet.at)/D.movementSpeed(v.type,[order])+order.pickupS:0;
-      const estimatedDeliveryS=trip.seconds+M.distance(at,port.at)/speed+order.dropoffS+finalLeg;
+      const finalLeg=pickup?M.distance(at,outlet.at)/D.movementSpeed(v.type,cargoAfter)+pickupS:0;
+      const estimatedDeliveryS=trip.seconds+M.distance(at,port.at)/speed+dropoffS+finalLeg;
       offer(trip,estimatedDeliveryS,true);
     }
     return candidates;
@@ -159,19 +166,24 @@ class Trial extends Base{
     try{
       const limits={horizonS,deadlineMs};
       const waiting=[...this.pending.values()].flat();
-      const useForecast=policy==="forecast"||(policy==="adaptive"&&waiting.length<=this.trialVehicles.length*1.5);
+      const lowPressure=waiting.length<=this.trialVehicles.length*1.5;
+      const batched=policy==="batched"||(policy==="pressure"&&!lowPressure);
+      const useForecast=policy==="forecast"||(["adaptive","batched","pressure"].includes(policy)&&lowPressure);
       for(const v of this.trialVehicles){
         if(v.phase!=="awaitingPrefix"||v.plan)continue;
         active=true;
-        const [order]=v.prefixOrders;
-        const offers=this.serviceCandidates(v,order,order.status==="reserved",deadlineMs,useForecast);
-        for(const {trip,actionCount} of offers){
-          if(this.commitDeliveryPrefix(v,trip,actionCount,[order],limits)!==null)break;
+        const mission=v.prefixOrders, pickup=mission.some(order=>order.status==="reserved");
+        const remaining=mission.filter(order=>order.status===(pickup?"reserved":"onboard"));
+        for(let count=remaining.length;count>0&&!v.plan&&performance.now()<deadlineMs;count--){
+          const offers=this.serviceCandidates(v,remaining.slice(0,count),pickup,deadlineMs,useForecast,count===1);
+          for(const {trip,actionCount} of offers){
+            if(this.commitDeliveryPrefix(v,trip,actionCount,mission,limits)!==null)break;
+          }
         }
       }
       const ready=this.trialVehicles.filter(v=>v.phase==="idle"&&!v.plan);
       const orders=waiting.sort((a,b)=>a.releaseAtS-b.releaseAtS).slice(0,5);
-      const offers=[];
+      const offers=[], seenBatches=new Set();
       for(const order of orders){
         const inlet=this.portMap.get(order.pickupPortId), options=ready
           .filter(v=>D.cargoFits(D.transportProfiles[v.type],[order]));
@@ -180,7 +192,16 @@ class Trial extends Base{
         for(const v of options.slice(0,2)){
           if(performance.now()>=deadlineMs)break;
           active=true;
-          offers.push(...this.serviceCandidates(v,order,true,deadlineMs,useForecast));
+          const batch=batched?this.cargoBatch(v,order.pickupPortId,order):[order];
+          if(batched){
+            const key=v.id+":"+batch.map(order=>order.id).sort().join(",");
+            if(seenBatches.has(key))continue;
+            seenBatches.add(key);
+          }
+          const candidates=this.serviceCandidates(v,batch,true,deadlineMs,useForecast);
+          if(!candidates.length&&batch.length>1){
+            offers.push(...this.serviceCandidates(v,[order],true,deadlineMs,useForecast));
+          }else offers.push(...candidates);
         }
       }
       if(active&&useForecast)forecastCycles++;
@@ -188,10 +209,11 @@ class Trial extends Base{
         const selected=this.commitRegretDelivery(offers,limits);
         if(selected)selections.push({order:selected.order.id,vehicle:selected.vehicle.id,atS:this.time});
       }else{
-        offers.sort((a,b)=>a.estimatedDeliveryS-b.estimatedDeliveryS||a.order.releaseAtS-b.order.releaseAtS);
-        for(const {order,vehicle,trip,actionCount} of offers){
-          if(this.commitDeliveryPrefix(vehicle,trip,actionCount,[order],limits)===null)continue;
-          selections.push({order:order.id,vehicle:vehicle.id,atS:this.time});
+        const cost=offer=>offer.estimatedDeliveryS/(batched?Math.sqrt(offer.orders.length):1);
+        offers.sort((a,b)=>cost(a)-cost(b)||a.order.releaseAtS-b.order.releaseAtS);
+        for(const {order,orders,vehicle,trip,actionCount} of offers){
+          if(this.commitDeliveryPrefix(vehicle,trip,actionCount,orders,limits)===null)continue;
+          selections.push({order:order.id,vehicle:vehicle.id,atS:this.time,parcels:orders.length});
           break;
         }
       }
@@ -206,55 +228,60 @@ class Trial extends Base{
 
 const scenario={id:"western-prefix-trial",name:"Western aisle prefix trial",seed,
   durationS:seconds,inputRate:rate,verifiedPrefixHolds};
-const wallStart=performance.now(), w=new Trial(scenario);
-function check(){
-  const boxes=w.vehicles.map(v=>{
-    const pose=w.pose(v);return M.orientedBody(v.type,pose.at,pose.angle);
-  });
-  assert(boxes.every(body=>M.boxesClear([body.box])));
-  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++)assert(!M.bodiesOverlap(boxes[i],boxes[j]));
-  for(const v of w.trialVehicles){
-    assert(D.cargoFits(D.transportProfiles[v.type],v.cargo));
-    assert(v.cargo.every(order=>order.carrier===v.id&&order.status==="onboard"));
-    if(v.plan)assert(v.plan.until-v.plan.start<=horizonS+M.EPS);
+function runTrial(){
+  const wallStart=performance.now(), w=new Trial(scenario);
+  function check(){
+    const boxes=w.vehicles.map(v=>{
+      const pose=w.pose(v);return M.orientedBody(v.type,pose.at,pose.angle);
+    });
+    assert(boxes.every(body=>M.boxesClear([body.box])));
+    for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++)assert(!M.bodiesOverlap(boxes[i],boxes[j]));
+    for(const v of w.trialVehicles){
+      assert(D.cargoFits(D.transportProfiles[v.type],v.cargo));
+      assert(v.cargo.every(order=>order.carrier===v.id&&order.status==="onboard"));
+      if(v.plan)assert(v.plan.until-v.plan.start<=horizonS+M.EPS);
+    }
   }
-}
-for(let t=0;t<=seconds;t+=.5){w.advance(t,false);check();}
-w.advance(seconds,false);check();
-const released=w.orders.slice(0,w.orderIndex), delivered=released.filter(o=>o.status==="delivered");
-const remaining=released.filter(order=>order.status!=="delivered");
-assert.equal(w.metrics.delivered,delivered.length);
-assert.equal(w.metrics.released,released.length);
-assert.equal(remaining.length,w.summary().backlog);
-for(const order of remaining){
-  if(order.status==="waiting")assert(w.pending.get(order.pickupPortId).includes(order)&&order.carrier===null);
-  else{
-    const owner=w.byId.get(order.carrier);
-    assert(owner?.prefixOrders?.includes(order)&&["reserved","onboard"].includes(order.status));
-    assert.equal(owner.cargo.includes(order),order.status==="onboard");
+  for(let t=0;t<=seconds;t+=.5){w.advance(t,false);check();}
+  w.advance(seconds,false);check();
+  const released=w.orders.slice(0,w.orderIndex), delivered=released.filter(o=>o.status==="delivered");
+  const remaining=released.filter(order=>order.status!=="delivered");
+  assert.equal(w.metrics.delivered,delivered.length);
+  assert.equal(w.metrics.released,released.length);
+  assert.equal(remaining.length,w.summary().backlog);
+  for(const order of remaining){
+    if(order.status==="waiting")assert(w.pending.get(order.pickupPortId).includes(order)&&order.carrier===null);
+    else{
+      const owner=w.byId.get(order.carrier);
+      assert(owner?.prefixOrders?.includes(order)&&["reserved","onboard"].includes(order.status));
+      assert.equal(owner.cargo.includes(order),order.status==="onboard");
+    }
   }
+  function measure(values){
+    const sorted=values.slice().sort((a,b)=>a-b);
+    const quantile=p=>sorted.length?sorted[Math.ceil(sorted.length*p)-1]:null;
+    return {count:sorted.length,total:values.reduce((sum,value)=>sum+value,0),p50:quantile(.5),p95:quantile(.95)};
+  }
+  const deliveryDelay=measure(delivered.map(o=>o.deliveredAtS-o.releaseAtS));
+  const unfinishedAge=measure(remaining.map(o=>w.time-o.releaseAtS));
+  const byRoute=new Map();
+  for(const order of released){
+    const key=order.pickupPortId+"->"+order.deliveryPortId;
+    if(!byRoute.has(key))byRoute.set(key,{route:key,released:0,delivered:0});
+    const count=byRoute.get(key);
+    count.released++;
+    if(order.status==="delivered")count.delivered++;
+  }
+  return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,
+    fleet:{active:w.trialVehicles.map(v=>v.id),parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
+    released:released.length,delivered:delivered.length,backlog:remaining.length,byRoute:[...byRoute.values()],
+    deliveredPerMinute:60*delivered.length/seconds,
+    backlogAreaOrderS:released.reduce((sum,o)=>sum+((o.deliveredAtS??w.time)-o.releaseAtS),0),
+    deliveredP50S:deliveryDelay.p50,deliveredP95S:deliveryDelay.p95,unfinishedP95S:unfinishedAge.p95,
+    unfinishedFraction:released.length?remaining.length/released.length:null,
+    ...(includeAudit?{}:{schedule:{...measure(cycleMs),active:measure(activeCycleMs),forecastCycles,timeouts,wallMs:performance.now()-wallStart}}),
+    selections
+  };
 }
-function measure(values){
-  const sorted=values.slice().sort((a,b)=>a-b);
-  const quantile=p=>sorted.length?sorted[Math.ceil(sorted.length*p)-1]:null;
-  return {count:sorted.length,total:values.reduce((sum,value)=>sum+value,0),p50:quantile(.5),p95:quantile(.95)};
-}
-const deliveryDelay=measure(delivered.map(o=>o.deliveredAtS-o.releaseAtS));
-const unfinishedAge=measure(remaining.map(o=>w.time-o.releaseAtS));
-const byRoute=new Map();
-for(const order of released){
-  const key=order.pickupPortId+"->"+order.deliveryPortId;
-  if(!byRoute.has(key))byRoute.set(key,{route:key,released:0,delivered:0});
-  const count=byRoute.get(key);
-  count.released++;
-  if(order.status==="delivered")count.delivered++;
-}
-console.log(JSON.stringify({policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,
-  fleet:{active:w.trialVehicles.map(v=>v.id),parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
-  released:released.length,delivered:delivered.length,backlog:remaining.length,byRoute:[...byRoute.values()],
-  deliveredPerMinute:60*delivered.length/seconds,
-  backlogAreaOrderS:released.reduce((sum,o)=>sum+((o.deliveredAtS??w.time)-o.releaseAtS),0),
-  deliveredP50S:deliveryDelay.p50,deliveredP95S:deliveryDelay.p95,unfinishedP95S:unfinishedAge.p95,
-  unfinishedFraction:released.length?remaining.length/released.length:null,
-  schedule:{...measure(cycleMs),active:measure(activeCycleMs),forecastCycles,timeouts,wallMs:performance.now()-wallStart},selections
-},null,2));
+const result=includeAudit?require("./scenario-audit.cjs").auditScenario(runTrial):runTrial();
+console.log(JSON.stringify(result,null,2));
