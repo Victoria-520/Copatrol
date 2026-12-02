@@ -92,7 +92,9 @@ class Trial extends Base{
     const start=this.bookings.earliest(demand,arrival,v.id,waitLimit);
     return {unloadedAt:(start??arrival+waitLimit)+entry+duration,endAt:(start??arrival+waitLimit)+release};
   }
-  deliveryForecast(v,order,trip,pickup,needsService){
+  deliveryForecast(v,orders,trip,pickup,needsService){
+    const order=orders[0], pickupS=orders.reduce((sum,o)=>sum+o.pickupS,0);
+    const dropoffS=orders.reduce((sum,o)=>sum+o.dropoffS,0);
     const booking=this.findBooking(v,trip,{searchSeconds:horizonS-trip.seconds});
     if(!booking)return Infinity;
     const inlet=this.portMap.get(order.pickupPortId),outlet=this.portMap.get(order.deliveryPortId);
@@ -101,27 +103,31 @@ class Trial extends Base{
     const pickupApproach=approachPoint(inlet),deliveryApproach=approachPoint(outlet);
     let distanceToOutlet=M.distance(trip.point,deliveryApproach);
     if(pickup&&needsService){
-      const arrival=elapsed+M.distance(trip.point,pickupApproach)/D.movementSpeed(v.type,[]);
-      elapsed=this.forecastPort(v,inlet,arrival,[],order.pickupS).endAt;
+      const arrival=elapsed+M.distance(trip.point,pickupApproach)/D.movementSpeed(v.type,v.cargo);
+      elapsed=this.forecastPort(v,inlet,arrival,v.cargo,pickupS).endAt;
       distanceToOutlet=M.distance(pickupApproach,deliveryApproach);
     }
-    const arrival=elapsed+distanceToOutlet/D.movementSpeed(v.type,[order]);
-    return this.forecastPort(v,outlet,arrival,[order],order.dropoffS).unloadedAt-this.time;
+    const cargo=pickup?[...v.cargo,...orders]:v.cargo;
+    const arrival=elapsed+distanceToOutlet/D.movementSpeed(v.type,cargo);
+    return this.forecastPort(v,outlet,arrival,cargo,dropoffS).unloadedAt-this.time;
   }
-  serviceCandidates(v,order,pickup,deadlineMs,useForecast){
+  serviceCandidates(v,orders,pickup,deadlineMs,useForecast){
+    const order=orders[0], pickupS=orders.reduce((sum,o)=>sum+o.pickupS,0);
+    const dropoffS=orders.reduce((sum,o)=>sum+o.dropoffS,0);
     const inlet=this.portMap.get(order.pickupPortId), outlet=this.portMap.get(order.deliveryPortId);
     const port=pickup?inlet:outlet;
     const base=new M.Trip(v.type,v.at,v.heading);
-    this.visit(base,v,port,[order],pickup,v.cargo,false);
+    this.visit(base,v,port,orders,pickup,v.cargo,false);
     const nearby=this.scenario.verifiedPrefixHolds.filter(hold=>hold.vehicleTypes.includes(v.type))
       .map(hold=>hold.at).sort((a,b)=>M.distance(a,port.at)-M.distance(b,port.at));
     const candidates=[];
-    const p=D.transportProfiles[v.type], cargoAfter=pickup?[order]:[];
+    const p=D.transportProfiles[v.type];
+    const cargoAfter=pickup?[...v.cargo,...orders]:v.cargo.filter(o=>!orders.includes(o));
     const parked=this.bookings.parkedBoxes(this.time,[v.id]);
     const offer=(trip,estimate,needsService)=>{
-      const estimatedDeliveryS=useForecast?this.deliveryForecast(v,order,trip,pickup,needsService):estimate;
+      const estimatedDeliveryS=useForecast?this.deliveryForecast(v,orders,trip,pickup,needsService):estimate;
       if(Number.isFinite(estimatedDeliveryS))
-        candidates.push({order,vehicle:v,trip,estimatedDeliveryS,actionCount:trip.events.length});
+        candidates.push({order,orders,vehicle:v,trip,estimatedDeliveryS,actionCount:trip.events.length});
     };
     if(base.valid&&base.seconds<horizonS)for(const at of nearby){
       if(candidates.length===2||performance.now()>=deadlineMs)break;
@@ -132,7 +138,7 @@ class Trial extends Base{
       trip.turn("east","returning",p.turn90S);
       if(!trip.valid||trip.seconds>horizonS)continue;
       const estimatedDeliveryS=pickup?trip.seconds+M.distance(at,outlet.at)/D.movementSpeed(v.type,cargoAfter)
-        +order.dropoffS:trip.seconds;
+        +dropoffS:trip.seconds;
       offer(trip,estimatedDeliveryS,false);
     }
     if(candidates.length)return candidates;
@@ -145,8 +151,8 @@ class Trial extends Base{
       this.drive(trip,at,v,pickup?"pickupDrive":"deliveryDrive",v.cargo,false,"east");
       trip.turn("east","returning",p.turn90S);
       if(!trip.valid||trip.seconds>horizonS)continue;
-      const finalLeg=pickup?M.distance(at,outlet.at)/D.movementSpeed(v.type,[order])+order.pickupS:0;
-      const estimatedDeliveryS=trip.seconds+M.distance(at,port.at)/speed+order.dropoffS+finalLeg;
+      const finalLeg=pickup?M.distance(at,outlet.at)/D.movementSpeed(v.type,cargoAfter)+pickupS:0;
+      const estimatedDeliveryS=trip.seconds+M.distance(at,port.at)/speed+dropoffS+finalLeg;
       offer(trip,estimatedDeliveryS,true);
     }
     return candidates;
@@ -164,7 +170,7 @@ class Trial extends Base{
         if(v.phase!=="awaitingPrefix"||v.plan)continue;
         active=true;
         const [order]=v.prefixOrders;
-        const offers=this.serviceCandidates(v,order,order.status==="reserved",deadlineMs,useForecast);
+        const offers=this.serviceCandidates(v,[order],order.status==="reserved",deadlineMs,useForecast);
         for(const {trip,actionCount} of offers){
           if(this.commitDeliveryPrefix(v,trip,actionCount,[order],limits)!==null)break;
         }
@@ -180,7 +186,7 @@ class Trial extends Base{
         for(const v of options.slice(0,2)){
           if(performance.now()>=deadlineMs)break;
           active=true;
-          offers.push(...this.serviceCandidates(v,order,true,deadlineMs,useForecast));
+          offers.push(...this.serviceCandidates(v,[order],true,deadlineMs,useForecast));
         }
       }
       if(active&&useForecast)forecastCycles++;
@@ -189,8 +195,8 @@ class Trial extends Base{
         if(selected)selections.push({order:selected.order.id,vehicle:selected.vehicle.id,atS:this.time});
       }else{
         offers.sort((a,b)=>a.estimatedDeliveryS-b.estimatedDeliveryS||a.order.releaseAtS-b.order.releaseAtS);
-        for(const {order,vehicle,trip,actionCount} of offers){
-          if(this.commitDeliveryPrefix(vehicle,trip,actionCount,[order],limits)===null)continue;
+        for(const {order,orders,vehicle,trip,actionCount} of offers){
+          if(this.commitDeliveryPrefix(vehicle,trip,actionCount,orders,limits)===null)continue;
           selections.push({order:order.id,vehicle:vehicle.id,atS:this.time});
           break;
         }
