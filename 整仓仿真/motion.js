@@ -256,12 +256,13 @@ class DStarLite{
       const headCost=this.heading>=0?turnCount(this.heading,pose&3)*this.turnScale:0;
       h=Math.floor(Math.max(projected,manhattan(this.from,xy(cell)))*this.lowerScale+headCost);
     }
-    return [best+h+this.km,best,pose];
+    return [best+h+this.km,best,pose,0];
   }
   push(pose,key=this.key(pose)){
     const ticket=++this.serial;
     this.tickets[pose]=ticket;
-    this.open.push([...key,ticket]);
+    key[3]=ticket;
+    this.open.push(key);
   }
   top(){
     while(this.open.data.length){
