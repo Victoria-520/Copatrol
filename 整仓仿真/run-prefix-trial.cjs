@@ -7,11 +7,13 @@ require("./simulation.js");
 
 const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
 const includeAudit=process.argv.includes("--audit");
-const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west"]=process.argv.slice(2).filter(arg=>arg!=="--audit");
-const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg);
+const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west",pairsArg="1"]=
+  process.argv.slice(2).filter(arg=>arg!=="--audit");
+const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg), pairsPerArea=Number(pairsArg);
 assert(["regret","earliest","forecast","adaptive","batched","pressure"].includes(policy),"Expected regret, earliest, forecast, adaptive, batched or pressure");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
-assert(["west","zones"].includes(fixture),"Expected west or zones fixture");
+assert(["west","zones","zones-double11"].includes(fixture),"Expected west, zones or zones-double11 fixture");
+assert([1,2].includes(pairsPerArea)&&(fixture!=="west"||pairsPerArea===1),"Choose one or two vehicle pairs per area");
 const horizonS=30, budgetMs=200;
 const holds=[5.6,7.4,9.8,13.45,16.0,19.85,23.8,27].map(y=>[4.12,y]);
 const vehicleTypes=["S","M"];
@@ -63,6 +65,7 @@ class Trial extends Base{
       const port=this.portMap.get(id);
       const nearest=this.robots.filter(v=>v.type===type&&!this.trialVehicles.includes(v))
         .sort((a,b)=>M.distance(a.at,port.at)-M.distance(b.at,port.at));
+      let selected=0;
       for(const v of nearest){
         const bays=this.scenario.verifiedPrefixHolds.filter(hold=>hold.vehicleTypes.includes(v.type))
           .sort((a,b)=>M.distance(a.at,v.at)-M.distance(b.at,v.at)).slice(0,3);
@@ -76,11 +79,11 @@ class Trial extends Base{
         });
         if(!reachable)continue;
         this.trialVehicles.push(v);
-        break;
+        if(++selected===pairsPerArea)break;
       }
     }
     setupMs=performance.now()-start;
-    assert.equal(this.trialVehicles.length,2*zoneRoutes.length,"Need a certified starter for each area and type");
+    assert.equal(this.trialVehicles.length,2*pairsPerArea*zoneRoutes.length,"Need a certified starter for each area and type");
   }
   forecastPort(v,port,arrival,cargo,duration){
     const p=D.transportProfiles[v.type];
@@ -187,7 +190,7 @@ class Trial extends Base{
       for(const order of orders){
         const inlet=this.portMap.get(order.pickupPortId), options=ready
           .filter(v=>D.cargoFits(D.transportProfiles[v.type],[order]));
-        if(fixture==="zones")options.sort((a,b)=>M.distance(a.at,inlet.at)/D.transportProfiles[a.type].emptyMps-
+        if(fixture!=="west")options.sort((a,b)=>M.distance(a.at,inlet.at)/D.transportProfiles[a.type].emptyMps-
             M.distance(b.at,inlet.at)/D.transportProfiles[b.type].emptyMps);
         for(const v of options.slice(0,2)){
           if(performance.now()>=deadlineMs)break;
@@ -226,8 +229,9 @@ class Trial extends Base{
   }
 }
 
-const scenario={id:"western-prefix-trial",name:"Western aisle prefix trial",seed,
-  durationS:seconds,inputRate:rate,verifiedPrefixHolds};
+const scenario={id:"prefix-trial",name:"Short prefix dispatch trial",seed,
+  durationS:seconds,inputRate:rate,verifiedPrefixHolds,
+  ...(fixture==="zones-double11"?{burst:{from:85,to:340}}:{})};
 function runTrial(){
   const wallStart=performance.now(), w=new Trial(scenario);
   function check(){
@@ -272,7 +276,16 @@ function runTrial(){
     count.released++;
     if(order.status==="delivered")count.delivered++;
   }
-  return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,
+  const phases=scenario.burst?[["beforeBurst",0,85],["burst",85,340],["afterBurst",340,seconds]]:[["full",0,seconds]];
+  const byPhase=phases.filter(([,from,to])=>from<to&&from<seconds).map(([phase,from,to])=>{
+    to=Math.min(to,seconds);
+    const includes=time=>time>=from&&(time<to||(to===seconds&&time===to));
+    return {phase,from,to,released:released.filter(o=>includes(o.releaseAtS)).length,
+      delivered:delivered.filter(o=>includes(o.deliveredAtS)).length,
+      backlogAreaOrderS:released.reduce((sum,o)=>sum+Math.max(0,
+        Math.min(to,o.deliveredAtS??to)-Math.max(from,o.releaseAtS)),0)};
+  });
+  return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,
     fleet:{active:w.trialVehicles.map(v=>v.id),parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
     released:released.length,delivered:delivered.length,backlog:remaining.length,byRoute:[...byRoute.values()],
     deliveredPerMinute:60*delivered.length/seconds,
