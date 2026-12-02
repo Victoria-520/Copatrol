@@ -53,6 +53,16 @@ These requirements are retained as internal development context at the user's re
 - Receiving/loading parcels and turning consume positive simulation time. Tow coupling takes comparatively long, and repair takes longer still. These durations belong in scheduling estimates, execution state transitions, occupancy and service-resource reservations; do not complete them instantaneously or free resources before the actual action ends. Exact durations and their dependence on angle, vehicle or parcel type remain configurable and to be calibrated.
 - Apply these constraints consistently in new-order regret-2 insertion, ALNS and crossover repair, charging forecasts, lower-level coordination and final validation. Do not approve a candidate based only on geometric distance or one capacity dimension. Keep actual cargo, pending parcels, elapsed service and resource occupancy consistent through faults, coupling and repair.
 
+## 算法评测基线（2026-12-02）
+
+后续比较 CoPatrol 算法优劣时沿用以下指标，按改动涉及的层次补测专项。整仓对比使用相同场景、地图、车辆配置、进件流、随机种子、仿真窗口和适用的规划预算。保留日常、双十一爆单和持续高供包场景。随机场景按相同种子配对，墙钟计时重复测量并记录运行环境。
+
+- **订单时延。** 从包裹进入系统到最终卸货，以仿真时间报告 P50、P95，同时报告测试结束时未完成订单的比例和等待年龄，避免遗漏仍在等待的订单。
+- **吞吐与积压。** 报告送达件数、单位仿真时间送达量和期末积压。记录积压曲线，拆分待指派、已派待取、已装车。爆单结束后记录积压回落时间，观察期内未回落则如实记录。
+- **计算开销。** 报告寻路或规划的调用次数、累计墙钟耗时、单次耗时 P50 和 P95、整次仿真运行的墙钟耗时。区分冷启动与增量修复。接入限时滚动规划后另记超时率和实际由规划造成的执行停顿。墙钟耗时和仿真耗时分别记录。
+- **专项诊断。** 改空间寻路时，用同一地图、合法动作和代价模型下的 Dijkstra 抽样核对可达性和路径代价，并测试道路封闭后的绕行及恢复通行后的路径更新。改派单或多车协调时，分解等发车、等窄巷、等货口的时间，并统计空驶。按工况保留路线距离和能耗等次级指标。
+- **通过条件。** 单独记录碰撞、超载、货物丢失和非法预约，存在违反硬约束的结果不能凭速度或吞吐判优。评测协调改动时检查完整动作区间、车体及扫掠区域，并用同一张占用表校验资源和预约冲突。
+
 ## Working rules
 
 - Preserve `.git` and existing history. Do not publish, change remotes or restore retired files without authorization.
