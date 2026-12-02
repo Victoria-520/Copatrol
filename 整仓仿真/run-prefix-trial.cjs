@@ -7,13 +7,16 @@ require("./simulation.js");
 
 const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
 const includeAudit=process.argv.includes("--audit");
-const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west",pairsArg="1"]=
+const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west",pairsArg="1",reserveArg=".40"]=
   process.argv.slice(2).filter(arg=>arg!=="--audit");
-const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg), pairsPerArea=Number(pairsArg);
-assert(["regret","earliest","forecast","adaptive","batched","pressure"].includes(policy),"Expected regret, earliest, forecast, adaptive, batched or pressure");
+const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg), pairsPerArea=Number(pairsArg), reserveShare=Number(reserveArg);
+assert(["regret","earliest","forecast","adaptive","batched","pressure","macro","reserve"].includes(policy),"Unknown trial policy");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
 assert(["west","zones","zones-double11","cross"].includes(fixture),"Unknown trial fixture");
 assert([1,2,3].includes(pairsPerArea)&&(fixture!=="west"||pairsPerArea===1),"Choose one to three vehicle pairs per area");
+const useMacro=policy==="macro"||policy==="reserve";
+assert(reserveShare>=0&&reserveShare<1,"Expected a waiting reserve in the range [0, 1)");
+assert(!useMacro||fixture!=="west","Macro ranking uses certified warehouse staging poses");
 const horizonS=30, budgetMs=200;
 const holds=[5.6,7.4,9.8,13.45,16.0,19.85,23.8,27].map(y=>[4.12,y]);
 const vehicleTypes=["S","M"];
@@ -52,7 +55,7 @@ function approachPoint(port){
 const cycleMs=[], activeCycleMs=[], selections=[];
 const prefixRejections={assignment:new Map(),continuation:new Map()};
 const recordRejection=stage=>reason=>stage.set(reason,(stage.get(reason)??0)+1);
-let timeouts=0, forecastCycles=0, setupMs=0;
+let timeouts=0, forecastCycles=0, setupMs=0, waitingSpaceRejections=0, waitingSpaceDeferrals=0;
 class Trial extends Base{
   initializeTrial(){
     if(fixture==="west"){
@@ -85,8 +88,34 @@ class Trial extends Base{
         if(++selected===pairsPerArea)break;
       }
     }
+    if(useMacro){
+      const ports=[...new Set(zoneRoutes.flat())].map(id=>this.portMap.get(id));
+      this.rankTransit=require("./prefix-transit.cjs").transitGuidance(this,ports,vehicleTypes,horizonS);
+    }
+    if(policy==="reserve"){
+      this.waitingSpace=this.scenario.verifiedPrefixHolds.map(({at,heading,vehicleTypes})=>
+        vehicleTypes.filter(type=>type!=="L").map(type=>M.footprint(type,at,heading)))
+        .filter(alternatives=>alternatives.length);
+      this.waitingReserve=Math.ceil(this.waitingSpace.length*reserveShare);
+    }
     setupMs=performance.now()-start;
     assert.equal(this.trialVehicles.length,2*pairsPerArea*zoneRoutes.length,"Need a certified starter for each area and type");
+  }
+  freeWaitingSpace(held,minimum){
+    let free=0;
+    for(const alternatives of this.waitingSpace){
+      if(alternatives.some(body=>!held.some(other=>M.intersects(body,other))))free++;
+      if(free>=minimum)break;
+    }
+    return free;
+  }
+  reservesWaitingSpace(v,trip){
+    // Count committed destinations as occupied and substitute only this vehicle's proposed hold.
+    const held=this.bookings.parkedBoxes(this.time,[v.id],true);
+    held.push(M.footprint(v.type,trip.point,trip.heading));
+    if(this.freeWaitingSpace(held,this.waitingReserve)>=this.waitingReserve)return true;
+    waitingSpaceRejections++;
+    return false;
   }
   forecastPort(v,port,arrival,cargo,duration){
     const p=D.transportProfiles[v.type];
@@ -151,9 +180,11 @@ class Trial extends Base{
     }
     if(proposed||!allowTransit)return;
     const remaining=M.distance(v.at,port.at), speed=D.movementSpeed(v.type,v.cargo);
-    for(const at of nearby){
+    const stops=this.rankTransit?this.rankTransit(v,port):
+      nearby.filter(at=>M.distance(at,port.at)<remaining-1).map(at=>({at}));
+    for(const {at} of stops){
       if(proposed===2||performance.now()>=deadlineMs)break;
-      if(M.distance(at,port.at)>=remaining-1||M.distance(v.at,at)/speed>horizonS||
+      if(M.distance(v.at,at)/speed>horizonS||
         parked.some(box=>M.intersects(M.footprint(v.type,at,"east"),box)))continue;
       const trip=new M.Trip(v.type,v.at,v.heading);
       this.drive(trip,at,v,pickup?"pickupDrive":"deliveryDrive",v.cargo,false,"east");
@@ -175,8 +206,8 @@ class Trial extends Base{
       const continuationLimits={...limits,onReject:recordRejection(prefixRejections.continuation)};
       const waiting=[...this.pending.values()].flat();
       const lowPressure=waiting.length<=this.trialVehicles.length*1.5;
-      const batched=policy==="batched"||(policy==="pressure"&&!lowPressure);
-      const useForecast=policy==="forecast"||(["adaptive","batched","pressure"].includes(policy)&&lowPressure);
+      const batched=policy==="batched"||useMacro||(policy==="pressure"&&!lowPressure);
+      const useForecast=policy==="forecast"||((["adaptive","batched","pressure"].includes(policy)||useMacro)&&lowPressure);
       for(const v of this.trialVehicles){
         if(v.phase!=="awaitingPrefix"||v.plan)continue;
         active=true;
@@ -189,7 +220,18 @@ class Trial extends Base{
           }
         }
       }
-      const ready=this.trialVehicles.filter(v=>v.phase==="idle"&&!v.plan);
+      let ready=this.trialVehicles.filter(v=>v.phase==="idle"&&!v.plan);
+      if(policy==="reserve"&&ready.length&&waiting.length&&this.waitingReserve>0){
+        const held=this.bookings.parkedBoxes(this.time,[],true);
+        if(this.freeWaitingSpace(held,this.waitingReserve+1)<=this.waitingReserve){
+          const before=ready.length;
+          ready=ready.filter(v=>{
+            const current=M.footprint(v.type,v.at,v.heading);
+            return this.waitingSpace.some(bay=>bay.some(body=>M.intersects(body,current)));
+          });
+          if(ready.length<before)waitingSpaceDeferrals++;
+        }
+      }
       const orders=waiting.sort((a,b)=>a.releaseAtS-b.releaseAtS).slice(0,5);
       const offers=[], seenBatches=new Set();
       for(const order of orders){
@@ -220,6 +262,7 @@ class Trial extends Base{
         const cost=offer=>offer.estimatedDeliveryS/(batched?Math.sqrt(offer.orders.length):1);
         offers.sort((a,b)=>cost(a)-cost(b)||a.order.releaseAtS-b.order.releaseAtS);
         for(const {order,orders,vehicle,trip,actionCount} of offers){
+          if(policy==="reserve"&&!this.reservesWaitingSpace(vehicle,trip))continue;
           if(this.commitDeliveryPrefix(vehicle,trip,actionCount,orders,limits)===null)continue;
           selections.push({order:order.id,vehicle:vehicle.id,atS:this.time,parcels:orders.length});
           break;
@@ -290,7 +333,10 @@ function runTrial(){
       backlogAreaOrderS:released.reduce((sum,o)=>sum+Math.max(0,
         Math.min(to,o.deliveredAtS??to)-Math.max(from,o.releaseAtS)),0)};
   });
-  return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,
+  const occupied=w.bookings.parkedBoxes(w.time);
+  const freeWaitingPoses=scenario.verifiedPrefixHolds.filter(({at,heading,vehicleTypes})=>
+    vehicleTypes.some(type=>!occupied.some(box=>M.intersects(box,M.footprint(type,at,heading))))).length;
+  return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,freeWaitingPoses,waitingSpaceRejections,waitingSpaceDeferrals,waitingReserve:w.waitingReserve??0,
     prefixRejections:Object.fromEntries(Object.entries(prefixRejections).map(([stage,counts])=>[stage,Object.fromEntries(counts)])),
     fleet:{active:w.trialVehicles.map(v=>v.id),moved:w.trialVehicles.filter(v=>v.distanceEvents>0).length,
       served:w.trialVehicles.filter(v=>v.delivered>0).length,parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
