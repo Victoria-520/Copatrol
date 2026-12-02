@@ -531,6 +531,14 @@ class Reservations{
     const prefix=forbiddenStarts(this.cells,entries,earliest,last,owner,ignore);
     if(!prefix)return null;
     prefix.sort(compareForbiddenStarts);
+    // An earlier interval already covers every departure blocked by a contained interval.
+    let count=0, latestEnd=-Infinity;
+    for(const interval of prefix){
+      if(interval[1]<=latestEnd)continue;
+      latestEnd=interval[1];
+      prefix[count++]=interval;
+    }
+    prefix.length=count;
     // Reuse candidate offsets during this search, before any reservation changes.
     return additions=>{
       const suffix=forbiddenStarts(this.cells,additions,earliest,last,owner,ignore);
