@@ -128,7 +128,9 @@ function anchors(point,type,allowed,extra){
     for(let y=Math.max(0,y0-2);y<=Math.min(ROWS-1,y0+2);y++){
       const id=x+y*COLS, to=xy(id);
       if(!allowed[id])continue;
-      for(const mid of [[to[0],point[1]],[point[0],to[1]]]){
+      const bends=[[to[0],point[1]]];
+      if(to[0]!==point[0]&&to[1]!==point[1])bends.push([point[0],to[1]]);
+      for(const mid of bends){
         const path=[point,mid,to].filter((p,i,a)=>!i||!same(p,a[i-1]));
         const swept=path.slice(1).map((p,i)=>union(footprint(type,p,"east",r),footprint(type,path[i],"east",r)));
         if(boxesClear(swept,extra))found.push({id,path});
