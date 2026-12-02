@@ -1,0 +1,543 @@
+function initWarehouseMotion(){
+"use strict";
+const D=globalThis.WarehouseData;
+const EPS=1e-7;
+const V={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
+const DIRECTIONS=Object.keys(V);
+const ANGLES={east:0,south:90,west:180,north:270};
+function turningAngle(from,to,f){
+  const delta=(ANGLES[to]-ANGLES[from]+540)%360-180;
+  return ANGLES[from]+delta*f;
+}
+function orientedBody(type,at,degrees){
+  const angle=degrees*Math.PI/180;
+  const c=Math.cos(angle), s=Math.sin(angle);
+  const {length,width}=D.nominal[type];
+  const x=Math.abs(c)*length/2+Math.abs(s)*width/2, y=Math.abs(s)*length/2+Math.abs(c)*width/2;
+  return {at,uv:[[c,s],[-s,c]],half:[length/2,width/2],box:[at[0]-x,at[1]-y,at[0]+x,at[1]+y]};
+}
+function bodiesOverlap(a,b){
+  if(!intersects(a.box,b.box))return false;
+  const delta=[b.at[0]-a.at[0],b.at[1]-a.at[1]];
+  const dot=(u,v)=>u[0]*v[0]+u[1]*v[1];
+  const projection=(body,axis)=>body.half[0]*Math.abs(dot(body.uv[0],axis))+body.half[1]*Math.abs(dot(body.uv[1],axis));
+  return [...a.uv,...b.uv].every(axis=>Math.abs(dot(delta,axis))<projection(a,axis)+projection(b,axis)-EPS);
+}
+const distance=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+const same=(a,b)=>distance(a,b)<EPS;
+const direction=(a,b)=>Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1])?(b[0]>a[0]?"east":"west"):(b[1]>a[1]?"south":"north");
+const footprint=(type,point,heading,r=0)=>{
+  const {length,width}=D.nominal[type];
+  const x=r||((heading==="north"||heading==="south"?width:length)/2);
+  const y=r||((heading==="north"||heading==="south"?length:width)/2);
+  return [point[0]-x,point[1]-y,point[0]+x,point[1]+y];
+};
+const radius=type=>Math.hypot(D.nominal[type].length,D.nominal[type].width)/2+.008;
+const rectangle=r=>[r.x,r.y,r.x+r.w,r.y+r.h];
+const intersects=(a,b)=>a[0]<b[2]-EPS&&a[2]>b[0]+EPS&&a[1]<b[3]-EPS&&a[3]>b[1]+EPS;
+const union=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
+const inWarehouse=b=>b[0]>=-EPS&&b[1]>=-EPS&&b[2]<=60+EPS&&b[3]<=38+EPS&&(b[2]<=44+EPS||b[1]>=9-EPS);
+const interpolate=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+const obstacles=[...D.shelves,...D.barriers].map(rectangle);
+const narrowAreas=D.narrowLanes.map(r=>({id:r.id,box:rectangle(D.roads.find(x=>x.id===r.road))}));
+const terrainSpeed=(p,heading)=>D.terrains.reduce((v,t)=>p[0]>=t.x&&p[0]<t.x+t.w&&p[1]>=t.y&&p[1]<t.y+t.h?
+  v*(t.speedFactorByDirection?.[heading]??t.speedFactor??1):v,1);
+function boxesClear(boxes,extra=[]){
+  return boxes.every(b=>inWarehouse(b)&&!obstacles.some(o=>intersects(o,b))&&!extra.some(o=>intersects(o,b)));
+}
+class Heap{
+  constructor(){this.data=[]}
+  push(value){
+    const items=this.data;
+    let index=items.length;
+    items.push(value);
+    while(index>0){
+      const parent=(index-1)>>1;
+      if(!Heap.before(value,items[parent]))break;
+      items[index]=items[parent];index=parent;
+    }
+    items[index]=value;
+  }
+  pop(){
+    const items=this.data, first=items[0], last=items.pop();
+    if(items.length){
+      let index=0;
+      while(index*2+1<items.length){
+        let child=index*2+1;
+        if(child+1<items.length&&Heap.before(items[child+1],items[child]))child++;
+        if(!Heap.before(items[child],last))break;
+        items[index]=items[child];index=child;
+      }
+      items[index]=last;
+    }
+    return first;
+  }
+  static before(a,b){return a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1])}
+}
+const STEP=.25, COLS=241, ROWS=153, COUNT=COLS*ROWS;
+const POSES=4*COUNT, VIRTUAL_START=POSES, MICROS=1e6;
+const xy=id=>[(id%COLS)*STEP,Math.floor(id/COLS)*STEP];
+const neighbors=new Int32Array(POSES);
+for(let id=0;id<COUNT;id++){
+  const column=id%COLS, row=Math.floor(id/COLS);
+  neighbors[id*4]=row>0?id-COLS:-1;
+  neighbors[id*4+1]=column<COLS-1?id+1:-1;
+  neighbors[id*4+2]=row<ROWS-1?id+COLS:-1;
+  neighbors[id*4+3]=column>0?id-1:-1;
+}
+const turnCount=(from,to)=>Math.min(Math.abs(from-to),4-Math.abs(from-to));
+const manhattan=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
+const freeFlowFactor=D.terrains.reduce((factor,terrain)=>
+  factor*Math.max(1,terrain.speedFactor??1,...Object.values(terrain.speedFactorByDirection??{})),1);
+const masks=new Map();
+const lowerFields=new Map(), MAX_LOWER_FIELDS=36;
+let stepCosts=null;
+function gridCosts(){
+  if(stepCosts)return stepCosts;
+  stepCosts=new Float64Array(POSES);
+  for(let id=0;id<COUNT;id++){
+    for(let dir=0;dir<4;dir++){
+      const adjacent=neighbors[id*4+dir];
+      if(adjacent>=0)stepCosts[id*4+dir]=STEP/terrainSpeed(interpolate(xy(id),xy(adjacent),.5),DIRECTIONS[dir]);
+    }
+  }
+  return stepCosts;
+}
+function mask(type){
+  if(masks.has(type))return masks.get(type);
+  const cached=new Uint8Array(COUNT), r=radius(type);
+  for(let i=0;i<COUNT;i++)cached[i]=Number(boxesClear([footprint(type,xy(i),"east",r)]));
+  masks.set(type,cached);return cached;
+}
+function available(type,extra){
+  const base=mask(type), allowed=base.slice(), blocked=new Set(), r=radius(type);
+  for(const b of extra){
+    for(let x=Math.max(0,Math.ceil((b[0]-r)/STEP));x<=Math.min(COLS-1,Math.floor((b[2]+r)/STEP));x++)
+      for(let y=Math.max(0,Math.ceil((b[1]-r)/STEP));y<=Math.min(ROWS-1,Math.floor((b[3]+r)/STEP));y++){
+        const cell=x+y*COLS;
+        if(base[cell])blocked.add(cell);
+        allowed[cell]=0;
+      }
+  }
+  return {allowed,blocked};
+}
+function anchors(point,type,allowed,extra){
+  const x0=Math.round(point[0]/STEP), y0=Math.round(point[1]/STEP), r=radius(type);
+  const found=[];
+  for(let x=Math.max(0,x0-2);x<=Math.min(COLS-1,x0+2);x++){
+    for(let y=Math.max(0,y0-2);y<=Math.min(ROWS-1,y0+2);y++){
+      const id=x+y*COLS, to=xy(id);
+      if(!allowed[id])continue;
+      for(const mid of [[to[0],point[1]],[point[0],to[1]]]){
+        const path=[point,mid,to].filter((p,i,a)=>!i||!same(p,a[i-1]));
+        const swept=path.slice(1).map((p,i)=>union(footprint(type,p,"east",r),footprint(type,path[i],"east",r)));
+        if(boxesClear(swept,extra))found.push({id,path});
+      }
+    }
+  }
+  return found;
+}
+function lowerField(type,target){
+  const key=[type,...target].join(":");
+  if(lowerFields.has(key))return lowerFields.get(key);
+  const base=mask(type), field=new Int32Array(COUNT).fill(-1), queue=new Int32Array(COUNT);
+  let head=0, tail=0;
+  for(const {id} of anchors(target,type,base,[])){
+    if(field[id]>=0)continue;
+    field[id]=0;
+    queue[tail++]=id;
+  }
+  // A static geometric hop count gives an admissible obstacle-aware lower bound
+  // even when temporary occupancy changes the available route.
+  while(head<tail){
+    const cell=queue[head++], d=field[cell]+1;
+    for(let dir=0;dir<4;dir++){
+      const next=neighbors[cell*4+dir];
+      if(next>=0&&base[next]&&field[next]<0){
+        field[next]=d;
+        queue[tail++]=next;
+      }
+    }
+  }
+  if(lowerFields.size>=MAX_LOWER_FIELDS)lowerFields.delete(lowerFields.keys().next().value);
+  lowerFields.set(key,field);
+  return field;
+}
+function startRange(startEdges,field){
+  let low=Infinity, high=-Infinity;
+  for(const pose of startEdges.keys()){
+    const value=field[pose>>2];
+    if(value>=0){low=Math.min(low,value);high=Math.max(high,value)}
+  }
+  return [low,high];
+}
+function simplify(points){
+  const unique=points.filter((p,i)=>!i||!same(p,points[i-1]));
+  return unique.filter((p,i)=>i===0||i===unique.length-1||direction(unique[i-1],p)!==direction(p,unique[i+1]));
+}
+function connector(path,startingHeading,speed,turn90S,goalHeading=-1){
+  let heading=startingHeading, seconds=0;
+  for(let i=1;i<path.length;i++){
+    const from=path[i-1], to=path[i], dir=direction(from,to), nextHeading=DIRECTIONS.indexOf(dir);
+    if(heading>=0)seconds+=turnCount(heading,nextHeading)*turn90S;
+    const span=distance(from,to), steps=Math.ceil(span/.55);
+    for(let j=0;j<steps;j++)seconds+=(span/steps)/(speed*terrainSpeed(interpolate(from,to,(j+.5)/steps),dir));
+    heading=nextHeading;
+  }
+  if(goalHeading>=0&&heading>=0)seconds+=turnCount(heading,goalHeading)*turn90S;
+  return {path,heading,cost:Math.ceil(seconds*MICROS)};
+}
+function keepBest(edges,pose,edge){
+  if(!edges.has(pose)||edge.cost<edges.get(pose).cost)edges.set(pose,edge);
+}
+
+// The virtual start connects the continuous vehicle position to legal grid poses.
+// Destination connectors are edges from the grid poses to a fixed virtual goal.
+class DStarLite{
+  constructor(from,heading,speed,turn90S,allowed,blocked,goalEdges,startEdges,field,seedDijkstra){
+    this.from=from;
+    this.heading=heading;
+    this.speedScale=MICROS/speed;
+    this.turnScale=MICROS*turn90S;
+    this.lowerScale=MICROS/(speed*freeFlowFactor);
+    this.field=field;
+    this.range=startRange(startEdges,field);
+    this.km=0;
+    this.allowed=allowed;
+    this.blocked=blocked;
+    this.goalEdges=goalEdges;
+    this.startEdges=startEdges;
+    this.g=new Float64Array(POSES+1).fill(Infinity);
+    this.rhs=new Float64Array(POSES+1).fill(Infinity);
+    this.open=new Heap();
+    this.tickets=new Uint32Array(POSES+1);
+    this.serial=0;
+    this.weights=gridCosts();
+    if(seedDijkstra)this.seed();
+    else for(const pose of goalEdges.keys())this.update(pose);
+  }
+  edgeCost(cell,heading,dir){
+    return Math.ceil(this.weights[cell*4+dir]*this.speedScale+turnCount(heading,dir)*this.turnScale);
+  }
+  previousCell(pose){
+    const cell=pose>>2, arrivalHeading=pose&3;
+    const previous=neighbors[cell*4+((arrivalHeading+2)&3)];
+    return previous>=0&&this.allowed[previous]&&this.allowed[cell]?previous:-1;
+  }
+  seed(){
+    const queue=new Heap();
+    for(const [pose,edge] of this.goalEdges){
+      this.g[pose]=edge.cost;
+      queue.push([edge.cost,0,pose]);
+    }
+    // Reverse exploration uses the cost of the original predecessor-to-pose edge.
+    while(queue.data.length){
+      const [cost,,pose]=queue.pop();
+      if(cost!==this.g[pose])continue;
+      const cell=this.previousCell(pose);
+      if(cell<0)continue;
+      const dir=pose&3;
+      for(let heading=0;heading<4;heading++){
+        const previous=cell*4+heading, candidate=cost+this.edgeCost(cell,heading,dir);
+        if(candidate<this.g[previous]){
+          this.g[previous]=candidate;
+          queue.push([candidate,0,previous]);
+        }
+      }
+    }
+    this.rhs.set(this.g);
+  }
+  key(pose){
+    const best=Math.min(this.g[pose],this.rhs[pose]);
+    let h=0;
+    if(pose!==VIRTUAL_START){
+      const cell=pose>>2, targetDistance=this.field[cell], [low,high]=this.range;
+      const projected=targetDistance>=0&&Number.isFinite(low)?STEP*Math.max(0,low-targetDistance,targetDistance-high):0;
+      const headCost=this.heading>=0?turnCount(this.heading,pose&3)*this.turnScale:0;
+      h=Math.floor(Math.max(projected,manhattan(this.from,xy(cell)))*this.lowerScale+headCost);
+    }
+    return [best+h+this.km,best,pose];
+  }
+  push(pose,key=this.key(pose)){
+    const ticket=++this.serial;
+    this.tickets[pose]=ticket;
+    this.open.push([...key,ticket]);
+  }
+  top(){
+    while(this.open.data.length){
+      const first=this.open.data[0];
+      if(this.tickets[first[2]]===first[3])return first;
+      this.open.pop();
+    }
+    return [Infinity,Infinity];
+  }
+  update(pose){
+    let best=Infinity;
+    if(pose===VIRTUAL_START){
+      for(const [at,edge] of this.startEdges)best=Math.min(best,edge.cost+this.g[at]);
+    }else{
+      const cell=pose>>2, heading=pose&3;
+      if(this.allowed[cell]){
+        best=this.goalEdges.get(pose)?.cost??Infinity;
+        for(let dir=0;dir<4;dir++){
+          const next=neighbors[cell*4+dir];
+          if(next>=0&&this.allowed[next]){
+            const cost=this.edgeCost(cell,heading,dir)+this.g[next*4+dir];
+            if(cost<best)best=cost;
+          }
+        }
+      }
+    }
+    const old=this.rhs[pose];
+    this.rhs[pose]=best;
+    if(old===best&&this.tickets[pose])return;
+    if(this.g[pose]!==best)this.push(pose);
+    else this.tickets[pose]=0;
+  }
+  moveStart(from,heading,allowed,blocked,goalEdges,startEdges){
+    const range=startRange(startEdges,this.field);
+    const shift=Math.max(Math.abs(range[0]-this.range[0]),Math.abs(range[1]-this.range[1]));
+    const headShift=this.heading===heading?0:this.heading>=0&&heading>=0?turnCount(this.heading,heading):2;
+    this.km+=Math.ceil(Math.max(manhattan(from,this.from),Number.isFinite(shift)?STEP*shift:0)*this.lowerScale+headShift*this.turnScale);
+    this.from=from;
+    this.heading=heading;
+    this.range=range;
+    const changed=new Set();
+    for(const cell of this.blocked)if(!blocked.has(cell))changed.add(cell);
+    for(const cell of blocked)if(!this.blocked.has(cell))changed.add(cell);
+    const affected=new Set(changed);
+    for(const cell of changed){
+      for(let dir=0;dir<4;dir++){
+        const neighbor=neighbors[cell*4+dir];
+        if(neighbor>=0)affected.add(neighbor);
+      }
+    }
+    const oldGoalEdges=this.goalEdges;
+    this.goalEdges=goalEdges;
+    this.startEdges=startEdges;
+    this.allowed=allowed;
+    this.blocked=blocked;
+    for(const cell of affected)for(let heading=0;heading<4;heading++)this.update(cell*4+heading);
+    for(const [pose,edge] of oldGoalEdges)if(edge.cost!==goalEdges.get(pose)?.cost)this.update(pose);
+    for(const [pose,edge] of goalEdges)if(edge.cost!==oldGoalEdges.get(pose)?.cost)this.update(pose);
+    this.update(VIRTUAL_START);
+  }
+  repair(){
+    while(true){
+      const top=this.top();
+      // A grid pose may attach to the virtual start at zero cost. Repair
+      // ties before extracting a path through that pose.
+      if(this.g[VIRTUAL_START]===this.rhs[VIRTUAL_START]&&
+        (top[0]===Infinity||Heap.before(this.key(VIRTUAL_START),top)))break;
+      const pose=top[2];
+      if(pose===undefined)throw new Error("Inconsistent D* Lite queue");
+      this.open.pop();
+      this.tickets[pose]=0;
+      const key=this.key(pose);
+      if(Heap.before(top,key)){
+        this.push(pose,key);
+        continue;
+      }
+      if(this.g[pose]>this.rhs[pose]){
+        this.g[pose]=this.rhs[pose];
+      }else{
+        this.g[pose]=Infinity;
+        this.update(pose);
+      }
+      if(pose===VIRTUAL_START)continue;
+      const previous=this.previousCell(pose);
+      if(previous>=0)for(let heading=0;heading<4;heading++)this.update(previous*4+heading);
+      if(this.startEdges.has(pose))this.update(VIRTUAL_START);
+    }
+    if(this.open.data.length>POSES){
+      const old=this.open.data;
+      this.open=new Heap();
+      for(const entry of old)if(this.tickets[entry[2]]===entry[3])this.open.push(entry);
+    }
+  }
+  route(){
+    let remaining=this.g[VIRTUAL_START];
+    if(remaining===Infinity)return null;
+    let pose=-1, start;
+    for(const [at,edge] of this.startEdges){
+      if(edge.cost+this.g[at]===remaining){pose=at;start=edge;break}
+    }
+    if(!start)throw new Error("Missing D* Lite start edge");
+    const path=start.path.slice();
+    remaining=this.g[pose];
+    while(true){
+      const terminal=this.goalEdges.get(pose);
+      if(terminal?.cost===remaining)return simplify([...path,...terminal.path]);
+      const cell=pose>>2, heading=pose&3;
+      let nextPose=-1;
+      for(let dir=0;dir<4;dir++){
+        const next=neighbors[cell*4+dir];
+        if(next<0||!this.allowed[next])continue;
+        const target=next*4+dir;
+        if(this.edgeCost(cell,heading,dir)+this.g[target]===remaining){
+          nextPose=target;
+          break;
+        }
+      }
+      if(nextPose<0||this.g[nextPose]>=remaining)throw new Error("Invalid D* Lite path reconstruction");
+      pose=nextPose;
+      path.push(xy(pose>>2));
+      remaining=this.g[pose];
+    }
+  }
+}
+const spatialContexts=new Map(), MAX_SPATIAL_CONTEXTS=24;
+function findPath(from,to,type,extra=[],variant="dstar_lite",options={}){
+  if(variant!=="dstar_lite"&&variant!=="dijkstra_dstar")throw new RangeError("Unknown spatial planner: "+variant);
+  if(same(from,to))return [from];
+  const profile=D.transportProfiles[type], tow=D.towProfiles[type];
+  const speed=options.speed??(profile?D.movementSpeed(type,[]):tow.uncoupledMps);
+  const turn90S=options.turn90S??(profile?.turn90S??tow.uncoupledTurn90S);
+  if(!Number.isFinite(speed)||speed<=0||!Number.isFinite(turn90S)||turn90S<0)throw new RangeError("Invalid spatial motion costs");
+  const heading=DIRECTIONS.indexOf(options.heading), goalHeading=DIRECTIONS.indexOf(options.goalHeading);
+  const {allowed,blocked}=available(type,extra);
+  const starts=anchors(from,type,allowed,extra), goals=anchors(to,type,allowed,extra);
+  if(!starts.length||!goals.length)return null;
+  const startEdges=new Map(), goalEdges=new Map();
+  for(const {id,path} of starts){
+    const edge=connector(path,heading,speed,turn90S);
+    if(edge.heading>=0)keepBest(startEdges,id*4+edge.heading,edge);
+    else for(let dir=0;dir<4;dir++)keepBest(startEdges,id*4+dir,edge);
+  }
+  for(const {id,path} of goals){
+    const reverse=path.slice().reverse();
+    for(let dir=0;dir<4;dir++)keepBest(goalEdges,id*4+dir,connector(reverse,dir,speed,turn90S,goalHeading));
+  }
+  const field=lowerField(type,to);
+  if(startRange(startEdges,field)[0]===Infinity)return null;
+  const contextKey=[type,...to,speed,turn90S,goalHeading,variant].join(":");
+  let context=spatialContexts.get(contextKey);
+  if(context)spatialContexts.delete(contextKey);
+  else{
+    if(spatialContexts.size>=MAX_SPATIAL_CONTEXTS)spatialContexts.delete(spatialContexts.keys().next().value);
+    context=new DStarLite(from,heading,speed,turn90S,allowed,blocked,goalEdges,startEdges,field,variant==="dijkstra_dstar");
+  }
+  spatialContexts.set(contextKey,context);
+  context.moveStart(from,heading,allowed,blocked,goalEdges,startEdges);
+  context.repair();
+  return context.route();
+}
+function keys(box){
+  const result=[];
+  for(let x=Math.floor(box[0]);x<=Math.floor(box[2]-EPS);x++)
+    for(let y=Math.floor(box[1]);y<=Math.floor(box[3]-EPS);y++)result.push(x+":"+y);
+  return result;
+}
+const PARKED=Symbol("parking index");
+class Reservations{
+  constructor(){this.cells=new Map()}
+  blocks(boxes,resources,t0,t1){
+    const tagged=boxes.map(box=>({box,keys:keys(box),t0,t1}));
+    const narrow=narrowAreas.filter(r=>boxes.some(b=>intersects(r.box,b))).map(r=>r.id);
+    for(const id of new Set([...resources,...narrow]))tagged.push({box:null,keys:["@"+id],t0,t1});
+    return tagged;
+  }
+  add(entries,start,owner){
+    return entries.map(e=>{
+      const record={box:e.box,keys:e.keys,t0:start+e.t0,t1:start+e.t1,owner};
+      for(const key of e.keys){
+        if(!this.cells.has(key))this.cells.set(key,[]);
+        this.cells.get(key).push(record);
+      }
+      if(record.t1===Infinity&&record.box){
+        if(!this.cells.has(PARKED))this.cells.set(PARKED,[]);
+        this.cells.get(PARKED).push(record);
+      }
+      return record;
+    });
+  }
+  parkedBoxes(at,excluded=[],includeFuture=false){
+    return (this.cells.get(PARKED)??[]).filter(record=>
+      record.t1===Infinity&&(includeFuture||record.t0<=at+EPS)&&!excluded.includes(record.owner))
+      .map(record=>record.box);
+  }
+  earliest(entries,earliest,owner,waitLimit=90,ignore=[]){
+    const last=earliest+waitLimit;
+    const forbidden=[];
+    for(const entry of entries){
+      for(const key of entry.keys){
+        const records=this.cells.get(key);
+        if(!records)continue;
+        for(const booked of records){
+          if(booked.owner===owner||ignore.includes(booked.owner))continue;
+          // Offsetting the candidate trip by a start time inside this interval causes a conflict.
+          const from=booked.t0-entry.t1+EPS, to=booked.t1-entry.t0-EPS;
+          if(from>=last||to<=earliest)continue;
+          if(entry.box&&booked.box&&!intersects(entry.box,booked.box))continue;
+          if(from<earliest&&to>last)return null;
+          forbidden.push([from,to]);
+        }
+      }
+    }
+    forbidden.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+    let start=earliest;
+    for(const [from,to] of forbidden){
+      if(from>=start)break;
+      if(to>start){
+        start=to+EPS+.025;
+        if(start>last)return null;
+      }
+    }
+    return start;
+  }
+  cleanup(time){
+    for(const [key,records] of this.cells){
+      const keep=records.filter(r=>key===PARKED?r.t1===Infinity:r.t1>time+EPS);
+      if(keep.length)this.cells.set(key,keep);else this.cells.delete(key);
+    }
+  }
+}
+class Trip{
+  constructor(type,at,heading){
+    this.type=type;this.point=at;this.heading=heading;this.seconds=0;this.events=[];this.valid=true;
+  }
+  add(to,heading,dt,state,boxes,resources=[],done=null,car=null){
+    if(!boxesClear(boxes))this.valid=false;
+    this.events.push({from:this.point,to,fromHeading:this.heading,heading,t0:this.seconds,t1:this.seconds+dt,state,boxes,resources,done,car});
+    this.point=to;this.heading=heading;this.seconds+=dt;
+  }
+  turn(heading,state,seconds90){
+    if(heading===this.heading)return;
+    const diff=Math.abs(DIRECTIONS.indexOf(heading)-DIRECTIONS.indexOf(this.heading));
+    this.add(this.point,heading,seconds90*Math.min(diff,4-diff),state,[footprint(this.type,this.point,heading,radius(this.type))]);
+  }
+  move(to,speed,state,{reverse=false,resources=[],consist=null}={}){
+    const start=this.point, span=distance(start,to);
+    if(span<EPS)return;
+    const dir=direction(start,to), heading=reverse?this.heading:dir;
+    const count=Math.ceil(span/.55);
+    for(let i=1;i<=count;i++){
+      const next=interpolate(start,to,i/count), p=this.point;
+      const boxes=[union(footprint(this.type,p,heading),footprint(this.type,next,heading))];
+      let car=null;
+      if(consist){
+        const vec=V[heading], offset=consist.offset;
+        const from=[p[0]-vec[0]*offset,p[1]-vec[1]*offset], to=[next[0]-vec[0]*offset,next[1]-vec[1]*offset];
+        boxes.push(union(footprint(consist.type,from,heading),footprint(consist.type,to,heading)));
+        boxes[0]=union(boxes[0],boxes[1]);
+        car={from,to,id:consist.id};
+      }
+      this.add(next,heading,(span/count)/(speed*terrainSpeed(interpolate(p,next,.5),dir)),state,boxes,resources,null,car);
+    }
+  }
+  follow(path,speed,state,turn90S){
+    if(!path){this.valid=false;return}
+    for(const p of path.slice(1)){
+      if(same(this.point,p))continue;
+      this.turn(direction(this.point,p),state,turn90S);
+      this.move(p,speed,state);
+    }
+  }
+  stop(dt,state,resources,done,extraBoxes=[]){
+    this.add(this.point,this.heading,dt,state,[footprint(this.type,this.point,this.heading),...extraBoxes],resources,done);
+  }
+}
+globalThis.WarehouseMotion={EPS,V,DIRECTIONS,ANGLES,turningAngle,orientedBody,bodiesOverlap,distance,same,direction,footprint,radius,rectangle,intersects,union,
+  obstacles,narrowAreas,boxesClear,terrainSpeed,interpolate,findPath,Reservations,Trip};
+}
+initWarehouseMotion();

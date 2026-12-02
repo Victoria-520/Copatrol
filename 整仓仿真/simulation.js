@@ -1,0 +1,544 @@
+function initWarehouseSimulation(){
+"use strict";
+const D=globalThis.WarehouseData, M=globalThis.WarehouseMotion;
+const WAIT_TICK=1.5, METER_ENERGY=.085, SERVICE_ENERGY=.015, RESERVE=10;
+const LABELS={
+  idle:"待派单",stagingDrive:"驶向接单点",checkout:"上线检查",planned:"已接单待发车",pickupDrive:"前往投入口",pickup:"正在装货",
+  deliveryDrive:"送往投出口",delivery:"正在卸货",returning:"返回待命位",
+  chargeDrive:"前往充电位",charging:"充电中",fault:"故障停机",
+  towDrive:"拖车前往故障点",coupling:"正在挂接",towing:"拖车运送中",
+  towed:"正在被拖运",repair:"维修中",standby:"拖车待命",clearRepair:"离开维修工位"
+};
+const PORT_DIR={N:"north",E:"east",S:"south",W:"west"};
+const adjustedBays={
+  R02:[10.9,.88],R03:[13.2,.88],R05:[21.8,.88],R06:[24.2,.88],R07:[26.3,.88],
+  R13:[33.1,3.92],R15:[36.9,3.92],R23:[55.65,13.57],
+  R37:[32.32,28.46],R39:[32.32,31],
+  R28:[16.4,33.74],R29:[19,33.74],R32:[22,33.74],R33:[24.7,33.74],
+  R43:[55.7,33.05],R44:[53.95,33.3],R46:[46.7,32.75],R47:[46.7,34.02]
+};
+const rounded=n=>Math.round(n*10)/10;
+const profile=v=>D.transportProfiles[v.type];
+const pointOf=v=>[v.x,v.y];
+function makeVehicle(data){
+  const at=data.center||pointOf(data);
+  return {...data,home:at,at,heading:data.heading,energy:100,plan:null,hold:[],orderIds:[],cargo:[],
+    chargeCount:0,destination:null,lastDeliveryPort:null,phase:data.center?"standby":"idle",delivered:0,meters:0,nextPlan:0,history:[],distanceEvents:0};
+}
+function makeOrders(s){
+  const warm=s.warmupS||0;
+  const burst=s.burst||null;
+  const mult=burst?D.arrivals.double11:1;
+  const extra=burst?(burst.to-burst.from)*(mult-1):0;
+  return D.makeOrders("normal",s.seed,warm+s.durationS+extra,s.inputRate).map(o=>{
+    let wall=o.releaseAtS-warm;
+    if(burst&&wall>burst.from){
+      const peakEnd=burst.from+(burst.to-burst.from)*mult;
+      wall=wall<=peakEnd?burst.from+(wall-burst.from)/mult:wall-extra;
+    }
+    return {...o,releaseAtS:Math.max(0,wall),status:"unreleased",carrier:null};
+  });
+}
+class World{
+  constructor(scenario){
+    this.scenario=scenario;
+    this.nearbyDispatch=scenario.nearbyDispatch!==false;
+    this.spatialVariant=scenario.spatialVariant??"dstar_lite";
+    if(!["dstar_lite","dijkstra_dstar"].includes(this.spatialVariant)){
+      throw new Error("不支持的空间寻路算法："+this.spatialVariant);
+    }
+    this.time=0;this.nextSchedule=0;this.bookings=new M.Reservations();
+    this.robots=D.fleet.map(data=>{
+      const bay=scenario.fault?.robotId===data.id?null:adjustedBays[data.id];
+      return makeVehicle(bay?{...data,x:bay[0],y:bay[1]}:data);
+    });
+    this.tows=D.towHomes.map(makeVehicle);
+    this.vehicles=[...this.robots,...this.tows];
+    this.byId=new Map(this.vehicles.map(v=>[v.id,v]));
+    this.orders=makeOrders(scenario);
+    this.orderIndex=0;this.pending=new Map(D.inputs.map(port=>[port.id,[]]));
+    this.deliveryTimes=[];
+    this.handoffMetrics={localStops:0,homeStops:0,departuresFromStaging:0,emptyAfterDeliveryM:0};
+    this.portMap=new Map([...D.inputs,...D.outputs].map(p=>[p.id,p]));
+    this.fault=null;this.burstPhase=0;this.nextRobot=0;this.logs=[];this.pathMemo=new Map();
+    this.metrics={released:0,delivered:0,dispatched:new Set(),checkout:new Set(),peakMoving:0,charges:0,repairs:0};
+    for(const v of this.vehicles){
+      const override=scenario.initialBattery?.[v.id];
+      if(override!==undefined)v.energy=override;
+      v.hold=this.stationary(v,v.at,v.heading,0);
+    }
+    this.log("场景开始",scenario.name);
+    this.advance(0);
+  }
+  log(event,detail){
+    this.logs.unshift({time:this.time,event,detail});
+    if(this.logs.length>80)this.logs.pop();
+  }
+  note(v,event,detail=""){
+    v.history.unshift({time:this.time,event,detail});
+    if(v.history.length>20)v.history.pop();
+    this.log(v.id+" · "+event,detail);
+  }
+  stationary(v,at,heading,start,resource){
+    return this.bookings.add(this.bookings.blocks([M.footprint(v.type,at,heading)],resource?[resource]:[],0,Infinity),start,v.id);
+  }
+  path(trip,to,excluded,{speed,turn90S,goalHeading,avoidFutureParking=false,candidateBoxes=[]}){
+    const parked=this.bookings.parkedBoxes(this.time+trip.seconds,excluded,avoidFutureParking);
+    const extra=[...parked,...candidateBoxes];
+    const obstacleKey=extra.map(box=>box.join(",")).sort().join("/");
+    const key=[trip.type,trip.heading,speed,turn90S,goalHeading,trip.point,to,obstacleKey].join("|");
+    if(this.pathMemo.has(key))return this.pathMemo.get(key);
+    const path=M.findPath(trip.point,to,trip.type,extra,this.spatialVariant,{
+      heading:trip.heading,speed,turn90S,goalHeading
+    });
+    if(this.pathMemo.size>=850)this.pathMemo.delete(this.pathMemo.keys().next().value);
+    this.pathMemo.set(key,path);
+    return path;
+  }
+  drive(trip,to,v,stage,cargo=[],avoidFutureParking=false,goalHeading){
+    if(!trip.valid)return;
+    const speed=profile(v)?D.movementSpeed(v.type,cargo):D.towProfiles[v.type].uncoupledMps;
+    const turn90S=profile(v)?.turn90S??D.towProfiles[v.type].uncoupledTurn90S;
+    const path=this.path(trip,to,[v.id],{speed,turn90S,goalHeading,avoidFutureParking});
+    trip.follow(path,speed,stage,turn90S);
+  }
+  visit(trip,v,port,items,pickup,cargo,avoidHomes){
+    const heading=PORT_DIR[port.edge], face=M.V[heading];
+    const approach=port.at.map((x,i)=>x-face[i]*1.62);
+    const at=port.at.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+    const movement=pickup?"pickupDrive":"deliveryDrive", service=pickup?"pickup":"delivery";
+    this.drive(trip,approach,v,movement,cargo,avoidHomes,heading);
+    if(!trip.valid)return;
+    trip.turn(heading,movement,profile(v).turn90S);
+    const profileSpeed=profile(v).dockReverseMps;
+    const align=at.map((x,i)=>x-face[i]*.30);
+    const lock={resources:[port.id]};
+    const leaving={...lock,reverse:true};
+    trip.move(align,Math.min(.62,D.movementSpeed(v.type,cargo)),movement,lock);
+    trip.move(at,profileSpeed,movement,lock);
+    for(const order of items){
+      trip.stop(pickup?order.pickupS:order.dropoffS,service,[port.id],
+        {kind:service,order,port:port.id});
+    }
+    trip.move(align,profileSpeed,movement,leaving);
+    trip.move(approach,.47,movement,leaving);
+  }
+  cargoBatch(v,inlet,lead){
+    const available=this.pending.get(inlet);
+    const first=lead??available.find(o=>o.eligibleTypes.includes(v.type));
+    if(!first)return [];
+    const chosen=[first];
+    const eligible=available.filter(o=>o!==first&&o.deliveryPortId===first.deliveryPortId&&o.eligibleTypes.includes(v.type));
+    
+    for(const o of eligible.slice(0,16)){
+      if(chosen.length>=3)break;
+      if(D.cargoFits(profile(v),[...chosen,o]))chosen.push(o);
+    }
+    return chosen;
+  }
+  deliveryCandidates(v,choices,firstRound=false){
+    const broaden=firstRound&&this.time>=72;
+    const oldest=choices.slice(0,broaden?choices.length:3).map(([inlet])=>this.cargoBatch(v,inlet));
+    const short=[];
+    for(const [inlet,items] of choices){
+      const pickup=this.portMap.get(inlet).at, seen=new Set();
+      for(const order of items){
+        if(!order.eligibleTypes.includes(v.type)||seen.has(order.deliveryPortId))continue;
+        seen.add(order.deliveryPortId);
+        const dropOff=this.portMap.get(order.deliveryPortId).at;
+        const span=M.distance(v.at,pickup)+M.distance(pickup,dropOff)+(this.nearbyDispatch?0:M.distance(dropOff,v.home));
+        const priority=Math.min(30,(this.time-order.releaseAtS)/7);
+        short.push({order,inlet,rank:span-priority});
+      }
+    }
+    short.sort((a,b)=>a.rank-b.rank);
+    const firsts=new Set(oldest.map(batch=>batch[0].id));
+    const alternatives=short.filter(option=>!firsts.has(option.order.id)).slice(0,firstRound?6:2)
+      .map(option=>this.cargoBatch(v,option.inlet,option.order));
+    return this.metrics.dispatched.has(v.id)?[...oldest,...alternatives]:[...alternatives,...oldest];
+  }
+  buildDelivery(v,orders,avoidHomes=false){
+    const t=new M.Trip(v.type,v.at,v.heading);
+    const source=this.portMap.get(orders[0].pickupPortId);
+    this.visit(t,v,source,orders,true,[],avoidHomes);
+    let remaining=[...orders];
+    while(t.valid&&remaining.length){
+      const out=remaining[0].deliveryPortId;
+      const batch=remaining.filter(o=>o.deliveryPortId===out);
+      this.visit(t,v,this.portMap.get(out),batch,false,remaining,avoidHomes);
+      remaining=remaining.filter(o=>o.deliveryPortId!==out);
+    }
+    if(!this.nearbyDispatch)this.drive(t,v.home,v,"returning",[],avoidHomes);
+    return t;
+  }
+  planDeliveryEnd(v,base,avoidHomes,searchSeconds){
+    if(!this.nearbyDispatch){
+      const booking=this.findBooking(v,base,{searchSeconds});
+      return booking?{trip:base,booking}:null;
+    }
+    const occupied=this.bookings.parkedBoxes(this.time+base.seconds,[v.id],true);
+    const bays=D.stagingBays.filter(bay=>{
+      const body=M.footprint(v.type,bay.at,"east");
+      return !occupied.some(box=>M.intersects(body,box));
+    }).sort((a,b)=>M.distance(base.point,a.at)-M.distance(base.point,b.at));
+    const targets=[...bays.slice(0,4),{at:v.home,id:null}];
+    const prefix=this.tripEntries(base);
+    let best=null;
+    for(const target of targets){
+      const trip=Object.assign(new M.Trip(v.type,base.point,base.heading),base,{events:[...base.events]});
+      const legStart=trip.events.length;
+      this.drive(trip,target.at,v,target.id?"stagingDrive":"returning",[],avoidHomes);
+      if(!trip.valid||this.predictEnergy(trip)>v.energy-RESERVE)continue;
+      const tailMeters=trip.events.slice(legStart).reduce((distance,e)=>distance+M.distance(e.from,e.to),0);
+      const booking=this.findBooking(v,trip,{searchSeconds,pathEntries:[...prefix,...this.tripEntries(trip,legStart)]});
+      if(!booking)continue;
+      trip.deliveryEnd={bayId:target.id,meters:tailMeters};
+      const readyAt=booking.start+trip.seconds;
+      if(!best||readyAt<best.readyAt)best={trip,booking,readyAt};
+      if(booking.start<=this.time+0.25)break;
+    }
+    return best;
+  }
+  buildCharge(v,dock,avoidHomes=false){
+    const t=new M.Trip(v.type,v.at,v.heading), p=profile(v);
+    this.drive(t,dock.approach,v,"chargeDrive",[],avoidHomes,dock.heading);
+    if(!t.valid)return t;
+    const face=M.V[dock.heading];
+    const at=dock.port.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+    t.turn(dock.heading,"chargeDrive",p.turn90S);
+    t.move(at,p.dockReverseMps,"chargeDrive",{resources:[dock.id]});
+    const seconds=(93-v.energy)/1.1+3;
+    t.stop(seconds,"charging",[dock.id],{kind:"charge",dock:dock.id});
+    t.move(dock.approach,p.dockReverseMps,"chargeDrive",{reverse:true,resources:[dock.id]});
+    this.drive(t,v.home,v,"returning",[],avoidHomes);
+    return t;
+  }
+  predictEnergy(trip){
+    return trip.events.reduce((sum,e)=>sum+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*SERVICE_ENERGY,0);
+  }
+  tripEntries(trip,from=0){
+    return trip.events.slice(from).flatMap(e=>this.bookings.blocks(e.boxes,e.resources,e.t0,e.t1));
+  }
+  findBooking(v,trip,options={}){
+    if(!trip.valid||!trip.events.length)return null;
+    const {searchSeconds=this.scenario.bookingHorizonS??210,extra=[],ignore=[],pathEntries=this.tripEntries(trip)}=options;
+    const parking=this.bookings.blocks([M.footprint(v.type,trip.point,trip.heading)],[],trip.seconds,Infinity);
+    const start=this.bookings.earliest([...pathEntries,...parking,...extra],this.time,v.id,searchSeconds,ignore);
+    return start===null?null:{start,parking,pathEntries};
+  }
+  commitBooking(v,trip,label,booking){
+    const {start,parking,pathEntries}=booking;
+    for(const record of v.hold)record.t1=start;
+    v.hold=this.bookings.add(parking,start,v.id);
+    this.bookings.add(pathEntries,start,v.id);
+    v.plan={trip,start,until:start+trip.seconds,index:0,label};
+    v.destination=label;
+    return start;
+  }
+  reserve(v,trip,label,options={}){
+    const booking=this.findBooking(v,trip,options);
+    return booking?this.commitBooking(v,trip,label,booking):null;
+  }
+  charge(v){
+    const choices=[...D.charges].sort((a,b)=>M.distance(v.at,a.approach)-M.distance(v.at,b.approach));
+    let best=null;
+    for(const dock of choices){
+      for(const avoidHomes of [false,true]){
+        const trip=this.buildCharge(v,dock,avoidHomes);
+        if(!trip.valid)continue;
+        const chargeIndex=trip.events.findIndex(e=>e.done?.kind==="charge");
+        const chargeEvent=trip.events[chargeIndex];
+        const energy=trip.events.slice(0,chargeIndex).reduce((sum,e)=>
+          sum+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*SERVICE_ENERGY,0);
+        if(energy>v.energy-2)continue;
+        const booking=this.findBooking(v,trip);
+        if(!booking)continue;
+        const finish=booking.start+chargeEvent.t1;
+        if(!best||finish<best.finish)best={dock,trip,booking,finish};
+        if(booking.start<=this.time+5)break;
+      }
+      if(best?.booking.start<=this.time+5)break;
+    }
+    if(!best)return false;
+    this.commitBooking(v,best.trip,best.dock.id,best.booking);
+    this.note(v,"预约充电",best.dock.id);
+    return true;
+  }
+  checkout(v){
+    const p=profile(v);
+    for(const length of [1.2,.82,.54]){
+      for(const [heading,axis] of Object.entries(M.V)){
+        const t=new M.Trip(v.type,v.at,v.heading);
+        t.turn(heading,"checkout",p.turn90S);
+        t.move(v.at.map((x,i)=>x+axis[i]*length),Math.min(.65,p.emptyMps),"checkout");
+        t.stop(.35,"checkout",[]);
+        t.move(v.at,Math.min(.38,p.emptyMps),"checkout",{reverse:true});
+        t.turn(v.heading,"checkout",p.turn90S);
+        if(!t.valid||this.reserve(v,t,"上线检查",{searchSeconds:27})===null)continue;
+        this.metrics.checkout.add(v.id);
+        this.note(v,"上线检查","已预约出位、停稳和退回");
+        return;
+      }
+    }
+  }
+  schedule(){
+    this.bookings.cleanup(this.time);
+    if(this.scenario.checkoutS&&this.time<this.scenario.checkoutS){
+      for(const v of this.robots)if(!v.plan&&!this.metrics.checkout.has(v.id))this.checkout(v);
+      return;
+    }
+    if(this.fault?.phase==="waiting"&&this.time>=this.fault.next) this.scheduleTow();
+    let attempts=0;
+    const first=this.nextRobot, count=this.robots.length;
+    const priority=v=>v.energy<=27?0:this.metrics.dispatched.has(v.id)?2:1;
+    const firstRound=this.scenario.firstRound&&this.metrics.dispatched.size<count;
+    const holdRepeat=firstRound&&this.time<72;
+    const candidates=this.robots.map((_,i)=>(first+i)%count)
+      .filter(i=>{
+        const v=this.robots[i];
+        return !v.plan&&v.phase==="idle"&&v.nextPlan<=this.time&&
+          (!holdRepeat||!this.metrics.dispatched.has(v.id)||v.energy<=27)&&
+          (this.scenario.fault?.robotId!==v.id||this.fault?.phase==="done");
+      }).sort((i,j)=>priority(this.robots[i])-priority(this.robots[j]));
+    for(const index of candidates){
+      if(attempts>=14)break;
+      const v=this.robots[index];
+      const choices=[...this.pending.entries()].filter(([,items])=>items.some(o=>o.eligibleTypes.includes(v.type)));
+      if(!choices.length&&v.energy>27)continue;
+      attempts++;
+      this.nextRobot=(index+1)%count;
+      v.nextPlan=this.time+3;
+      if(v.energy<=27){this.charge(v);continue}
+      choices.sort((a,b)=>{
+        const rank=([port,items])=>M.distance(v.at,this.portMap.get(port).at)-Math.min(25,(this.time-items[0].releaseAtS)/6);
+        return rank(a)-rank(b);
+      });
+      this.dispatch(v,choices,firstRound&&!this.metrics.dispatched.has(v.id));
+    }
+  }
+  dispatch(v,choices,firstRound){
+    let best=null, needsEnergy=false;
+    for(const batch of this.deliveryCandidates(v,choices,firstRound)){
+      const base=this.buildDelivery(v,batch,firstRound);
+      if(!base.valid)continue;
+      if(this.predictEnergy(base)>v.energy-RESERVE){needsEnergy=true;continue}
+      const firstUnload=base.events.find(e=>e.done?.kind==="delivery").t1;
+      const waitLimit=firstRound?Math.min(330,this.scenario.durationS-this.time-firstUnload):undefined;
+      if(firstRound&&waitLimit<0)continue;
+      const plan=this.planDeliveryEnd(v,base,firstRound,waitLimit);
+      if(!plan)continue;
+      const {trip,booking}=plan, finish=booking.start+firstUnload;
+      if(!best||finish<best.finish)best={trip,booking,batch,finish};
+      if(!firstRound||booking.start<=this.time+12)break;
+    }
+    if(!best){if(needsEnergy)this.charge(v);return}
+    const {trip,booking,batch}=best, inlet=batch[0].pickupPortId;
+    const route=inlet+" → "+[...new Set(batch.map(o=>o.deliveryPortId))].join(" / ");
+    const label=trip.deliveryEnd?.bayId?route+" · 接单点 "+trip.deliveryEnd.bayId:route;
+    trip.deliveryMission=true;
+    this.commitBooking(v,trip,label,booking);
+    for(const order of batch){order.status="reserved";order.carrier=v.id}
+    this.pending.set(inlet,this.pending.get(inlet).filter(o=>!batch.includes(o)));
+    v.orderIds=batch.map(o=>o.id);
+    this.metrics.dispatched.add(v.id);
+    this.note(v,"接单",batch.length+" 件 · "+label);
+  }
+  beginFault(){
+    const config=this.scenario.fault,v=this.byId.get(config.robotId);
+    v.phase="fault";
+    this.fault={config,v,phase:"waiting",next:this.time};
+    this.note(v,"故障停机","保留现场占用，等待小拖车");
+  }
+  scheduleTow(){
+    const f=this.fault, damaged=f.v,tow=this.byId.get("T-小"), p=D.towProfiles[tow.type];
+    const dock=D.repairs[f.config.repairIndex||0], stage=[46.7,damaged.at[1]];
+    const offset=(D.nominal[damaged.type].length+D.nominal[tow.type].length)/2+D.nominal.couplerGap;
+    const attach=[damaged.at[0]+offset,damaged.at[1]], carAt=[dock.port[0],dock.port[1]+D.nominal[damaged.type].length/2];
+    const t=new M.Trip(tow.type,tow.at,tow.heading), id=damaged.id, consist={offset,type:damaged.type,id};
+    this.drive(t,stage,tow,"towDrive");
+    if(t.valid){
+      t.turn("east","towDrive",p.uncoupledTurn90S);
+      t.move(attach,p.uncoupledMps,"towDrive",{reverse:true});
+      t.stop(f.config.couplingS,"coupling",["F-SVC"],{kind:"couple",id},[M.footprint(damaged.type,damaged.at,"east")]);
+      const coupledAt=t.seconds;
+      t.move([carAt[0],stage[1]],p.coupledMps,"towing",{consist});
+      const fromCar=[t.point[0]-offset,t.point[1]], toCar=[t.point[0],t.point[1]-offset];
+      const r=offset+M.radius(damaged.type);
+      t.add(t.point,"south",p.coupledTurn90S,"towing",[
+        [t.point[0]-r,t.point[1]-r,t.point[0]+r,t.point[1]+r]
+      ],[dock.label],null,{id,from:fromCar,to:toCar,turn:true,offset});
+      t.move([carAt[0],carAt[1]+offset],p.coupledMps,"towing",{reverse:true,resources:[dock.label],consist});
+      t.stop(2.5,"towing",[dock.label],{kind:"repair",id,at:carAt,dock:dock.label},
+        [M.footprint(damaged.type,carAt,"south")]);
+      const repairAt=t.seconds;
+      t.move([carAt[0],31.8],p.uncoupledMps,"clearRepair",{resources:[dock.label]});
+      const exitPath=this.path(t,tow.home,[id,tow.id],{
+        speed:p.uncoupledMps,turn90S:p.uncoupledTurn90S,
+        candidateBoxes:[M.footprint(damaged.type,carAt,"south")]
+      });
+      t.follow(exitPath,p.uncoupledMps,"returning",p.uncoupledTurn90S);
+      const carHold=this.bookings.blocks([M.footprint(damaged.type,carAt,"south")],[dock.label],repairAt,Infinity);
+      const start=this.reserve(tow,t,dock.label,{extra:carHold,searchSeconds:360,ignore:[id]});
+      if(start!==null){
+        for(const hold of damaged.hold)hold.t1=start+coupledAt;
+        damaged.hold=this.bookings.add(carHold,start,damaged.id);
+        f.phase="scheduled";
+        this.note(tow,"接到救援任务",id+" → "+dock.label);
+        return;
+      }
+    }
+    f.next=this.time+4.5;
+  }
+  complete(v,done){
+    if(!done)return;
+    if(done.kind==="pickup"){
+      const o=done.order;
+      o.status="onboard";v.cargo.push(o);
+      return;
+    }
+    if(done.kind==="delivery"){
+      const o=done.order;
+      if(o.status!=="onboard"||o.deliveryPortId!==done.port)throw new Error("订单交付状态异常 "+o.id);
+      v.cargo=v.cargo.filter(item=>item!==o);
+      o.status="delivered";o.deliveredAtS=this.time;v.delivered++;this.metrics.delivered++;
+      v.lastDeliveryPort=done.port;
+      this.deliveryTimes.push(this.time);
+      this.note(v,"送达",o.id+" → "+done.port);
+      return;
+    }
+    if(done.kind==="charge"){
+      v.energy=Math.max(v.energy,92);v.chargeCount++;this.metrics.charges++;
+      this.note(v,"充电完成",done.dock);
+      return;
+    }
+    const damaged=this.byId.get(done.id);
+    if(done.kind==="couple"){
+      damaged.phase="towed";
+      this.note(v,"挂接完成",damaged.id);
+    }
+    if(done.kind==="repair"){
+      damaged.phase="repair";damaged.at=done.at;damaged.heading="south";
+      this.fault.phase="repair";
+      this.fault.repairUntil=this.time+this.fault.config.repairS;
+      this.note(damaged,"进入维修",done.dock);
+    }
+  }
+  updateVehicle(v){
+    const plan=v.plan;
+    if(!plan||this.time<plan.start-M.EPS)return;
+    const elapsed=this.time-plan.start, events=plan.trip.events;
+    while(plan.index<events.length&&events[plan.index].t1<=elapsed+M.EPS){
+      const e=events[plan.index++];
+      const meters=M.distance(e.from,e.to);
+      if(meters>0&&plan.trip.deliveryMission&&!plan.started){
+        plan.started=true;
+        if(!M.same(e.from,v.home)&&D.stagingBays.some(bay=>M.same(bay.at,e.from)))this.handoffMetrics.departuresFromStaging++;
+      }
+      v.meters+=meters;
+      if(meters>0)v.distanceEvents++;
+      if(profile(v))v.energy=Math.max(0,v.energy-meters*METER_ENERGY-(e.t1-e.t0)*SERVICE_ENERGY);
+      v.at=e.to;v.heading=e.heading;
+      if(e.car){
+        const damaged=this.byId.get(e.car.id);damaged.at=e.car.to;damaged.heading=e.heading;
+      }
+      this.complete(v,e.done);
+    }
+    if(plan.index===events.length){
+      if(plan.trip.deliveryMission){
+        const end=plan.trip.deliveryEnd;
+        if(end?.bayId){
+          this.handoffMetrics.localStops++;
+          this.note(v,"抵达接单点",end.bayId+" · 靠近 "+v.lastDeliveryPort);
+        }else this.handoffMetrics.homeStops++;
+        this.handoffMetrics.emptyAfterDeliveryM+=end?.meters??events.filter(e=>e.state==="returning")
+          .reduce((distance,e)=>distance+M.distance(e.from,e.to),0);
+      }
+      v.phase=profile(v)?"idle":"standby";
+      v.plan=null;v.orderIds=[];v.destination=null;
+    }
+  }
+  releaseOrders(){
+    while(this.orderIndex<this.orders.length&&this.orders[this.orderIndex].releaseAtS<=this.time+M.EPS){
+      const o=this.orders[this.orderIndex++];
+      o.status="waiting";this.pending.get(o.pickupPortId).push(o);this.metrics.released++;
+    }
+  }
+  advance(until,includeSummary=true){
+    while(this.time<until-M.EPS||this.nextSchedule<=this.time+M.EPS){
+      const ends=this.vehicles.map(v=>v.plan&&this.time<v.plan.start-M.EPS?v.plan.start:
+        v.plan?v.plan.start+v.plan.trip.events[v.plan.index].t1:Infinity);
+      const atFault=this.scenario.fault&&this.fault===null?this.scenario.fault.atS:Infinity;
+      const atRepair=this.fault?.phase==="repair"?this.fault.repairUntil:Infinity;
+      const release=this.orders[this.orderIndex]?.releaseAtS??Infinity;
+      const burst=this.scenario.burst;
+      const modeChange=burst?(this.burstPhase===0?burst.from:this.burstPhase===1?burst.to:Infinity):Infinity;
+      this.time=Math.min(until,this.nextSchedule,atFault,atRepair,release,modeChange,...ends);
+      if(this.time>=modeChange-M.EPS){
+        this.burstPhase++;
+        this.log(this.burstPhase===1?"双十一爆单开始":"恢复正常到货",this.burstPhase===1?"供包速率 ×2.5":"供包速率 ×1");
+      }
+      this.releaseOrders();
+      for(const v of this.vehicles)this.updateVehicle(v);
+      if(this.time>=atFault-M.EPS)this.beginFault();
+      if(this.time>=atRepair-M.EPS){
+        this.fault.phase="done";this.fault.v.phase="idle";this.metrics.repairs++;
+        this.note(this.fault.v,"维修完成","已归还调度车队");
+      }
+      if(this.time>=this.nextSchedule-M.EPS){
+        this.schedule();this.nextSchedule+=WAIT_TICK;
+      }
+      const moving=this.vehicles.filter(v=>{
+        const e=v.plan?.trip.events[v.plan.index];
+        return e&&this.time>=v.plan.start&&M.distance(e.from,e.to)>M.EPS;
+      }).length;
+      this.metrics.peakMoving=Math.max(this.metrics.peakMoving,moving);
+      if(this.time>=until-M.EPS)break;
+    }
+    return includeSummary?this.summary():undefined;
+  }
+  pose(v){
+    const plan=v.plan,e=plan?.trip.events[plan.index];
+    if(e&&this.time>=plan.start){
+      const f=Math.min(1,Math.max(0,(this.time-plan.start-e.t0)/(e.t1-e.t0)));
+      return {at:M.interpolate(e.from,e.to,f),heading:e.heading,angle:M.turningAngle(e.fromHeading,e.heading,f),phase:e.state,
+        speed:M.distance(e.from,e.to)/(e.t1-e.t0)};
+    }
+    if(v.phase==="towed"){
+      const tow=this.tows.find(a=>a.plan?.trip.events[a.plan.index]?.car?.id===v.id);
+      if(tow){
+        const move=tow.plan.trip.events[tow.plan.index],f=Math.min(1,Math.max(0,(this.time-tow.plan.start-move.t0)/(move.t1-move.t0)));
+        const at=move.car.turn?[move.from[0]-move.car.offset*Math.cos(f*Math.PI/2),move.from[1]-move.car.offset*Math.sin(f*Math.PI/2)]:
+          M.interpolate(move.car.from,move.car.to,f);
+        const distance=move.car.turn?move.car.offset*Math.PI/2:M.distance(move.car.from,move.car.to);
+        return {at,heading:move.heading,angle:M.turningAngle(move.fromHeading,move.heading,f),phase:v.phase,
+          speed:distance/(move.t1-move.t0)};
+      }
+    }
+    return {at:v.at,heading:v.heading,angle:M.ANGLES[v.heading],phase:plan?"planned":v.phase,speed:0};
+  }
+  energyAt(v){
+    const event=v.plan?.trip.events[v.plan.index];
+    if(event?.state!=="charging")return v.energy;
+    return Math.min(92,v.energy+Math.max(0,this.time-v.plan.start-event.t0)*1.1);
+  }
+  summary(){
+    const backwardLimit=this.time-60;
+    let firstRecent=this.deliveryTimes.length;
+    while(firstRecent>0&&this.deliveryTimes[firstRecent-1]>backwardLimit)firstRecent--;
+    const backlog=this.metrics.released-this.metrics.delivered;
+    const pending=[...this.pending.values()].reduce((n,a)=>n+a.length,0);
+    const onboard=this.vehicles.reduce((n,v)=>n+v.cargo.length,0);
+    return {time:rounded(this.time),released:this.metrics.released,delivered:this.metrics.delivered,
+      backlog,pending,onboard,reserved:backlog-pending-onboard,
+      localStops:this.handoffMetrics.localStops,homeStops:this.handoffMetrics.homeStops,
+      departuresFromStaging:this.handoffMetrics.departuresFromStaging,
+      emptyAfterDeliveryM:rounded(this.handoffMetrics.emptyAfterDeliveryM),
+      deliveredInLastMinute:this.deliveryTimes.length-firstRecent,
+      waitingToDepart:this.robots.filter(v=>v.plan&&v.plan.start>this.time).length,
+      moving:this.vehicles.filter(v=>this.pose(v).speed>0).length,peakMoving:this.metrics.peakMoving,
+      dispatchedRobots:this.metrics.dispatched.size,activeRobots:this.robots.filter(v=>v.distanceEvents>0).length,servedRobots:this.robots.filter(v=>v.delivered>0).length,checkout:this.metrics.checkout.size,charges:this.metrics.charges,repairs:this.metrics.repairs};
+  }
+}
+globalThis.WarehouseSimulation={World,LABELS};
+}
+initWarehouseSimulation();

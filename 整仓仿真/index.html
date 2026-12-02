@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoPatrol · 50 车整仓仿真</title>
+<style>
+:root{color-scheme:light;--ink:#173144;--muted:#48606b;--line:#c9d9df;--teal:#11675e;--paper:#fff;--ground:#e9eff1}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:14px/1.5 "Microsoft YaHei UI",system-ui,sans-serif}
+main{max-width:1580px;margin:auto;padding:20px}
+header{background:#132d40;color:#fff;border-left:5px solid #6ccab8;padding:19px 23px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(20px,2.35vw,33px);margin:0}header p{color:#d1e5e7;margin:5px 0 0}
+#clock{font-size:26px;font-variant-numeric:tabular-nums;font-weight:700}
+.card{background:var(--paper);border:1px solid var(--line);padding:13px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.controls{margin:12px 0}.controls p{margin:8px 0 0;color:var(--muted)}
+button,select{font:inherit;padding:5px 9px;background:#f8fbfc;color:var(--ink);border:1px solid #94aeb7;border-radius:4px}
+button{cursor:pointer}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #138579;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}.primary{background:#146c62;color:#fff;border-color:#146c62}
+.stats{display:grid;grid-template-columns:repeat(7,minmax(78px,1fr));gap:7px;margin:0 0 12px}
+.stat{background:#fff;border:1px solid var(--line);padding:6px 10px}.stat strong{font-size:22px;display:block;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}
+.map-wrap,.table-wrap{overflow:auto}.map-wrap{background:#edf3f4;border:1px solid #cadae1}
+#map{width:100%;min-width:640px;height:auto;display:block;max-height:73vh}#map text{font-family:inherit;user-select:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:10px;height:10px;border-radius:2px}
+h2{font-size:16px;margin:0 0 9px}h3{font-size:14px;margin:12px 0 6px}
+dl{display:grid;grid-template-columns:82px minmax(0,1fr);gap:5px 8px;margin:11px 0}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.subtle{color:var(--muted);font-size:12px;margin:7px 0 0}p.subtle{line-height:1.6}
+.side{display:grid;gap:12px}.log{max-height:166px;overflow:auto;margin:0;padding:0;list-style:none;font-size:12px}
+.log li{padding:4px 0;border-bottom:1px solid #e3ecef}
+#vehicleDetail{min-height:200px}#vehicleDetail dd{white-space:pre-line}
+.vehicle{cursor:pointer}.vehicle.selected>rect{stroke:#ffd060;stroke-width:.18}
+.vehicle text{paint-order:stroke;stroke:#fff;stroke-width:.13;stroke-linejoin:round;font-weight:750;pointer-events:none}
+#robotTable{border-collapse:collapse;width:100%;white-space:nowrap}.fleet-list{margin-top:12px}
+#robotTable th,#robotTable td{padding:5px 8px;border-bottom:1px solid #e1e9ec;text-align:left}
+#robotTable thead{background:#e6f0f3;position:sticky;top:0}
+#robotTable tr.active{background:#dcf3eb}
+#robotTable button{padding:2px 6px;font-size:12px}
+.roster{max-height:275px}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#map{max-height:none}}
+@media(max-width:650px){main{padding:8px}.side{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat strong{font-size:19px}header{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>CoPatrol · 50 车整仓仿真</h1><p id="mapFacts"></p></div><output id="clock">00:00.0</output></header>
+<section class="card controls" aria-label="仿真控制">
+  <div class="toolbar">
+    <label>场景 <select id="scenario"></select></label>
+    <label>空间寻路 <select id="spatialVariant" title="切换算法后从同一场景和种子重新运行"></select></label>
+    <label>供包速度 <select id="inputRate" title="单位为件/分钟，切换后从同一场景和种子重新运行"></select></label>
+    <label>送达后 <select id="handoffMode" title="切换后从相同种子和初始状态重新运行"><option value="nearby">就近接单</option><option value="home">返回原待命位</option></select></label>
+    <button id="play" class="primary" type="button">开始</button>
+    <button id="step" type="button">推进 1 秒</button>
+    <button id="restart" type="button">重置</button>
+    <label>仿真倍率 <select id="scale"><option value="1">1×</option><option value="3" selected>3×</option><option value="6">6×</option><option value="10">10×</option></select></label>
+    <label><input type="checkbox" id="showLabels" checked> 显示车号</label>
+    <label><input type="checkbox" id="showRoute" checked> 显示选中车计划</label>
+  </div>
+  <p id="scenarioDescription"></p>
+  <p><strong id="currentMode"></strong> · <span id="portFacts"></span><span id="capacityStatus"></span> <span id="engineStatus" role="status"></span></p>
+</section>
+<section class="stats" aria-label="运行计数">
+  <div class="stat"><strong id="moving">0</strong><span>正在行驶</span></div>
+  <div class="stat"><strong id="activeRobots">0</strong><span>累计出动运输车</span></div>
+  <div class="stat"><strong id="servedRobots">0</strong><span>已送达过的运输车</span></div>
+  <div class="stat"><strong id="released">0</strong><span>已到货</span></div>
+  <div class="stat"><strong id="delivered">0</strong><span>已送达</span></div>
+  <div class="stat"><strong id="backlog">0</strong><span>未送达</span></div>
+  <div class="stat"><strong id="pending">0</strong><span>等待指派</span></div>
+</section>
+<p class="subtle" id="queueBreakdown" style="margin:0 0 4px"></p>
+<p class="subtle" id="handoffBreakdown" style="margin:0 0 12px"></p>
+<div class="layout">
+<section class="card">
+  <div class="map-wrap"><svg id="map" viewBox="-1.2 -1.2 62.4 40.4" xmlns="http://www.w3.org/2000/svg" aria-label="仓库车队运行地图">
+    <defs><pattern id="grid" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M2 0 H0 V2" stroke="#668b91" stroke-opacity=".22" stroke-width=".05" fill="none"/></pattern></defs>
+    <g id="ground"></g><g id="bayLayer"></g><g id="route" pointer-events="none"></g><line id="hook" stroke="#73451d" stroke-width=".18" pointer-events="none" visibility="hidden"/><g id="markers"></g>
+  </svg></div>
+  <div class="legend" id="legend"></div>
+  <p class="subtle">点选地图车辆或右侧车辆列表查看。所选策略会影响车辆卸货后的空驶路线。</p>
+</section>
+<aside class="side">
+  <section class="card">
+    <h2>车辆详情</h2>
+    <label>车辆 <select id="robot"></select></label>
+    <dl id="vehicleDetail"></dl>
+    <h3>该车最近事件</h3><ul id="robotLog" class="log"></ul>
+  </section>
+  <section class="card"><h2>仓库事件</h2><ul id="worldLog" class="log"></ul></section>
+</aside>
+</div>
+<section class="card fleet-list">
+  <h2>全部车辆</h2>
+  <div class="table-wrap roster"><table id="robotTable"><thead><tr><th>车号</th><th>车型</th><th>状态</th><th>速度</th><th>电量</th><th>任务</th><th>载货</th><th>已送达</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+<script src="warehouse-data.js"></script><script src="motion.js"></script><script src="simulation.js"></script>
+<script>globalThis.CoPatrolScenarios=[];</script>
+<script src="场景/日常.js"></script><script src="场景/全车上线.js"></script><script src="场景/双十一.js"></script><script src="场景/救援.js"></script><script src="场景/充电.js"></script>
+<script src="worker.js"></script><script src="view.js"></script>
+</body>
+</html>
