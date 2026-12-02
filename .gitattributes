@@ -1,0 +1,10 @@
+# Preserve authored file bytes; keep Windows batch launchers compatible.
+* -text
+*.docx binary
+*.pptx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.zip binary
+*.cmd text eol=crlf
