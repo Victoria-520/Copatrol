@@ -457,9 +457,11 @@ function keys(box){
 }
 function compareForbiddenStarts(a,b){return a[0]-b[0]||b[1]-a[1]}
 function forbiddenStarts(cells,entries,earliest,last,owner,ignore){
-  const forbidden=[], seen=new Set();
+  const forbidden=[], seen=new Map();
+  let stamp=0;
   for(const entry of entries){
     const dedupe=entry.keys.length>1;
+    if(dedupe)stamp++;
     for(const key of entry.keys){
       const records=cells.get(key);
       if(!records)continue;
@@ -469,15 +471,14 @@ function forbiddenStarts(cells,entries,earliest,last,owner,ignore){
         const from=booked.t0-entry.t1+EPS, to=booked.t1-entry.t0-EPS;
         if(from>=last||to<=earliest)continue;
         if(dedupe){
-          if(seen.has(booked))continue;
-          seen.add(booked);
+          if(seen.get(booked)===stamp)continue;
+          seen.set(booked,stamp);
         }
         if(entry.box&&booked.box&&!intersects(entry.box,booked.box))continue;
         if(from<earliest&&to>last)return null;
         forbidden.push([from,to]);
       }
     }
-    if(dedupe)seen.clear();
   }
   return forbidden;
 }
