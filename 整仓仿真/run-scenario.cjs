@@ -2,6 +2,8 @@
 const fs=require("node:fs");
 const path=require("node:path");
 const assert=require("node:assert/strict");
+const os=require("node:os");
+const {performance}=require("node:perf_hooks");
 require("./warehouse-data.js");
 require("./motion.js");
 require("./simulation.js");
@@ -17,27 +19,85 @@ assert.equal(D.outputs.length,D.outputRates.length);
 assert.equal(D.outputs.length,D.outputShares.length);
 assert.equal(new Set([...D.inputs,...D.outputs].map(p=>p.id)).size,D.inputs.length+D.outputs.length);
 assert([...inletRates,...D.outputRates,...D.outputShares].every(value=>Number.isFinite(value)&&value>0));
-const requested=process.argv[2]||"normal";
+const args=process.argv.slice(2);
+const includeMetrics=args.includes("--metrics");
+const [scenarioArg,secondsArg,policyArg,rateArg,seedArg,spatialVariant="dstar_lite"]=args.filter(arg=>arg!=="--metrics");
+const requested=scenarioArg||"normal", policy=policyArg||"nearby";
 if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
-  console.error("Use: node run-scenario.cjs <normal|checkout|double11|rescue|charge|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar]");
+  console.error("Use: node run-scenario.cjs <normal|checkout|double11|rescue|charge|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar] [--metrics]");
   process.exitCode=1;
 }else{
-  const seconds=process.argv[3]===undefined?null:Number(process.argv[3]);
+  const seconds=secondsArg===undefined?null:Number(secondsArg);
   if(seconds!==null&&(!Number.isFinite(seconds)||seconds<=0))throw new Error("Invalid number of simulation seconds");
-  const policy=process.argv[4]||"nearby";
   assert(["nearby","home"].includes(policy),"Invalid post-delivery policy");
-  const inputRate=process.argv[5]===undefined?D.defaultInputRate:Number(process.argv[5]);
+  const inputRate=rateArg===undefined?D.defaultInputRate:Number(rateArg);
   assert(Number.isFinite(inputRate)&&inputRate>0,"Invalid input rate");
-  const seed=process.argv[6]===undefined?null:Number(process.argv[6]);
+  const seed=seedArg===undefined?null:Number(seedArg);
   if(seed!==null)assert(Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff,"Invalid seed");
-  const spatialVariant=process.argv[7]??"dstar_lite";
   assert(["dstar_lite","dijkstra_dstar"].includes(spatialVariant),"Invalid spatial algorithm");
   const results=(requested==="all"?scenarios:scenarios.filter(s=>s.id===requested)).map(s=>{
     const limit=seconds??s.durationS;
     const config={...s,inputRate,nearbyDispatch:policy==="nearby",durationS:Math.max(s.durationS,limit),seed:seed??s.seed,spatialVariant};
-    return run(config,limit);
+    return includeMetrics?measure(config,limit):run(config,limit);
   });
   process.stdout.write(JSON.stringify(results.length===1?results[0]:results,null,2)+"\n");
+}
+function percentile(sorted,fraction){
+  return sorted.length?sorted[Math.ceil(sorted.length*fraction)-1]:null;
+}
+function timeCalls(target,name,samples){
+  const original=target[name];
+  target[name]=function(...args){
+    const start=performance.now();
+    const result=original.apply(this,args);
+    samples.push(performance.now()-start);
+    return result;
+  };
+  return ()=>{target[name]=original};
+}
+function distribution(samples){
+  const sorted=samples.slice().sort((a,b)=>a-b);
+  return {count:sorted.length,totalMs:sorted.reduce((sum,ms)=>sum+ms,0),
+    p50Ms:percentile(sorted,.50),p95Ms:percentile(sorted,.95)};
+}
+function measure(scenario,limit){
+  const target=WarehouseSimulation.World.prototype;
+  const samples={schedule:[],dispatch:[],path:[],findPath:[],findBooking:[],checkout:[]};
+  const activeSchedule=[];
+  const planningCalls=()=>samples.dispatch.length+samples.path.length+samples.findBooking.length+samples.checkout.length;
+  const originalSchedule=target.schedule;
+  target.schedule=function(){
+    const before=planningCalls();
+    const start=performance.now();
+    const result=originalSchedule.call(this);
+    const elapsed=performance.now()-start;
+    samples.schedule.push(elapsed);
+    if(planningCalls()>before)activeSchedule.push(elapsed);
+    return result;
+  };
+  const reset=[
+    timeCalls(target,"dispatch",samples.dispatch),
+    timeCalls(target,"path",samples.path),
+    timeCalls(WarehouseMotion,"findPath",samples.findPath),
+    timeCalls(target,"findBooking",samples.findBooking),
+    timeCalls(target,"checkout",samples.checkout)
+  ];
+  const start=performance.now();
+  try{
+    const business=run(scenario,limit);
+    const wallMs=performance.now()-start;
+    const timing=Object.fromEntries(Object.entries(samples).map(([name,values])=>[name,distribution(values)]));
+    timing.activeSchedule=distribution(activeSchedule);
+    const cpu=os.cpus();
+    return {...business,metrics:{
+      timing:{wallMs,...timing},
+      environment:{node:process.version,platform:process.platform,arch:process.arch,osRelease:os.release(),
+        cpu:cpu[0]?.model??null,logicalCpus:cpu.length}
+    }};
+  }finally{
+    target.schedule=originalSchedule;
+    for(const restore of reset)restore();
+  }
 }
 function inspect(w){
   const D=WarehouseData, M=WarehouseMotion;
