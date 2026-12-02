@@ -122,4 +122,3 @@ function auditScenario(run){
 }
 
 module.exports={auditScenario};
-

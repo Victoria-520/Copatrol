@@ -73,4 +73,3 @@ test("detects service attempted outside the completion event",()=>{
     world.complete(first,{kind:"pickup",order:{}});
   }),/Parcel service has not completed/);
 });
-
