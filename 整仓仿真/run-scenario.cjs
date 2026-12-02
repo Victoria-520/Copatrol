@@ -20,11 +20,12 @@ assert.equal(D.outputs.length,D.outputShares.length);
 assert.equal(new Set([...D.inputs,...D.outputs].map(p=>p.id)).size,D.inputs.length+D.outputs.length);
 assert([...inletRates,...D.outputRates,...D.outputShares].every(value=>Number.isFinite(value)&&value>0));
 const args=process.argv.slice(2);
-const includeMetrics=args.includes("--metrics");
-const [scenarioArg,secondsArg,policyArg,rateArg,seedArg,spatialVariant="dstar_lite"]=args.filter(arg=>arg!=="--metrics");
+const includeMetrics=args.includes("--metrics"), includeAudit=args.includes("--audit");
+assert(!(includeMetrics&&includeAudit),"Run --metrics and --audit separately");
+const [scenarioArg,secondsArg,policyArg,rateArg,seedArg,spatialVariant="dstar_lite"]=args.filter(arg=>arg!=="--metrics"&&arg!=="--audit");
 const requested=scenarioArg||"normal", policy=policyArg||"nearby";
 if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
-  console.error("Use: node run-scenario.cjs <normal|checkout|double11|rescue|charge|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar] [--metrics]");
+  console.error("Use: node run-scenario.cjs <normal|checkout|double11|rescue|charge|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar] [--metrics|--audit]");
   process.exitCode=1;
 }else{
   const seconds=secondsArg===undefined?null:Number(secondsArg);
@@ -38,7 +39,9 @@ if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
   const results=(requested==="all"?scenarios:scenarios.filter(s=>s.id===requested)).map(s=>{
     const limit=seconds??s.durationS;
     const config={...s,inputRate,nearbyDispatch:policy==="nearby",durationS:Math.max(s.durationS,limit),seed:seed??s.seed,spatialVariant};
-    return includeMetrics?measure(config,limit):run(config,limit);
+    if(includeMetrics)return measure(config,limit);
+    if(includeAudit)return require("./scenario-audit.cjs").auditScenario(()=>run(config,limit));
+    return run(config,limit);
   });
   process.stdout.write(JSON.stringify(results.length===1?results[0]:results,null,2)+"\n");
 }
