@@ -174,7 +174,7 @@ class World{
     if(!this.nearbyDispatch)this.drive(t,v.home,v,"returning",[],avoidHomes);
     return t;
   }
-  planDeliveryEnd(v,base,avoidHomes,searchSeconds){
+  planDeliveryEnd(v,base,baseEnergy,avoidHomes,searchSeconds){
     if(!this.nearbyDispatch){
       const booking=this.findBooking(v,base,{searchSeconds});
       return booking?{trip:base,booking}:null;
@@ -191,7 +191,7 @@ class World{
       const trip=Object.assign(new M.Trip(v.type,base.point,base.heading),base,{events:[...base.events]});
       const legStart=trip.events.length;
       this.drive(trip,target.at,v,target.id?"stagingDrive":"returning",[],avoidHomes);
-      if(!trip.valid||this.predictEnergy(trip)>v.energy-RESERVE)continue;
+      if(!trip.valid||this.predictEnergy(trip,legStart,baseEnergy)>v.energy-RESERVE)continue;
       const tailMeters=trip.events.slice(legStart).reduce((distance,e)=>distance+M.distance(e.from,e.to),0);
       const booking=this.findBooking(v,trip,{searchSeconds,pathEntries:[...prefix,...this.tripEntries(trip,legStart)]});
       if(!booking)continue;
@@ -216,8 +216,12 @@ class World{
     this.drive(t,v.home,v,"returning",[],avoidHomes);
     return t;
   }
-  predictEnergy(trip){
-    return trip.events.reduce((sum,e)=>sum+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*SERVICE_ENERGY,0);
+  predictEnergy(trip,from=0,energy=0){
+    for(let i=from;i<trip.events.length;i++){
+      const e=trip.events[i];
+      energy=energy+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*SERVICE_ENERGY;
+    }
+    return energy;
   }
   tripEntries(trip,from=0){
     return trip.events.slice(from).flatMap(e=>this.bookings.blocks(e.boxes,e.resources,e.t0,e.t1));
@@ -324,11 +328,12 @@ class World{
     for(const batch of this.deliveryCandidates(v,choices,firstRound)){
       const base=this.buildDelivery(v,batch,firstRound);
       if(!base.valid)continue;
-      if(this.predictEnergy(base)>v.energy-RESERVE){needsEnergy=true;continue}
+      const baseEnergy=this.predictEnergy(base);
+      if(baseEnergy>v.energy-RESERVE){needsEnergy=true;continue}
       const firstUnload=base.events.find(e=>e.done?.kind==="delivery").t1;
       const waitLimit=firstRound?Math.min(330,this.scenario.durationS-this.time-firstUnload):undefined;
       if(firstRound&&waitLimit<0)continue;
-      const plan=this.planDeliveryEnd(v,base,firstRound,waitLimit);
+      const plan=this.planDeliveryEnd(v,base,baseEnergy,firstRound,waitLimit);
       if(!plan)continue;
       const {trip,booking}=plan, finish=booking.start+firstUnload;
       if(!best||finish<best.finish)best={trip,booking,batch,finish};
