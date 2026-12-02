@@ -428,6 +428,44 @@ function keys(box){
     for(let y=Math.floor(box[1]);y<=Math.floor(box[3]-EPS);y++)result.push(x+":"+y);
   return result;
 }
+function compareForbiddenStarts(a,b){return a[0]-b[0]||b[1]-a[1]}
+function forbiddenStarts(cells,entries,earliest,last,owner,ignore){
+  const forbidden=[], seen=new Set();
+  for(const entry of entries){
+    const dedupe=entry.keys.length>1;
+    for(const key of entry.keys){
+      const records=cells.get(key);
+      if(!records)continue;
+      for(const booked of records){
+        if(booked.owner===owner||ignore.includes(booked.owner))continue;
+        // Offsetting the candidate trip by a start time inside this interval causes a conflict.
+        const from=booked.t0-entry.t1+EPS, to=booked.t1-entry.t0-EPS;
+        if(from>=last||to<=earliest)continue;
+        if(dedupe){
+          if(seen.has(booked))continue;
+          seen.add(booked);
+        }
+        if(entry.box&&booked.box&&!intersects(entry.box,booked.box))continue;
+        if(from<earliest&&to>last)return null;
+        forbidden.push([from,to]);
+      }
+    }
+    if(dedupe)seen.clear();
+  }
+  return forbidden;
+}
+function earliestUnblocked(forbidden,earliest,last){
+  forbidden.sort(compareForbiddenStarts);
+  let start=earliest;
+  for(const [from,to] of forbidden){
+    if(from>=start)break;
+    if(to>start){
+      start=to+EPS+.025;
+      if(start>last)return null;
+    }
+  }
+  return start;
+}
 const PARKED=Symbol("parking index");
 class Reservations{
   constructor(){this.cells=new Map()}
@@ -458,38 +496,19 @@ class Reservations{
   }
   earliest(entries,earliest,owner,waitLimit=90,ignore=[]){
     const last=earliest+waitLimit;
-    const forbidden=[], seen=new Set();
-    for(const entry of entries){
-      const dedupe=entry.keys.length>1;
-      for(const key of entry.keys){
-        const records=this.cells.get(key);
-        if(!records)continue;
-        for(const booked of records){
-          if(booked.owner===owner||ignore.includes(booked.owner))continue;
-          // Offsetting the candidate trip by a start time inside this interval causes a conflict.
-          const from=booked.t0-entry.t1+EPS, to=booked.t1-entry.t0-EPS;
-          if(from>=last||to<=earliest)continue;
-          if(dedupe){
-            if(seen.has(booked))continue;
-            seen.add(booked);
-          }
-          if(entry.box&&booked.box&&!intersects(entry.box,booked.box))continue;
-          if(from<earliest&&to>last)return null;
-          forbidden.push([from,to]);
-        }
-      }
-      if(dedupe)seen.clear();
-    }
-    forbidden.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
-    let start=earliest;
-    for(const [from,to] of forbidden){
-      if(from>=start)break;
-      if(to>start){
-        start=to+EPS+.025;
-        if(start>last)return null;
-      }
-    }
-    return start;
+    const forbidden=forbiddenStarts(this.cells,entries,earliest,last,owner,ignore);
+    return forbidden&&earliestUnblocked(forbidden,earliest,last);
+  }
+  prepareEarliest(entries,earliest,owner,waitLimit=90,ignore=[]){
+    const last=earliest+waitLimit;
+    const prefix=forbiddenStarts(this.cells,entries,earliest,last,owner,ignore);
+    if(!prefix)return null;
+    prefix.sort(compareForbiddenStarts);
+    // Reuse candidate offsets during this search, before any reservation changes.
+    return additions=>{
+      const suffix=forbiddenStarts(this.cells,additions,earliest,last,owner,ignore);
+      return suffix&&earliestUnblocked(prefix.concat(suffix),earliest,last);
+    };
   }
   cleanup(time){
     for(const [key,records] of this.cells){
