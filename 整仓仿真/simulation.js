@@ -186,15 +186,20 @@ class World{
     }).sort((a,b)=>M.distance(base.point,a.at)-M.distance(base.point,b.at));
     const targets=[...bays.slice(0,4),{at:v.home,id:null}];
     const prefix=this.tripEntries(base);
+    const waitLimit=searchSeconds??this.scenario.bookingHorizonS??210;
+    const findStart=this.bookings.prepareEarliest(prefix,this.time,v.id,waitLimit);
+    if(!findStart)return null;
     let best=null;
     for(const target of targets){
       const trip=Object.assign(new M.Trip(v.type,base.point,base.heading),base,{events:[...base.events]});
       const legStart=trip.events.length;
       this.drive(trip,target.at,v,target.id?"stagingDrive":"returning",[],avoidHomes);
       if(!trip.valid||this.predictEnergy(trip,legStart,baseEnergy)>v.energy-RESERVE)continue;
+      const tail=this.tripEntries(trip,legStart), parking=this.tripParking(trip);
+      const start=findStart([...tail,...parking]);
+      if(start===null)continue;
+      const booking={start,parking,pathEntries:[...prefix,...tail]};
       const tailMeters=trip.events.slice(legStart).reduce((distance,e)=>distance+M.distance(e.from,e.to),0);
-      const booking=this.findBooking(v,trip,{searchSeconds,pathEntries:[...prefix,...this.tripEntries(trip,legStart)]});
-      if(!booking)continue;
       trip.deliveryEnd={bayId:target.id,meters:tailMeters};
       const readyAt=booking.start+trip.seconds;
       if(!best||readyAt<best.readyAt)best={trip,booking,readyAt};
@@ -226,10 +231,13 @@ class World{
   tripEntries(trip,from=0){
     return trip.events.slice(from).flatMap(e=>this.bookings.blocks(e.boxes,e.resources,e.t0,e.t1));
   }
+  tripParking(trip){
+    return this.bookings.blocks([M.footprint(trip.type,trip.point,trip.heading)],[],trip.seconds,Infinity);
+  }
   findBooking(v,trip,options={}){
     if(!trip.valid||!trip.events.length)return null;
     const {searchSeconds=this.scenario.bookingHorizonS??210,extra=[],ignore=[],pathEntries=this.tripEntries(trip)}=options;
-    const parking=this.bookings.blocks([M.footprint(v.type,trip.point,trip.heading)],[],trip.seconds,Infinity);
+    const parking=this.tripParking(trip);
     const start=this.bookings.earliest([...pathEntries,...parking,...extra],this.time,v.id,searchSeconds,ignore);
     return start===null?null:{start,parking,pathEntries};
   }
