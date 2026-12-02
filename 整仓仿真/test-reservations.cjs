@@ -44,6 +44,7 @@ test("Appending a suffix can change the departure gap of a prepared prefix", () 
   const prefixBox = [2.6, 2.6, 3.4, 3.4];
   const suffixBox = [4.6, 2.6, 5.4, 3.4];
   bookings.add(bookings.blocks([prefixBox], [], 0.5, 1.01), 0, "prefix");
+  bookings.add(bookings.blocks([prefixBox], [], 0.6, 1.005), 0, "contained");
   bookings.add(bookings.blocks([suffixBox], [], 0, 1), 0, "suffix");
   const prefix = bookings.blocks([prefixBox], [], 0, 4);
   const suffix = bookings.blocks([suffixBox], [], 0, 4);
