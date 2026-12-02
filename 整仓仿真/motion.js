@@ -288,6 +288,9 @@ class DStarLite{
         }
       }
     }
+    this.updateRhs(pose,best);
+  }
+  updateRhs(pose,best){
     const old=this.rhs[pose];
     this.rhs[pose]=best;
     if(old===best&&this.tickets[pose])return;
@@ -338,7 +341,8 @@ class DStarLite{
         this.push(pose,key);
         continue;
       }
-      if(this.g[pose]>this.rhs[pose]){
+      const decreased=this.g[pose]>this.rhs[pose];
+      if(decreased){
         this.g[pose]=this.rhs[pose];
       }else{
         this.g[pose]=Infinity;
@@ -346,7 +350,18 @@ class DStarLite{
       }
       if(pose===VIRTUAL_START)continue;
       const previous=this.previousCell(pose);
-      if(previous>=0)for(let heading=0;heading<4;heading++)this.update(previous*4+heading);
+      if(previous>=0){
+        const first=previous*4, dir=pose&3;
+        for(let heading=0;heading<4;heading++){
+          const predecessor=first+heading;
+          if(decreased){
+            // Only this successor improved, so the other successor costs need no recomputation.
+            const candidate=this.edgeCost(previous,heading,dir)+this.g[pose];
+            const best=this.rhs[predecessor];
+            this.updateRhs(predecessor,candidate<best?candidate:best);
+          }else this.update(predecessor);
+        }
+      }
       if(this.startEdges.has(pose))this.update(VIRTUAL_START);
     }
     if(this.open.data.length>POSES){
