@@ -372,6 +372,36 @@ class World{
     this.metrics.dispatched.add(v.id);
     return booking.start;
   }
+  commitRegretDelivery(offers,limits){
+    const {deadlineMs}=limits, byOrder=new Map();
+    if(!Number.isFinite(deadlineMs))return null;
+    for(const offer of offers){
+      if(performance.now()>=deadlineMs)return null;
+      const {order,vehicle,estimatedDeliveryS}=offer;
+      const capacity=profile(vehicle);
+      if(order.status!=="waiting"||this.byId.get(vehicle.id)!==vehicle||vehicle.plan||vehicle.phase!=="idle"||
+        !capacity||!D.cargoFits(capacity,[order])||!Number.isFinite(estimatedDeliveryS)||estimatedDeliveryS<0)continue;
+      if(!byOrder.has(order))byOrder.set(order,[]);
+      byOrder.get(order).push(offer);
+    }
+    const priorities=Array.from(byOrder,([order,options])=>{
+      options.sort((a,b)=>a.estimatedDeliveryS-b.estimatedDeliveryS);
+      const best=options[0], alternate=options.find(option=>option.vehicle!==best.vehicle);
+      const regret=alternate?alternate.estimatedDeliveryS-best.estimatedDeliveryS:Infinity;
+      return {order,options,regret};
+    }).sort((a,b)=>{
+      if(a.regret!==b.regret)return a.regret>b.regret?-1:1;
+      return a.order.releaseAtS-b.order.releaseAtS||a.options[0].estimatedDeliveryS-b.options[0].estimatedDeliveryS;
+    });
+    for(const {order,options} of priorities){
+      for(const {vehicle,trip,actionCount} of options){
+        if(performance.now()>=deadlineMs)return null;
+        const start=this.commitDeliveryPrefix(vehicle,trip,actionCount,[order],limits);
+        if(start!==null)return {order,vehicle,start};
+      }
+    }
+    return null;
+  }
   reserve(v,trip,label,options={}){
     const booking=this.findBooking(v,trip,options);
     return booking?this.commitBooking(v,trip,label,booking):null;
