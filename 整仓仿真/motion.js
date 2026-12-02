@@ -212,6 +212,7 @@ class DStarLite{
     this.open=new Heap();
     this.tickets=retired?retired.tickets.fill(0):new Uint32Array(POSES+1);
     this.serial=0;
+    this.lastMoveTicket=0;
     this.weights=gridCosts();
     if(seedDijkstra)this.seed();
     else for(const pose of goalEdges.keys())this.update(pose);
@@ -306,6 +307,7 @@ class DStarLite{
     this.from=from;
     this.heading=heading;
     this.range=range;
+    this.lastMoveTicket=this.serial;
     const changed=new Set();
     for(const cell of this.blocked)if(!blocked.has(cell))changed.add(cell);
     for(const cell of blocked)if(!this.blocked.has(cell))changed.add(cell);
@@ -337,10 +339,13 @@ class DStarLite{
       if(pose===undefined)throw new Error("Inconsistent D* Lite queue");
       this.open.pop();
       this.tickets[pose]=0;
-      const key=this.key(pose);
-      if(Heap.before(top,key)){
-        this.push(pose,key);
-        continue;
+      // Fresh queue entries already use the updated start and heuristic.
+      if(top[3]<=this.lastMoveTicket){
+        const key=this.key(pose);
+        if(Heap.before(top,key)){
+          this.push(pose,key);
+          continue;
+        }
       }
       const decreased=this.g[pose]>this.rhs[pose];
       if(decreased){
