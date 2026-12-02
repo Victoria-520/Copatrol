@@ -402,7 +402,7 @@ class DStarLite{
   }
 }
 const spatialContexts=new Map(), MAX_SPATIAL_CONTEXTS=24;
-function findPath(from,to,type,extra=[],variant="dstar_lite",options={}){
+function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportContext){
   if(variant!=="dstar_lite"&&variant!=="dijkstra_dstar")throw new RangeError("Unknown spatial planner: "+variant);
   if(same(from,to))return [from];
   const profile=D.transportProfiles[type], tow=D.towProfiles[type];
@@ -427,6 +427,7 @@ function findPath(from,to,type,extra=[],variant="dstar_lite",options={}){
   if(startRange(startEdges,field)[0]===Infinity)return null;
   const contextKey=[type,...to,speed,turn90S,goalHeading,variant].join(":");
   let context=spatialContexts.get(contextKey);
+  reportContext?.(context?"findPathRepair":"findPathCold");
   if(context)spatialContexts.delete(contextKey);
   else{
     if(spatialContexts.size>=MAX_SPATIAL_CONTEXTS)spatialContexts.delete(spatialContexts.keys().next().value);

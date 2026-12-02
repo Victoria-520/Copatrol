@@ -67,7 +67,19 @@ function measure(scenario,limit){
   const target=WarehouseSimulation.World.prototype;
   const reservations=WarehouseMotion.Reservations.prototype;
   const samples={schedule:[],dispatch:[],path:[],findPath:[],findBooking:[],checkout:[],
-    reservationWhole:[],reservationPrepare:[],reservationPreparedTail:[]};
+    reservationWhole:[],reservationPrepare:[],reservationPreparedTail:[],findPathCold:[],findPathRepair:[]};
+  const originalFindPath=WarehouseMotion.findPath;
+  let pathContext;
+  const reportContext=kind=>{pathContext=kind};
+  WarehouseMotion.findPath=function(from,to,type,extra,variant,options){
+    pathContext=undefined;
+    const start=performance.now();
+    const result=originalFindPath(from,to,type,extra,variant,options,reportContext);
+    const elapsed=performance.now()-start;
+    samples.findPath.push(elapsed);
+    if(pathContext)samples[pathContext].push(elapsed);
+    return result;
+  };
   const activeSchedule=[];
   const departureWaits=[];
   let waitingAtEnd=0;
@@ -95,7 +107,6 @@ function measure(scenario,limit){
   const reset=[
     timeCalls(target,"dispatch",samples.dispatch),
     timeCalls(target,"path",samples.path),
-    timeCalls(WarehouseMotion,"findPath",samples.findPath),
     timeCalls(target,"findBooking",samples.findBooking),
     timeCalls(target,"checkout",samples.checkout),
     timeCalls(reservations,"earliest",samples.reservationWhole)
@@ -126,6 +137,7 @@ function measure(scenario,limit){
     }};
   }finally{
     target.schedule=originalSchedule;
+    WarehouseMotion.findPath=originalFindPath;
     target.commitBooking=originalCommit;
     for(const restore of reset)restore();
   }
