@@ -365,27 +365,31 @@ class World{
     }
     return false;
   }
-  commitDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs}){
-    const mission=v.prefixOrders;
-    if(!Number.isFinite(horizonS)||horizonS<=0||!Number.isFinite(deadlineMs)||performance.now()>=deadlineMs||
-      this.byId.get(v.id)!==v||!profile(v)||v.plan||v.phase!==(mission?"awaitingPrefix":"idle")||
-      (this.scenario.fault?.robotId===v.id&&this.fault?.phase!=="done")||
-      !orders.length||new Set(orders).size!==orders.length||!D.cargoFits(profile(v),orders))return null;
+  commitDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs,onReject}){
+    const mission=v.prefixOrders, reject=reason=>{onReject?.(reason);return null};
+    if(!Number.isFinite(horizonS)||horizonS<=0||!Number.isFinite(deadlineMs))return reject("limits");
+    if(performance.now()>=deadlineMs)return reject("budget");
+    if(this.byId.get(v.id)!==v||!profile(v)||v.plan||v.phase!==(mission?"awaitingPrefix":"idle")||
+      (this.scenario.fault?.robotId===v.id&&this.fault?.phase!=="done"))return reject("vehicleState");
+    if(!orders.length||new Set(orders).size!==orders.length||!D.cargoFits(profile(v),orders))return reject("load");
     if(mission){
       if(orders.length!==mission.length||!v.cargo.every(order=>mission.includes(order)&&order.status==="onboard")||
         orders.some(order=>!mission.includes(order)||order.carrier!==v.id||
           !["reserved","onboard","delivered"].includes(order.status)||
-          (order.status==="onboard"&&!v.cargo.includes(order))))return null;
+          (order.status==="onboard"&&!v.cargo.includes(order))))return reject("custody");
     }else if(v.cargo.length||v.orderIds.length||orders.some(order=>order.status!=="waiting"||order.carrier!==null||
-      !this.pending.get(order.pickupPortId)?.includes(order)))return null;
+      !this.pending.get(order.pickupPortId)?.includes(order)))return reject("custody");
     const validated=this.deliveryPrefix(v,candidate,actionCount,orders);
-    if(!validated||performance.now()>=deadlineMs)return null;
+    if(!validated)return reject("actions");
+    if(performance.now()>=deadlineMs)return reject("budget");
     const {prefix,cargo}=validated, energy=v.energy-this.predictEnergy(prefix);
-    if(prefix.seconds>horizonS||energy<RESERVE)return null;
+    if(prefix.seconds>horizonS)return reject("horizon");
+    if(energy<RESERVE)return reject("energy");
     const booking=this.findBooking(v,prefix,{searchSeconds:horizonS-prefix.seconds});
-    if(!booking||booking.start+prefix.seconds>this.time+horizonS+M.EPS||
-      !this.canRechargeFrom(v,prefix,cargo,booking.start+prefix.seconds,energy,deadlineMs)||
-      performance.now()>=deadlineMs)return null;
+    if(!booking||booking.start+prefix.seconds>this.time+horizonS+M.EPS)return reject("occupied");
+    const canRecharge=this.canRechargeFrom(v,prefix,cargo,booking.start+prefix.seconds,energy,deadlineMs);
+    if(performance.now()>=deadlineMs)return reject("budget");
+    if(!canRecharge)return reject("chargeUnconfirmed");
     prefix.deliveryMission=true;
     const label=mission?v.destination:orders.map(order=>order.id).join(" / ");
     this.commitBooking(v,prefix,label,booking);

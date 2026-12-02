@@ -48,7 +48,7 @@ function approachPoint(port){
   const heading={N:"north",E:"east",S:"south",W:"west"}[port.edge];
   return port.at.map((axis,i)=>axis-1.62*M.V[heading][i]);
 }
-const cycleMs=[], activeCycleMs=[], selections=[];
+const cycleMs=[], activeCycleMs=[], selections=[], prefixRejections=new Map();
 let timeouts=0, forecastCycles=0, setupMs=0;
 class Trial extends Base{
   initializeTrial(){
@@ -167,7 +167,7 @@ class Trial extends Base{
     let active=false;
     this.bookings.cleanup(this.time);
     try{
-      const limits={horizonS,deadlineMs};
+      const limits={horizonS,deadlineMs,onReject:reason=>prefixRejections.set(reason,(prefixRejections.get(reason)??0)+1)};
       const waiting=[...this.pending.values()].flat();
       const lowPressure=waiting.length<=this.trialVehicles.length*1.5;
       const batched=policy==="batched"||(policy==="pressure"&&!lowPressure);
@@ -286,6 +286,7 @@ function runTrial(){
         Math.min(to,o.deliveredAtS??to)-Math.max(from,o.releaseAtS)),0)};
   });
   return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,
+    prefixRejections:Object.fromEntries(prefixRejections),
     fleet:{active:w.trialVehicles.map(v=>v.id),parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
     released:released.length,delivered:delivered.length,backlog:remaining.length,byRoute:[...byRoute.values()],
     deliveredPerMinute:60*delivered.length/seconds,
