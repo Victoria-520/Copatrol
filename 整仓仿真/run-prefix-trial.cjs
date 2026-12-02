@@ -115,7 +115,7 @@ class Trial extends Base{
     const arrival=elapsed+distanceToOutlet/D.movementSpeed(v.type,cargo);
     return this.forecastPort(v,outlet,arrival,cargo,dropoffS).unloadedAt-this.time;
   }
-  serviceCandidates(v,orders,pickup,deadlineMs,useForecast,allowTransit=true){
+  *serviceCandidates(v,orders,pickup,deadlineMs,useForecast,allowTransit=true){
     const order=orders[0], pickupS=orders.reduce((sum,o)=>sum+o.pickupS,0);
     const dropoffS=orders.reduce((sum,o)=>sum+o.dropoffS,0);
     const inlet=this.portMap.get(order.pickupPortId), outlet=this.portMap.get(order.deliveryPortId);
@@ -124,17 +124,17 @@ class Trial extends Base{
     this.visit(base,v,port,orders,pickup,v.cargo,false);
     const nearby=this.scenario.verifiedPrefixHolds.filter(hold=>hold.vehicleTypes.includes(v.type))
       .map(hold=>hold.at).sort((a,b)=>M.distance(a,port.at)-M.distance(b,port.at));
-    const candidates=[];
+    let proposed=0;
     const p=D.transportProfiles[v.type];
     const cargoAfter=pickup?[...v.cargo,...orders]:v.cargo.filter(o=>!orders.includes(o));
     const parked=this.bookings.parkedBoxes(this.time,[v.id]);
     const offer=(trip,estimate,needsService)=>{
       const estimatedDeliveryS=useForecast?this.deliveryForecast(v,orders,trip,pickup,needsService):estimate;
-      if(Number.isFinite(estimatedDeliveryS))
-        candidates.push({order,orders,vehicle:v,trip,estimatedDeliveryS,actionCount:trip.events.length});
+      return Number.isFinite(estimatedDeliveryS)?{order,orders,vehicle:v,trip,estimatedDeliveryS,
+        actionCount:trip.events.length}:null;
     };
     if(base.valid&&base.seconds<horizonS)for(const at of nearby){
-      if(candidates.length===2||performance.now()>=deadlineMs)break;
+      if(proposed===2||performance.now()>=deadlineMs)break;
       if(base.seconds+M.distance(at,base.point)/D.movementSpeed(v.type,cargoAfter)>horizonS||
         parked.some(box=>M.intersects(M.footprint(v.type,at,"east"),box)))continue;
       const trip=Object.assign(new M.Trip(v.type,base.point,base.heading),base,{events:base.events.slice()});
@@ -143,12 +143,13 @@ class Trial extends Base{
       if(!trip.valid||trip.seconds>horizonS)continue;
       const estimatedDeliveryS=pickup?trip.seconds+M.distance(at,outlet.at)/D.movementSpeed(v.type,cargoAfter)
         +dropoffS:trip.seconds;
-      offer(trip,estimatedDeliveryS,false);
+      const candidate=offer(trip,estimatedDeliveryS,false);
+      if(candidate){proposed++;yield candidate}
     }
-    if(candidates.length||!allowTransit)return candidates;
+    if(proposed||!allowTransit)return;
     const remaining=M.distance(v.at,port.at), speed=D.movementSpeed(v.type,v.cargo);
     for(const at of nearby){
-      if(candidates.length===2||performance.now()>=deadlineMs)break;
+      if(proposed===2||performance.now()>=deadlineMs)break;
       if(M.distance(at,port.at)>=remaining-1||M.distance(v.at,at)/speed>horizonS||
         parked.some(box=>M.intersects(M.footprint(v.type,at,"east"),box)))continue;
       const trip=new M.Trip(v.type,v.at,v.heading);
@@ -157,9 +158,9 @@ class Trial extends Base{
       if(!trip.valid||trip.seconds>horizonS)continue;
       const finalLeg=pickup?M.distance(at,outlet.at)/D.movementSpeed(v.type,cargoAfter)+pickupS:0;
       const estimatedDeliveryS=trip.seconds+M.distance(at,port.at)/speed+dropoffS+finalLeg;
-      offer(trip,estimatedDeliveryS,true);
+      const candidate=offer(trip,estimatedDeliveryS,true);
+      if(candidate){proposed++;yield candidate}
     }
-    return candidates;
   }
   schedule(){
     if(!this.trialVehicles)this.initializeTrial();
@@ -201,7 +202,7 @@ class Trial extends Base{
             if(seenBatches.has(key))continue;
             seenBatches.add(key);
           }
-          const candidates=this.serviceCandidates(v,batch,true,deadlineMs,useForecast);
+          const candidates=[...this.serviceCandidates(v,batch,true,deadlineMs,useForecast)];
           if(!candidates.length&&batch.length>1){
             offers.push(...this.serviceCandidates(v,[order],true,deadlineMs,useForecast));
           }else offers.push(...candidates);
