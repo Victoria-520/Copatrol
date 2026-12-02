@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict");
-const {auditParking,parkedWarehouse}=require("./parking-audit.cjs");
+const {auditParking,parkedWarehouse,probePickup}=require("./parking-audit.cjs");
 const D=WarehouseData, M=WarehouseMotion;
 
 const world=parkedWarehouse();
@@ -32,6 +32,12 @@ assert.equal(largeAtEast.status,"mainLane");
 const north=result.mainLinks.find(link=>link.id==="NW-N0");
 assert.equal(north.status,"parkedVehicles");
 assert(north.blockers.includes("R03"));
+for(const pair of [{bay:"Q07",port:"IN08",type:"S"},{bay:"Q18",port:"IN09",type:"S"}]){
+  const pickup=probePickup(world,result,pair);
+  assert.equal(pickup.status,"available");
+  assert(pickup.seconds>0);
+}
+assert.equal(recordCount(),beforeCount);
 
 const parkedVehicle=D.fleet[0];
 const [x,y]=east.at;

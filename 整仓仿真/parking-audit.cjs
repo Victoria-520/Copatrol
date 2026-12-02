@@ -32,7 +32,7 @@ function primaryLanes(world,parked){
     const trip=tripAlong(laneType,heading,points);
     const turns=[points[0],points.at(-1)].map(at=>M.footprint(laneType,at,heading,M.radius(laneType)));
     const boxes=[...tripBoxes(trip),...turns];
-    if(!M.boxesClear(boxes)){
+    if(!trip.valid||!M.boxesClear(turns)){
       lanes.push({id,from,to,width,status:"warehouseGeometry"});
       continue;
     }
@@ -145,11 +145,40 @@ function auditParking(world){
     verifiedPrefixHolds:[...verified.values()],results};
 }
 
+function probePickup(world,parking,{bay,port,type}){
+  const hold=parking.verifiedPrefixHolds.find(hold=>hold.bay===bay&&hold.heading==="east"&&
+    hold.vehicleTypes.includes(type));
+  const order=D.makeOrders("normal",world.scenario.seed,300,world.scenario.inputRate).find(order=>
+    order.pickupPortId===port&&order.eligibleTypes.includes(type));
+  if(!hold||!order)return {bay,port,type,status:"fixtureUnavailable"};
+  const profile=D.transportProfiles[type];
+  const vehicle={id:null,type,at:hold.at,heading:hold.heading};
+  const trip=new M.Trip(type,hold.at,hold.heading);
+  world.visit(trip,vehicle,world.portMap.get(port),[order],true,[],false);
+  world.drive(trip,hold.at,vehicle,"stagingDrive",[order],false,hold.heading);
+  trip.turn(hold.heading,"stagingDrive",profile.turn90S);
+  if(!trip.valid)return {bay,port,type,status:"noVisitRoute"};
+  const otherBays=parking.verifiedPrefixHolds.filter(other=>other.bay!==bay).flatMap(other=>
+    other.vehicleTypes.map(type=>M.footprint(type,other.at,other.heading)));
+  if(!M.boxesClear(tripBoxes(trip),otherBays))return {bay,port,type,status:"otherStagingPose"};
+  const entries=[...world.tripEntries(trip),...world.tripParking(trip)];
+  const start=world.bookings.earliest(entries,world.time,null,0);
+  if(start!==world.time)return {bay,port,type,status:"occupiedTimeWindow"};
+  return {bay,port,type,status:"available",order:order.id,seconds:trip.seconds};
+}
+
 function parkedWarehouse(){
   class ParkedWorld extends WarehouseSimulation.World{
     schedule(){}
   }
   return new ParkedWorld({id:"parkingAudit",name:"Parking geometry",durationS:0,inputRate:12,seed:20261111});
 }
-if(require.main===module)process.stdout.write(JSON.stringify(auditParking(parkedWarehouse()),null,2)+"\n");
-module.exports={auditParking,parkedWarehouse};
+if(require.main===module){
+  const world=parkedWarehouse(), result=auditParking(world);
+  if(process.argv.includes("--service")){
+    const probes=[{bay:"Q07",port:"IN08",type:"S"},{bay:"Q18",port:"IN09",type:"S"}];
+    result.pickupProbes=probes.map(options=>probePickup(world,result,options));
+  }
+  process.stdout.write(JSON.stringify(result,null,2)+"\n");
+}
+module.exports={auditParking,parkedWarehouse,probePickup};
