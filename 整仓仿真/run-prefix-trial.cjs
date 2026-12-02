@@ -6,9 +6,9 @@ require("./motion.js");
 require("./simulation.js");
 
 const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
-const [policy="regret",secondsArg="300",seedArg="20261111",rateArg="8"]=process.argv.slice(2);
+const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8"]=process.argv.slice(2);
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg);
-assert(["regret","earliest","forecast"].includes(policy),"Expected regret, earliest or forecast");
+assert(["regret","earliest","forecast","adaptive"].includes(policy),"Expected regret, earliest, forecast or adaptive");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
 const horizonS=30, budgetMs=200;
 const holds=[5.6,7.4,9.8,13.45,16.0,19.85,23.8,27].map(y=>[4.12,y]);
@@ -36,8 +36,12 @@ for(const at of holds){
   assert(trip.valid&&trip.events.every(e=>M.boxesClear(e.boxes,otherBodies)),"Fixture hold blocks egress");
 }
 
+function approachPoint(port){
+  const heading={N:"north",E:"east",S:"south",W:"west"}[port.edge];
+  return port.at.map((axis,i)=>axis-1.62*M.V[heading][i]);
+}
 const cycleMs=[], activeCycleMs=[], selections=[];
-let timeouts=0;
+let timeouts=0, forecastCycles=0;
 class Trial extends Base{
   forecastPort(v,port,arrival,cargo,duration){
     const p=D.transportProfiles[v.type];
@@ -56,16 +60,17 @@ class Trial extends Base{
     const inlet=this.portMap.get(order.pickupPortId),outlet=this.portMap.get(order.deliveryPortId);
     let elapsed=booking.start+trip.seconds;
     if(!pickup&&!needsService)return elapsed-this.time;
-    let distanceToOutlet=M.distance(trip.point,outlet.at);
+    const pickupApproach=approachPoint(inlet),deliveryApproach=approachPoint(outlet);
+    let distanceToOutlet=M.distance(trip.point,deliveryApproach);
     if(pickup&&needsService){
-      const arrival=elapsed+M.distance(trip.point,inlet.at)/D.movementSpeed(v.type,[]);
+      const arrival=elapsed+M.distance(trip.point,pickupApproach)/D.movementSpeed(v.type,[]);
       elapsed=this.forecastPort(v,inlet,arrival,[],order.pickupS).endAt;
-      distanceToOutlet=M.distance(inlet.at,outlet.at);
+      distanceToOutlet=M.distance(pickupApproach,deliveryApproach);
     }
     const arrival=elapsed+distanceToOutlet/D.movementSpeed(v.type,[order]);
     return this.forecastPort(v,outlet,arrival,[order],order.dropoffS).unloadedAt-this.time;
   }
-  serviceCandidates(v,order,pickup,deadlineMs){
+  serviceCandidates(v,order,pickup,deadlineMs,useForecast){
     const inlet=this.portMap.get(order.pickupPortId), outlet=this.portMap.get(order.deliveryPortId);
     const port=pickup?inlet:outlet;
     const base=new M.Trip(v.type,v.at,v.heading);
@@ -75,7 +80,7 @@ class Trial extends Base{
     const p=D.transportProfiles[v.type], cargoAfter=pickup?[order]:[];
     const parked=this.bookings.parkedBoxes(this.time,[v.id]);
     const offer=(trip,estimate,needsService)=>{
-      const estimatedDeliveryS=policy==="forecast"?this.deliveryForecast(v,order,trip,pickup,needsService):estimate;
+      const estimatedDeliveryS=useForecast?this.deliveryForecast(v,order,trip,pickup,needsService):estimate;
       if(Number.isFinite(estimatedDeliveryS))
         candidates.push({order,vehicle:v,trip,estimatedDeliveryS,actionCount:trip.events.length});
     };
@@ -113,26 +118,29 @@ class Trial extends Base{
     this.bookings.cleanup(this.time);
     try{
       const limits={horizonS,deadlineMs};
+      const waiting=[...this.pending.values()].flat();
+      const useForecast=policy==="forecast"||(policy==="adaptive"&&waiting.length<=this.robots.length*1.5);
       for(const v of this.robots){
         if(v.phase!=="awaitingPrefix"||v.plan)continue;
         active=true;
         const [order]=v.prefixOrders;
-        const offers=this.serviceCandidates(v,order,order.status==="reserved",deadlineMs);
+        const offers=this.serviceCandidates(v,order,order.status==="reserved",deadlineMs,useForecast);
         for(const {trip,actionCount} of offers){
           if(this.commitDeliveryPrefix(v,trip,actionCount,[order],limits)!==null)break;
         }
       }
       const ready=this.robots.filter(v=>v.phase==="idle"&&!v.plan);
-      const orders=[...this.pending.values()].flat().sort((a,b)=>a.releaseAtS-b.releaseAtS).slice(0,5);
+      const orders=waiting.sort((a,b)=>a.releaseAtS-b.releaseAtS).slice(0,5);
       const offers=[];
       for(const order of orders){
         for(const v of ready){
           if(performance.now()>=deadlineMs)break;
           if(!D.cargoFits(D.transportProfiles[v.type],[order]))continue;
           active=true;
-          offers.push(...this.serviceCandidates(v,order,true,deadlineMs));
+          offers.push(...this.serviceCandidates(v,order,true,deadlineMs,useForecast));
         }
       }
+      if(active&&useForecast)forecastCycles++;
       if(policy==="regret"){
         const selected=this.commitRegretDelivery(offers,limits);
         if(selected)selections.push({order:selected.order.id,vehicle:selected.vehicle.id,atS:this.time});
@@ -197,5 +205,5 @@ console.log(JSON.stringify({policy,seed,inputRate:rate,seconds,budgetMs,horizonS
   backlogAreaOrderS:released.reduce((sum,o)=>sum+((o.deliveredAtS??w.time)-o.releaseAtS),0),
   deliveredP50S:deliveryDelay.p50,deliveredP95S:deliveryDelay.p95,unfinishedP95S:unfinishedAge.p95,
   unfinishedFraction:released.length?remaining.length/released.length:null,
-  schedule:{...measure(cycleMs),active:measure(activeCycleMs),timeouts,wallMs:performance.now()-wallStart},selections
+  schedule:{...measure(cycleMs),active:measure(activeCycleMs),forecastCycles,timeouts,wallMs:performance.now()-wallStart},selections
 },null,2));
