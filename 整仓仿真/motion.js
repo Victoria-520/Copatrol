@@ -458,8 +458,9 @@ class Reservations{
   }
   earliest(entries,earliest,owner,waitLimit=90,ignore=[]){
     const last=earliest+waitLimit;
-    const forbidden=[];
+    const forbidden=[], seen=new Set();
     for(const entry of entries){
+      const dedupe=entry.keys.length>1;
       for(const key of entry.keys){
         const records=this.cells.get(key);
         if(!records)continue;
@@ -468,11 +469,16 @@ class Reservations{
           // Offsetting the candidate trip by a start time inside this interval causes a conflict.
           const from=booked.t0-entry.t1+EPS, to=booked.t1-entry.t0-EPS;
           if(from>=last||to<=earliest)continue;
+          if(dedupe){
+            if(seen.has(booked))continue;
+            seen.add(booked);
+          }
           if(entry.box&&booked.box&&!intersects(entry.box,booked.box))continue;
           if(from<earliest&&to>last)return null;
           forbidden.push([from,to]);
         }
       }
+      if(dedupe)seen.clear();
     }
     forbidden.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
     let start=earliest;
