@@ -123,22 +123,21 @@ class World{
     trip.move(align,profileSpeed,movement,leaving);
     trip.move(approach,.47,movement,leaving);
   }
-  cargoBatch(v,inlet,lead){
-    const available=this.pending.get(inlet);
-    const first=lead??available.find(o=>o.eligibleTypes.includes(v.type));
-    if(!first)return [];
+  cargoBatch(v,inlet,first){
     const chosen=[first];
-    const eligible=available.filter(o=>o!==first&&o.deliveryPortId===first.deliveryPortId&&o.eligibleTypes.includes(v.type));
-    
-    for(const o of eligible.slice(0,16)){
-      if(chosen.length>=3)break;
-      if(D.cargoFits(profile(v),[...chosen,o]))chosen.push(o);
+    let considered=0;
+    for(const order of this.pending.get(inlet)){
+      if(order===first||order.deliveryPortId!==first.deliveryPortId||!order.eligibleTypes.includes(v.type))continue;
+      if(D.cargoFits(profile(v),[...chosen,order]))chosen.push(order);
+      if(++considered===16||chosen.length===3)break;
     }
     return chosen;
   }
-  deliveryCandidates(v,choices,firstRound=false){
-    const broaden=firstRound&&this.time>=72;
-    const oldest=choices.slice(0,broaden?choices.length:3).map(([inlet])=>this.cargoBatch(v,inlet));
+  *deliveryCandidates(v,choices,firstRound=false){
+    const broaden=firstRound&&this.time>=72, alreadyDispatched=this.metrics.dispatched.has(v.id);
+    const oldest=choices.slice(0,broaden?choices.length:3).map(([inlet,items])=>
+      [inlet,items.find(order=>order.eligibleTypes.includes(v.type))]);
+    if(alreadyDispatched)for(const [inlet,order] of oldest)yield this.cargoBatch(v,inlet,order);
     const short=[];
     for(const [inlet,items] of choices){
       const pickup=this.portMap.get(inlet).at, seen=new Set();
@@ -152,10 +151,14 @@ class World{
       }
     }
     short.sort((a,b)=>a.rank-b.rank);
-    const firsts=new Set(oldest.map(batch=>batch[0].id));
-    const alternatives=short.filter(option=>!firsts.has(option.order.id)).slice(0,firstRound?6:2)
-      .map(option=>this.cargoBatch(v,option.inlet,option.order));
-    return this.metrics.dispatched.has(v.id)?[...oldest,...alternatives]:[...alternatives,...oldest];
+    const firsts=new Set(oldest.map(([,order])=>order.id));
+    let alternatives=0;
+    for(const {inlet,order} of short){
+      if(firsts.has(order.id))continue;
+      yield this.cargoBatch(v,inlet,order);
+      if(++alternatives===(firstRound?6:2))break;
+    }
+    if(!alreadyDispatched)for(const [inlet,order] of oldest)yield this.cargoBatch(v,inlet,order);
   }
   buildDelivery(v,orders,avoidHomes=false){
     const t=new M.Trip(v.type,v.at,v.heading);
