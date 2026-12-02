@@ -12,12 +12,13 @@ const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg), pairsPerArea=Number(pairsArg);
 assert(["regret","earliest","forecast","adaptive","batched","pressure"].includes(policy),"Expected regret, earliest, forecast, adaptive, batched or pressure");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
-assert(["west","zones","zones-double11"].includes(fixture),"Expected west, zones or zones-double11 fixture");
-assert([1,2].includes(pairsPerArea)&&(fixture!=="west"||pairsPerArea===1),"Choose one or two vehicle pairs per area");
+assert(["west","zones","zones-double11","cross"].includes(fixture),"Unknown trial fixture");
+assert([1,2,3].includes(pairsPerArea)&&(fixture!=="west"||pairsPerArea===1),"Choose one to three vehicle pairs per area");
 const horizonS=30, budgetMs=200;
 const holds=[5.6,7.4,9.8,13.45,16.0,19.85,23.8,27].map(y=>[4.12,y]);
 const vehicleTypes=["S","M"];
-const zoneRoutes=[["IN04","OUT07"],["IN08","OUT02"],["IN09","OUT05"]];
+const zoneRoutes=fixture==="cross"?[["IN04","OUT02"],["IN08","OUT05"],["IN09","OUT07"]]:
+  [["IN04","OUT07"],["IN08","OUT02"],["IN09","OUT05"]];
 if(fixture==="west"){
   D.fleet.splice(0,D.fleet.length,...[holds[2],holds[4]].map(([x,y],i)=>
     ({id:"P"+(i+1),type:vehicleTypes[i],x,y,heading:"east"})));
@@ -291,7 +292,8 @@ function runTrial(){
   });
   return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,
     prefixRejections:Object.fromEntries(Object.entries(prefixRejections).map(([stage,counts])=>[stage,Object.fromEntries(counts)])),
-    fleet:{active:w.trialVehicles.map(v=>v.id),parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
+    fleet:{active:w.trialVehicles.map(v=>v.id),moved:w.trialVehicles.filter(v=>v.distanceEvents>0).length,
+      served:w.trialVehicles.filter(v=>v.delivered>0).length,parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
     released:released.length,delivered:delivered.length,backlog:remaining.length,byRoute:[...byRoute.values()],
     deliveredPerMinute:60*delivered.length/seconds,
     backlogAreaOrderS:released.reduce((sum,o)=>sum+((o.deliveredAtS??w.time)-o.releaseAtS),0),
