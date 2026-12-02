@@ -90,7 +90,10 @@ const manhattan=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
 const freeFlowFactor=D.terrains.reduce((factor,terrain)=>
   factor*Math.max(1,terrain.speedFactor??1,...Object.values(terrain.speedFactorByDirection??{})),1);
 const masks=new Map();
-const lowerFields=new Map(), MAX_LOWER_FIELDS=36;
+// The longest shortest hop count is below COUNT; keep the original cache byte budget.
+const LowerFieldArray=COUNT<=0xffff?Uint16Array:Uint32Array;
+const UNREACHABLE_HOPS=COUNT;
+const lowerFields=new Map(), MAX_LOWER_FIELDS=36*Uint32Array.BYTES_PER_ELEMENT/LowerFieldArray.BYTES_PER_ELEMENT;
 let stepCosts=null;
 function gridCosts(){
   if(stepCosts)return stepCosts;
@@ -142,10 +145,10 @@ function anchors(point,type,allowed,extra){
 function lowerField(type,target){
   const key=[type,...target].join(":");
   if(lowerFields.has(key))return lowerFields.get(key);
-  const base=mask(type), field=new Int32Array(COUNT).fill(-1), queue=new Int32Array(COUNT);
+  const base=mask(type), field=new LowerFieldArray(COUNT).fill(UNREACHABLE_HOPS), queue=new LowerFieldArray(COUNT);
   let head=0, tail=0;
   for(const {id} of anchors(target,type,base,[])){
-    if(field[id]>=0)continue;
+    if(field[id]!==UNREACHABLE_HOPS)continue;
     field[id]=0;
     queue[tail++]=id;
   }
@@ -155,7 +158,7 @@ function lowerField(type,target){
     const cell=queue[head++], d=field[cell]+1;
     for(let dir=0;dir<4;dir++){
       const next=neighbors[cell*4+dir];
-      if(next>=0&&base[next]&&field[next]<0){
+      if(next>=0&&base[next]&&field[next]===UNREACHABLE_HOPS){
         field[next]=d;
         queue[tail++]=next;
       }
@@ -169,7 +172,7 @@ function startRange(startEdges,field){
   let low=Infinity, high=-Infinity;
   for(const pose of startEdges.keys()){
     const value=field[pose>>2];
-    if(value>=0){low=Math.min(low,value);high=Math.max(high,value)}
+    if(value!==UNREACHABLE_HOPS){low=Math.min(low,value);high=Math.max(high,value)}
   }
   return [low,high];
 }
@@ -255,7 +258,7 @@ class DStarLite{
     let h=0;
     if(pose!==VIRTUAL_START){
       const cell=pose>>2, targetDistance=this.field[cell], [low,high]=this.range;
-      const projected=targetDistance>=0&&Number.isFinite(low)?STEP*Math.max(0,low-targetDistance,targetDistance-high):0;
+      const projected=targetDistance!==UNREACHABLE_HOPS&&Number.isFinite(low)?STEP*Math.max(0,low-targetDistance,targetDistance-high):0;
       const headCost=this.heading>=0?turnCount(this.heading,pose&3)*this.turnScale:0;
       h=Math.floor(Math.max(projected,manhattan(this.from,xy(cell)))*this.lowerScale+headCost);
     }
