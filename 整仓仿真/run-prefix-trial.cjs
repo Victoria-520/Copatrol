@@ -6,7 +6,8 @@ require("./motion.js");
 require("./simulation.js");
 
 const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
-const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west"]=process.argv.slice(2);
+const includeAudit=process.argv.includes("--audit");
+const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west"]=process.argv.slice(2).filter(arg=>arg!=="--audit");
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg);
 assert(["regret","earliest","forecast","adaptive","batched","pressure"].includes(policy),"Expected regret, earliest, forecast, adaptive, batched or pressure");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
@@ -227,55 +228,60 @@ class Trial extends Base{
 
 const scenario={id:"western-prefix-trial",name:"Western aisle prefix trial",seed,
   durationS:seconds,inputRate:rate,verifiedPrefixHolds};
-const wallStart=performance.now(), w=new Trial(scenario);
-function check(){
-  const boxes=w.vehicles.map(v=>{
-    const pose=w.pose(v);return M.orientedBody(v.type,pose.at,pose.angle);
-  });
-  assert(boxes.every(body=>M.boxesClear([body.box])));
-  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++)assert(!M.bodiesOverlap(boxes[i],boxes[j]));
-  for(const v of w.trialVehicles){
-    assert(D.cargoFits(D.transportProfiles[v.type],v.cargo));
-    assert(v.cargo.every(order=>order.carrier===v.id&&order.status==="onboard"));
-    if(v.plan)assert(v.plan.until-v.plan.start<=horizonS+M.EPS);
+function runTrial(){
+  const wallStart=performance.now(), w=new Trial(scenario);
+  function check(){
+    const boxes=w.vehicles.map(v=>{
+      const pose=w.pose(v);return M.orientedBody(v.type,pose.at,pose.angle);
+    });
+    assert(boxes.every(body=>M.boxesClear([body.box])));
+    for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++)assert(!M.bodiesOverlap(boxes[i],boxes[j]));
+    for(const v of w.trialVehicles){
+      assert(D.cargoFits(D.transportProfiles[v.type],v.cargo));
+      assert(v.cargo.every(order=>order.carrier===v.id&&order.status==="onboard"));
+      if(v.plan)assert(v.plan.until-v.plan.start<=horizonS+M.EPS);
+    }
   }
-}
-for(let t=0;t<=seconds;t+=.5){w.advance(t,false);check();}
-w.advance(seconds,false);check();
-const released=w.orders.slice(0,w.orderIndex), delivered=released.filter(o=>o.status==="delivered");
-const remaining=released.filter(order=>order.status!=="delivered");
-assert.equal(w.metrics.delivered,delivered.length);
-assert.equal(w.metrics.released,released.length);
-assert.equal(remaining.length,w.summary().backlog);
-for(const order of remaining){
-  if(order.status==="waiting")assert(w.pending.get(order.pickupPortId).includes(order)&&order.carrier===null);
-  else{
-    const owner=w.byId.get(order.carrier);
-    assert(owner?.prefixOrders?.includes(order)&&["reserved","onboard"].includes(order.status));
-    assert.equal(owner.cargo.includes(order),order.status==="onboard");
+  for(let t=0;t<=seconds;t+=.5){w.advance(t,false);check();}
+  w.advance(seconds,false);check();
+  const released=w.orders.slice(0,w.orderIndex), delivered=released.filter(o=>o.status==="delivered");
+  const remaining=released.filter(order=>order.status!=="delivered");
+  assert.equal(w.metrics.delivered,delivered.length);
+  assert.equal(w.metrics.released,released.length);
+  assert.equal(remaining.length,w.summary().backlog);
+  for(const order of remaining){
+    if(order.status==="waiting")assert(w.pending.get(order.pickupPortId).includes(order)&&order.carrier===null);
+    else{
+      const owner=w.byId.get(order.carrier);
+      assert(owner?.prefixOrders?.includes(order)&&["reserved","onboard"].includes(order.status));
+      assert.equal(owner.cargo.includes(order),order.status==="onboard");
+    }
   }
+  function measure(values){
+    const sorted=values.slice().sort((a,b)=>a-b);
+    const quantile=p=>sorted.length?sorted[Math.ceil(sorted.length*p)-1]:null;
+    return {count:sorted.length,total:values.reduce((sum,value)=>sum+value,0),p50:quantile(.5),p95:quantile(.95)};
+  }
+  const deliveryDelay=measure(delivered.map(o=>o.deliveredAtS-o.releaseAtS));
+  const unfinishedAge=measure(remaining.map(o=>w.time-o.releaseAtS));
+  const byRoute=new Map();
+  for(const order of released){
+    const key=order.pickupPortId+"->"+order.deliveryPortId;
+    if(!byRoute.has(key))byRoute.set(key,{route:key,released:0,delivered:0});
+    const count=byRoute.get(key);
+    count.released++;
+    if(order.status==="delivered")count.delivered++;
+  }
+  return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,
+    fleet:{active:w.trialVehicles.map(v=>v.id),parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
+    released:released.length,delivered:delivered.length,backlog:remaining.length,byRoute:[...byRoute.values()],
+    deliveredPerMinute:60*delivered.length/seconds,
+    backlogAreaOrderS:released.reduce((sum,o)=>sum+((o.deliveredAtS??w.time)-o.releaseAtS),0),
+    deliveredP50S:deliveryDelay.p50,deliveredP95S:deliveryDelay.p95,unfinishedP95S:unfinishedAge.p95,
+    unfinishedFraction:released.length?remaining.length/released.length:null,
+    ...(includeAudit?{}:{schedule:{...measure(cycleMs),active:measure(activeCycleMs),forecastCycles,timeouts,wallMs:performance.now()-wallStart}}),
+    selections
+  };
 }
-function measure(values){
-  const sorted=values.slice().sort((a,b)=>a-b);
-  const quantile=p=>sorted.length?sorted[Math.ceil(sorted.length*p)-1]:null;
-  return {count:sorted.length,total:values.reduce((sum,value)=>sum+value,0),p50:quantile(.5),p95:quantile(.95)};
-}
-const deliveryDelay=measure(delivered.map(o=>o.deliveredAtS-o.releaseAtS));
-const unfinishedAge=measure(remaining.map(o=>w.time-o.releaseAtS));
-const byRoute=new Map();
-for(const order of released){
-  const key=order.pickupPortId+"->"+order.deliveryPortId;
-  if(!byRoute.has(key))byRoute.set(key,{route:key,released:0,delivered:0});
-  const count=byRoute.get(key);
-  count.released++;
-  if(order.status==="delivered")count.delivered++;
-}
-console.log(JSON.stringify({policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,
-  fleet:{active:w.trialVehicles.map(v=>v.id),parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
-  released:released.length,delivered:delivered.length,backlog:remaining.length,byRoute:[...byRoute.values()],
-  deliveredPerMinute:60*delivered.length/seconds,
-  backlogAreaOrderS:released.reduce((sum,o)=>sum+((o.deliveredAtS??w.time)-o.releaseAtS),0),
-  deliveredP50S:deliveryDelay.p50,deliveredP95S:deliveryDelay.p95,unfinishedP95S:unfinishedAge.p95,
-  unfinishedFraction:released.length?remaining.length/released.length:null,
-  schedule:{...measure(cycleMs),active:measure(activeCycleMs),forecastCycles,timeouts,wallMs:performance.now()-wallStart},selections
-},null,2));
+const result=includeAudit?require("./scenario-audit.cjs").auditScenario(runTrial):runTrial();
+console.log(JSON.stringify(result,null,2));
