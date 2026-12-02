@@ -8,7 +8,7 @@ require("./simulation.js");
 const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
 const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west"]=process.argv.slice(2);
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg);
-assert(["regret","earliest","forecast","adaptive"].includes(policy),"Expected regret, earliest, forecast or adaptive");
+assert(["regret","earliest","forecast","adaptive","batched"].includes(policy),"Expected regret, earliest, forecast, adaptive or batched");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
 assert(["west","zones"].includes(fixture),"Expected west or zones fixture");
 const horizonS=30, budgetMs=200;
@@ -111,7 +111,7 @@ class Trial extends Base{
     const arrival=elapsed+distanceToOutlet/D.movementSpeed(v.type,cargo);
     return this.forecastPort(v,outlet,arrival,cargo,dropoffS).unloadedAt-this.time;
   }
-  serviceCandidates(v,orders,pickup,deadlineMs,useForecast){
+  serviceCandidates(v,orders,pickup,deadlineMs,useForecast,allowTransit=true){
     const order=orders[0], pickupS=orders.reduce((sum,o)=>sum+o.pickupS,0);
     const dropoffS=orders.reduce((sum,o)=>sum+o.dropoffS,0);
     const inlet=this.portMap.get(order.pickupPortId), outlet=this.portMap.get(order.deliveryPortId);
@@ -141,7 +141,7 @@ class Trial extends Base{
         +dropoffS:trip.seconds;
       offer(trip,estimatedDeliveryS,false);
     }
-    if(candidates.length)return candidates;
+    if(candidates.length||!allowTransit)return candidates;
     const remaining=M.distance(v.at,port.at), speed=D.movementSpeed(v.type,v.cargo);
     for(const at of nearby){
       if(candidates.length===2||performance.now()>=deadlineMs)break;
@@ -165,19 +165,23 @@ class Trial extends Base{
     try{
       const limits={horizonS,deadlineMs};
       const waiting=[...this.pending.values()].flat();
-      const useForecast=policy==="forecast"||(policy==="adaptive"&&waiting.length<=this.trialVehicles.length*1.5);
+      const batched=policy==="batched";
+      const useForecast=policy==="forecast"||((policy==="adaptive"||batched)&&waiting.length<=this.trialVehicles.length*1.5);
       for(const v of this.trialVehicles){
         if(v.phase!=="awaitingPrefix"||v.plan)continue;
         active=true;
-        const [order]=v.prefixOrders;
-        const offers=this.serviceCandidates(v,[order],order.status==="reserved",deadlineMs,useForecast);
-        for(const {trip,actionCount} of offers){
-          if(this.commitDeliveryPrefix(v,trip,actionCount,[order],limits)!==null)break;
+        const mission=v.prefixOrders, pickup=mission.some(order=>order.status==="reserved");
+        const remaining=mission.filter(order=>order.status===(pickup?"reserved":"onboard"));
+        for(let count=remaining.length;count>0&&!v.plan&&performance.now()<deadlineMs;count--){
+          const offers=this.serviceCandidates(v,remaining.slice(0,count),pickup,deadlineMs,useForecast,count===1);
+          for(const {trip,actionCount} of offers){
+            if(this.commitDeliveryPrefix(v,trip,actionCount,mission,limits)!==null)break;
+          }
         }
       }
       const ready=this.trialVehicles.filter(v=>v.phase==="idle"&&!v.plan);
       const orders=waiting.sort((a,b)=>a.releaseAtS-b.releaseAtS).slice(0,5);
-      const offers=[];
+      const offers=[], seenBatches=new Set();
       for(const order of orders){
         const inlet=this.portMap.get(order.pickupPortId), options=ready
           .filter(v=>D.cargoFits(D.transportProfiles[v.type],[order]));
@@ -186,7 +190,16 @@ class Trial extends Base{
         for(const v of options.slice(0,2)){
           if(performance.now()>=deadlineMs)break;
           active=true;
-          offers.push(...this.serviceCandidates(v,[order],true,deadlineMs,useForecast));
+          const batch=batched?this.cargoBatch(v,order.pickupPortId,order):[order];
+          if(batched){
+            const key=v.id+":"+batch.map(order=>order.id).sort().join(",");
+            if(seenBatches.has(key))continue;
+            seenBatches.add(key);
+          }
+          const candidates=this.serviceCandidates(v,batch,true,deadlineMs,useForecast);
+          if(!candidates.length&&batch.length>1){
+            offers.push(...this.serviceCandidates(v,[order],true,deadlineMs,useForecast));
+          }else offers.push(...candidates);
         }
       }
       if(active&&useForecast)forecastCycles++;
@@ -194,10 +207,11 @@ class Trial extends Base{
         const selected=this.commitRegretDelivery(offers,limits);
         if(selected)selections.push({order:selected.order.id,vehicle:selected.vehicle.id,atS:this.time});
       }else{
-        offers.sort((a,b)=>a.estimatedDeliveryS-b.estimatedDeliveryS||a.order.releaseAtS-b.order.releaseAtS);
+        const cost=offer=>offer.estimatedDeliveryS/(batched?Math.sqrt(offer.orders.length):1);
+        offers.sort((a,b)=>cost(a)-cost(b)||a.order.releaseAtS-b.order.releaseAtS);
         for(const {order,orders,vehicle,trip,actionCount} of offers){
           if(this.commitDeliveryPrefix(vehicle,trip,actionCount,orders,limits)===null)continue;
-          selections.push({order:order.id,vehicle:vehicle.id,atS:this.time});
+          selections.push({order:order.id,vehicle:vehicle.id,atS:this.time,parcels:orders.length});
           break;
         }
       }
