@@ -174,6 +174,29 @@ assert.equal(first.phase,"idle");
 assert.equal(world.summary().delivered,1);
 assertWaiting(second,secondOrder);
 
+const rankingWorld=new ManualWorld(scenario);
+const [specialist,alternate]=rankingWorld.robots;
+const sparse=rankingWorld.orders.find(order=>order.id===firstOrder.id);
+const flexible=rankingWorld.orders.find(order=>order.id===secondOrder.id);
+function offer(order,vehicle,to,estimatedDeliveryS){
+  const trip=travel(vehicle,to);
+  return {order,vehicle,trip,actionCount:trip.events.length,estimatedDeliveryS};
+}
+const offers=[
+  offer(flexible,specialist,freeBay,13),offer(flexible,alternate,freeBay,65),
+  offer(sparse,specialist,secondHome,24),offer(sparse,specialist,freeBay,27)
+];
+assert.equal(rankingWorld.commitRegretDelivery(offers,{...options(20),deadlineMs:-1}),null);
+assert.equal(sparse.status,"waiting");
+assert.equal(flexible.status,"waiting");
+const selected=rankingWorld.commitRegretDelivery(offers,options(20));
+assert.equal(selected.order,sparse,"Two candidate positions on the same vehicle give only one alternative");
+assert.equal(selected.vehicle,specialist,"The blocked candidate must be skipped without losing the order");
+assert.equal(sparse.status,"reserved");
+assert.equal(flexible.status,"waiting");
+assert(rankingWorld.pending.get(flexible.pickupPortId).includes(flexible));
+
+
 const [charger]=D.charges;
 D.charges.length=1;
 const [dockX,dockY]=charger.port.map((x,i)=>x-M.V[charger.heading][i]*D.nominal.S.length/2);
