@@ -6,9 +6,12 @@ require("./motion.js");
 require("./simulation.js");
 
 const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
-const includeAudit=process.argv.includes("--audit");
+const args=process.argv.slice(2);
+const includeAudit=args.includes("--audit");
+const prefixFlag="--prefix-seconds=";
+const prefixArg=args.find(arg=>arg.startsWith(prefixFlag));
 const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west",pairsArg="1",reserveArg=".40"]=
-  process.argv.slice(2).filter(arg=>arg!=="--audit");
+  args.filter(arg=>arg!=="--audit"&&!arg.startsWith(prefixFlag));
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg), pairsPerArea=Number(pairsArg), reserveShare=Number(reserveArg);
 assert(["regret","earliest","forecast","adaptive","batched","pressure","macro","reserve"].includes(policy),"Unknown trial policy");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
@@ -17,7 +20,8 @@ assert([1,2,3].includes(pairsPerArea)&&(fixture!=="west"||pairsPerArea===1),"Cho
 const useMacro=policy==="macro"||policy==="reserve";
 assert(reserveShare>=0&&reserveShare<1,"Expected a waiting reserve in the range [0, 1)");
 assert(!useMacro||fixture!=="west","Macro ranking uses certified warehouse staging poses");
-const horizonS=30, budgetMs=200;
+const horizonS=Number(prefixArg?.slice(prefixFlag.length)??30), budgetMs=200;
+assert(horizonS>=20&&horizonS<=40,"The trial uses prefixes from 20 to 40 simulation seconds");
 const holds=[5.6,7.4,9.8,13.45,16.0,19.85,23.8,27].map(y=>[4.12,y]);
 const vehicleTypes=["S","M"];
 const zoneRoutes=fixture==="cross"?[["IN04","OUT02"],["IN08","OUT05"],["IN09","OUT07"]]:
