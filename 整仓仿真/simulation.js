@@ -60,7 +60,7 @@ class World{
     this.deliveryTimes=[];
     this.handoffMetrics={localStops:0,homeStops:0,departuresFromStaging:0,emptyAfterDeliveryM:0};
     this.portMap=new Map([...D.inputs,...D.outputs].map(p=>[p.id,p]));
-    this.fault=null;this.burstPhase=0;this.nextRobot=0;this.logs=[];this.pathMemo=new Map();
+    this.fault=null;this.burstPhase=0;this.nextRobot=0;this.logs=[];this.pathMemo=new Map();this.footprintKeys=new WeakMap();
     this.metrics={released:0,delivered:0,dispatched:new Set(),checkout:new Set(),peakMoving:0,charges:0,repairs:0};
     for(const v of this.vehicles){
       const override=scenario.initialBattery?.[v.id];
@@ -85,7 +85,17 @@ class World{
   path(trip,to,excluded,{speed,turn90S,goalHeading,avoidFutureParking=false,candidateBoxes=[]}){
     const parked=this.bookings.parkedBoxes(this.time+trip.seconds,excluded,avoidFutureParking);
     const extra=[...parked,...candidateBoxes];
-    const obstacleKey=extra.map(box=>box.join(",")).sort().join("/");
+    // Parked footprints are fixed geometry even when their release times change.
+    const obstacleKeys=parked.map(box=>{
+      let key=this.footprintKeys.get(box);
+      if(key===undefined){
+        key=box.join(",");
+        this.footprintKeys.set(box,key);
+      }
+      return key;
+    });
+    for(const box of candidateBoxes)obstacleKeys.push(box.join(","));
+    const obstacleKey=obstacleKeys.sort().join("/");
     const key=[trip.type,trip.heading,speed,turn90S,goalHeading,trip.point,to,obstacleKey].join("|");
     if(this.pathMemo.has(key))return this.pathMemo.get(key);
     const path=M.findPath(trip.point,to,trip.type,extra,this.spatialVariant,{
