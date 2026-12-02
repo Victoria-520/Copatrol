@@ -45,14 +45,17 @@ if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
 function percentile(sorted,fraction){
   return sorted.length?sorted[Math.ceil(sorted.length*fraction)-1]:null;
 }
-function timeCalls(target,name,samples){
-  const original=target[name];
-  target[name]=function(...args){
+function timedCall(original,samples){
+  return function(...args){
     const start=performance.now();
     const result=original.apply(this,args);
     samples.push(performance.now()-start);
     return result;
   };
+}
+function timeCalls(target,name,samples){
+  const original=target[name];
+  target[name]=timedCall(original,samples);
   return ()=>{target[name]=original};
 }
 function distribution(samples){
@@ -62,7 +65,9 @@ function distribution(samples){
 }
 function measure(scenario,limit){
   const target=WarehouseSimulation.World.prototype;
-  const samples={schedule:[],dispatch:[],path:[],findPath:[],findBooking:[],checkout:[]};
+  const reservations=WarehouseMotion.Reservations.prototype;
+  const samples={schedule:[],dispatch:[],path:[],findPath:[],findBooking:[],checkout:[],
+    reservationWhole:[],reservationPrepare:[],reservationPreparedTail:[]};
   const activeSchedule=[];
   const departureWaits=[];
   let waitingAtEnd=0;
@@ -75,7 +80,8 @@ function measure(scenario,limit){
     }
     return startAtS;
   };
-  const planningCalls=()=>samples.dispatch.length+samples.path.length+samples.findBooking.length+samples.checkout.length;
+  const planningCalls=()=>samples.dispatch.length+samples.path.length+samples.findBooking.length+
+    samples.checkout.length+samples.reservationWhole.length+samples.reservationPrepare.length;
   const originalSchedule=target.schedule;
   target.schedule=function(){
     const before=planningCalls();
@@ -91,8 +97,18 @@ function measure(scenario,limit){
     timeCalls(target,"path",samples.path),
     timeCalls(WarehouseMotion,"findPath",samples.findPath),
     timeCalls(target,"findBooking",samples.findBooking),
-    timeCalls(target,"checkout",samples.checkout)
+    timeCalls(target,"checkout",samples.checkout),
+    timeCalls(reservations,"earliest",samples.reservationWhole)
   ];
+  const originalPrepare=reservations.prepareEarliest;
+  if(originalPrepare){
+    const prepare=timedCall(originalPrepare,samples.reservationPrepare);
+    reservations.prepareEarliest=function(...args){
+      const findStart=prepare.apply(this,args);
+      return findStart&&timedCall(findStart,samples.reservationPreparedTail);
+    };
+    reset.push(()=>{reservations.prepareEarliest=originalPrepare});
+  }
   const start=performance.now();
   try{
     const business=run(scenario,limit,true);
