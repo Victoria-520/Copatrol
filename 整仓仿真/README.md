@@ -121,6 +121,13 @@ node run-prefix-trial.cjs macro 520 20270511 18 cross 3
 node run-prefix-trial.cjs reserve 520 20270511 18 cross 3 .40
 ~~~
 
+独立试验默认最多承诺 30 个仿真秒，`--prefix-seconds` 可调至 20～40 个仿真秒。每轮规划的墙钟预算固定为 200 ms。以下两条命令使用相同跨区配置，分别输出 40 秒前缀的评测结果和逐动作核查结果。
+
+~~~text
+node run-prefix-trial.cjs reserve 520 20270511 18 cross 3 .40 --prefix-seconds=40
+node run-prefix-trial.cjs reserve 520 20270511 18 cross 3 .40 --prefix-seconds=40 --audit
+~~~
+
 整仓空间寻路默认使用全程 D* Lite，另有 Dijkstra 初始化＋D* Lite 维护候选可选。保守时空预约覆盖地图障碍、双向单车窄巷和逐个泊位对接。车辆可能在泊位等待较长时间。小拖车使用 F 区到 M01 的受控救援路线。包裹只在指定出口卸货后计入送达。
 
 仿真使用场景化的载荷、充电、转向与维修参数。真实车型数据、整仓吞吐目标、大拖车任意故障位置的可行救援，以及候选 ALNS、LSRP*-SWAP 算法的接入均留作后续验证。
