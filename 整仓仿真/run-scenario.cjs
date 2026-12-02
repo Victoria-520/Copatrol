@@ -84,12 +84,13 @@ function measure(scenario,limit){
   ];
   const start=performance.now();
   try{
-    const business=run(scenario,limit);
+    const business=run(scenario,limit,true);
     const wallMs=performance.now()-start;
     const timing=Object.fromEntries(Object.entries(samples).map(([name,values])=>[name,distribution(values)]));
     timing.activeSchedule=distribution(activeSchedule);
     const cpu=os.cpus();
     return {...business,metrics:{
+      ...business.metrics,
       timing:{wallMs,...timing},
       environment:{node:process.version,platform:process.platform,arch:process.arch,osRelease:os.release(),
         cpu:cpu[0]?.model??null,logicalCpus:cpu.length}
@@ -98,6 +99,60 @@ function measure(scenario,limit){
     target.schedule=originalSchedule;
     for(const restore of reset)restore();
   }
+}
+function secondsDistribution(samples){
+  const sorted=samples.slice().sort((a,b)=>a-b);
+  return {count:sorted.length,p50S:percentile(sorted,.50),p95S:percentile(sorted,.95),maxS:sorted.at(-1)??null};
+}
+function backlogSample(timeS,{released,delivered,backlog,pending,reserved,onboard}){
+  return {timeS,released,delivered,backlog,pending,reserved,onboard};
+}
+function backlogArea(orders,from,to){
+  return orders.reduce((sum,order)=>sum+Math.max(0,
+    Math.min(to,order.deliveredAtS??to)-Math.max(from,order.releaseAtS)),0);
+}
+function burstRecovery(orders,times,{from,to},limit){
+  const target=limit<from?null:orders.filter(order=>
+    order.releaseAtS<from&&(order.deliveredAtS??Infinity)>=from).length;
+  if(limit<to)return {targetBacklog:target,status:"notYetObserved",elapsedS:null,timeS:null};
+  let released=0, delivered=0;
+  // Only delivery can take backlog below the target after the burst.
+  for(let timeS=to;timeS<=limit;timeS=times[delivered]??Infinity){
+    while(orders[released]?.releaseAtS<=timeS)released++;
+    while(times[delivered]<=timeS)delivered++;
+    if(released-delivered<=target)return {targetBacklog:target,status:"recovered",elapsedS:timeS-to,timeS};
+  }
+  return {targetBacklog:target,status:"notRecovered",elapsedS:null,timeS:null};
+}
+function businessMetrics(w,limit,timeline,result){
+  const orders=w.orders.slice(0,w.orderIndex);
+  const delivered=[];
+  const unfinished=[];
+  for(const order of orders){
+    if(order.status==="delivered"){
+      delivered.push(order.deliveredAtS-order.releaseAtS);
+    }else{
+      unfinished.push(Math.max(0,limit-order.releaseAtS));
+    }
+  }
+  const burst=w.scenario.burst;
+  const boundaries=burst?[["beforeBurst",0,burst.from],["burst",burst.from,burst.to],["afterBurst",burst.to,limit]]:
+    [["full",0,limit]];
+  const phases=boundaries.filter(([,from,to])=>from<to&&from<limit).map(([phase,fromS,end])=>{
+    const toS=Math.min(end,limit);
+    const inPhase=time=>time>=fromS&&(time<toS||(toS===limit&&time===toS));
+    const released=orders.filter(order=>inPhase(order.releaseAtS)).length;
+    const delivered=w.deliveryTimes.filter(inPhase).length;
+    return {phase,fromS,toS,released,delivered,deliveredPerMinute:60*delivered/(toS-fromS),
+      backlogAreaOrderS:backlogArea(orders,fromS,toS)};
+  });
+  return {
+    delays:{delivered:secondsDistribution(delivered),unfinished:secondsDistribution(unfinished),
+      unfinishedFraction:orders.length?unfinished.length/orders.length:null},
+    throughput:{delivered:result.delivered,deliveredPerMinute:60*result.delivered/limit,phases},
+    backlog:{areaOrderS:backlogArea(orders,0,limit),samples:timeline,
+      burstRecovery:burst?burstRecovery(orders,w.deliveryTimes,burst,limit):null}
+  };
 }
 function inspect(w){
   const D=WarehouseData, M=WarehouseMotion;
@@ -125,11 +180,17 @@ function inspect(w){
     if(order.status==="delivered")assert(order.deliveredAtS>=order.releaseAtS,"Invalid delivery time "+order.id);
   }
 }
-function run(scenario,limit){
+function run(scenario,limit,includeMetrics=false){
   const w=new WarehouseSimulation.World(scenario);
-  for(let t=0;t<=limit;t+=2){w.advance(t);inspect(w)}
+  const timeline=includeMetrics?[]:null;
+  for(let t=0;t<=limit;t+=2){
+    const current=w.advance(t);
+    inspect(w);
+    if(timeline&&t%10===0)timeline.push(backlogSample(t,current));
+  }
   w.advance(limit);inspect(w);
   const result=w.summary();
+  if(timeline&&timeline.at(-1).timeS!==limit)timeline.push(backlogSample(limit,result));
   assert.equal(w.robots.length,50);
   assert.equal(w.tows.length,2);
   assert.equal(result.delivered,w.orders.filter(order=>order.status==="delivered").length);
@@ -149,16 +210,18 @@ function run(scenario,limit){
       assert(w.byId.get(id).chargeCount>0,id+" did not complete charging");
     }
   }
-  if(limit>=scenario.durationS){
+  // The demo expects fleet coverage. Algorithm comparisons report it as an outcome.
+  if(!includeMetrics&&limit>=scenario.durationS){
     assert(result.delivered>0);
     if(scenario.firstRound){
       assert.equal(result.activeRobots,w.robots.length,"Every transport robot must physically move");
       assert.equal(result.servedRobots,w.robots.length,"Every transport robot must deliver at least one parcel");
     }
   }
-  if(scenario.nearbyDispatch&&scenario.id==="normal"&&limit>=scenario.durationS&&result.servedRobots===50){
+  if(!includeMetrics&&scenario.nearbyDispatch&&scenario.id==="normal"&&limit>=scenario.durationS&&result.servedRobots===50){
     assert(result.localStops>0&&result.departuresFromStaging>0,"Delivery vehicles should continue from a staging bay");
   }
   return {scenario:scenario.id,policy:scenario.nearbyDispatch?"nearby":"home",spatialVariant:w.spatialVariant,
-    seed:scenario.seed,inputRate:scenario.inputRate,...result};
+    seed:scenario.seed,inputRate:scenario.inputRate,...result,
+    ...(timeline?{metrics:businessMetrics(w,limit,timeline,result)}:{})};
 }
