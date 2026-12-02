@@ -8,7 +8,7 @@ require("./simulation.js");
 const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
 const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west"]=process.argv.slice(2);
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg);
-assert(["regret","earliest","forecast","adaptive","batched"].includes(policy),"Expected regret, earliest, forecast, adaptive or batched");
+assert(["regret","earliest","forecast","adaptive","batched","pressure"].includes(policy),"Expected regret, earliest, forecast, adaptive, batched or pressure");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
 assert(["west","zones"].includes(fixture),"Expected west or zones fixture");
 const horizonS=30, budgetMs=200;
@@ -165,8 +165,9 @@ class Trial extends Base{
     try{
       const limits={horizonS,deadlineMs};
       const waiting=[...this.pending.values()].flat();
-      const batched=policy==="batched";
-      const useForecast=policy==="forecast"||((policy==="adaptive"||batched)&&waiting.length<=this.trialVehicles.length*1.5);
+      const lowPressure=waiting.length<=this.trialVehicles.length*1.5;
+      const batched=policy==="batched"||(policy==="pressure"&&!lowPressure);
+      const useForecast=policy==="forecast"||(["adaptive","batched","pressure"].includes(policy)&&lowPressure);
       for(const v of this.trialVehicles){
         if(v.phase!=="awaitingPrefix"||v.plan)continue;
         active=true;
