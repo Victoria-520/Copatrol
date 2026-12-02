@@ -9,7 +9,7 @@ const LABELS={
   towDrive:"拖车前往故障点",coupling:"正在挂接",towing:"拖车运送中",
   towed:"正在被拖运",repair:"维修中",standby:"拖车待命",clearRepair:"离开维修工位"
 };
-const PORT_DIR={N:"north",E:"east",S:"south",W:"west"};
+const PORT_DIR={N:"north",E:"east",S:"south",W:"west"}, PORT_APPROACH_M=1.62;
 const adjustedBays={
   R02:[10.9,.88],R03:[13.2,.88],R05:[21.8,.88],R06:[24.2,.88],R07:[26.3,.88],
   R13:[33.1,3.92],R15:[36.9,3.92],R23:[55.65,13.57],
@@ -20,6 +20,21 @@ const adjustedBays={
 const rounded=n=>Math.round(n*10)/10;
 const profile=v=>D.transportProfiles[v.type];
 const pointOf=v=>[v.x,v.y];
+function holdsPortForVisit(actions,serviceIndex,port,approach){
+  for(const step of [-1,1]){
+    let reachedApproach=false;
+    for(let i=serviceIndex;i>=0&&i<actions.length;i+=step){
+      const action=actions[i];
+      if(!action.resources.includes(port))return false;
+      if(M.same(step<0?action.from:action.to,approach)){
+        reachedApproach=true;
+        break;
+      }
+    }
+    if(!reachedApproach)return false;
+  }
+  return true;
+}
 function makeVehicle(data){
   const at=data.center||pointOf(data);
   return {...data,home:at,at,heading:data.heading,energy:100,plan:null,hold:[],orderIds:[],cargo:[],
@@ -104,7 +119,7 @@ class World{
   }
   visit(trip,v,port,items,pickup,cargo,avoidHomes){
     const heading=PORT_DIR[port.edge], face=M.V[heading];
-    const approach=port.at.map((x,i)=>x-face[i]*1.62);
+    const approach=port.at.map((x,i)=>x-face[i]*PORT_APPROACH_M);
     const at=port.at.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
     const movement=pickup?"pickupDrive":"deliveryDrive", service=pickup?"pickup":"delivery";
     this.drive(trip,approach,v,movement,cargo,avoidHomes,heading);
@@ -259,8 +274,9 @@ class World{
       !Number.isInteger(actionCount)||actionCount<1||actionCount>candidate.events.length)return null;
     const prefix=new M.Trip(v.type,v.at,v.heading);
     const cargo=[...v.cargo], remaining=new Set(orders.filter(order=>order.status!=="delivered"));
+    const actions=candidate.events.slice(0,actionCount);
     let progresses=false;
-    for(const action of candidate.events.slice(0,actionCount)){
+    for(const [index,action] of actions.entries()){
       if(!M.same(action.from,prefix.point)||action.fromHeading!==prefix.heading||
         action.t0!==prefix.seconds||!Number.isFinite(action.t1)||action.t1<=action.t0||
         action.car||!M.DIRECTIONS.includes(action.heading))return null;
@@ -289,9 +305,10 @@ class World{
         const expectedPort=pickup?order.pickupPortId:order.deliveryPortId;
         const expectedDuration=pickup?order.pickupS:order.dropoffS;
         const dock=this.portMap.get(expectedPort), heading=PORT_DIR[dock.edge];
-        const at=dock.at.map((x,i)=>x-M.V[heading][i]*D.nominal[v.type].length/2);
-        if(port!==expectedPort||!action.resources.includes(port)||!M.same(action.to,at)||
-          action.heading!==heading||duration+M.EPS<expectedDuration)return null;
+        const face=M.V[heading], at=dock.at.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+        const approach=dock.at.map((x,i)=>x-face[i]*PORT_APPROACH_M);
+        if(port!==expectedPort||!M.same(action.to,at)||action.heading!==heading||duration+M.EPS<expectedDuration||
+          !holdsPortForVisit(actions,index,port,approach))return null;
         const cargoIndex=cargo.indexOf(order);
         if(pickup){
           if(cargoIndex!==-1)return null;

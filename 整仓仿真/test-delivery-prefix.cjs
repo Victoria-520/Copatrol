@@ -128,6 +128,23 @@ assert.equal(firstOrder.status,"reserved");
 assert.equal(secondOrder.status,"waiting");
 
 const pickup=serviceTrip(first,firstOrder,true,firstHome);
+const portId=firstOrder.pickupPortId;
+const pickupIndex=pickup.events.findIndex(action=>action.done?.kind==="pickup");
+const approachIndex=pickup.events.findIndex(action=>action.resources.includes(portId));
+const clearanceIndex=pickup.events.findLastIndex(action=>action.resources.includes(portId));
+assert(approachIndex>=0&&approachIndex<pickupIndex&&clearanceIndex>pickupIndex);
+const prePickupHold=first.hold;
+for(const index of [approachIndex,clearanceIndex]){
+  const action=pickup.events[index];
+  assert(!M.same(action.from,action.to));
+  const resources=action.resources;
+  action.resources=resources.filter(resource=>resource!==portId);
+  assert.equal(world.commitDeliveryPrefix(first,pickup,pickup.events.length,[firstOrder],options(30)),null);
+  assert.equal(first.plan,null);
+  assert.equal(first.hold,prePickupHold);
+  assert.equal(firstOrder.status,"reserved");
+  action.resources=resources;
+}
 assert.equal(world.commitDeliveryPrefix(first,pickup,pickup.events.length,[firstOrder],options(30)),firstDuration);
 const service=first.plan.trip.events.find(action=>action.done?.kind==="pickup");
 const pickupUntil=first.plan.until;
