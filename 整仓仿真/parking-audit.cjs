@@ -76,23 +76,54 @@ function exitOptions(point,lanes){
     return {lane,at,distance:M.distance(point,at),heading:M.direction(segment.start,segment.end)};
   })).sort((a,b)=>a.distance-b.distance||a.lane.id.localeCompare(b.lane.id));
 }
-function witnessEgress(world,pose,otherBodies,exits){
-  const {at,type,heading}=pose, turn90S=D.transportProfiles[type].turn90S;
+function verifyEgress(world,pose,otherBodies,exit,points,owner,method){
+  const {type,heading}=pose;
+  const trip=tripAlong(type,heading,points);
+  trip.turn(exit.heading,"stagingDrive",D.transportProfiles[type].turn90S);
+  const boxes=tripBoxes(trip);
+  if(!trip.valid||!M.boxesClear(boxes,otherBodies))return null;
+  if(world.bookings.earliest(world.tripEntries(trip),world.time,owner,0)!==world.time)return null;
+  const narrowLanes=M.narrowAreas.filter(area=>boxes.some(box=>M.intersects(box,area.box))).map(area=>area.id);
+  return {lane:exit.lane.id,points,heading:exit.heading,secondsAtFullLoad:trip.seconds,narrowLanes,method};
+}
+function witnessEgress(world,pose,otherBodies,exits,owner=null){
+  const {at}=pose;
   for(const exit of exits){
     const [x,y]=exit.at;
     for(const bend of [[x,at[1]],[at[0],y]]){
       const points=[at,bend,exit.at].filter((point,index,all)=>!index||!M.same(point,all[index-1]));
       if(points.length<2)continue;
-      const trip=tripAlong(type,heading,points);
-      trip.turn(exit.heading,"stagingDrive",turn90S);
-      if(!trip.valid||!M.boxesClear(tripBoxes(trip),otherBodies))continue;
-      if(world.bookings.earliest(world.tripEntries(trip),world.time,null,0)!==world.time)continue;
-      return {lane:exit.lane.id,points,heading:exit.heading,secondsAtFullLoad:trip.seconds};
+      const witness=verifyEgress(world,pose,otherBodies,exit,points,owner,"directConnector");
+      if(witness)return witness;
     }
   }
   return null;
 }
-function auditParking(world){
+function witnessSpatialEgress(world,pose,otherBodies,exits){
+  const {at,type,heading,id}=pose;
+  const {fullMps:speed,turn90S}=D.transportProfiles[type];
+  for(const exit of exits.slice(0,4)){
+    const points=M.findPath(at,exit.at,type,otherBodies,world.spatialVariant,{speed,turn90S,heading,goalHeading:exit.heading});
+    if(!points||points.length<2)continue;
+    const witness=verifyEgress(world,pose,otherBodies,exit,points,id,world.spatialVariant);
+    if(witness)return witness;
+  }
+  return null;
+}
+function auditParkedRobots(world,lanes){
+  return world.robots.map(vehicle=>{
+    const {id,type,at,heading}=vehicle;
+    const pose={id,type,at,heading};
+    if(vehicle.plan||!["idle","awaitingPrefix"].includes(vehicle.phase))return {...pose,status:"unavailableState"};
+    const otherBodies=world.bookings.parkedBoxes(world.time,[id]);
+    const body=M.footprint(type,at,heading);
+    if(!M.boxesClear([body],otherBodies))return {...pose,status:"blockedPose"};
+    const exits=exitOptions(at,lanes);
+    const witness=witnessEgress(world,pose,otherBodies,exits,id)??witnessSpatialEgress(world,pose,otherBodies,exits);
+    return witness?{...pose,status:"verified",witness}:{...pose,status:"noEgressWitness"};
+  });
+}
+function auditParking(world,{includeParkedRobotEgress=false}={}){
   const parked=world.bookings.parkedBoxes(world.time);
   const lanes=primaryLanes(world,parked);
   const connected=connectedLanes(lanes), backbone=new Set(connected.map(lane=>lane.id));
@@ -142,7 +173,8 @@ function auditParking(world){
     M.DIRECTIONS.indexOf(a.heading)-M.DIRECTIONS.indexOf(b.heading));
   return {timeS:world.time,parkedBodies:parked.length,
     mainLinks:lanes.map(({id,width,status,blockers=[]})=>({id,width,status,blockers,inBackbone:backbone.has(id)})),
-    verifiedPrefixHolds:[...verified.values()],results};
+    verifiedPrefixHolds:[...verified.values()],results,
+    ...(includeParkedRobotEgress?{parkedRobotEgress:auditParkedRobots(world,connected)}:{})};
 }
 
 function probePickup(world,parking,{bay,port,type}){
@@ -174,7 +206,7 @@ function parkedWarehouse(){
   return new ParkedWorld({id:"parkingAudit",name:"Parking geometry",durationS:0,inputRate:12,seed:20261111});
 }
 if(require.main===module){
-  const world=parkedWarehouse(), result=auditParking(world);
+  const world=parkedWarehouse(), result=auditParking(world,{includeParkedRobotEgress:process.argv.includes("--homes")});
   if(process.argv.includes("--service")){
     const probes=[{bay:"Q07",port:"IN08",type:"S"},{bay:"Q18",port:"IN09",type:"S"}];
     result.pickupProbes=probes.map(options=>probePickup(world,result,options));

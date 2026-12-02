@@ -7,7 +7,7 @@ const world=parkedWarehouse();
 const table=world.bookings;
 const recordCount=()=>[...table.cells.values()].reduce((sum,records)=>sum+records.length,0);
 const beforeCount=recordCount();
-const result=auditParking(world);
+const result=auditParking(world,{includeParkedRobotEgress:true});
 assert.equal(world.bookings,table);
 assert.equal(recordCount(),beforeCount);
 assert.equal(result.parkedBodies,world.vehicles.length);
@@ -32,6 +32,13 @@ assert.equal(largeAtEast.status,"mainLane");
 const north=result.mainLinks.find(link=>link.id==="NW-N0");
 assert.equal(north.status,"parkedVehicles");
 assert(north.blockers.includes("R03"));
+assert.equal(result.parkedRobotEgress.length,world.robots.length);
+assert(result.parkedRobotEgress.every(robot=>robot.status==="verified"));
+for(const id of ["R38","R40"]){
+  const {witness}=result.parkedRobotEgress.find(robot=>robot.id===id);
+  assert.equal(witness.method,"dstar_lite");
+  assert(witness.narrowLanes.includes("S01"));
+}
 for(const pair of [{bay:"Q07",port:"IN08",type:"S"},{bay:"Q18",port:"IN09",type:"S"}]){
   const pickup=probePickup(world,result,pair);
   assert.equal(pickup.status,"available");
