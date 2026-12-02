@@ -19,7 +19,11 @@ D.towHomes.length=0;
 const initialOrders=D.makeOrders;
 D.makeOrders=(mode,parcelSeed,duration,inputRate)=>
   initialOrders(mode,parcelSeed,duration,inputRate).filter(order=>order.eligibleTypes.includes("M"))
-    .map((order,i)=>({...order,pickupPortId:i%3===0?"IN05":"IN04",deliveryPortId:i%4<2?"OUT08":"OUT07"}));
+    .map((order,i)=>{
+      const pickupPortId=i%3===0?"IN05":"IN04", deliveryPortId=i%4<2?"OUT08":"OUT07";
+      const output=D.outputs.findIndex(port=>port.id===deliveryPortId);
+      return {...order,id:"T"+(i+1),pickupPortId,deliveryPortId,dropoffS:60/D.outputRates[output]};
+    });
 
 const verifiedPrefixHolds=holds.map(at=>({at,heading:"east",vehicleTypes}));
 for(const at of holds){
@@ -167,4 +171,3 @@ console.log(JSON.stringify({policy,seed,inputRate:rate,seconds,budgetMs,horizonS
   unfinishedFraction:released.length?remaining.length/released.length:null,
   schedule:{...measure(cycleMs),active:measure(activeCycleMs),timeouts,wallMs:performance.now()-wallStart},selections
 },null,2));
-
