@@ -194,7 +194,7 @@ function keepBest(edges,pose,edge){
 // The virtual start connects the continuous vehicle position to legal grid poses.
 // Destination connectors are edges from the grid poses to a fixed virtual goal.
 class DStarLite{
-  constructor(from,heading,speed,turn90S,allowed,blocked,goalEdges,startEdges,field,seedDijkstra){
+  constructor(from,heading,speed,turn90S,allowed,blocked,goalEdges,startEdges,field,seedDijkstra,retired){
     this.from=from;
     this.heading=heading;
     this.speedScale=MICROS/speed;
@@ -207,10 +207,10 @@ class DStarLite{
     this.blocked=blocked;
     this.goalEdges=goalEdges;
     this.startEdges=startEdges;
-    this.g=new Float64Array(POSES+1).fill(Infinity);
-    this.rhs=new Float64Array(POSES+1).fill(Infinity);
+    this.g=(retired?.g??new Float64Array(POSES+1)).fill(Infinity);
+    this.rhs=(retired?.rhs??new Float64Array(POSES+1)).fill(Infinity);
     this.open=new Heap();
-    this.tickets=new Uint32Array(POSES+1);
+    this.tickets=retired?retired.tickets.fill(0):new Uint32Array(POSES+1);
     this.serial=0;
     this.weights=gridCosts();
     if(seedDijkstra)this.seed();
@@ -430,8 +430,13 @@ function findPath(from,to,type,extra=[],variant="dstar_lite",options={}){
   let context=spatialContexts.get(contextKey);
   if(context)spatialContexts.delete(contextKey);
   else{
-    if(spatialContexts.size>=MAX_SPATIAL_CONTEXTS)spatialContexts.delete(spatialContexts.keys().next().value);
-    context=new DStarLite(from,heading,speed,turn90S,allowed,blocked,goalEdges,startEdges,field,variant==="dijkstra_dstar");
+    let retired;
+    if(spatialContexts.size>=MAX_SPATIAL_CONTEXTS){
+      const oldest=spatialContexts.keys().next().value;
+      retired=spatialContexts.get(oldest);
+      spatialContexts.delete(oldest);
+    }
+    context=new DStarLite(from,heading,speed,turn90S,allowed,blocked,goalEdges,startEdges,field,variant==="dijkstra_dstar",retired);
   }
   spatialContexts.set(contextKey,context);
   context.moveStart(from,heading,allowed,blocked,goalEdges,startEdges);

@@ -20,3 +20,16 @@ for (const variant of ["dstar_lite", "dijkstra_dstar"]) {
     assert.deepEqual(route(from), direct);
   });
 }
+
+test("evicted D* Lite contexts start with fresh search state", () => {
+  const from = [8, 7];
+  const goal = [8, 1.62];
+  const obstacle = [[4.6, 3.8, 5.4, 4.5]];
+  const options = {heading: "east", goalHeading: "north", speed: 0.8};
+  const route = (extra, config) => findPath(from, goal, "S", extra, "dstar_lite", config);
+  const open = route([], options);
+  for (let index = 0; index <= 24; index++) {
+    assert(route(obstacle, {...options, speed: 0.81 + index * 0.01}));
+  }
+  assert.deepEqual(route([], options), open);
+});
