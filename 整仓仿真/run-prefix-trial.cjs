@@ -8,7 +8,7 @@ require("./simulation.js");
 const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
 const [policy="regret",secondsArg="300",seedArg="20261111",rateArg="8"]=process.argv.slice(2);
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg);
-assert(["regret","earliest"].includes(policy),"Expected regret or earliest");
+assert(["regret","earliest","forecast"].includes(policy),"Expected regret, earliest or forecast");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
 const horizonS=30, budgetMs=200;
 const holds=[5.6,7.4,9.8,13.45,16.0,19.85,23.8,27].map(y=>[4.12,y]);
@@ -39,6 +39,32 @@ for(const at of holds){
 const cycleMs=[], activeCycleMs=[], selections=[];
 let timeouts=0;
 class Trial extends Base{
+  forecastPort(v,port,arrival,cargo,duration){
+    const p=D.transportProfiles[v.type];
+    const approach=1.62-D.nominal[v.type].length/2-.30;
+    const dock=.30/p.dockReverseMps;
+    const entry=approach/Math.min(.62,D.movementSpeed(v.type,cargo))+dock;
+    const release=entry+duration+dock+approach/.47;
+    const demand=this.bookings.blocks([],[port.id],0,release);
+    const waitLimit=this.scenario.bookingHorizonS??210;
+    const start=this.bookings.earliest(demand,arrival,v.id,waitLimit);
+    return {unloadedAt:(start??arrival+waitLimit)+entry+duration,endAt:(start??arrival+waitLimit)+release};
+  }
+  deliveryForecast(v,order,trip,pickup,needsService){
+    const booking=this.findBooking(v,trip,{searchSeconds:horizonS-trip.seconds});
+    if(!booking)return Infinity;
+    const inlet=this.portMap.get(order.pickupPortId),outlet=this.portMap.get(order.deliveryPortId);
+    let elapsed=booking.start+trip.seconds;
+    if(!pickup&&!needsService)return elapsed-this.time;
+    let distanceToOutlet=M.distance(trip.point,outlet.at);
+    if(pickup&&needsService){
+      const arrival=elapsed+M.distance(trip.point,inlet.at)/D.movementSpeed(v.type,[]);
+      elapsed=this.forecastPort(v,inlet,arrival,[],order.pickupS).endAt;
+      distanceToOutlet=M.distance(inlet.at,outlet.at);
+    }
+    const arrival=elapsed+distanceToOutlet/D.movementSpeed(v.type,[order]);
+    return this.forecastPort(v,outlet,arrival,[order],order.dropoffS).unloadedAt-this.time;
+  }
   serviceCandidates(v,order,pickup,deadlineMs){
     const inlet=this.portMap.get(order.pickupPortId), outlet=this.portMap.get(order.deliveryPortId);
     const port=pickup?inlet:outlet;
@@ -48,9 +74,11 @@ class Trial extends Base{
     const candidates=[];
     const p=D.transportProfiles[v.type], cargoAfter=pickup?[order]:[];
     const parked=this.bookings.parkedBoxes(this.time,[v.id]);
-    function offer(trip,estimatedDeliveryS){
-      return {order,vehicle:v,trip,estimatedDeliveryS,actionCount:trip.events.length};
-    }
+    const offer=(trip,estimate,needsService)=>{
+      const estimatedDeliveryS=policy==="forecast"?this.deliveryForecast(v,order,trip,pickup,needsService):estimate;
+      if(Number.isFinite(estimatedDeliveryS))
+        candidates.push({order,vehicle:v,trip,estimatedDeliveryS,actionCount:trip.events.length});
+    };
     if(base.valid&&base.seconds<horizonS)for(const at of nearby){
       if(candidates.length===2||performance.now()>=deadlineMs)break;
       if(base.seconds+M.distance(at,base.point)/D.movementSpeed(v.type,cargoAfter)>horizonS||
@@ -61,7 +89,7 @@ class Trial extends Base{
       if(!trip.valid||trip.seconds>horizonS)continue;
       const estimatedDeliveryS=pickup?trip.seconds+M.distance(at,outlet.at)/D.movementSpeed(v.type,cargoAfter)
         +order.dropoffS:trip.seconds;
-      candidates.push(offer(trip,estimatedDeliveryS));
+      offer(trip,estimatedDeliveryS,false);
     }
     if(candidates.length)return candidates;
     const remaining=M.distance(v.at,port.at), speed=D.movementSpeed(v.type,v.cargo);
@@ -75,7 +103,7 @@ class Trial extends Base{
       if(!trip.valid||trip.seconds>horizonS)continue;
       const finalLeg=pickup?M.distance(at,outlet.at)/D.movementSpeed(v.type,[order])+order.pickupS:0;
       const estimatedDeliveryS=trip.seconds+M.distance(at,port.at)/speed+order.dropoffS+finalLeg;
-      candidates.push(offer(trip,estimatedDeliveryS));
+      offer(trip,estimatedDeliveryS,true);
     }
     return candidates;
   }
