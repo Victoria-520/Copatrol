@@ -10,10 +10,12 @@ const includeAudit=process.argv.includes("--audit");
 const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west",pairsArg="1"]=
   process.argv.slice(2).filter(arg=>arg!=="--audit");
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg), pairsPerArea=Number(pairsArg);
-assert(["regret","earliest","forecast","adaptive","batched","pressure"].includes(policy),"Expected regret, earliest, forecast, adaptive, batched or pressure");
+assert(["regret","earliest","forecast","adaptive","batched","pressure","macro"].includes(policy),"Unknown trial policy");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
 assert(["west","zones","zones-double11","cross"].includes(fixture),"Unknown trial fixture");
 assert([1,2,3].includes(pairsPerArea)&&(fixture!=="west"||pairsPerArea===1),"Choose one to three vehicle pairs per area");
+const useMacro=policy==="macro";
+assert(!useMacro||fixture!=="west","Macro ranking uses certified warehouse staging poses");
 const horizonS=30, budgetMs=200;
 const holds=[5.6,7.4,9.8,13.45,16.0,19.85,23.8,27].map(y=>[4.12,y]);
 const vehicleTypes=["S","M"];
@@ -85,6 +87,10 @@ class Trial extends Base{
         if(++selected===pairsPerArea)break;
       }
     }
+    if(useMacro){
+      const ports=[...new Set(zoneRoutes.flat())].map(id=>this.portMap.get(id));
+      this.rankTransit=require("./prefix-transit.cjs").transitGuidance(this,ports,vehicleTypes,horizonS);
+    }
     setupMs=performance.now()-start;
     assert.equal(this.trialVehicles.length,2*pairsPerArea*zoneRoutes.length,"Need a certified starter for each area and type");
   }
@@ -151,9 +157,11 @@ class Trial extends Base{
     }
     if(proposed||!allowTransit)return;
     const remaining=M.distance(v.at,port.at), speed=D.movementSpeed(v.type,v.cargo);
-    for(const at of nearby){
+    const stops=this.rankTransit?this.rankTransit(v,port):
+      nearby.filter(at=>M.distance(at,port.at)<remaining-1).map(at=>({at}));
+    for(const {at} of stops){
       if(proposed===2||performance.now()>=deadlineMs)break;
-      if(M.distance(at,port.at)>=remaining-1||M.distance(v.at,at)/speed>horizonS||
+      if(M.distance(v.at,at)/speed>horizonS||
         parked.some(box=>M.intersects(M.footprint(v.type,at,"east"),box)))continue;
       const trip=new M.Trip(v.type,v.at,v.heading);
       this.drive(trip,at,v,pickup?"pickupDrive":"deliveryDrive",v.cargo,false,"east");
@@ -175,8 +183,8 @@ class Trial extends Base{
       const continuationLimits={...limits,onReject:recordRejection(prefixRejections.continuation)};
       const waiting=[...this.pending.values()].flat();
       const lowPressure=waiting.length<=this.trialVehicles.length*1.5;
-      const batched=policy==="batched"||(policy==="pressure"&&!lowPressure);
-      const useForecast=policy==="forecast"||(["adaptive","batched","pressure"].includes(policy)&&lowPressure);
+      const batched=policy==="batched"||useMacro||(policy==="pressure"&&!lowPressure);
+      const useForecast=policy==="forecast"||((["adaptive","batched","pressure"].includes(policy)||useMacro)&&lowPressure);
       for(const v of this.trialVehicles){
         if(v.phase!=="awaitingPrefix"||v.plan)continue;
         active=true;
@@ -290,7 +298,10 @@ function runTrial(){
       backlogAreaOrderS:released.reduce((sum,o)=>sum+Math.max(0,
         Math.min(to,o.deliveredAtS??to)-Math.max(from,o.releaseAtS)),0)};
   });
-  return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,
+  const occupied=w.bookings.parkedBoxes(w.time);
+  const freeWaitingPoses=scenario.verifiedPrefixHolds.filter(({at,heading,vehicleTypes})=>
+    vehicleTypes.some(type=>!occupied.some(box=>M.intersects(box,M.footprint(type,at,heading))))).length;
+  return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,freeWaitingPoses,
     prefixRejections:Object.fromEntries(Object.entries(prefixRejections).map(([stage,counts])=>[stage,Object.fromEntries(counts)])),
     fleet:{active:w.trialVehicles.map(v=>v.id),moved:w.trialVehicles.filter(v=>v.distanceEvents>0).length,
       served:w.trialVehicles.filter(v=>v.delivered>0).length,parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
