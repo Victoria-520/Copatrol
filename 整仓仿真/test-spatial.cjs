@@ -1,6 +1,8 @@
 ﻿"use strict";
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
+const {readFileSync} = require("node:fs");
+const {join} = require("node:path");
 require("./warehouse-data.js");
 require("./motion.js");
 const {findPath} = WarehouseMotion;
@@ -32,4 +34,23 @@ test("evicted D* Lite contexts start with fresh search state", () => {
     assert(route(obstacle, {...options, speed: 0.81 + index * 0.01}));
   }
   assert.deepEqual(route([], options), open);
+});
+
+test("An unreachable static field keeps disconnected anchor sets out of the search", () => {
+  const fixture = {WarehouseData: {
+    ...WarehouseData,
+    shelves: [{x: 29, y: 0, w: 2, h: 38}],
+    barriers: [],
+    terrains: []
+  }};
+  new Function("globalThis", readFileSync(join(__dirname, "motion.js"), "utf8"))(fixture);
+  const findIsolatedPath = fixture.WarehouseMotion.findPath;
+  const goal = [38, 20];
+  const local = [34, 20];
+  for (const variant of ["dstar_lite", "dijkstra_dstar"]) {
+    let enteredSearch = false;
+    assert.equal(findIsolatedPath([8, 7], goal, "S", [], variant, {}, () => { enteredSearch = true; }), null);
+    assert.equal(enteredSearch, false);
+    assert.deepEqual(findIsolatedPath(local, goal, "S", [], variant), [local, goal]);
+  }
 });
