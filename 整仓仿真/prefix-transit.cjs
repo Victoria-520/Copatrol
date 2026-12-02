@@ -9,15 +9,17 @@ function transitGuidance(world,ports,types,horizonS){
     const profile=D.transportProfiles[type], speed=profile.fullMps;
     const load={weightKg:profile.maxKg,volumeM3:profile.maxL/1000};
     const bays=world.scenario.verifiedPrefixHolds.filter(hold=>hold.heading==="east"&&hold.vehicleTypes.includes(type));
-    const travel=bays.map(({at:from},source)=>bays.map(({at:to},target)=>{
-      if(source===target||M.distance(from,to)/speed>horizonS)return Infinity;
+    const travel=bays.map(()=>Array(bays.length).fill(Infinity));
+    // D* Lite maintains a separate search per destination.
+    for(const [target,{at:to}] of bays.entries())for(const [source,{at:from}] of bays.entries()){
+      if(source===target||M.distance(from,to)/speed>horizonS)continue;
       const route=M.findPath(from,to,type,available,world.spatialVariant,
         {heading:"east",goalHeading:"east",speed});
       const segment=new M.Trip(type,from,"east");
       segment.follow(route,speed,"returning",profile.turn90S);
       segment.turn("east","returning",profile.turn90S);
-      return segment.valid&&segment.seconds<=horizonS?segment.seconds:Infinity;
-    }));
+      if(segment.valid&&segment.seconds<=horizonS)travel[source][target]=segment.seconds;
+    }
     const guide=new Map();
     for(const port of ports){
       const pickup=port.id.startsWith("IN"), index=D.outputs.indexOf(port);
