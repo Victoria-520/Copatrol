@@ -3,13 +3,13 @@ function initWarehouseSimulation(){
 const D=globalThis.WarehouseData, M=globalThis.WarehouseMotion;
 const WAIT_TICK=1.5, METER_ENERGY=.085, SERVICE_ENERGY=.015, RESERVE=10;
 const LABELS={
-  idle:"待派单",stagingDrive:"驶向接单点",checkout:"上线检查",planned:"已接单待发车",pickupDrive:"前往投入口",pickup:"正在装货",
+  awaitingPrefix:"等待续段",idle:"待派单",stagingDrive:"驶向接单点",checkout:"上线检查",planned:"已接单待发车",pickupDrive:"前往投入口",pickup:"正在装货",
   deliveryDrive:"送往投出口",delivery:"正在卸货",returning:"返回待命位",
   chargeDrive:"前往充电位",charging:"充电中",fault:"故障停机",
   towDrive:"拖车前往故障点",coupling:"正在挂接",towing:"拖车运送中",
   towed:"正在被拖运",repair:"维修中",standby:"拖车待命",clearRepair:"离开维修工位"
 };
-const PORT_DIR={N:"north",E:"east",S:"south",W:"west"};
+const PORT_DIR={N:"north",E:"east",S:"south",W:"west"}, PORT_APPROACH_M=1.62;
 const adjustedBays={
   R02:[10.9,.88],R03:[13.2,.88],R05:[21.8,.88],R06:[24.2,.88],R07:[26.3,.88],
   R13:[33.1,3.92],R15:[36.9,3.92],R23:[55.65,13.57],
@@ -20,6 +20,21 @@ const adjustedBays={
 const rounded=n=>Math.round(n*10)/10;
 const profile=v=>D.transportProfiles[v.type];
 const pointOf=v=>[v.x,v.y];
+function holdsPortForVisit(actions,serviceIndex,port,approach){
+  for(const step of [-1,1]){
+    let reachedApproach=false;
+    for(let i=serviceIndex;i>=0&&i<actions.length;i+=step){
+      const action=actions[i];
+      if(!action.resources.includes(port))return false;
+      if(M.same(step<0?action.from:action.to,approach)){
+        reachedApproach=true;
+        break;
+      }
+    }
+    if(!reachedApproach)return false;
+  }
+  return true;
+}
 function makeVehicle(data){
   const at=data.center||pointOf(data);
   return {...data,home:at,at,heading:data.heading,energy:100,plan:null,hold:[],orderIds:[],cargo:[],
@@ -114,7 +129,7 @@ class World{
   }
   visit(trip,v,port,items,pickup,cargo,avoidHomes){
     const heading=PORT_DIR[port.edge], face=M.V[heading];
-    const approach=port.at.map((x,i)=>x-face[i]*1.62);
+    const approach=port.at.map((x,i)=>x-face[i]*PORT_APPROACH_M);
     const at=port.at.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
     const movement=pickup?"pickupDrive":"deliveryDrive", service=pickup?"pickup":"delivery";
     this.drive(trip,approach,v,movement,cargo,avoidHomes,heading);
@@ -219,14 +234,18 @@ class World{
     }
     return best;
   }
+  approachCharger(trip,v,dock,cargo,avoidHomes){
+    const p=profile(v), face=M.V[dock.heading];
+    this.drive(trip,dock.approach,v,"chargeDrive",cargo,avoidHomes,dock.heading);
+    if(!trip.valid)return;
+    const at=dock.port.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+    trip.turn(dock.heading,"chargeDrive",p.turn90S);
+    trip.move(at,p.dockReverseMps,"chargeDrive",{resources:[dock.id]});
+  }
   buildCharge(v,dock,avoidHomes=false){
     const t=new M.Trip(v.type,v.at,v.heading), p=profile(v);
-    this.drive(t,dock.approach,v,"chargeDrive",[],avoidHomes,dock.heading);
+    this.approachCharger(t,v,dock,[],avoidHomes);
     if(!t.valid)return t;
-    const face=M.V[dock.heading];
-    const at=dock.port.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
-    t.turn(dock.heading,"chargeDrive",p.turn90S);
-    t.move(at,p.dockReverseMps,"chargeDrive",{resources:[dock.id]});
     const seconds=(93-v.energy)/1.1+3;
     t.stop(seconds,"charging",[dock.id],{kind:"charge",dock:dock.id});
     t.move(dock.approach,p.dockReverseMps,"chargeDrive",{reverse:true,resources:[dock.id]});
@@ -261,6 +280,126 @@ class World{
     v.plan={trip,start,until:start+trip.seconds,index:0,label};
     v.destination=label;
     return start;
+  }
+  deliveryPrefix(v,candidate,actionCount,orders){
+    if(!(candidate instanceof M.Trip)||candidate.type!==v.type||
+      !Number.isInteger(actionCount)||actionCount<1||actionCount>candidate.events.length)return null;
+    const prefix=new M.Trip(v.type,v.at,v.heading);
+    const cargo=[...v.cargo], remaining=new Set(orders.filter(order=>order.status!=="delivered"));
+    const actions=candidate.events.slice(0,actionCount);
+    let progresses=false;
+    for(const [index,action] of actions.entries()){
+      if(!M.same(action.from,prefix.point)||action.fromHeading!==prefix.heading||
+        action.t0!==prefix.seconds||!Number.isFinite(action.t1)||action.t1<=action.t0||
+        action.car||!M.DIRECTIONS.includes(action.heading))return null;
+      const moving=!M.same(action.from,action.to), turning=action.fromHeading!==action.heading;
+      if(moving&&turning)return null;
+      const swept=turning?M.footprint(v.type,action.from,action.heading,M.radius(v.type)):M.union(
+        M.footprint(v.type,action.from,action.heading),M.footprint(v.type,action.to,action.heading));
+      if(!action.boxes.some(box=>box[0]<=swept[0]&&box[1]<=swept[1]&&box[2]>=swept[2]&&box[3]>=swept[3])||
+        !M.boxesClear(action.boxes))return null;
+      const duration=action.t1-action.t0;
+      if(moving){
+        const axis=Math.abs(action.from[0]-action.to[0])>M.EPS?0:1;
+        if(Math.abs(action.from[1-axis]-action.to[1-axis])>=M.EPS||M.V[action.heading][axis]===0)return null;
+        const direction=M.direction(action.from,action.to), midpoint=M.interpolate(action.from,action.to,.5);
+        const maxSpeed=D.movementSpeed(v.type,cargo)*M.terrainSpeed(midpoint,direction);
+        if(duration+M.EPS<M.distance(action.from,action.to)/maxSpeed)return null;
+      }
+      if(turning){
+        const turns=Math.abs(M.DIRECTIONS.indexOf(action.heading)-M.DIRECTIONS.indexOf(action.fromHeading));
+        if(duration+M.EPS<Math.min(turns,4-turns)*profile(v).turn90S)return null;
+      }
+      if(action.done){
+        const {kind,order,port}=action.done;
+        const pickup=kind==="pickup";
+        if((!pickup&&kind!=="delivery")||!remaining.has(order)||moving||turning)return null;
+        const expectedPort=pickup?order.pickupPortId:order.deliveryPortId;
+        const expectedDuration=pickup?order.pickupS:order.dropoffS;
+        const dock=this.portMap.get(expectedPort), heading=PORT_DIR[dock.edge];
+        const face=M.V[heading], at=dock.at.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+        const approach=dock.at.map((x,i)=>x-face[i]*PORT_APPROACH_M);
+        if(port!==expectedPort||!M.same(action.to,at)||action.heading!==heading||duration+M.EPS<expectedDuration||
+          !holdsPortForVisit(actions,index,port,approach))return null;
+        const cargoIndex=cargo.indexOf(order);
+        if(pickup){
+          if(cargoIndex!==-1)return null;
+          cargo.push(order);
+          if(!D.cargoFits(profile(v),cargo))return null;
+        }else{
+          if(cargoIndex===-1)return null;
+          cargo.splice(cargoIndex,1);
+          remaining.delete(order);
+        }
+      }
+      progresses||=moving||Boolean(action.done);
+      const to=[...action.to];
+      prefix.events.push({...action,from:[...action.from],to,boxes:action.boxes.map(box=>[...box]),
+        resources:[...action.resources],done:action.done&&{...action.done}});
+      prefix.point=to;prefix.heading=action.heading;prefix.seconds=action.t1;
+    }
+    const body=M.footprint(v.type,prefix.point,prefix.heading);
+    const knownHold=this.scenario.verifiedPrefixHolds?.some(hold=>hold.heading===prefix.heading&&
+      hold.vehicleTypes.includes(v.type)&&M.same(hold.at,prefix.point));
+    if(!progresses||!knownHold||!M.boxesClear([body])||prefix.events.at(-1).resources.length||
+      M.narrowAreas.some(area=>M.intersects(body,area.box)))return null;
+    return {prefix,cargo};
+  }
+  canRechargeFrom(v,prefix,cargo,readyAtS,energy,deadlineMs){
+    const docks=[...D.charges].sort((a,b)=>M.distance(prefix.point,a.approach)-M.distance(prefix.point,b.approach));
+    const waitLimit=this.scenario.bookingHorizonS??210;
+    for(const dock of docks){
+      if(performance.now()>=deadlineMs)return false;
+      const route=new M.Trip(v.type,prefix.point,prefix.heading);
+      const face=M.V[dock.heading];
+      const target=dock.port.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+      if(M.distance(prefix.point,target)*METER_ENERGY>energy-RESERVE)continue;
+      this.approachCharger(route,v,dock,cargo,true);
+      if(!route.valid)continue;
+      const energyAtDock=energy-this.predictEnergy(route);
+      if(energyAtDock<RESERVE)continue;
+      const chargeTime=Math.max(3,(93-energyAtDock)/1.1+3);
+      route.stop(chargeTime,"charging",[dock.id]);
+      route.move(dock.approach,profile(v).dockReverseMps,"chargeDrive",{reverse:true,resources:[dock.id]});
+      if(route.valid&&this.bookings.earliest(this.tripEntries(route),readyAtS,v.id,waitLimit)!==null)return true;
+    }
+    return false;
+  }
+  commitDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs}){
+    const mission=v.prefixOrders;
+    if(!Number.isFinite(horizonS)||horizonS<=0||!Number.isFinite(deadlineMs)||performance.now()>=deadlineMs||
+      this.byId.get(v.id)!==v||!profile(v)||v.plan||v.phase!==(mission?"awaitingPrefix":"idle")||
+      (this.scenario.fault?.robotId===v.id&&this.fault?.phase!=="done")||
+      !orders.length||new Set(orders).size!==orders.length||!D.cargoFits(profile(v),orders))return null;
+    if(mission){
+      if(orders.length!==mission.length||!v.cargo.every(order=>mission.includes(order)&&order.status==="onboard")||
+        orders.some(order=>!mission.includes(order)||order.carrier!==v.id||
+          !["reserved","onboard","delivered"].includes(order.status)||
+          (order.status==="onboard"&&!v.cargo.includes(order))))return null;
+    }else if(v.cargo.length||v.orderIds.length||orders.some(order=>order.status!=="waiting"||order.carrier!==null||
+      !this.pending.get(order.pickupPortId)?.includes(order)))return null;
+    const validated=this.deliveryPrefix(v,candidate,actionCount,orders);
+    if(!validated||performance.now()>=deadlineMs)return null;
+    const {prefix,cargo}=validated, energy=v.energy-this.predictEnergy(prefix);
+    if(prefix.seconds>horizonS||energy<RESERVE)return null;
+    const booking=this.findBooking(v,prefix,{searchSeconds:horizonS-prefix.seconds});
+    if(!booking||booking.start+prefix.seconds>this.time+horizonS+M.EPS||
+      !this.canRechargeFrom(v,prefix,cargo,booking.start+prefix.seconds,energy,deadlineMs)||
+      performance.now()>=deadlineMs)return null;
+    prefix.deliveryMission=true;
+    const label=mission?v.destination:orders.map(order=>order.id).join(" / ");
+    this.commitBooking(v,prefix,label,booking);
+    v.plan.deliveryPrefix=true;
+    if(mission)return booking.start;
+    v.prefixOrders=orders.slice();
+    for(const order of orders){
+      order.status="reserved";order.carrier=v.id;
+      const queue=this.pending.get(order.pickupPortId);
+      queue.splice(queue.indexOf(order),1);
+    }
+    v.orderIds=orders.map(order=>order.id);
+    this.metrics.dispatched.add(v.id);
+    return booking.start;
   }
   reserve(v,trip,label,options={}){
     const booking=this.findBooking(v,trip,options);
@@ -472,7 +611,13 @@ class World{
       this.complete(v,e.done);
     }
     if(plan.index===events.length){
-      if(plan.trip.deliveryMission){
+      if(plan.deliveryPrefix){
+        if(v.prefixOrders.some(order=>order.status!=="delivered")){
+          v.plan=null;v.phase="awaitingPrefix";
+          return;
+        }
+        v.prefixOrders=null;
+      }else if(plan.trip.deliveryMission){
         const end=plan.trip.deliveryEnd;
         if(end?.bayId){
           this.handoffMetrics.localStops++;
