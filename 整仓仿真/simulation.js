@@ -2,6 +2,10 @@ function initWarehouseSimulation(){
 "use strict";
 const D=globalThis.WarehouseData, M=globalThis.WarehouseMotion;
 const WAIT_TICK=1.5, METER_ENERGY=.085, SERVICE_ENERGY=.015, RESERVE=10;
+// Commitment is renewed this many seconds before a prefix runs out. The prefix
+// length itself is configurable per scenario (commitWindowS, discussed range
+// 20–30 s); Infinity keeps the whole route committed.
+const COMMIT_LOOKAHEAD_S=6;
 const LABELS={
   idle:"待派单",stagingDrive:"驶向接单点",checkout:"上线检查",planned:"已接单待发车",pickupDrive:"前往投入口",pickup:"正在装货",
   deliveryDrive:"送往投出口",delivery:"正在卸货",returning:"返回待命位",
@@ -48,6 +52,10 @@ class World{
       throw new Error("不支持的空间寻路算法："+this.spatialVariant);
     }
     this.time=0;this.nextSchedule=0;this.bookings=new M.Reservations();
+    this.windowS=scenario.commitWindowS??Infinity;
+    if(typeof this.windowS!=="number"||!(this.windowS>0))throw new Error("承诺窗口必须大于零");
+    this.commit={prefixes:0,extensions:0,delays:0,holds:0,deferred:0,released:0,yields:0,bayNoExit:0};
+    this.nextYield=0;this.bayExitPoints=new Map();this.exitMemo=new Map();
     this.robots=D.fleet.map(data=>{
       const bay=scenario.fault?.robotId===data.id?null:adjustedBays[data.id];
       return makeVehicle(bay?{...data,x:bay[0],y:bay[1]}:data);
@@ -82,13 +90,14 @@ class World{
   stationary(v,at,heading,start,resource){
     return this.bookings.add(this.bookings.blocks([M.footprint(v.type,at,heading)],resource?[resource]:[],0,Infinity),start,v.id);
   }
-  path(trip,to,excluded,{speed,turn90S,goalHeading,avoidFutureParking=false,candidateBoxes=[]}){
-    const parked=this.bookings.parkedBoxes(this.time+trip.seconds,excluded,avoidFutureParking);
-    const extra=[...parked,...candidateBoxes];
-    const obstacleKey=extra.map(box=>box.join(",")).sort().join("/");
+  path(trip,to,excluded,{speed,turn90S,goalHeading,avoidFutureParking=false}){
+    // Occupancy is read from the single reservation table, never from a parallel list.
+    const obstacles=this.bookings.obstacles(this.time+trip.seconds,Infinity,
+      {exclude:excluded,includeFuture:avoidFutureParking});
+    const obstacleKey=obstacles.map(box=>box.join(",")).sort().join("/");
     const key=[trip.type,trip.heading,speed,turn90S,goalHeading,trip.point,to,obstacleKey].join("|");
     if(this.pathMemo.has(key))return this.pathMemo.get(key);
-    const path=M.findPath(trip.point,to,trip.type,extra,this.spatialVariant,{
+    const path=M.findPath(trip.point,to,trip.type,obstacles,this.spatialVariant,{
       heading:trip.heading,speed,turn90S,goalHeading
     });
     if(this.pathMemo.size>=850)this.pathMemo.delete(this.pathMemo.keys().next().value);
@@ -99,8 +108,11 @@ class World{
     if(!trip.valid)return;
     const speed=profile(v)?D.movementSpeed(v.type,cargo):D.towProfiles[v.type].uncoupledMps;
     const turn90S=profile(v)?.turn90S??D.towProfiles[v.type].uncoupledTurn90S;
-    const path=this.path(trip,to,[v.id],{speed,turn90S,goalHeading,avoidFutureParking});
+    const navigation={to,speed,turn90S,goalHeading,avoidFutureParking,stage};
+    const first=trip.events.length;
+    const path=this.path(trip,to,[v.id],navigation);
     trip.follow(path,speed,stage,turn90S);
+    for(let i=first;i<trip.events.length;i++)trip.events[i].navigation=navigation;
   }
   visit(trip,v,port,items,pickup,cargo,avoidHomes){
     const heading=PORT_DIR[port.edge], face=M.V[heading];
@@ -171,18 +183,49 @@ class World{
     if(!this.nearbyDispatch)this.drive(t,v.home,v,"returning",[],avoidHomes);
     return t;
   }
+  bayExit(bay){
+    const cached=this.bayExitPoints.get(bay.id);
+    if(cached)return cached;
+    let best=null;
+    for(const road of D.roads){
+      const at=[Math.min(Math.max(bay.at[0],road.x),road.x+road.w),Math.min(Math.max(bay.at[1],road.y),road.y+road.h)];
+      const span=M.distance(bay.at,at);
+      if(!best||span<best.span)best={span,at};
+    }
+    this.bayExitPoints.set(bay.id,best.at);
+    return best.at;
+  }
+  // A bay is well formed only when the vehicle can leave it without crossing
+  // another vehicle that stays parked. Occupancy for this check comes from the
+  // same table as every other query.
+  exitClear(v,bay,obstacles){
+    const exit=this.bayExit(bay);
+    if(M.distance(bay.at,exit)<.3)return true;
+    const key=[v.type,bay.at,exit,obstacles.map(box=>box.join(",")).sort().join("/")].join("|");
+    if(this.exitMemo.has(key))return this.exitMemo.get(key);
+    const path=M.findPath(bay.at,exit,v.type,obstacles,this.spatialVariant,{
+      heading:v.heading,speed:D.movementSpeed(v.type,[]),turn90S:profile(v).turn90S
+    });
+    if(this.exitMemo.size>=600)this.exitMemo.delete(this.exitMemo.keys().next().value);
+    this.exitMemo.set(key,Boolean(path));
+    return Boolean(path);
+  }
+  openBays(v,base){
+    const obstacles=this.bookings.obstacles(this.time+base.seconds,Infinity,{exclude:[v.id]});
+    return D.stagingBays.filter(bay=>{
+      const body=M.footprint(v.type,bay.at,"east");
+      if(obstacles.some(box=>M.intersects(body,box)))return false;
+      if(!this.exitClear(v,bay,obstacles)){this.commit.bayNoExit++;return false;}
+      return true;
+    }).sort((a,b)=>M.distance(base.point,a.at)-M.distance(base.point,b.at));
+  }
   planDeliveryEnd(v,base,avoidHomes,searchSeconds){
     if(!this.nearbyDispatch){
-      const booking=this.findBooking(v,base,{searchSeconds});
+      const booking=this.planStart(v,base,{waitLimit:searchSeconds});
       return booking?{trip:base,booking}:null;
     }
-    const occupied=this.bookings.parkedBoxes(this.time+base.seconds,[v.id],true);
-    const bays=D.stagingBays.filter(bay=>{
-      const body=M.footprint(v.type,bay.at,"east");
-      return !occupied.some(box=>M.intersects(body,box));
-    }).sort((a,b)=>M.distance(base.point,a.at)-M.distance(base.point,b.at));
+    const bays=this.openBays(v,base);
     const targets=[...bays.slice(0,4),{at:v.home,id:null}];
-    const prefix=this.tripEntries(base);
     let best=null;
     for(const target of targets){
       const trip=Object.assign(new M.Trip(v.type,base.point,base.heading),base,{events:[...base.events]});
@@ -190,7 +233,7 @@ class World{
       this.drive(trip,target.at,v,target.id?"stagingDrive":"returning",[],avoidHomes);
       if(!trip.valid||this.predictEnergy(trip)>v.energy-RESERVE)continue;
       const tailMeters=trip.events.slice(legStart).reduce((distance,e)=>distance+M.distance(e.from,e.to),0);
-      const booking=this.findBooking(v,trip,{searchSeconds,pathEntries:[...prefix,...this.tripEntries(trip,legStart)]});
+      const booking=this.planStart(v,trip,{waitLimit:searchSeconds});
       if(!booking)continue;
       trip.deliveryEnd={bayId:target.id,meters:tailMeters};
       const readyAt=booking.start+trip.seconds;
@@ -216,28 +259,153 @@ class World{
   predictEnergy(trip){
     return trip.events.reduce((sum,e)=>sum+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*SERVICE_ENERGY,0);
   }
-  tripEntries(trip,from=0){
-    return trip.events.slice(from).flatMap(e=>this.bookings.blocks(e.boxes,e.resources,e.t0,e.t1));
+  tripEntries(trip,from=0,to=trip.events.length){
+    return trip.events.slice(from,to).flatMap(e=>this.bookings.blocks(e.boxes,e.resources,e.t0,e.t1));
   }
-  findBooking(v,trip,options={}){
+  sliceTo(trip,from,windowS){
+    const events=trip.events;
+    if(!Number.isFinite(windowS))return events.length;
+    const limit=events[from].t0+windowS;
+    let to=from;
+    while(to<events.length&&events[to].t0<limit-M.EPS)to++;
+    if(to<=from)to=Math.min(from+1,events.length);
+    while(to<events.length){
+      const last=events[to-1], next=events[to];
+      const body=M.footprint(trip.type,last.to,last.heading);
+      const insideAisle=M.narrowAreas.some(area=>M.intersects(body,area.box));
+      const sameService=last.resources.some(resource=>next.resources.includes(resource));
+      const carrying=next.state==="towing"&&(last.state==="coupling"||last.state==="towing");
+      if(!insideAisle&&!sameService&&!carrying)break;
+      to++;
+    }
+    return to;
+  }
+  shiftTrip(trip,from,delta){
+    for(let i=from;i<trip.events.length;i++){
+      const event=trip.events[i];
+      event.t0+=delta;event.t1+=delta;
+    }
+    trip.seconds+=delta;
+  }
+  parkEntries(v,trip,to){
+    const last=trip.events[to-1];
+    return this.bookings.blocks([M.footprint(v.type,last.to,last.heading)],[],last.t1,Infinity);
+  }
+  transferEntries(trip,from,to){
+    const transfer=trip.transfer;
+    if(!transfer||transfer.repairIndex<from||transfer.repairIndex>=to)return [];
+    return this.bookings.blocks([transfer.box],[transfer.dock],
+      trip.events[transfer.repairIndex].t1,Infinity);
+  }
+  commitTransfer(trip,base,transferEntries){
+    if(!transferEntries.length)return;
+    const transfer=trip.transfer;
+    const damaged=this.byId.get(transfer.id);
+    for(const hold of damaged.hold)hold.t1=base+trip.events[transfer.coupleIndex].t1;
+    damaged.hold=this.bookings.add(transferEntries,base,damaged.id);
+  }
+  // Late binding: only a short prefix is offered to the occupancy table and
+  // only an offer that fits binds orders to this vehicle.
+  planStart(v,trip,{waitLimit,windowS=this.windowS}={}){
     if(!trip.valid||!trip.events.length)return null;
-    const {searchSeconds=this.scenario.bookingHorizonS??210,extra=[],ignore=[],pathEntries=this.tripEntries(trip)}=options;
-    const parking=this.bookings.blocks([M.footprint(v.type,trip.point,trip.heading)],[],trip.seconds,Infinity);
-    const start=this.bookings.earliest([...pathEntries,...parking,...extra],this.time,v.id,searchSeconds,ignore);
-    return start===null?null:{start,parking,pathEntries};
+    const to=this.sliceTo(trip,0,windowS);
+    const entries=this.tripEntries(trip,0,to);
+    const parking=this.parkEntries(v,trip,to);
+    const transfer=this.transferEntries(trip,0,to);
+    const wait=Math.min(windowS,waitLimit??this.scenario.bookingHorizonS??210);
+    const ignore=transfer.length?[trip.transfer.id]:[];
+    const start=this.bookings.earliest([...entries,...parking,...transfer],this.time,v.id,wait,ignore);
+    return start===null?null:{start,to,entries,parking,transfer};
   }
-  commitBooking(v,trip,label,booking){
-    const {start,parking,pathEntries}=booking;
+  commitPlan(v,trip,label,booking,{mission=false}={}){
+    const {start,to,entries,parking,transfer}=booking;
     for(const record of v.hold)record.t1=start;
+    this.bookings.add(entries,start,v.id);
     v.hold=this.bookings.add(parking,start,v.id);
-    this.bookings.add(pathEntries,start,v.id);
-    v.plan={trip,start,until:start+trip.seconds,index:0,label};
+    this.commitTransfer(trip,start,transfer);
+    v.plan={trip,start,until:start+trip.seconds,index:0,label,committedTo:to,
+      committedUntil:start+trip.events[to-1].t1,deliveryMission:mission,hold:v.hold,stalled:false};
     v.destination=label;
+    this.commit.prefixes++;
     return start;
   }
   reserve(v,trip,label,options={}){
-    const booking=this.findBooking(v,trip,options);
-    return booking?this.commitBooking(v,trip,label,booking):null;
+    const booking=this.planStart(v,trip,options);
+    return booking?this.commitPlan(v,trip,label,booking):null;
+  }
+  extendPrefix(v,trip=v.plan.trip){
+    const plan=v.plan, events=trip.events;
+    const from=plan.committedTo, to=this.sliceTo(trip,from,this.windowS);
+    const entries=this.tripEntries(trip,from,to), parking=this.parkEntries(v,trip,to);
+    const transfer=this.transferEntries(trip,from,to), ignore=transfer.length?[trip.transfer.id]:[];
+    const initialBase=Math.max(plan.start,this.time-events[from].t0);
+    const base=this.bookings.earliest([...entries,...parking,...transfer],initialBase,v.id,this.windowS,ignore);
+    if(base===null)return false;
+    const next=base+events[from].t0;
+    for(const record of plan.hold)record.t1=Math.max(record.t0,next);
+    this.bookings.add(entries,base,v.id);
+    v.hold=this.bookings.add(parking,base,v.id);
+    this.commitTransfer(trip,base,transfer);
+    if(base>plan.start+M.EPS){
+      this.shiftTrip(trip,from,base-plan.start);
+      this.commit.delays++;
+    }
+    plan.committedTo=to;
+    plan.trip=trip;
+    plan.committedUntil=plan.start+events[to-1].t1;
+    plan.until=plan.start+trip.seconds;
+    plan.hold=v.hold;
+    plan.stalled=false;
+    this.commit.extensions++;
+    return true;
+  }
+  replanLeg(v){
+    const plan=v.plan, original=plan.trip, from=plan.committedTo;
+    const navigation=original.events[from].navigation;
+    if(!navigation||plan.retryAt>this.time)return false;
+    plan.retryAt=this.time+9;
+    const last=original.events[from-1];
+    const leg=new M.Trip(v.type,last.to,last.heading);
+    const path=this.path(leg,navigation.to,[v.id],navigation);
+    leg.follow(path,navigation.speed,navigation.stage,navigation.turn90S);
+    if(!leg.valid)return false;
+    let end=from+1;
+    while(original.events[end]?.navigation===navigation)end++;
+    const suffix=original.events.slice(end);
+    // Docking expects the same approach heading as the original first service action.
+    if(suffix.length&&leg.heading!==suffix[0].fromHeading){
+      leg.turn(suffix[0].fromHeading,navigation.stage,navigation.turn90S);
+    }
+    if(!leg.valid)return false;
+    const stamp=event=>({...event,t0:event.t0+last.t1,t1:event.t1+last.t1,navigation});
+    const delta=last.t1+leg.seconds-original.events[end-1].t1;
+    const updated=[...original.events.slice(0,from),...leg.events.map(stamp),
+      ...suffix.map(event=>({...event,t0:event.t0+delta,t1:event.t1+delta}))];
+    if(updated.length<=from)return false;
+    if(profile(v)){
+      const charge=updated.findIndex((event,index)=>index>=from&&event.done?.kind==="charge");
+      const remaining=updated.slice(from,charge>=0?charge:undefined);
+      const reserve=original.deliveryMission?RESERVE:2;
+      if(this.predictEnergy({events:remaining})>v.energy-reserve)return false;
+    }
+    const trip=Object.assign(new M.Trip(v.type,original.point,original.heading),original,{
+      events:updated,seconds:original.seconds+delta
+    });
+    if(!suffix.length)trip.heading=leg.heading;
+    if(trip.transfer){
+      const offset=leg.events.length-(end-from), transfer=trip.transfer;
+      trip.transfer={...transfer,
+        coupleIndex:transfer.coupleIndex<end?transfer.coupleIndex:transfer.coupleIndex+offset,
+        repairIndex:transfer.repairIndex<end?transfer.repairIndex:transfer.repairIndex+offset};
+    }
+    return this.extendPrefix(v,trip);
+  }
+  holdPrefix(v){
+    const plan=v.plan;
+    if(plan.stalled||this.time+M.EPS<plan.committedUntil)return;
+    this.commit.holds++;
+    plan.stalled=true;
+    this.note(v,"等待续承诺","已到前缀边界，等待可执行前缀");
   }
   charge(v){
     const choices=[...D.charges].sort((a,b)=>M.distance(v.at,a.approach)-M.distance(v.at,b.approach));
@@ -251,7 +419,7 @@ class World{
         const energy=trip.events.slice(0,chargeIndex).reduce((sum,e)=>
           sum+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*SERVICE_ENERGY,0);
         if(energy>v.energy-2)continue;
-        const booking=this.findBooking(v,trip);
+        const booking=this.planStart(v,trip);
         if(!booking)continue;
         const finish=booking.start+chargeEvent.t1;
         if(!best||finish<best.finish)best={dock,trip,booking,finish};
@@ -260,7 +428,7 @@ class World{
       if(best?.booking.start<=this.time+5)break;
     }
     if(!best)return false;
-    this.commitBooking(v,best.trip,best.dock.id,best.booking);
+    this.commitPlan(v,best.trip,best.dock.id,best.booking);
     this.note(v,"预约充电",best.dock.id);
     return true;
   }
@@ -274,7 +442,7 @@ class World{
         t.stop(.35,"checkout",[]);
         t.move(v.at,Math.min(.38,p.emptyMps),"checkout",{reverse:true});
         t.turn(v.heading,"checkout",p.turn90S);
-        if(!t.valid||this.reserve(v,t,"上线检查",{searchSeconds:27})===null)continue;
+        if(!t.valid||this.reserve(v,t,"上线检查",{waitLimit:27})===null)continue;
         this.metrics.checkout.add(v.id);
         this.note(v,"上线检查","已预约出位、停稳和退回");
         return;
@@ -283,6 +451,7 @@ class World{
   }
   schedule(){
     this.bookings.cleanup(this.time);
+    this.renewPrefixes();
     if(this.scenario.checkoutS&&this.time<this.scenario.checkoutS){
       for(const v of this.robots)if(!v.plan&&!this.metrics.checkout.has(v.id))this.checkout(v);
       return;
@@ -316,6 +485,20 @@ class World{
       this.dispatch(v,choices,firstRound&&!this.metrics.dispatched.has(v.id));
     }
   }
+  // Rolling commitment: extend the promised prefix before it runs out, or hold
+  // at the last committed action until a new prefix is accepted.
+  renewPrefixes(){
+    for(const v of this.vehicles){
+      const plan=v.plan;
+      if(!plan||plan.committedTo>=plan.trip.events.length)continue;
+      const next=plan.start+plan.trip.events[plan.committedTo].t0;
+      if(next-this.time>COMMIT_LOOKAHEAD_S)continue;
+      if(!this.extendPrefix(v)){
+        this.holdPrefix(v);
+        if(plan.stalled&&!this.replanLeg(v))this.requestPrefixYield(v);
+      }
+    }
+  }
   dispatch(v,choices,firstRound){
     let best=null, needsEnergy=false;
     for(const batch of this.deliveryCandidates(v,choices,firstRound)){
@@ -331,17 +514,71 @@ class World{
       if(!best||finish<best.finish)best={trip,booking,batch,finish};
       if(!firstRound||booking.start<=this.time+12)break;
     }
-    if(!best){if(needsEnergy)this.charge(v);return}
+    if(!best){
+      this.commit.deferred++;
+      if(needsEnergy)this.charge(v);
+      else this.requestYield(v);
+      return;
+    }
     const {trip,booking,batch}=best, inlet=batch[0].pickupPortId;
     const route=inlet+" → "+[...new Set(batch.map(o=>o.deliveryPortId))].join(" / ");
     const label=trip.deliveryEnd?.bayId?route+" · 接单点 "+trip.deliveryEnd.bayId:route;
     trip.deliveryMission=true;
-    this.commitBooking(v,trip,label,booking);
+    this.commitPlan(v,trip,label,booking,{mission:true});
     for(const order of batch){order.status="reserved";order.carrier=v.id}
     this.pending.set(inlet,this.pending.get(inlet).filter(o=>!batch.includes(o)));
     v.orderIds=batch.map(o=>o.id);
     this.metrics.dispatched.add(v.id);
-    this.note(v,"接单",batch.length+" 件 · "+label);
+    this.note(v,"接单",batch.length+" 件 · "+label+(Number.isFinite(this.windowS)?" · 前缀 "+this.windowS+" 秒":""));
+  }
+  // Rule 2, second option: the planner may move an idle vehicle that blocks a
+  // bay exit. The move is planned and reserved through the same table.
+  requestYield(v){
+    if(this.time<this.nextYield||!this.nearbyDispatch)return false;
+    const bay=D.stagingBays.find(item=>M.distance(item.at,v.at)<1.2);
+    if(!bay)return false;
+    const obstacles=this.bookings.obstacles(this.time,Infinity,{exclude:[v.id]});
+    if(this.exitClear(v,bay,obstacles))return false;
+    const exit=this.bayExit(bay), middle=[(bay.at[0]+exit[0])/2,(bay.at[1]+exit[1])/2];
+    let blocker=null;
+    for(const record of this.bookings.standingRecords(this.time,[v.id])){
+      const owner=this.byId.get(record.owner);
+      if(!owner||owner.plan||owner.phase!=="idle")continue;
+      const center=[(record.box[0]+record.box[2])/2,(record.box[1]+record.box[3])/2];
+      const span=M.distance(center,middle);
+      if(span<6&&(!blocker||span<blocker.span))blocker={vehicle:owner,span};
+    }
+    if(!blocker)return false;
+    this.nextYield=this.time+12;
+    return this.moveAside(blocker.vehicle,v);
+  }
+  requestPrefixYield(v){
+    if(this.time<this.nextYield||!this.nearbyDispatch)return false;
+    const plan=v.plan;
+    const from=plan.committedTo,to=this.sliceTo(plan.trip,from,this.windowS);
+    const traversed=plan.trip.events.slice(from,to).flatMap(event=>event.boxes);
+    const blocking=this.bookings.standingRecords(this.time,[v.id]).find(record=>{
+      const owner=this.byId.get(record.owner);
+      return owner?.phase==="idle"&&!owner.plan&&traversed.some(box=>M.intersects(box,record.box));
+    });
+    if(!blocking)return false;
+    this.nextYield=this.time+12;
+    return this.moveAside(this.byId.get(blocking.owner),v,traversed);
+  }
+  moveAside(blocker,requester,traversed=[]){
+    const target=this.openBays(blocker,{point:blocker.at,seconds:0})
+      .find(candidate=>M.distance(candidate.at,blocker.at)>1.5&&traversed.every(box=>
+        !M.intersects(box,M.footprint(blocker.type,candidate.at,"east",M.radius(blocker.type)))));
+    if(!target)return false;
+    const trip=new M.Trip(blocker.type,blocker.at,blocker.heading);
+    this.drive(trip,target.at,blocker,"stagingDrive");
+    if(!trip.valid||this.predictEnergy(trip)>blocker.energy-6)return false;
+    const booking=this.planStart(blocker,trip,{waitLimit:45});
+    if(!booking)return false;
+    this.commitPlan(blocker,trip,"让行挪车 "+target.id,booking);
+    this.commit.yields++;
+    this.note(blocker,"让行挪车","为 "+requester.id+" 让出 "+target.id);
+    return true;
   }
   beginFault(){
     const config=this.scenario.fault,v=this.byId.get(config.robotId);
@@ -360,7 +597,7 @@ class World{
       t.turn("east","towDrive",p.uncoupledTurn90S);
       t.move(attach,p.uncoupledMps,"towDrive",{reverse:true});
       t.stop(f.config.couplingS,"coupling",["F-SVC"],{kind:"couple",id},[M.footprint(damaged.type,damaged.at,"east")]);
-      const coupledAt=t.seconds;
+      const coupleIndex=t.events.length-1;
       t.move([carAt[0],stage[1]],p.coupledMps,"towing",{consist});
       const fromCar=[t.point[0]-offset,t.point[1]], toCar=[t.point[0],t.point[1]-offset];
       const r=offset+M.radius(damaged.type);
@@ -370,18 +607,25 @@ class World{
       t.move([carAt[0],carAt[1]+offset],p.coupledMps,"towing",{reverse:true,resources:[dock.label],consist});
       t.stop(2.5,"towing",[dock.label],{kind:"repair",id,at:carAt,dock:dock.label},
         [M.footprint(damaged.type,carAt,"south")]);
-      const repairAt=t.seconds;
+      const repairIndex=t.events.length-1;
       t.move([carAt[0],31.8],p.uncoupledMps,"clearRepair",{resources:[dock.label]});
-      const exitPath=this.path(t,tow.home,[id,tow.id],{
-        speed:p.uncoupledMps,turn90S:p.uncoupledTurn90S,
-        candidateBoxes:[M.footprint(damaged.type,carAt,"south")]
-      });
+      // The repair dock slot is a candidate action until the mission is accepted,
+      // so it enters the same table instead of an extra box list.
+      const carBox=M.footprint(damaged.type,carAt,"south");
+      const tentative=this.bookings.tentative([carBox],0,Infinity);
+      let exitPath;
+      try{
+        exitPath=this.path(t,tow.home,[id,tow.id],{
+          speed:p.uncoupledMps,turn90S:p.uncoupledTurn90S
+        });
+      }finally{
+        this.bookings.release(tentative);
+      }
       t.follow(exitPath,p.uncoupledMps,"returning",p.uncoupledTurn90S);
-      const carHold=this.bookings.blocks([M.footprint(damaged.type,carAt,"south")],[dock.label],repairAt,Infinity);
-      const start=this.reserve(tow,t,dock.label,{extra:carHold,searchSeconds:360,ignore:[id]});
-      if(start!==null){
-        for(const hold of damaged.hold)hold.t1=start+coupledAt;
-        damaged.hold=this.bookings.add(carHold,start,damaged.id);
+      t.transfer={id,box:carBox,dock:dock.label,coupleIndex,repairIndex};
+      const booking=this.planStart(tow,t,{waitLimit:360});
+      if(booking){
+        this.commitPlan(tow,t,dock.label,booking);
         f.phase="scheduled";
         this.note(tow,"接到救援任务",id+" → "+dock.label);
         return;
@@ -427,7 +671,9 @@ class World{
     const plan=v.plan;
     if(!plan||this.time<plan.start-M.EPS)return;
     const elapsed=this.time-plan.start, events=plan.trip.events;
-    while(plan.index<events.length&&events[plan.index].t1<=elapsed+M.EPS){
+    // Never start an action that the short prefix does not cover.
+    while(plan.index<events.length&&events[plan.index].t1<=elapsed+M.EPS&&
+      plan.start+events[plan.index].t1<=plan.committedUntil+M.EPS){
       const e=events[plan.index++];
       const meters=M.distance(e.from,e.to);
       if(meters>0&&plan.trip.deliveryMission&&!plan.started){
@@ -464,9 +710,18 @@ class World{
     }
   }
   advance(until,includeSummary=true){
+    let guard=0;
     while(this.time<until-M.EPS||this.nextSchedule<=this.time+M.EPS){
-      const ends=this.vehicles.map(v=>v.plan&&this.time<v.plan.start-M.EPS?v.plan.start:
-        v.plan?v.plan.start+v.plan.trip.events[v.plan.index].t1:Infinity);
+      if(++guard>200000)throw new Error("advance guard time="+this.time+" until="+until+" next="+this.nextSchedule);
+      // Only a committed action may wake the clock; a vehicle waiting at its
+      // prefix boundary does not own a future wake-up time.
+      const ends=this.vehicles.map(v=>{
+        const plan=v.plan;
+        if(!plan)return Infinity;
+        if(this.time<plan.start-M.EPS)return plan.start;
+        const event=plan.trip.events[plan.index];
+        return plan.start+event.t1<=plan.committedUntil+M.EPS?plan.start+event.t1:Infinity;
+      });
       const atFault=this.scenario.fault&&this.fault===null?this.scenario.fault.atS:Infinity;
       const atRepair=this.fault?.phase==="repair"?this.fault.repairUntil:Infinity;
       const release=this.orders[this.orderIndex]?.releaseAtS??Infinity;
@@ -489,7 +744,7 @@ class World{
       }
       const moving=this.vehicles.filter(v=>{
         const e=v.plan?.trip.events[v.plan.index];
-        return e&&this.time>=v.plan.start&&M.distance(e.from,e.to)>M.EPS;
+        return e&&v.plan.index<v.plan.committedTo&&this.time>=v.plan.start+e.t0&&M.distance(e.from,e.to)>M.EPS;
       }).length;
       this.metrics.peakMoving=Math.max(this.metrics.peakMoving,moving);
       if(this.time>=until-M.EPS)break;
@@ -499,6 +754,11 @@ class World{
   pose(v){
     const plan=v.plan,e=plan?.trip.events[plan.index];
     if(e&&this.time>=plan.start){
+      if(plan.index>=plan.committedTo||this.time<plan.start+e.t0){
+        // The next action is outside the committed prefix, so the vehicle waits here.
+        return {at:e.from,heading:e.fromHeading??e.heading,angle:M.ANGLES[e.fromHeading??e.heading],
+          phase:"planned",speed:0};
+      }
       const f=Math.min(1,Math.max(0,(this.time-plan.start-e.t0)/(e.t1-e.t0)));
       return {at:M.interpolate(e.from,e.to,f),heading:e.heading,angle:M.turningAngle(e.fromHeading,e.heading,f),phase:e.state,
         speed:M.distance(e.from,e.to)/(e.t1-e.t0)};
@@ -536,9 +796,13 @@ class World{
       deliveredInLastMinute:this.deliveryTimes.length-firstRecent,
       waitingToDepart:this.robots.filter(v=>v.plan&&v.plan.start>this.time).length,
       moving:this.vehicles.filter(v=>this.pose(v).speed>0).length,peakMoving:this.metrics.peakMoving,
-      dispatchedRobots:this.metrics.dispatched.size,activeRobots:this.robots.filter(v=>v.distanceEvents>0).length,servedRobots:this.robots.filter(v=>v.delivered>0).length,checkout:this.metrics.checkout.size,charges:this.metrics.charges,repairs:this.metrics.repairs};
+      dispatchedRobots:this.metrics.dispatched.size,activeRobots:this.robots.filter(v=>v.distanceEvents>0).length,servedRobots:this.robots.filter(v=>v.delivered>0).length,checkout:this.metrics.checkout.size,charges:this.metrics.charges,repairs:this.metrics.repairs,
+      commitWindowS:Number.isFinite(this.windowS)?this.windowS:null,prefixCommits:this.commit.prefixes,prefixExtensions:this.commit.extensions,
+      prefixDelays:this.commit.delays,prefixHolds:this.commit.holds,yields:this.commit.yields,
+      waitingForPrefix:this.vehicles.filter(v=>v.plan?.stalled).length};
   }
 }
 globalThis.WarehouseSimulation={World,LABELS};
 }
 initWarehouseSimulation();
+

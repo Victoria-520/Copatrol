@@ -323,7 +323,9 @@ class DStarLite{
     this.update(VIRTUAL_START);
   }
   repair(){
+    let guard=0;
     while(true){
+      if(++guard>200000)throw new Error("D* Lite repair guard");
       const top=this.top();
       // A grid pose may attach to the virtual start at zero cost. Repair
       // ties before extracting a path through that pose.
@@ -428,9 +430,12 @@ function keys(box){
     for(let y=Math.floor(box[1]);y<=Math.floor(box[3]-EPS);y++)result.push(x+":"+y);
   return result;
 }
-const PARKED=Symbol("parking index");
+const PARKED=Symbol("parking index"), CANDIDATE="@candidate";
 class Reservations{
-  constructor(){this.cells=new Map()}
+  // The only occupancy table in the simulation. Parking holds, action intervals,
+  // port/dock resources and candidate actions all live here; every reader
+  // (pathing, conflict checks, yielding, resequencing) queries this object.
+  constructor(){this.cells=new Map();this.candidates=[]}
   blocks(boxes,resources,t0,t1){
     const tagged=boxes.map(box=>({box,keys:keys(box),t0,t1}));
     const narrow=narrowAreas.filter(r=>boxes.some(b=>intersects(r.box,b))).map(r=>r.id);
@@ -448,13 +453,42 @@ class Reservations{
         if(!this.cells.has(PARKED))this.cells.set(PARKED,[]);
         this.cells.get(PARKED).push(record);
       }
+      if(owner===CANDIDATE)this.candidates.push(record);
       return record;
     });
   }
-  parkedBoxes(at,excluded=[],includeFuture=false){
+  // Candidate actions are validated through the table instead of a side list of boxes.
+  tentative(boxes,t0,t1,owner=CANDIDATE){
+    return this.add(this.blocks(boxes,[],t0,t1),0,owner);
+  }
+  release(records){
+    if(!records.length)return;
+    const drop=new Set(records);
+    for(const [key,list] of this.cells){
+      const keep=list.filter(record=>!drop.has(record));
+      if(keep.length)this.cells.set(key,keep);else this.cells.delete(key);
+    }
+    this.candidates=this.candidates.filter(record=>!drop.has(record));
+  }
+  standingRecords(at,excluded=[]){
     return (this.cells.get(PARKED)??[]).filter(record=>
-      record.t1===Infinity&&(includeFuture||record.t0<=at+EPS)&&!excluded.includes(record.owner))
-      .map(record=>record.box);
+      record.t1===Infinity&&record.t0<=at+EPS&&!excluded.includes(record.owner));
+  }
+  // Everything standing or tentatively placed that is in the way from t0 on.
+  obstacles(t0,t1,{exclude=[],includeFuture=true}={}){
+    const boxes=[];
+    for(const record of this.cells.get(PARKED)??[]){
+      if(exclude.includes(record.owner))continue;
+      if(record.t1!==Infinity)continue;
+      if(!includeFuture&&record.t0>t0+EPS)continue;
+      boxes.push(record.box);
+    }
+    for(const record of this.candidates){
+      if(exclude.includes(record.owner))continue;
+      if(record.t1<=t0+EPS||record.t0>=t1-EPS)continue;
+      boxes.push(record.box);
+    }
+    return boxes;
   }
   earliest(entries,earliest,owner,waitLimit=90,ignore=[]){
     const last=earliest+waitLimit;

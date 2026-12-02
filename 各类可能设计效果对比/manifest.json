@@ -1,0 +1,281 @@
+[
+  {
+    "group": "01_初始路线",
+    "layer": "上层路线构造",
+    "module": "upper",
+    "name": "01_扫描加2opt",
+    "key": "sweep_2opt",
+    "algorithm": "扫描法 + 2-opt",
+    "goal": "以投物口方向排序组织初始线路，再尝试保留取送约束的片段反转。"
+  },
+  {
+    "group": "01_初始路线",
+    "layer": "上层路线构造",
+    "module": "upper",
+    "name": "02_扫描加Or-opt",
+    "key": "sweep_oropt",
+    "algorithm": "扫描法 + Or-opt",
+    "goal": "以空间扫描组织初始线路，再搬移短片段，保留片段内部的访问顺序。"
+  },
+  {
+    "group": "01_初始路线",
+    "layer": "上层路线构造",
+    "module": "upper",
+    "name": "03_扫描交替优化",
+    "key": "sweep_alternate",
+    "algorithm": "扫描法 + 2-opt 与 Or-opt 交替",
+    "goal": "比较同一优化预算内交替调整与单一邻域的效果。"
+  },
+  {
+    "group": "01_初始路线",
+    "layer": "上层路线构造",
+    "module": "upper",
+    "name": "04_多Lambda节约加2opt",
+    "key": "savings_2opt",
+    "algorithm": "多 λ Clarke–Wright 式节约合并 + 2-opt",
+    "goal": "比较不同距离惩罚参数产生的路线合并结构。"
+  },
+  {
+    "group": "01_初始路线",
+    "layer": "上层路线构造",
+    "module": "upper",
+    "name": "05_扫描后节约合并",
+    "key": "sweep_savings",
+    "algorithm": "扫描分组 + 节约合并",
+    "goal": "利用扫描组织候选，让有收益且可行的线路跨相邻分组结合。"
+  },
+  {
+    "group": "01_初始路线",
+    "layer": "上层路线构造",
+    "module": "upper",
+    "name": "06_取送成对插入",
+    "key": "pair_insert",
+    "algorithm": "取送成对插入",
+    "goal": "从车辆真实状态出发，为未取的订单配对插入取货与卸货，解决几何邻近不等于业务合适的问题。"
+  },
+  {
+    "group": "02_滚动ALNS",
+    "layer": "上层在线调度",
+    "module": "upper",
+    "name": "01_轮盘与记录阈值",
+    "key": "roulette_rrt",
+    "algorithm": "自适应轮盘选择 + RRT 记录阈值接受",
+    "goal": "对比按历史表现抽样的算子选择，及按本轮最佳记录决定能否尝试略差方案。"
+  },
+  {
+    "group": "02_滚动ALNS",
+    "layer": "上层在线调度",
+    "module": "upper",
+    "name": "02_UCB与记录阈值",
+    "key": "ucb_rrt",
+    "algorithm": "UCB 选择算子组合 + RRT 记录阈值接受",
+    "goal": "在接受规则相同的情况下判断探索收益，对尝试较少的算子组合提供机会。"
+  },
+  {
+    "group": "02_滚动ALNS",
+    "layer": "上层在线调度",
+    "module": "upper",
+    "name": "03_轮盘与模拟退火",
+    "key": "roulette_sa",
+    "algorithm": "自适应轮盘选择 + SA 模拟退火接受",
+    "goal": "保留轮盘选择，比较概率接受与记录阈值的差别。"
+  },
+  {
+    "group": "02_滚动ALNS",
+    "layer": "上层在线调度",
+    "module": "upper",
+    "name": "04_UCB与模拟退火",
+    "key": "ucb_sa",
+    "algorithm": "UCB 选择算子组合 + SA 模拟退火接受",
+    "goal": "测量两种规则组合的效果，并与同算子选择或同接受规则的方案配对比较。"
+  },
+  {
+    "group": "03_故障任务修复",
+    "layer": "上层故障接管",
+    "module": "upper",
+    "name": "01_局部成对重插",
+    "key": "fault_local",
+    "algorithm": "受影响未取订单 + regret-2 局部重插",
+    "goal": "在车辆故障后优先只修复受影响的未取任务。"
+  },
+  {
+    "group": "03_故障任务修复",
+    "layer": "上层故障接管",
+    "module": "upper",
+    "name": "02_SISR式扩围",
+    "key": "fault_sisr",
+    "algorithm": "SISR 式连续片段移除 + regret-2",
+    "goal": "有预算地扩大受影响邻域，比较能否更好地接管任务，同时记录计划扰动。"
+  },
+  {
+    "group": "04_空间寻路",
+    "layer": "下层单车空间寻路",
+    "module": "spatial",
+    "name": "01_Dijkstra初始化加DStar维护",
+    "key": "dijkstra_dstar",
+    "algorithm": "反向 Dijkstra 完整初始化 + D* Lite 动态维护",
+    "goal": "处理反复访问固定站点、局部封路和恢复通行，分别记录冷启动和修复开销。"
+  },
+  {
+    "group": "04_空间寻路",
+    "layer": "下层单车空间寻路",
+    "module": "spatial",
+    "name": "02_全程DStarLite",
+    "key": "dstar_lite",
+    "algorithm": "全程 D* Lite",
+    "goal": "从首次查询开始按需搜索，比较目标变化、车辆前进和地图变更下的开销。"
+  },
+  {
+    "group": "05_异步协同与多车体",
+    "layer": "下层多车时空协调",
+    "module": "coordination",
+    "name": "01_固定优先SIPP",
+    "key": "fixed_priority",
+    "algorithm": "固定优先级 + SIPP 安全区间寻路",
+    "goal": "其他路径固定时，寻找早到且占用无冲突的路线，观察固定顺序被窄道阻断的情况。"
+  },
+  {
+    "group": "05_异步协同与多车体",
+    "layer": "下层多车时空协调",
+    "module": "coordination",
+    "name": "02_Lazy-CPBS机制",
+    "key": "lazy_cpbs",
+    "algorithm": "Lazy-CPBS 式惰性优先关系搜索 + SIPP",
+    "goal": "冲突时搜索局部优先关系，只有分支实际出栈才计算对应路线。"
+  },
+  {
+    "group": "05_异步协同与多车体",
+    "layer": "下层多车时空协调",
+    "module": "coordination",
+    "name": "03_LSRP-Star异步联合机制",
+    "key": "async_joint",
+    "algorithm": "LSRP*-SWAP 参考的受限异步联合搜索机制",
+    "goal": "核验不同时长动作、占用区间和合法退让，输出该实验状态下的首个联合方案。"
+  },
+  {
+    "group": "05_异步协同与多车体",
+    "layer": "下层多车时空协调",
+    "module": "coordination",
+    "name": "04_LSRP-Star-LA多车体机制",
+    "key": "multi_footprint",
+    "algorithm": "LSRP*-LA 参考的多格车体与多步让行机制",
+    "goal": "根据多格占位与扫掠占用，评估大车同时被多车阻挡的有限场景。"
+  },
+  {
+    "group": "06_泊位与充电",
+    "layer": "上层资源预约与执行校验",
+    "module": "resources",
+    "name": "01_最早可用预约",
+    "key": "calendar_greedy",
+    "algorithm": "按到达顺序的最早可用泊位日历",
+    "goal": "用共享日历记录车位和退出尾部占用，在有限窗口内寻找最早可用泊位。"
+  },
+  {
+    "group": "06_泊位与充电",
+    "layer": "上层资源预约与执行校验",
+    "module": "resources",
+    "name": "02_限时联合修复",
+    "key": "calendar_exact",
+    "algorithm": "预约日历 + 限时离散分支定界",
+    "goal": "按预约数量、等待时间联合调整紧窗口内的少量作业。使用可审计的本地精确搜索原型，预算到期时保留当前最好可行日历。"
+  },
+  {
+    "group": "07_软分区与空车",
+    "layer": "上层跨区运力调配",
+    "module": "resources",
+    "name": "01_有单再借车",
+    "key": "borrow_reactive",
+    "algorithm": "按需跨区借车",
+    "goal": "真实订单到达后从符合可用性和电量条件的车辆中选车，作为空车预定位对照。"
+  },
+  {
+    "group": "07_软分区与空车",
+    "layer": "上层跨区运力调配",
+    "module": "resources",
+    "name": "02_最小费用流预定位",
+    "key": "rebalance_flow",
+    "algorithm": "残差网络的最小费用流 + 按需派单",
+    "goal": "按近窗需求和到岗成本匹配可用空车与有限等候容量，比较等待、空驶及积压。"
+  },
+  {
+    "group": "08_执行顺序",
+    "layer": "执行层路口放行",
+    "module": "execution",
+    "name": "01_固定执行依赖",
+    "key": "tpg_fixed",
+    "algorithm": "固定 TPG 式相遇顺序",
+    "goal": "回放同一批动作时间与延迟，统计固定依赖可能造成的等待。"
+  },
+  {
+    "group": "08_执行顺序",
+    "layer": "执行层路口放行",
+    "module": "execution",
+    "name": "02_可切换通行依赖",
+    "key": "switchable_precedence",
+    "algorithm": "参考 BTPG-max 的安全通行换序机制",
+    "goal": "从固定路线中选择一组有限的可换序依赖，用无环和资源实际空闲检查之后才放行。"
+  },
+  {
+    "group": "09_数据与等待估时",
+    "layer": "调度层预计完成时间",
+    "module": "eta",
+    "name": "01_预约日历估时",
+    "key": "eta_base",
+    "algorithm": "自由流时间 + 当前日历",
+    "goal": "依已知作业和共享站点预约选择候选，作为统计修正与学习的对照。"
+  },
+  {
+    "group": "09_数据与等待估时",
+    "layer": "调度层预计完成时间",
+    "module": "eta",
+    "name": "02_滚动残差估时",
+    "key": "eta_rolling",
+    "algorithm": "预约估时 + 分站点及负载阶段滚动残差",
+    "goal": "用已经取得的完成反馈，校正近期同类作业的等待偏差。"
+  },
+  {
+    "group": "09_数据与等待估时",
+    "layer": "调度层预计完成时间",
+    "module": "eta",
+    "name": "03_梯度提升残差估时",
+    "key": "eta_boosted",
+    "algorithm": "预约估时 + 梯度提升回归树桩",
+    "goal": "在独立日志运行中学习预计完成时间的偏差，再用同一批未见过的外部到达流验证。"
+  },
+  {
+    "group": "10_发车等批",
+    "layer": "上层取送批量和发车",
+    "module": "operations",
+    "name": "01_立即发车",
+    "key": "depart_now",
+    "algorithm": "当前兼容订单合批 + 立即发车",
+    "goal": "用已有订单配对到同一投物口和目的区，有可行车便发车。"
+  },
+  {
+    "group": "10_发车等批",
+    "layer": "上层取送批量和发车",
+    "module": "operations",
+    "name": "02_有界等货",
+    "key": "depart_bounded",
+    "algorithm": "有界等待 + 当前兼容订单合批",
+    "goal": "单件订单最多主动等候配置的时间，比较更大批量减少空驶的机会及其等待成本。"
+  },
+  {
+    "group": "11_直达与中转",
+    "layer": "上层运输方式与实际交接",
+    "module": "operations",
+    "name": "01_单车直达",
+    "key": "direct_only",
+    "algorithm": "单件直达 + 最早完工选车",
+    "goal": "持续来货时由一台车取货并完成最终卸货，以同一异构车队作为对照。"
+  },
+  {
+    "group": "11_直达与中转",
+    "layer": "上层运输方式与实际交接",
+    "module": "operations",
+    "name": "02_可选一次中转",
+    "key": "relay_optional",
+    "algorithm": "直达／一次中转候选 + 共享泊位与缓存投影",
+    "goal": "比较完整两段的到站、入库、接取和最终卸货，预留实际缓存，不把中转入库计作送达。"
+  }
+]
