@@ -64,6 +64,17 @@ function measure(scenario,limit){
   const target=WarehouseSimulation.World.prototype;
   const samples={schedule:[],dispatch:[],path:[],findPath:[],findBooking:[],checkout:[]};
   const activeSchedule=[];
+  const departureWaits=[];
+  let waitingAtEnd=0;
+  const originalCommit=target.commitBooking;
+  target.commitBooking=function(vehicle,trip,label,booking){
+    const startAtS=originalCommit.call(this,vehicle,trip,label,booking);
+    if(trip.deliveryMission){
+      departureWaits.push(Math.max(0,Math.min(startAtS,limit)-this.time));
+      if(startAtS>limit)waitingAtEnd++;
+    }
+    return startAtS;
+  };
   const planningCalls=()=>samples.dispatch.length+samples.path.length+samples.findBooking.length+samples.checkout.length;
   const originalSchedule=target.schedule;
   target.schedule=function(){
@@ -91,12 +102,15 @@ function measure(scenario,limit){
     const cpu=os.cpus();
     return {...business,metrics:{
       ...business.metrics,
+      departureWait:{...secondsDistribution(departureWaits),waitingAtEnd,
+        vehicleSeconds:departureWaits.reduce((sum,seconds)=>sum+seconds,0)},
       timing:{wallMs,...timing},
       environment:{node:process.version,platform:process.platform,arch:process.arch,osRelease:os.release(),
         cpu:cpu[0]?.model??null,logicalCpus:cpu.length}
     }};
   }finally{
     target.schedule=originalSchedule;
+    target.commitBooking=originalCommit;
     for(const restore of reset)restore();
   }
 }
