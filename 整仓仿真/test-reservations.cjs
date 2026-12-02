@@ -38,3 +38,27 @@ test("An already cleared interval does not add a second departure gap", () => {
   const candidate = bookings.blocks([box], [], 0, 4);
   assert.equal(bookings.earliest(candidate, 0, "next"), 1.025);
 });
+
+test("Appending a suffix can change the departure gap of a prepared prefix", () => {
+  const bookings = new Reservations();
+  const prefixBox = [2.6, 2.6, 3.4, 3.4];
+  const suffixBox = [4.6, 2.6, 5.4, 3.4];
+  bookings.add(bookings.blocks([prefixBox], [], 0.5, 1.01), 0, "prefix");
+  bookings.add(bookings.blocks([suffixBox], [], 0, 1), 0, "suffix");
+  const prefix = bookings.blocks([prefixBox], [], 0, 4);
+  const suffix = bookings.blocks([suffixBox], [], 0, 4);
+  const prepared = bookings.prepareEarliest(prefix, 0, "next", 1.03);
+  assert.equal(prepared([]), null);
+  assert.equal(prepared(suffix), 1.025);
+  assert.equal(prepared(suffix), bookings.earliest([...prefix, ...suffix], 0, "next", 1.03));
+});
+
+test("A prepared prefix reports a conflict spanning the whole booking window", () => {
+  const bookings = new Reservations();
+  const box = [2.6, 2.6, 3.4, 3.4];
+  const [hold] = bookings.add(bookings.blocks([box], [], 0, Infinity), 0, "parked");
+  const prefix = bookings.blocks([box], [], 0, 4);
+  assert.equal(bookings.prepareEarliest(prefix, 0, "next"), null);
+  hold.t1 = 2;
+  assert.equal(bookings.prepareEarliest(prefix, 0, "next")([]), 2.025);
+});
