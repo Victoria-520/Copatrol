@@ -128,6 +128,13 @@ node run-prefix-trial.cjs reserve 520 20270511 18 cross 3 .40 --prefix-seconds=4
 node run-prefix-trial.cjs reserve 520 20270511 18 cross 3 .40 --prefix-seconds=40 --audit
 ~~~
 
+`reserve-topology` 根据地图和承诺窗口选择基础预留量或增加后的预留量。试验从候停图标记某车型往返下一货口时唯一的同位候停点，并用进出口直线距离除以满载速度，筛出估计需要跨越多个前缀的货流。筛选结果跨至少两个不同候停位时，每个车型和货口组合增加一位全局余量。额外余量最多加到候停位总数减一。`.40` 仍是基础预留比例，实际前缀沿用原预约和返充校验。`topologyReserve` 报告基础量、额外量和命中的组合。
+
+~~~text
+node run-prefix-trial.cjs reserve 520 20270511 18 cross 3 .40 --prefix-seconds=30
+node run-prefix-trial.cjs reserve-topology 520 20270511 18 cross 3 .40 --prefix-seconds=30
+~~~
+
 `prefixWaiting` 以事件边界累计观察窗内的车秒。`continuation` 计入当前前缀结束后仍需继续履约、且尚未提交续段的时间。`bookedContinuation` 和 `bookedAssignment` 分别计入续段和首次派单已预约、首个动作尚未开始的时间。首个动作可以是转向或服务。相邻前缀之间的等待为 `continuation` 与 `bookedContinuation` 之和。各项的 `onboardVehicleS` 是车上有货的子集。`vehiclesAtEnd` 和 `onboardVehiclesAtEnd` 是对应状态的期末车辆数。`unfinishedByState` 另按待指派、已派待取和已装车报告期末未完订单件数。`prefixRejections.continuation.occupied` 是续段提交时的占用拒绝次数，和车秒分别统计。
 
 整仓空间寻路默认使用全程 D* Lite，另有 Dijkstra 初始化＋D* Lite 维护候选可选。保守时空预约覆盖地图障碍、双向单车窄巷和逐个泊位对接。车辆可能在泊位等待较长时间。小拖车使用 F 区到 M01 的受控救援路线。包裹只在指定出口卸货后计入送达。
