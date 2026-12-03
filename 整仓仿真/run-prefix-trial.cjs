@@ -1,6 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {performance}=require("node:perf_hooks");
+const {PrefixWaitMetrics}=require("./prefix-wait-metrics.cjs");
 require("./warehouse-data.js");
 require("./motion.js");
 require("./simulation.js");
@@ -287,6 +288,8 @@ const scenario={id:"prefix-trial",name:"Short prefix dispatch trial",seed,
   ...(fixture==="zones-double11"?{burst:{from:85,to:340}}:{})};
 function runTrial(){
   const wallStart=performance.now(), w=new Trial(scenario);
+  const prefixWait=new PrefixWaitMetrics();
+  const observeInterval=(from,to)=>prefixWait.observe(w.trialVehicles,from,to);
   function check(){
     const boxes=w.vehicles.map(v=>{
       const pose=w.pose(v);return M.orientedBody(v.type,pose.at,pose.angle);
@@ -299,10 +302,11 @@ function runTrial(){
       if(v.plan)assert(v.plan.until-v.plan.start<=horizonS+M.EPS);
     }
   }
-  for(let t=0;t<=seconds;t+=.5){w.advance(t,false);check();}
-  w.advance(seconds,false);check();
+  for(let t=0;t<=seconds;t+=.5){w.advance(t,false,observeInterval);check();}
+  w.advance(seconds,false,observeInterval);check();
   const released=w.orders.slice(0,w.orderIndex), delivered=released.filter(o=>o.status==="delivered");
   const remaining=released.filter(order=>order.status!=="delivered");
+  const unfinishedByState={waiting:0,reserved:0,onboard:0};
   assert.equal(w.metrics.delivered,delivered.length);
   assert.equal(w.metrics.released,released.length);
   assert.equal(remaining.length,w.summary().backlog);
@@ -313,6 +317,7 @@ function runTrial(){
       assert(owner?.prefixOrders?.includes(order)&&["reserved","onboard"].includes(order.status));
       assert.equal(owner.cargo.includes(order),order.status==="onboard");
     }
+    unfinishedByState[order.status]++;
   }
   function measure(values){
     const sorted=values.slice().sort((a,b)=>a-b);
@@ -343,13 +348,14 @@ function runTrial(){
     vehicleTypes.some(type=>!occupied.some(box=>M.intersects(box,M.footprint(type,at,heading))))).length;
   return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,freeWaitingPoses,waitingSpaceRejections,waitingSpaceDeferrals,waitingReserve:w.waitingReserve??0,
     prefixRejections:Object.fromEntries(Object.entries(prefixRejections).map(([stage,counts])=>[stage,Object.fromEntries(counts)])),
+    prefixWaiting:prefixWait.report(w.trialVehicles,w.time),
     fleet:{active:w.trialVehicles.map(v=>v.id),moved:w.trialVehicles.filter(v=>v.distanceEvents>0).length,
       served:w.trialVehicles.filter(v=>v.delivered>0).length,parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
     released:released.length,delivered:delivered.length,backlog:remaining.length,byRoute:[...byRoute.values()],
     deliveredPerMinute:60*delivered.length/seconds,
     backlogAreaOrderS:released.reduce((sum,o)=>sum+((o.deliveredAtS??w.time)-o.releaseAtS),0),
     deliveredP50S:deliveryDelay.p50,deliveredP95S:deliveryDelay.p95,unfinishedP95S:unfinishedAge.p95,
-    unfinishedFraction:released.length?remaining.length/released.length:null,
+    unfinishedFraction:released.length?remaining.length/released.length:null,unfinishedByState,
     ...(includeAudit?{}:{schedule:{...measure(cycleMs),active:measure(activeCycleMs),forecastCycles,timeouts,wallMs:performance.now()-wallStart}}),
     selections
   };

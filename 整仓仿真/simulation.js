@@ -670,7 +670,7 @@ class World{
       o.status="waiting";this.pending.get(o.pickupPortId).push(o);this.metrics.released++;
     }
   }
-  advance(until,includeSummary=true){
+  advance(until,includeSummary=true,onInterval){
     while(this.time<until-M.EPS||this.nextSchedule<=this.time+M.EPS){
       const ends=this.vehicles.map(v=>v.plan&&this.time<v.plan.start-M.EPS?v.plan.start:
         v.plan?v.plan.start+v.plan.trip.events[v.plan.index].t1:Infinity);
@@ -679,7 +679,10 @@ class World{
       const release=this.orders[this.orderIndex]?.releaseAtS??Infinity;
       const burst=this.scenario.burst;
       const modeChange=burst?(this.burstPhase===0?burst.from:this.burstPhase===1?burst.to:Infinity):Infinity;
-      this.time=Math.min(until,this.nextSchedule,atFault,atRepair,release,modeChange,...ends);
+      const nextTime=Math.min(until,this.nextSchedule,atFault,atRepair,release,modeChange,...ends);
+      // Sample the state before applying the events at the new boundary.
+      if(onInterval&&nextTime>this.time)onInterval(this.time,nextTime);
+      this.time=nextTime;
       if(this.time>=modeChange-M.EPS){
         this.burstPhase++;
         this.log(this.burstPhase===1?"双十一爆单开始":"恢复正常到货",this.burstPhase===1?"供包速率 ×2.5":"供包速率 ×1");
