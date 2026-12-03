@@ -1,5 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict");
+const {PrefixWaitMetrics}=require("./prefix-wait-metrics.cjs");
 require("./warehouse-data.js");
 require("./motion.js");
 require("./simulation.js");
@@ -20,6 +21,16 @@ const scenario={id:"prefix",name:"Prefix regression",warmupS:135,
   durationS:60,inputRate:12,seed:20261111,verifiedPrefixHolds};
 const world=new ManualWorld(scenario);
 const [first,second]=world.robots;
+const waitMetrics=new PrefixWaitMetrics();
+const observeWait=(from,to)=>waitMetrics.observe(world.robots,from,to);
+const advanceObserved=until=>world.advance(until,false,observeWait);
+function assertWait(kind,vehicleS,onboardVehicleS,vehicles,onboardVehicles){
+  const measured=waitMetrics.report(world.robots,world.time)[kind];
+  assert(Math.abs(measured.vehicleS-vehicleS)<M.EPS);
+  assert(Math.abs(measured.onboardVehicleS-onboardVehicleS)<M.EPS);
+  assert.equal(measured.vehiclesAtEnd,vehicles);
+  assert.equal(measured.onboardVehiclesAtEnd,onboardVehicles);
+}
 const orders=world.orders.filter(order=>order.status==="waiting"&&order.eligibleTypes.includes("S"));
 const firstOrder=orders.find(order=>order.pickupPortId==="IN04"&&order.deliveryPortId==="OUT07");
 const secondOrder=orders.find(order=>order!==firstOrder&&order.pickupPortId==="IN04");
@@ -78,13 +89,21 @@ first.energy=10.25+world.predictEnergy({events:firstTrip.events.slice(0,actionCo
 assert.equal(world.commitDeliveryPrefix(first,firstTrip,actionCount,[firstOrder],options(20)),null);
 assertWaiting(first,firstOrder);
 first.energy=energy;
-assert.equal(world.commitDeliveryPrefix(first,firstTrip,actionCount,[firstOrder],options(20)),0);
+const aisleConflict=M.footprint("S",[4,6.5],"east");
+assert(!M.intersects(aisleConflict,M.footprint("S",firstHome,"east")));
+const firstConflict=firstTrip.events.slice(0,actionCount).find(action=>
+  action.boxes.some(box=>M.intersects(aisleConflict,box)));
+world.bookings.add(world.bookings.blocks([aisleConflict],[],0,firstConflict.t0+.75),0,second.id);
+const firstStart=world.commitDeliveryPrefix(first,firstTrip,actionCount,[firstOrder],options(20));
+const firstWaitS=.775;
+assert(firstStart!==null&&Math.abs(firstStart-firstWaitS)<M.EPS);
+const firstUntil=firstStart+firstDuration;
 assert.equal(first.plan.trip.events.length,actionCount);
-assert.equal(first.plan.until,firstDuration);
+assert.equal(first.plan.until,firstUntil);
 for(const records of world.bookings.cells.values()){
   for(const record of records){
     if(record.owner===first.id){
-      assert(record.t1<=firstDuration||first.hold.includes(record),"Only the terminal hold may outlast the prefix");
+      assert(record.t1<=firstUntil||first.hold.includes(record),"Only the terminal hold may outlast the prefix");
     }
   }
 }
@@ -101,15 +120,20 @@ assert.equal(world.commitDeliveryPrefix(second,claimed,claimed.events.length,[se
 assertWaiting(second,secondOrder);
 
 const activePlan=first.plan;
-world.advance(firstDuration/2);
+advanceObserved(.375);
+assertWait("bookedAssignment",.375,0,1,0);
+assertWait("bookedContinuation",0,0,0,0);
+advanceObserved(firstStart+firstDuration/2);
 assert.equal(world.commitDeliveryPrefix(first,firstTrip,actionCount,[secondOrder],options(20)),null);
 assert.equal(first.plan,activePlan);
-world.advance(firstDuration);
+advanceObserved(firstUntil);
 assert.equal(first.plan,null);
 assert.equal(first.phase,"awaitingPrefix");
 assert.deepEqual(first.orderIds,[firstOrder.id]);
 assert.deepEqual(first.at,freeBay);
-assert(first.hold.every(record=>record.t0===firstDuration&&record.t1===Infinity));
+assert(first.hold.every(record=>record.t0===firstUntil&&record.t1===Infinity));
+assertWait("bookedAssignment",firstWaitS,0,0,0);
+assertWait("continuation",0,0,1,0);
 validateEgress(first);
 validateEgress(second);
 function serviceTrip(vehicle,order,pickup,hold,activeWorld=world){
@@ -146,17 +170,36 @@ for(const index of [approachIndex,clearanceIndex]){
   assert.equal(firstOrder.status,"reserved");
   action.resources=resources;
 }
-assert.equal(world.commitDeliveryPrefix(first,pickup,pickup.events.length,[firstOrder],options(30)),firstDuration);
+const commitAt=firstUntil+2.25;
+advanceObserved(commitAt);
+advanceObserved(commitAt);
+assertWait("continuation",2.25,0,1,0);
+const lockS=pickup.events[approachIndex].t0+2;
+world.bookings.add(world.bookings.blocks([],[portId],0,lockS),commitAt,second.id);
+const rejected=[];
+assert.equal(world.commitDeliveryPrefix(first,pickup,pickup.events.length,[firstOrder],
+  {...options(pickup.seconds),onReject:reason=>rejected.push(reason)}),null);
+assert.deepEqual(rejected,["occupied"]);
+assert.equal(first.phase,"awaitingPrefix");
+const pickupStart=world.commitDeliveryPrefix(first,pickup,pickup.events.length,[firstOrder],options(30));
+const pickupWaitS=2.025; // Two seconds of conflict followed by the reservation clearance.
+assert(pickupStart!==null&&Math.abs(pickupStart-commitAt-pickupWaitS)<M.EPS);
+advanceObserved(commitAt+1.25);
+assertWait("continuation",2.25,0,0,0);
+assertWait("bookedContinuation",1.25,0,1,0);
+advanceObserved(pickupStart);
+assertWait("bookedContinuation",pickupWaitS,0,0,0);
 const service=first.plan.trip.events.find(action=>action.done?.kind==="pickup");
 const pickupUntil=first.plan.until;
-world.advance(first.plan.start+(service.t0+service.t1)/2);
+advanceObserved(first.plan.start+(service.t0+service.t1)/2);
 assert.equal(firstOrder.status,"reserved","Cargo changes only after pickup completion");
 assert.equal(world.commitDeliveryPrefix(first,pickup,pickup.events.length,[firstOrder],options(30)),null);
-world.advance(pickupUntil);
+advanceObserved(pickupUntil);
 assert.deepEqual(first.cargo,[firstOrder]);
 assert.equal(firstOrder.status,"onboard");
 assert.equal(firstOrder.carrier,first.id);
 assert.equal(first.phase,"awaitingPrefix");
+assertWait("continuation",2.25,0,1,1);
 
 const delivery=serviceTrip(first,firstOrder,false,freeBay);
 const currentHold=first.hold;
@@ -165,8 +208,22 @@ assert.equal(first.hold,currentHold);
 assert.deepEqual(first.cargo,[firstOrder]);
 assert.equal(firstOrder.status,"onboard");
 assert.deepEqual(first.orderIds,[firstOrder.id]);
-assert.equal(world.commitDeliveryPrefix(first,delivery,delivery.events.length,[firstOrder],options(30)),pickupUntil);
-world.advance(first.plan.until);
+const observedUntil=pickupUntil+3.75;
+advanceObserved(observedUntil);
+assertWait("continuation",6,3.75,1,1);
+assertWait("bookedContinuation",pickupWaitS,0,0,0);
+const outlet=firstOrder.deliveryPortId;
+const unloadLockS=delivery.events.find(action=>action.resources.includes(outlet)).t0+1;
+world.bookings.add(world.bookings.blocks([],[outlet],0,unloadLockS),observedUntil,second.id);
+const unloadStart=world.commitDeliveryPrefix(first,delivery,delivery.events.length,[firstOrder],options(30));
+const unloadWaitS=1.025;
+assert(unloadStart!==null&&Math.abs(unloadStart-observedUntil-unloadWaitS)<M.EPS);
+advanceObserved(observedUntil+.625);
+assertWait("bookedContinuation",pickupWaitS+.625,.625,1,1);
+advanceObserved(first.plan.until);
+assertWait("continuation",6,3.75,0,0);
+assertWait("bookedContinuation",pickupWaitS+unloadWaitS,unloadWaitS,0,0);
+assertWait("bookedAssignment",firstWaitS,0,0,0);
 assert.equal(firstOrder.status,"delivered");
 assert.equal(firstOrder.carrier,first.id);
 assert.deepEqual(first.cargo,[]);

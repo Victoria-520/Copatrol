@@ -128,6 +128,8 @@ node run-prefix-trial.cjs reserve 520 20270511 18 cross 3 .40 --prefix-seconds=4
 node run-prefix-trial.cjs reserve 520 20270511 18 cross 3 .40 --prefix-seconds=40 --audit
 ~~~
 
+`prefixWaiting` 以事件边界累计观察窗内的车秒。`continuation` 计入当前前缀结束后仍需继续履约、且尚未提交续段的时间。`bookedContinuation` 和 `bookedAssignment` 分别计入续段和首次派单已预约、首个动作尚未开始的时间。首个动作可以是转向或服务。相邻前缀之间的等待为 `continuation` 与 `bookedContinuation` 之和。各项的 `onboardVehicleS` 是车上有货的子集。`vehiclesAtEnd` 和 `onboardVehiclesAtEnd` 是对应状态的期末车辆数。`unfinishedByState` 另按待指派、已派待取和已装车报告期末未完订单件数。`prefixRejections.continuation.occupied` 是续段提交时的占用拒绝次数，和车秒分别统计。
+
 整仓空间寻路默认使用全程 D* Lite，另有 Dijkstra 初始化＋D* Lite 维护候选可选。保守时空预约覆盖地图障碍、双向单车窄巷和逐个泊位对接。车辆可能在泊位等待较长时间。小拖车使用 F 区到 M01 的受控救援路线。包裹只在指定出口卸货后计入送达。
 
 仿真使用场景化的载荷、充电、转向与维修参数。真实车型数据、整仓吞吐目标、大拖车任意故障位置的可行救援，以及候选 ALNS、LSRP*-SWAP 算法的接入均留作后续验证。
