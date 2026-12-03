@@ -14,11 +14,14 @@ const prefixArg=args.find(arg=>arg.startsWith(prefixFlag));
 const [policy="adaptive",secondsArg="300",seedArg="20261111",rateArg="8",fixture="west",pairsArg="1",reserveArg=".40"]=
   args.filter(arg=>arg!=="--audit"&&!arg.startsWith(prefixFlag));
 const seconds=Number(secondsArg), seed=Number(seedArg), rate=Number(rateArg), pairsPerArea=Number(pairsArg), reserveShare=Number(reserveArg);
-assert(["regret","earliest","forecast","adaptive","batched","pressure","macro","reserve"].includes(policy),"Unknown trial policy");
+assert(["regret","earliest","forecast","adaptive","batched","pressure","macro","reserve",
+  "reserve-topology"].includes(policy),"Unknown trial policy");
 assert(Number.isFinite(seconds)&&seconds>0&&Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&Number.isFinite(rate)&&rate>0);
 assert(["west","zones","zones-double11","cross"].includes(fixture),"Unknown trial fixture");
 assert([1,2,3].includes(pairsPerArea)&&(fixture!=="west"||pairsPerArea===1),"Choose one to three vehicle pairs per area");
-const useMacro=policy==="macro"||policy==="reserve";
+const useTopology=policy==="reserve-topology";
+const useReserve=policy==="reserve"||useTopology;
+const useMacro=policy==="macro"||useReserve;
 assert(reserveShare>=0&&reserveShare<1,"Expected a waiting reserve in the range [0, 1)");
 assert(!useMacro||fixture!=="west","Macro ranking uses certified warehouse staging poses");
 const horizonS=Number(prefixArg?.slice(prefixFlag.length)??30), budgetMs=200;
@@ -95,13 +98,26 @@ class Trial extends Base{
     }
     if(useMacro){
       const ports=[...new Set(zoneRoutes.flat())].map(id=>this.portMap.get(id));
-      this.rankTransit=require("./prefix-transit.cjs").transitGuidance(this,ports,vehicleTypes,horizonS);
+      this.transit=require("./prefix-transit.cjs").transitGuidance(this,ports,vehicleTypes,horizonS,
+        {markUniqueServiceHolds:useTopology});
     }
-    if(policy==="reserve"){
+    if(useReserve){
       this.waitingSpace=this.scenario.verifiedPrefixHolds.map(({at,heading,vehicleTypes})=>
         vehicleTypes.filter(type=>type!=="L").map(type=>M.footprint(type,at,heading)))
         .filter(alternatives=>alternatives.length);
       this.waitingReserve=Math.ceil(this.waitingSpace.length*reserveShare);
+      if(useTopology){
+        const anchors=this.transit.uniqueServiceHolds.filter(({type,port})=>zoneRoutes.some(route=>{
+          if(!route.includes(port))return false;
+          const [from,to]=route.map(id=>this.portMap.get(id).at);
+          return M.distance(from,to)/D.transportProfiles[type].fullMps>horizonS;
+        }));
+        const distinctBays=new Set(anchors.map(anchor=>anchor.bay));
+        // Protect headroom only when multiple service bays compete for the shared waiting space.
+        const base=this.waitingReserve, extra=distinctBays.size>1?anchors.length:0;
+        this.waitingReserve=Math.max(base,Math.min(this.waitingSpace.length-1,base+extra));
+        this.topologyReserve={base,extra:this.waitingReserve-base,constraints:anchors};
+      }
     }
     setupMs=performance.now()-start;
     assert.equal(this.trialVehicles.length,2*pairsPerArea*zoneRoutes.length,"Need a certified starter for each area and type");
@@ -185,7 +201,7 @@ class Trial extends Base{
     }
     if(proposed||!allowTransit)return;
     const remaining=M.distance(v.at,port.at), speed=D.movementSpeed(v.type,v.cargo);
-    const stops=this.rankTransit?this.rankTransit(v,port):
+    const stops=this.transit?this.transit.rank(v,port):
       nearby.filter(at=>M.distance(at,port.at)<remaining-1).map(at=>({at}));
     for(const {at} of stops){
       if(proposed===2||performance.now()>=deadlineMs)break;
@@ -226,7 +242,7 @@ class Trial extends Base{
         }
       }
       let ready=this.trialVehicles.filter(v=>v.phase==="idle"&&!v.plan);
-      if(policy==="reserve"&&ready.length&&waiting.length&&this.waitingReserve>0){
+      if(useReserve&&ready.length&&waiting.length&&this.waitingReserve>0){
         const held=this.bookings.parkedBoxes(this.time,[],true);
         if(this.freeWaitingSpace(held,this.waitingReserve+1)<=this.waitingReserve){
           const before=ready.length;
@@ -268,7 +284,7 @@ class Trial extends Base{
         offers.sort((a,b)=>cost(a)-cost(b)||a.order.releaseAtS-b.order.releaseAtS);
         for(const {order,orders,vehicle,trip,actionCount} of offers){
           if(performance.now()>=deadlineMs)break;
-          if(policy==="reserve"&&!this.reservesWaitingSpace(vehicle,trip))continue;
+          if(useReserve&&!this.reservesWaitingSpace(vehicle,trip))continue;
           if(this.commitDeliveryPrefix(vehicle,trip,actionCount,orders,limits)===null)continue;
           selections.push({order:order.id,vehicle:vehicle.id,atS:this.time,parcels:orders.length});
           break;
@@ -349,6 +365,7 @@ function runTrial(){
   return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,freeWaitingPoses,waitingSpaceRejections,waitingSpaceDeferrals,waitingReserve:w.waitingReserve??0,
     prefixRejections:Object.fromEntries(Object.entries(prefixRejections).map(([stage,counts])=>[stage,Object.fromEntries(counts)])),
     prefixWaiting:prefixWait.report(w.trialVehicles,w.time),
+    ...(useTopology?{topologyReserve:w.topologyReserve}:{}),
     fleet:{active:w.trialVehicles.map(v=>v.id),moved:w.trialVehicles.filter(v=>v.distanceEvents>0).length,
       served:w.trialVehicles.filter(v=>v.delivered>0).length,parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},
     released:released.length,delivered:delivered.length,backlog:remaining.length,byRoute:[...byRoute.values()],

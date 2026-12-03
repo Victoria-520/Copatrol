@@ -2,9 +2,10 @@
 
 // This graph ranks tentative stops only. Live booking, swept geometry and charge
 // checks still run on each proposed prefix on the existing World table.
-function transitGuidance(world,ports,types,horizonS){
+function transitGuidance(world,ports,types,horizonS,{markUniqueServiceHolds=false}={}){
   const D=WarehouseData,M=WarehouseMotion;
   const available=world.bookings.parkedBoxes(world.time), byType=new Map();
+  const uniqueServiceHolds=[];
   for(const type of types){
     const profile=D.transportProfiles[type], speed=profile.fullMps;
     const load={weightKg:profile.maxKg,volumeM3:profile.maxL/1000};
@@ -33,6 +34,10 @@ function transitGuidance(world,ports,types,horizonS){
         service.turn("east","returning",profile.turn90S);
         return service.valid&&service.seconds<=horizonS?service.seconds:Infinity;
       });
+      if(markUniqueServiceHolds){
+        const serviceHolds=bays.filter((_,index)=>Number.isFinite(costs[index]));
+        if(serviceHolds.length===1)uniqueServiceHolds.push({type,port:port.id,bay:serviceHolds[0].bay});
+      }
       const finalized=new Set();
       while(true){
         let next=-1;
@@ -47,7 +52,7 @@ function transitGuidance(world,ports,types,horizonS){
     }
     byType.set(type,{bays,travel,guide});
   }
-  return (vehicle,port)=>{
+  const rank=(vehicle,port)=>{
     const {bays,travel,guide}=byType.get(vehicle.type);
     const costs=guide.get(port.id), speed=D.movementSpeed(vehicle.type,vehicle.cargo);
     const index=bays.findIndex(bay=>M.same(bay.at,vehicle.at));
@@ -59,5 +64,6 @@ function transitGuidance(world,ports,types,horizonS){
     }
     return ranking.sort((a,b)=>a.cost-b.cost);
   };
+  return {rank,uniqueServiceHolds};
 }
 module.exports={transitGuidance};
