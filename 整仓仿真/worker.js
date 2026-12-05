@@ -19,7 +19,8 @@ function runWarehouseWorker(){
     const plan=car.plan;
     let route=null;
     if(plan){
-      const points=[plan.trip.events[0].from,...plan.trip.events.map(event=>event.to)];
+      const events=plan.trip.events.slice(plan.index,plan.committedTo);
+      const points=events.length?[events[0].from,...events.map(event=>event.to)]:[];
       const unique=points.filter((p,i)=>!i||!M.same(p,points[i-1]));
       route=unique.filter((p,i)=>i===0||i===unique.length-1||M.direction(unique[i-1],p)!==M.direction(p,unique[i+1]));
     }
@@ -32,7 +33,8 @@ function runWarehouseWorker(){
         world=new WarehouseSimulation.World(config);
         const parcels=world.orders.map(({id,classId,dimensionsM,weightKg,volumeM3})=>
           ({id,classId,dimensionsM,weightKg,volumeM3}));
-        self.postMessage({type:"ready",spatialVariant:world.spatialVariant,frames:[sample()],info:inspect(selected),parcels});
+        self.postMessage({type:"ready",spatialVariant:world.spatialVariant,
+          commitWindowS:Number.isFinite(world.windowS)?world.windowS:null,frames:[sample()],info:inspect(selected),parcels});
       }else if(type==="advance"){
         const begin=world.time, end=Math.min(world.scenario.durationS,until);
         const count=Math.ceil((end-begin)/.20);

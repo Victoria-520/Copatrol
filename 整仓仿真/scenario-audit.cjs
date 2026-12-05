@@ -42,61 +42,54 @@ function verifySweep(world,vehicle,action){
   if(resource)assert(action.resources.includes(resource),"Service action lacks "+resource+" reservation");
 }
 
-function rescueException(world,vehicle,trip,options){
-  const {ignore=[],extra=[]}=options??{};
-  if(!ignore.length&&!extra.length)return null;
+function rescueException(world,vehicle,trip,from,to,transfer){
+  if(!transfer.length)return null;
   const fault=world.fault;
-  assert(vehicle.id==="T-小"&&fault?.phase==="waiting"&&world.scenario.fault?.robotId===fault.v.id,
+  assert(vehicle.id==="T-小"&&["waiting","scheduled"].includes(fault?.phase)&&
+    world.scenario.fault?.robotId===fault.v.id&&trip.transfer?.id===fault.v.id,
     "Only the active small-tow recovery may ignore existing reservations");
   const damaged=fault.v;
-  assert.deepEqual(ignore,[damaged.id]);
-  const coupling=trip.events.find(action=>action.done?.kind==="couple");
-  const repair=trip.events.find(action=>action.done?.kind==="repair");
-  assert(coupling?.done.id===damaged.id&&repair?.done.id===damaged.id&&repair.t0>=coupling.t1,
+  const {coupleIndex,repairIndex}=trip.transfer;
+  const coupling=trip.events[coupleIndex], repair=trip.events[repairIndex];
+  assert(coupleIndex>=from&&repairIndex<to&&coupling?.done?.kind==="couple"&&repair?.done?.kind==="repair"&&
+    coupling.done.id===damaged.id&&repair.done.id===damaged.id&&repair.t0>=coupling.t1,
     "Ignored vehicle must be coupled and transferred to repair by this trip");
-  assert(trip.events.some(action=>action.car?.id===damaged.id&&action.t0>=coupling.t1&&action.t1<=repair.t0),
+  assert(trip.events.slice(coupleIndex+1,repairIndex).some(action=>action.car?.id===damaged.id),
     "Tow exception requires an explicit towed body in the movement plan");
   const detachedBody=WarehouseMotion.footprint(damaged.type,damaged.at,damaged.heading);
   assert(coupling.boxes.some(box=>contains(box,detachedBody)),"Coupling must reserve the stationary broken vehicle");
   const repairBody=WarehouseMotion.footprint(damaged.type,repair.done.at,repair.heading);
-  assert.deepEqual(extra,world.bookings.blocks([repairBody],[repair.done.dock],repair.t1,Infinity));
-  return {owner:damaged.id,extra};
+  assert.deepEqual(transfer,world.bookings.blocks([repairBody],[repair.done.dock],repair.t1,Infinity));
+  return damaged.id;
 }
 
 function auditScenario(run){
   const M=WarehouseMotion, D=WarehouseData, world=WarehouseSimulation.World.prototype;
-  const reserve=world.reserve, commit=world.commitBooking, complete=world.complete;
+  const bookPrefix=world.bookPrefix, complete=world.complete;
   const stats={commits:0,towCommits:0,entries:0,intervalChecks:0,pickups:0,deliveries:0};
-  let rescue=null;
-  world.reserve=function(vehicle,trip,label,options){
-    rescue=rescueException(this,vehicle,trip,options);
-    try{
-      return reserve.call(this,vehicle,trip,label,options);
-    }finally{
-      rescue=null;
-    }
-  };
-  world.commitBooking=function(vehicle,trip,label,booking){
-    const {start,parking,pathEntries}=booking;
-    assert(Number.isFinite(start)&&start+M.EPS>=this.time,"Reservation starts in the past");
-    assert(trip.valid&&trip.events.length,"Invalid trip");
-    for(const action of trip.events)verifySweep(this,vehicle,action);
-    assert.deepEqual(pathEntries,this.tripEntries(trip),"Booking changed or omitted swept action intervals");
-    assert.deepEqual(parking,this.tripParking(trip),"Booking does not cover the terminal hold");
-    verifyIntervals(this.bookings,pathEntries,start,vehicle,rescue?.owner,stats);
-    verifyIntervals(this.bookings,parking,start,vehicle,rescue?.owner,stats);
+  world.bookPrefix=function(vehicle,trip,booking){
+    const {start,from,to,parking,pathEntries,transfer}=booking;
+    assert(trip.valid&&from>=0&&from<to&&to<=trip.events.length,"Invalid prefix");
+    assert(Number.isFinite(start)&&start+trip.events[from].t0+M.EPS>=this.time,"Reservation starts in the past");
+    for(const action of trip.events.slice(from,to))verifySweep(this,vehicle,action);
+    assert.deepEqual(pathEntries,this.tripEntries(trip,from,to),"Booking changed or omitted swept action intervals");
+    assert.deepEqual(parking,this.tripParking(trip,to),"Booking does not cover the terminal hold");
+    const rescue=rescueException(this,vehicle,trip,from,to,transfer);
+    verifyIntervals(this.bookings,pathEntries,start,vehicle,rescue,stats);
+    verifyIntervals(this.bookings,parking,start,vehicle,rescue,stats);
     if(rescue){
-      verifyIntervals(this.bookings,rescue.extra,start,vehicle,rescue.owner,stats);
+      verifyIntervals(this.bookings,transfer,start,vehicle,rescue,stats);
       stats.towCommits++;
     }
     stats.commits++;
-    return commit.call(this,vehicle,trip,label,booking);
+    return bookPrefix.call(this,vehicle,trip,booking);
   };
   world.complete=function(vehicle,done){
     const pickup=done?.kind==="pickup", delivery=done?.kind==="delivery";
     if(!pickup&&!delivery)return complete.call(this,vehicle,done);
     const plan=vehicle.plan, action=plan?.trip.events[plan.index-1], order=done.order;
-    assert(action?.done===done&&this.time+M.EPS>=plan.start+action.t1,"Parcel service has not completed");
+    assert(action?.done===done&&plan.index<=plan.committedTo&&
+      this.time+M.EPS>=plan.start+action.t1,"Parcel service has not completed");
     assert.equal(order.carrier,vehicle.id,"Parcel carrier differs from the service vehicle");
     assert.equal(order.status,pickup?"reserved":"onboard","Unexpected parcel status at service completion");
     assert.equal(vehicle.cargo.includes(order),delivery,"Unexpected parcel custody at service completion");
@@ -116,8 +109,7 @@ function auditScenario(run){
     return {...run(),audit:stats};
   }finally{
     world.complete=complete;
-    world.commitBooking=commit;
-    world.reserve=reserve;
+    world.bookPrefix=bookPrefix;
   }
 }
 

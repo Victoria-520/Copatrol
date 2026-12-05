@@ -34,7 +34,7 @@ function travel(vehicle,to){
 
 function commit(world,vehicle,trip){
   return world.commitBooking(vehicle,trip,"audit",{
-    start:0,pathEntries:world.tripEntries(trip),parking:world.tripParking(trip)
+    start:0,from:0,to:trip.events.length,pathEntries:world.tripEntries(trip),parking:world.tripParking(trip),transfer:[]
   });
 }
 
@@ -64,7 +64,10 @@ test("refuses an incomplete swept body or unauthorised owner exception",()=>{
     commit(world,first,trip);
   }),/Invalid swept body/);
   assert.throws(()=>fixture((world,first,second)=>{
-    world.reserve(first,travel(first,[4,5.6]),"audit",{ignore:[second.id]});
+    const trip=travel(first,[4,5.6]);
+    trip.transfer={id:second.id,repairIndex:trip.events.length-1,
+      box:M.footprint(second.type,second.at,second.heading),dock:"M01"};
+    world.reserve(first,trip,"audit");
   }),/Only the active small-tow recovery/);
 });
 

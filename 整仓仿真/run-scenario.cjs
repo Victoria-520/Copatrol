@@ -22,10 +22,11 @@ assert([...inletRates,...D.outputRates,...D.outputShares].every(value=>Number.is
 const args=process.argv.slice(2);
 const includeMetrics=args.includes("--metrics"), includeAudit=args.includes("--audit");
 assert(!(includeMetrics&&includeAudit),"Run --metrics and --audit separately");
-const [scenarioArg,secondsArg,policyArg,rateArg,seedArg,spatialVariant="dstar_lite"]=args.filter(arg=>arg!=="--metrics"&&arg!=="--audit");
+const [scenarioArg,secondsArg,policyArg,rateArg,seedArg,spatialVariant="dstar_lite",windowArg]=
+  args.filter(arg=>arg!=="--metrics"&&arg!=="--audit");
 const requested=scenarioArg||"normal", policy=policyArg||"nearby";
 if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
-  console.error("Use: node run-scenario.cjs <normal|checkout|double11|rescue|charge|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar] [--metrics|--audit]");
+  console.error("Use: node run-scenario.cjs <normal|checkout|double11|rescue|charge|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar] [commitWindowS] [--metrics|--audit]");
   process.exitCode=1;
 }else{
   const seconds=secondsArg===undefined?null:Number(secondsArg);
@@ -36,9 +37,12 @@ if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
   const seed=seedArg===undefined?null:Number(seedArg);
   if(seed!==null)assert(Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff,"Invalid seed");
   assert(["dstar_lite","dijkstra_dstar"].includes(spatialVariant),"Invalid spatial algorithm");
+  const commitWindowS=windowArg===undefined?undefined:Number(windowArg);
+  assert(commitWindowS===undefined||Number.isFinite(commitWindowS)&&commitWindowS>0,"Invalid commitment window");
   const results=(requested==="all"?scenarios:scenarios.filter(s=>s.id===requested)).map(s=>{
     const limit=seconds??s.durationS;
-    const config={...s,inputRate,nearbyDispatch:policy==="nearby",durationS:Math.max(s.durationS,limit),seed:seed??s.seed,spatialVariant};
+    const config={...s,inputRate,nearbyDispatch:policy==="nearby",durationS:Math.max(s.durationS,limit),seed:seed??s.seed,
+      spatialVariant,commitWindowS:commitWindowS??s.commitWindowS};
     if(includeMetrics)return measure(config,limit);
     if(includeAudit)return require("./scenario-audit.cjs").auditScenario(()=>run(config,limit));
     return run(config,limit);
@@ -220,21 +224,60 @@ function inspect(w){
       assert(!M.bodiesOverlap(a.body,b.body),a.v.id+" and "+b.v.id+" overlap at "+w.time);
     }
   }
+  const waiting=new Set();
+  for(const [port,orders] of w.pending)for(const order of orders){
+    assert(order.status==="waiting"&&order.carrier===null&&order.pickupPortId===port&&!waiting.has(order),
+      "Invalid waiting entry "+order.id);
+    waiting.add(order);
+  }
   for(const order of w.orders.slice(0,w.orderIndex)){
-    if(order.status==="onboard")assert(w.byId.get(order.carrier)?.cargo.includes(order),"Lost onboard parcel "+order.id);
+    assert.equal(waiting.has(order),order.status==="waiting","Waiting queue mismatch for "+order.id);
+    if(order.status==="reserved"||order.status==="onboard"){
+      const carrier=w.byId.get(order.carrier);
+      assert(carrier?.plan?.committedTo>0&&carrier.orderIds.includes(order.id),"Parcel bound without a committed prefix "+order.id);
+      if(order.status==="onboard")assert(carrier.cargo.includes(order),"Lost onboard parcel "+order.id);
+    }
     if(order.status==="delivered")assert(order.deliveredAtS>=order.releaseAtS,"Invalid delivery time "+order.id);
   }
+  let stoppedAtPrefix=0;
+  for(const v of w.vehicles){
+    const plan=v.plan;
+    if(!plan)continue;
+    assert(plan.index<=plan.committedTo&&plan.committedTo<=plan.trip.events.length,
+      v.id+" executed beyond its committed prefix at "+w.time);
+    if(plan.stalled)assert(v.hold.length,v.id+" is stalled without a standing hold");
+    const action=plan.trip.events[plan.index], boundary=plan.trip.events[plan.index-1];
+    if(!action||!boundary||w.time<plan.start+boundary.t1-M.EPS)continue;
+    const waitingForCommitment=plan.index===plan.committedTo;
+    const waitingForStart=w.time<plan.start+action.t0-M.EPS;
+    if(!waitingForCommitment&&!waitingForStart)continue;
+    const pose=w.pose(v);
+    assert.equal(pose.speed,0,v.id+" reports motion before its continuation can start");
+    assert(M.same(pose.at,boundary.to),v.id+" left its committed boundary at "+w.time);
+    const box=M.footprint(v.type,boundary.to,boundary.heading);
+    const keys=w.bookings.blocks([box],[],0,0)[0].keys;
+    const covered=keys.some(key=>w.bookings.cells.get(key)?.some(record=>{
+      if(record.owner!==v.id||!record.box||record.t0>w.time+M.EPS||record.t1<=w.time)return false;
+      return box.every((edge,index)=>index<2?record.box[index]<=edge+M.EPS:record.box[index]>=edge-M.EPS);
+    }));
+    assert(covered,v.id+" has no boundary occupancy at "+w.time);
+    stoppedAtPrefix++;
+  }
+  return stoppedAtPrefix;
 }
 function run(scenario,limit,includeMetrics=false){
   const w=new WarehouseSimulation.World(scenario);
+  let peakStoppedAtPrefix=0;
   const timeline=includeMetrics?[]:null;
   for(let t=0;t<=limit;t+=2){
     const current=w.advance(t);
-    inspect(w);
+    peakStoppedAtPrefix=Math.max(peakStoppedAtPrefix,inspect(w));
     if(timeline&&t%10===0)timeline.push(backlogSample(t,current));
   }
-  w.advance(limit);inspect(w);
+  w.advance(limit);
+  peakStoppedAtPrefix=Math.max(peakStoppedAtPrefix,inspect(w));
   const result=w.summary();
+  if(Number.isFinite(scenario.commitWindowS))assert.equal(result.commitWindowS,scenario.commitWindowS);
   if(timeline&&timeline.at(-1).timeS!==limit)timeline.push(backlogSample(limit,result));
   assert.equal(w.robots.length,50);
   assert.equal(w.tows.length,2);
@@ -243,6 +286,8 @@ function run(scenario,limit,includeMetrics=false){
   assert.equal(result.pending,w.orders.filter(order=>order.status==="waiting").length);
   assert.equal(result.reserved,w.orders.filter(order=>order.status==="reserved").length);
   assert.equal(result.onboard,w.orders.filter(order=>order.status==="onboard").length);
+  assert.equal(result.released,w.orderIndex);
+  assert.equal(result.released,result.pending+result.reserved+result.onboard+result.delivered);
   assert.equal(result.deliveredInLastMinute,w.orders.filter(order=>
     order.status==="delivered"&&order.deliveredAtS>limit-60).length);
   if(scenario.checkoutS&&limit>=scenario.checkoutS){
@@ -255,18 +300,19 @@ function run(scenario,limit,includeMetrics=false){
       assert(w.byId.get(id).chargeCount>0,id+" did not complete charging");
     }
   }
-  // The demo expects fleet coverage. Algorithm comparisons report it as an outcome.
-  if(!includeMetrics&&limit>=scenario.durationS){
+  // The full-trip demo specifies fleet coverage. Short-window trials measure it.
+  const checkDemoCoverage=!includeMetrics&&!Number.isFinite(w.windowS)&&limit>=scenario.durationS;
+  if(checkDemoCoverage){
     assert(result.delivered>0);
     if(scenario.firstRound){
       assert.equal(result.activeRobots,w.robots.length,"Every transport robot must physically move");
       assert.equal(result.servedRobots,w.robots.length,"Every transport robot must deliver at least one parcel");
     }
   }
-  if(!includeMetrics&&scenario.nearbyDispatch&&scenario.id==="normal"&&limit>=scenario.durationS&&result.servedRobots===50){
+  if(checkDemoCoverage&&scenario.nearbyDispatch&&scenario.id==="normal"&&result.servedRobots===50){
     assert(result.localStops>0&&result.departuresFromStaging>0,"Delivery vehicles should continue from a staging bay");
   }
   return {scenario:scenario.id,policy:scenario.nearbyDispatch?"nearby":"home",spatialVariant:w.spatialVariant,
-    seed:scenario.seed,inputRate:scenario.inputRate,...result,
+    seed:scenario.seed,inputRate:scenario.inputRate,...result,peakStoppedAtPrefix,
     ...(timeline?{metrics:businessMetrics(w,limit,timeline,result)}:{})};
 }

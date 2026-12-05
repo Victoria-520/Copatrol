@@ -14,6 +14,30 @@ const spatialVariants=new Map([
   ["dstar_lite","全程 D* Lite"],
   ["dijkstra_dstar","Dijkstra 初始化＋D* Lite 维护"]
 ]);
+const shortCommitWindows=["20","25","30"];
+const candidateOptions={
+  selectConstructor:[
+    ["sweep_savings","扫描分组＋节约合并"],
+    ["sweep_2opt","扫描法＋2-opt"],
+    ["sweep_oropt","扫描法＋Or-opt"],
+    ["sweep_alternate","扫描法＋2-opt 与 Or-opt 交替"],
+    ["savings_2opt","多 λ 节约法＋2-opt"]
+  ],
+  selectDispatch:[
+    ["roulette_rrt","regret-2＋ALNS（轮盘／记录阈值）"],
+    ["ucb_rrt","regret-2＋ALNS（UCB／记录阈值）"],
+    ["roulette_sa","regret-2＋ALNS（轮盘／模拟退火）"],
+    ["ucb_sa","regret-2＋ALNS（UCB／模拟退火）"]
+  ],
+  selectFaultRepair:[
+    ["fault_local","受影响订单＋regret-2 局部重插"],
+    ["fault_sisr","regret-2＋SISR 式连续片段修复"]
+  ],
+  selectCoordination:[
+    ["lsrp_star_swap","LSRP*-SWAP（优先方案）"],
+    ["lacam_star","LaCAM*（备用方案）"]
+  ]
+};
 const fleet=[...D.fleet,...D.towHomes];
 const fleetIndex=new Map(fleet.map((v,i)=>[v.id,i]));
 const parcelClassNames=new Map(D.parcelClasses.map(({id,name})=>[id,name]));
@@ -252,7 +276,8 @@ function renderQueueStatus(stats,arrivalRate){
   }
   text("queueBreakdown",stats?
     "未送达 "+stats.backlog+" 件 · 待指派 "+stats.pending+" · 已派待取 "+stats.reserved+" · 已装车 "+stats.onboard+
-    "　|　预约待发 "+stats.waitingToDepart+" 台　|　近 60 仿真秒送达 "+stats.deliveredInLastMinute+" 件":"");
+    "　|　预约待发 "+stats.waitingToDepart+" 台 · 等待续规划 "+stats.waitingForPrefix+" 台"+
+    "　|　近 60 仿真秒送达 "+stats.deliveredInLastMinute+" 件":"");
   text("handoffBreakdown",stats?
     "卸货后空驶 "+stats.emptyAfterDeliveryM.toFixed(1)+" 米 · 就近停靠 "+stats.localStops+
     " 次 · 从接单点再出发 "+stats.departuresFromStaging+" 次 · 返回原位 "+stats.homeStops+" 次":"");
@@ -287,12 +312,14 @@ function showError(message){
 function reset(id,autoplay=false){
   worker?.terminate();
   const scene=scenarios.find(s=>s.id===id)||scenarios[0];
+  const chosenWindow=$("commitWindow").value;
   config={
     ...scene,
     inputRate:Number($("inputRate").value),
     nearbyDispatch:$("handoffMode").value==="nearby",
-    spatialVariant:$("spatialVariant").value
+    spatialVariant:selectedSpatial
   };
+  if(chosenWindow)config.commitWindowS=Number(chosenWindow);
   $("bayLayer").style.display=config.nearbyDispatch?"":"none";
   ready=false;requested=false;stepUntil=null;displayTime=0;timeline=[];lastPanel=-Infinity;info=null;
   parcelLabels.clear();
@@ -320,6 +347,14 @@ function reset(id,autoplay=false){
           showError("空间算法与当前选择不一致");
           return;
         }
+        const appliedWindow=data.commitWindowS;
+        const validWindow=appliedWindow===null||(Number.isFinite(appliedWindow)&&appliedWindow>0);
+        const expectedWindow=Number.isFinite(config.commitWindowS)?config.commitWindowS:null;
+        if(!validWindow||(config.commitWindowS!==undefined&&appliedWindow!==expectedWindow)){
+          next.terminate();
+          showError("承诺窗口与当前设置不一致");
+          return;
+        }
         for(const {id,classId,dimensionsM,weightKg,volumeM3} of data.parcels){
           const {length,width,height}=dimensionsM;
           const dimensions=[length,width,height].map(m=>Math.round(m*100)).join(" × ");
@@ -328,7 +363,8 @@ function reset(id,autoplay=false){
         }
         ready=true;
         refreshControls();
-        text("engineStatus","· "+spatialVariants.get(data.spatialVariant)+" 已生效");
+        const commitLabel=appliedWindow===null?"整趟预约":appliedWindow+" 秒";
+        text("engineStatus","· "+spatialVariants.get(data.spatialVariant)+" 已生效 · 承诺窗口 "+commitLabel);
       }
       if(data.type==="frames")requested=false;
       if(data.frames)timeline.push(...data.frames);
@@ -351,13 +387,49 @@ function runFrame(now){
   requestAnimationFrame(runFrame);
 }
 for(const s of scenarios)$("scenario").add(new Option(s.name,s.id));
-for(const [variant,label] of spatialVariants)$("spatialVariant").add(new Option(label,variant));
-const requestedSpatial=new URLSearchParams(location.search).get("spatial");
-$("spatialVariant").value=spatialVariants.has(requestedSpatial)?requestedSpatial:"dstar_lite";
+for(const [variant,label] of spatialVariants)$("selectSpatial").add(new Option(label,variant));
+const query=new URLSearchParams(location.search);
+const requestedSpatial=query.get("spatial");
+let selectedSpatial=spatialVariants.has(requestedSpatial)?requestedSpatial:"dstar_lite";
+$("commitWindow").add(new Option("场景设定",""));
+for(const seconds of shortCommitWindows)$("commitWindow").add(new Option(seconds+" 秒（联调）",seconds));
+const requestedWindow=query.get("commit");
+$("commitWindow").value=shortCommitWindows.includes(requestedWindow)?requestedWindow:"";
+const candidateStorageKey="copatrol.algorithmCandidates";
+let savedCandidates={};
+try{
+  const stored=JSON.parse(localStorage.getItem(candidateStorageKey));
+  if(stored&&typeof stored==="object")savedCandidates=stored;
+}catch{}
+for(const [id,entries] of Object.entries(candidateOptions)){
+  for(const [value,label] of entries)$(id).add(new Option(label,value));
+  if(!entries.some(([value])=>value===savedCandidates[id]))savedCandidates[id]=entries[0][0];
+}
+const algorithmDialog=$("algorithmOptions");
+for(const option of $("commitWindow").options)$("selectCommit").add(new Option(option.text,option.value));
+$("openAlgorithmOptions").addEventListener("click",()=>{
+  $("selectSpatial").value=selectedSpatial;
+  $("selectCommit").value=$("commitWindow").value;
+  for(const id of Object.keys(candidateOptions))$(id).value=savedCandidates[id];
+  algorithmDialog.showModal();
+});
+$("cancelAlgorithmOptions").addEventListener("click",()=>algorithmDialog.close());
+$("algorithmForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  savedCandidates=Object.fromEntries(Object.keys(candidateOptions).map(id=>[id,$(id).value]));
+  try{localStorage.setItem(candidateStorageKey,JSON.stringify(savedCandidates))}catch{}
+  const nextSpatial=$("selectSpatial").value;
+  const nextCommit=$("selectCommit").value;
+  const changed=nextSpatial!==selectedSpatial||nextCommit!==$("commitWindow").value;
+  selectedSpatial=nextSpatial;
+  $("commitWindow").value=nextCommit;
+  algorithmDialog.close();
+  if(changed)reset(config.id,playing);
+});
 for(const rate of D.supplyRates)$("inputRate").add(new Option(rate+" 件/分",rate));
 $("inputRate").value=D.defaultInputRate;
 $("scenario").addEventListener("change",()=>reset($("scenario").value));
-$("spatialVariant").addEventListener("change",()=>reset(config.id,playing));
+$("commitWindow").addEventListener("change",()=>reset(config.id,playing));
 $("inputRate").addEventListener("change",()=>reset(config.id,playing));
 $("handoffMode").addEventListener("change",()=>reset(config.id,playing));
 $("play").addEventListener("click",()=>{

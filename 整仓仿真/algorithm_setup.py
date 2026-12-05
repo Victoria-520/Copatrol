@@ -14,6 +14,7 @@ from tkinter.scrolledtext import ScrolledText
 
 SIMULATION = Path(__file__).resolve().parent
 EXPERIMENTS = SIMULATION.parent / "各类可能设计效果对比"
+COMMIT_WINDOWS = ("", "20", "25", "30")
 OPTIONS = {
     "冷启动构造": (
         ("sweep_savings", "扫描分组＋节约合并"),
@@ -114,9 +115,17 @@ class SetupWindow:
             field.grid(row=row, column=1, sticky="ew", pady=4)
             field.current(0)
             self.selectors[stage] = field
+        commit_row = len(OPTIONS)
+        ttk.Label(choices, text="承诺窗口", width=14).grid(row=commit_row, column=0, sticky="w", pady=4)
+        self.commit_window = ttk.Combobox(
+            choices, state="readonly",
+            values=["场景设定", *(f"{seconds} 秒（联调）" for seconds in COMMIT_WINDOWS[1:])],
+        )
+        self.commit_window.grid(row=commit_row, column=1, sticky="ew", pady=4)
+        self.commit_window.current(0)
 
         ttk.Label(panel, wraplength=740,
-                  text="整仓入口带入空间寻路选择。上层和空间层可运行模块试验，多车协同候选等待接入。"
+                  text="整仓入口带入空间寻路与承诺窗口选择。上层和空间层可运行模块试验，多车协同候选等待接入。"
                   ).pack(anchor="w", pady=(12, 5))
         controls = ttk.Frame(panel)
         controls.pack(fill="x", pady=(5, 13))
@@ -147,9 +156,10 @@ class SetupWindow:
     def open_warehouse(self):
         stage = "空间寻路"
         variant, _ = OPTIONS[stage][self.selectors[stage].current()]
+        seconds = COMMIT_WINDOWS[self.commit_window.current()]
         try:
             subprocess.Popen(
-                [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", "launch.cmd", "", variant],
+                [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", "launch.cmd", "", variant, seconds],
                 cwd=SIMULATION, stdin=subprocess.DEVNULL,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )

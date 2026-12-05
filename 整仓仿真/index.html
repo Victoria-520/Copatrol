@@ -41,6 +41,14 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 #robotTable tr.active{background:#dcf3eb}
 #robotTable button{padding:2px 6px;font-size:12px}
 .roster{max-height:275px}
+.algorithm-dialog{width:min(650px,calc(100% - 28px));max-height:calc(100% - 28px);padding:0;border:1px solid var(--line);border-radius:9px;color:var(--ink);box-shadow:0 18px 55px #132d4038}
+.algorithm-dialog::backdrop{background:#132d4070}
+.algorithm-form{padding:22px}.algorithm-form h2{font-size:21px;margin-bottom:4px}
+.algorithm-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 18px;margin:18px 0}
+.algorithm-field{display:grid;gap:5px;align-content:start;min-width:0}
+.algorithm-field select{width:100%}.algorithm-field small{color:var(--muted);font-weight:normal}
+.algorithm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:550px){.algorithm-form{padding:16px}.algorithm-fields{grid-template-columns:minmax(0,1fr);gap:12px}}
 @media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#map{max-height:none}}
 @media(max-width:650px){main{padding:8px}.side{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat strong{font-size:19px}header{padding:12px}}
 </style>
@@ -51,7 +59,8 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 <section class="card controls" aria-label="仿真控制">
   <div class="toolbar">
     <label>场景 <select id="scenario"></select></label>
-    <label>空间寻路 <select id="spatialVariant" title="切换算法后从同一场景和种子重新运行"></select></label>
+    <label>承诺窗口 <select id="commitWindow" title="按仿真时间计，切换后从同一场景和种子重新运行"></select></label>
+    <button id="openAlgorithmOptions" type="button" aria-haspopup="dialog">算法配置</button>
     <label>供包速度 <select id="inputRate" title="单位为件/分钟，切换后从同一场景和种子重新运行"></select></label>
     <label>送达后 <select id="handoffMode" title="切换后从相同种子和初始状态重新运行"><option value="nearby">就近接单</option><option value="home">返回原待命位</option></select></label>
     <button id="play" class="primary" type="button">开始</button>
@@ -64,6 +73,36 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   <p id="scenarioDescription"></p>
   <p><strong id="currentMode"></strong> · <span id="portFacts"></span><span id="capacityStatus"></span> <span id="engineStatus" role="status"></span></p>
 </section>
+<dialog class="algorithm-dialog" id="algorithmOptions" aria-labelledby="algorithmTitle" aria-describedby="algorithmHelp">
+  <form class="algorithm-form" id="algorithmForm">
+    <h2 id="algorithmTitle">算法配置</h2>
+    <p id="algorithmHelp" class="subtle">空间寻路和承诺窗口应用到整仓，变更后用同一场景和种子重跑。其余选项保存为预选，模块试验可从算法组合入口运行。</p>
+    <div class="algorithm-fields">
+      <label class="algorithm-field">冷启动构造
+        <select id="selectConstructor"></select><small>独立模块试验</small>
+      </label>
+      <label class="algorithm-field">在线调度
+        <select id="selectDispatch"></select><small>独立模块试验</small>
+      </label>
+      <label class="algorithm-field">故障订单接管
+        <select id="selectFaultRepair"></select><small>独立模块试验</small>
+      </label>
+      <label class="algorithm-field">空间寻路
+        <select id="selectSpatial"></select><small>整仓运行</small>
+      </label>
+      <label class="algorithm-field">多车协同
+        <select id="selectCoordination"></select><small>候选预选，待接入整仓</small>
+      </label>
+      <label class="algorithm-field">承诺窗口
+        <select id="selectCommit"></select><small>整仓运行，单位为仿真秒</small>
+      </label>
+    </div>
+    <div class="algorithm-actions">
+      <button id="cancelAlgorithmOptions" type="button">取消</button>
+      <button class="primary" type="submit">保存并应用</button>
+    </div>
+  </form>
+</dialog>
 <section class="stats" aria-label="运行计数">
   <div class="stat"><strong id="moving">0</strong><span>正在行驶</span></div>
   <div class="stat"><strong id="activeRobots">0</strong><span>累计出动运输车</span></div>
