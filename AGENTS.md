@@ -77,3 +77,11 @@ These requirements are retained as internal development context at the user's re
 - Self-check every task, fix issues directly and do not create a separate self-check report. Keep new measurements distinct from historical summaries.
 - Current Word documents show only plausible final-system candidates and operating rules. Do not reintroduce experimental group labels, historical results or pure diagnostic baselines unless requested. This presentation change does not prohibit meaningful validation during development.
 - Requested documents use Word; presentations use PPT. No unsolicited PDFs or accumulated delivery copies.
+
+## 跨电脑 Agent 协作
+
+- 接手顺序：[AGENTS.md](AGENTS.md) → [handoff.md](handoff.md) → 分配给自己的任务页。上面的业务、安全、评价和版本规则继续生效；任务页只定义该任务的授权范围。遇到冲突或范围不清，先留阻塞，不擅自扩大。
+- GitHub 仓库为 Victoria-520/Copatrol，基线为 main，共享协作分支为 agent-collaboration。接手先核对 origin 和远程分支。已有未提交改动时使用独立工作树或克隆；不得覆盖别人尚未提交的内容。
+- 协调者维护根目录 handoff.md，负责指派任务、标明优先级及协调交叉改动；每位任务负责人只维护自己的任务页，按页中登记的工作分支和文件范围操作。没有明确分配时报告「已接入，待分配」，不自行领取任务。遇同文件重叠先协调；不强推、不未经批准合并到 main。
+- 每项任务从 [任务模板](docs/agent-tasks/_任务模板.md) 独立建页；交接记录可读取的分支、实际结果、证据、阻塞，以及下一步。仿真要分清预检、回放和正式实跑，分别记录实际首装和实际最终 OUT；候选、预计完成、提交和实际执行不得混算。保留未完成订单和不利样本，不拼接失效的对照。
+- 仓库公开：仅提交可公开的信息，用仓库相对路径引用材料。不提交凭据、本机路径、个人资料、私有聊天内容或未经批准公开的实验数据。不要把「待确认」写成已验收。初始化只允许改协作 Markdown，不改源码、不跑测试或仿真、不改权限。
