@@ -2,6 +2,8 @@
 
 ## Current authority
 
+For current design and enablement decisions, read [现行定案与接入状态](docs/当前定案.md) after the collaboration handoff. The November Word plans below establish the redevelopment baseline and candidate inventory, not the current enablement list. Existing business and safety rules still apply.
+
 The user explicitly retired and removed the previous patrol implementation on 2026-11-22. Develop the warehouse system anew from the two current Word plans in `说明与报告/`:
 
 - `CoPatrol_下层路径规划讨论记录_20261120.docx`, version 1.19, 18 pages.
