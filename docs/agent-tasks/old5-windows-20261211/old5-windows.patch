@@ -1,0 +1,143 @@
+diff --git a/仿真/engine/simulation.js b/仿真/engine/simulation.js
+index 2a39533..8635cd4 100644
+--- a/仿真/engine/simulation.js
++++ b/仿真/engine/simulation.js
+@@ -27,6 +27,55 @@ const adjustedBays={
+ const rounded=n=>Math.round(n*10)/10;
+ const profile=v=>D.transportProfiles[v.type];
+ const pointOf=v=>[v.x,v.y];
++// Old 5 consumes only complete candidates that native dispatch has already prepared.
++// The default 300 s is a Windows simulation comparison limit, not a business SLA.
++function old5LatePenalty(late){
++  const d=Math.max(0,late);
++  return Math.min(d,10)+2*Math.max(0,Math.min(d,15)-10)+3*Math.max(0,Math.min(d,60)-15)+
++    5*Math.max(0,Math.min(d,120)-60)+8*Math.max(0,d-120)+10*Math.min(1,Math.max(0,(d-2)/3));
++}
++function old5Quote(plan,scope,limit,now){
++  if(!plan?.trip?.valid||!Number.isFinite(plan.booking?.start)||plan.booking.start<now-M.EPS||
++    plan.batch.length!==scope.size||new Set(plan.batch).size!==scope.size||
++    plan.batch.some(o=>!scope.has(o)))return null;
++  const loads=new Map(), outs=new Map();
++  for(const e of plan.trip.events){
++    const d=e.done; if(!d)continue;
++    if(!scope.has(d.order)||!Number.isFinite(e.t1))return null;
++    const table=d.kind==="pickup"?loads:d.kind==="delivery"?outs:null;
++    if(!table||table.has(d.order)||d.port!==(d.kind==="pickup"?d.order.pickupPortId:d.order.deliveryPortId))return null;
++    table.set(d.order,plan.booking.start+e.t1);
++  }
++  let penalty=0;
++  for(const o of scope){
++    const load=loads.get(o),out=outs.get(o);
++    if(!Number.isFinite(o.releaseAtS)||!Number.isFinite(load)||!Number.isFinite(out)||load<o.releaseAtS-M.EPS||out<load-M.EPS)return null;
++    penalty+=old5LatePenalty(out-o.releaseAtS-limit);
++  }
++  return {penalty,outs,loads};
++}
++function chooseOld5Prepared(world,v,original,planned,limit){
++  if(planned.length<2||!Number.isFinite(limit)||limit<=0)return original;
++  const scope=new Set(original.batch);
++  if(!scope.size||scope.size>3||scope.size!==original.batch.length||
++    [...scope].some(o=>o.status!=="waiting"||o.carrier!==null||o.leg!=null||o.parcel!=null||
++      !world.pending.get(o.pickupPortId)?.includes(o)))return original;
++  const a=old5Quote(original,scope,limit,world.time);
++  if(!a||a.penalty<=M.EPS)return original;
++  let best=original, lowest=a.penalty;
++  for(const p of planned){
++    if(p===original)continue;
++    const b=old5Quote(p,scope,limit,world.time);
++    if(!b||b.penalty>=lowest-M.EPS||[...scope].some(o=>
++      b.loads.get(o)>o.releaseAtS+600+M.EPS&&b.loads.get(o)>a.loads.get(o)+M.EPS))continue;
++    best=p; lowest=b.penalty;
++  }
++  if(best===original)return original;
++  // Only recheck the single selected prepared route using the native reservation probe.
++  // Do not replan, and do not accept a moved reservation.
++  const booking=world.findBooking(v,best.trip,{searchSeconds:best.old5WaitLimit});
++  return booking&&Math.abs(booking.start-best.booking.start)<=M.EPS?best:original;
++}
+ function canCarry(order,vehicle){
+   return order.eligibleTypes.includes(vehicle.type)&&
+     (order.leg!==1||order.parcel.relay.feeder===vehicle.id)&&
+@@ -752,7 +801,8 @@ class World{
+     const pair=this.scenario.directTwoOrderSwap;
+     const pairEnabled=Number.isFinite(pair?.finalOutLimitS)&&pair.finalOutLimitS>0&&
+       Number.isFinite(pair.minSlackS)&&pair.minSlackS>=0&&Number.isFinite(pair.budgetMs)&&pair.budgetMs>0;
+-    let pairTried=false;
++    let pairTried=false, old5Pens=0;
++    const old5Enabled=this.scenario.old5SecondPenQuote!==false&&!this.relay&&this.coordinationVariant==="baseline";
+     for(let indexInQueue=0;indexInQueue<ordered.length;indexInQueue++){
+       const index=ordered[indexInQueue];
+       if(attempts>=14)break;
+@@ -774,8 +824,9 @@ class World{
+       const paired=this.dispatch(v,choices,firstRound&&!this.metrics.dispatched.has(v.id),tryPair?{
+         second,nextRobot:(otherIndex+1)%count,secondFirstRound:firstRound&&!this.metrics.dispatched.has(second.id),
+         finalOutLimitS:pair.finalOutLimitS,minSlackS:pair.minSlackS,budgetMs:pair.budgetMs
+-      }:undefined);
+-      if(paired){attempts++;indexInQueue++}
++      }:undefined,old5Enabled&&old5Pens===1);
++      if(paired){attempts++;indexInQueue++;old5Pens+=2}
++      else if(v.plan?.trip?.deliveryMission)old5Pens++;
+     }
+   }
+   // Diagnostic entry point never returns a writable staged plan or publishes either arm.
+@@ -961,8 +1012,10 @@ class World{
+     record?.();
+     return true;
+   }
+-  dispatch(v,choices,firstRound,pair){
++  dispatch(v,choices,firstRound,pair,old5Second=false){
+     let best=null, needsEnergy=false;
++    const planned=old5Second&&this.scenario.old5SecondPenQuote!==false&&!this.relay&&!this.coordination&&
++      this.coordinationVariant==="baseline"?[]:null;
+     for(const batch of this.deliveryCandidates(v,choices,firstRound)){
+       const base=this.buildDelivery(v,batch,firstRound);
+       if(!base.valid)continue;
+@@ -976,14 +1029,18 @@ class World{
+       const {trip,booking}=plan, finish=booking.start+firstUnload;
+       const projectedMisses=trip.events.filter(event=>event.done?.kind==="pickup"&&
+         booking.start+event.t0>event.done.order.releaseAtS+PICKUP_LIMIT_S+M.EPS).length;
+-      if(!best||projectedMisses<best.projectedMisses||
+-        (projectedMisses===best.projectedMisses&&finish<best.finish)){
+-        best={trip,booking,batch,finish,projectedMisses};
++      const isBest=!best||projectedMisses<best.projectedMisses||
++        (projectedMisses===best.projectedMisses&&finish<best.finish);
++      if(isBest||planned){
++        const candidate={trip,booking,batch,finish,projectedMisses};
++        if(planned){candidate.old5WaitLimit=waitLimit;planned.push(candidate)}
++        if(isBest)best=candidate;
+       }
+       if(!projectedMisses&&(!firstRound||booking.start<=this.time+12))break;
+     }
+     if(!best){if(needsEnergy)this.charge(v);return}
+     if(pair&&this.#tryPublishDirectTwoOrder(v,pair.second,best,{...pair,firstRound,deadlineMs:performance.now()+pair.budgetMs}))return true;
++    if(planned)best=chooseOld5Prepared(this,v,best,planned,this.scenario.old5OutLimitS??300);
+     const {trip,booking,batch}=best, inlet=batch[0].pickupPortId;
+     if(this.burstQueueRecoveryAtS!==undefined)this.preferBurstBacklog(v,trip,booking);
+     const route=inlet+" → "+[...new Set(batch.map(o=>o.deliveryPortId))].join(" / ");
+diff --git a/仿真/web/view.js b/仿真/web/view.js
+index 9753b2e..c36d1a2 100644
+--- a/仿真/web/view.js
++++ b/仿真/web/view.js
+@@ -432,12 +432,13 @@ for(const [id,entries] of Object.entries(candidateOptions)){
+ const revisedOptions=[
+   ["rev1","1 接货 ETA 选车（已验：日常 8 件/分）","normal8","experimentalSinglePendingPickupEta"],
+   ["rev2","2 锁单前两车换派","direct","directTwoOrderSwap"],
++  ["old5Pen","旧 5 第二笔 · 复用完整报价","direct","old5SecondPenQuote"],
+   ["rev4","4 同车先送还是先取","joint","coordinationSafeTakeSend"],
+   ["rev5","5 给可救紧单留一个名额","joint","experimentalUrgentSlot"],
+   ["rev7","7 不重复核算未变的阻塞","joint","coordinationKnownBlockerMemo"],
+   ["rev11","11 爆单恢复后优先卸旧单","burst","burstQueuePriority"]
+ ];
+-const revisedSelected=new Set();
++const revisedSelected=new Set(query.get("old5")==="0"?[]:["old5Pen"]);
+ const revisedValues={
+   rev2:{finalOutLimitS:300,minSlackS:15,budgetMs:200},
+   rev11:{enabled:true,finalOutLimitS:300,maxSlackDeltaS:60,minSlackS:15}
+@@ -449,6 +450,7 @@ function revisedApplicable(scope,mode,window,scene){
+ }
+ function revisedConfig(mode,window,scene){
+   return Object.fromEntries(revisedOptions.flatMap(([id,label,scope,key])=>
++    id==="old5Pen"?[[key,revisedSelected.has(id)&&revisedApplicable(scope,mode,window,scene)]]:
+     revisedSelected.has(id)&&revisedApplicable(scope,mode,window,scene)?[[key,revisedValues[id]??true]]:[]));
+ }
+ function updateRevisedFields(){
