@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoPatrol · 50 车整仓仿真</title>
+<style>
+:root{color-scheme:light;--ink:#173144;--muted:#48606b;--line:#c9d9df;--teal:#11675e;--paper:#fff;--ground:#e9eff1}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:14px/1.5 "Microsoft YaHei UI",system-ui,sans-serif}
+main{max-width:1580px;margin:auto;padding:20px}
+header{background:#132d40;color:#fff;border-left:5px solid #6ccab8;padding:19px 23px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(20px,2.35vw,33px);margin:0}header p{color:#d1e5e7;margin:5px 0 0}
+#clock{font-size:26px;font-variant-numeric:tabular-nums;font-weight:700}
+.card{background:var(--paper);border:1px solid var(--line);padding:13px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.controls{margin:12px 0}.controls p{margin:8px 0 0;color:var(--muted)}
+button,select{font:inherit;padding:5px 9px;background:#f8fbfc;color:var(--ink);border:1px solid #94aeb7;border-radius:4px}
+button{cursor:pointer}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #138579;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}.primary{background:#146c62;color:#fff;border-color:#146c62}
+.stats{display:grid;grid-template-columns:repeat(7,minmax(78px,1fr));gap:7px;margin:0 0 12px}
+.stat{background:#fff;border:1px solid var(--line);padding:6px 10px}.stat strong{font-size:22px;display:block;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}
+.map-wrap,.table-wrap{overflow:auto}.map-wrap{background:#edf3f4;border:1px solid #cadae1}
+#map{width:100%;min-width:640px;height:auto;display:block;max-height:73vh}#map text{font-family:inherit;user-select:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:10px;height:10px;border-radius:2px}
+h2{font-size:16px;margin:0 0 9px}h3{font-size:14px;margin:12px 0 6px}
+dl{display:grid;grid-template-columns:82px minmax(0,1fr);gap:5px 8px;margin:11px 0}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.subtle{color:var(--muted);font-size:12px;margin:7px 0 0}p.subtle{line-height:1.6}
+.side{display:grid;gap:12px}.log{max-height:166px;overflow:auto;margin:0;padding:0;list-style:none;font-size:12px}
+.log li{padding:4px 0;border-bottom:1px solid #e3ecef}
+#vehicleDetail{min-height:200px}#vehicleDetail dd{white-space:pre-line}
+.vehicle{cursor:pointer}
+.vehicle.selected>rect{stroke:#ffd060;stroke-width:.18}
+.vehicle:focus{outline:none}
+.vehicle:focus-visible>rect{stroke:#004e46;stroke-width:2px;vector-effect:non-scaling-stroke}
+.vehicle text{paint-order:stroke;stroke:#fff;stroke-width:.13;stroke-linejoin:round;font-weight:750;pointer-events:none}
+#robotTable{border-collapse:collapse;width:100%;white-space:nowrap}.fleet-list{margin-top:12px}
+#robotTable th,#robotTable td{padding:5px 8px;border-bottom:1px solid #e1e9ec;text-align:left}
+#robotTable thead{background:#e6f0f3;position:sticky;top:0}
+#robotTable tr.active{background:#dcf3eb}
+#robotTable button{padding:2px 6px;font-size:12px}
+.roster{max-height:275px}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#map{max-height:none}}
+@media(max-width:650px){main{padding:8px}.side{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat strong{font-size:19px}header{padding:12px}}
+.algorithm-dialog{width:min(650px,calc(100% - 28px));max-height:calc(100% - 28px);padding:0;border:1px solid var(--line);border-radius:9px;color:var(--ink);box-shadow:0 18px 55px #132d4038}
+.algorithm-dialog::backdrop{background:#132d4070}
+.algorithm-form{padding:22px}.algorithm-form h2{font-size:21px;margin-bottom:4px}
+.algorithm-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 18px;margin:18px 0}
+.algorithm-field{display:grid;gap:5px;align-content:start;min-width:0}
+.algorithm-field[hidden]{display:none}
+.algorithm-field select{width:100%}.algorithm-field small{color:var(--muted);font-weight:normal}
+.ltm-option{display:inline-flex;align-items:center;gap:7px}.ltm-option input{accent-color:var(--teal)}
+#ltmHelp{margin:4px 0 16px}
+.prefix-trial{margin:12px 0}.prefix-trial summary{cursor:pointer;font-weight:650}
+#prefixReport{max-height:240px;overflow:auto;font-size:12px}
+.algorithm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:550px){.algorithm-form{padding:16px}.algorithm-fields{grid-template-columns:minmax(0,1fr);gap:12px}}
+/* Visual hierarchy only; keep every simulator control and its ID. */
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.secondary-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0 0}
+.stat-delivered{background:#eaf8f3;border-color:#8dc9bb}
+.stat-delivered strong{color:#0d6558}
+.support-panel summary{cursor:pointer;font-weight:650}
+.support-panel[open]>summary{margin-bottom:8px}
+.controls .support-panel{margin-top:10px}
+.data-details{margin:0 0 12px;padding:8px 12px}
+.run-state{padding-top:5px}
+#advancedCoordination{border-top:1px solid var(--line);padding-top:10px}
+.automatic-algorithms{margin:0 0 14px;padding:11px 14px;border:1px solid var(--line);border-radius:8px}
+.automatic-algorithms h3{margin:0 0 5px;font-size:15px}
+.automatic-algorithms p{margin:0}
+.automatic-algorithms ul{margin:6px 0 0;padding-left:20px}
+.automatic-algorithms ul:empty{display:none}
+@media(max-width:540px){.stats:not(.secondary-stats){grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>CoPatrol · 50 车整仓仿真</h1><p id="mapFacts"></p></div><output id="clock">00:00.0</output></header>
+<section class="card controls" aria-label="仿真控制">
+  <div class="toolbar">
+    <label>场景 <select id="scenario"></select></label>
+    <label>进件速度 <select id="inputRate" title="每分钟件数；更改后按相同场景和种子重跑"></select></label>
+    <button id="play" class="primary" type="button">开始</button>
+    <button id="step" type="button">推进 1 秒</button>
+    <button id="restart" type="button">重置</button>
+    <label>播放倍率 <select id="scale"><option value="1">1×</option><option value="3" selected>3×</option><option value="6">6×</option><option value="10">10×</option></select></label>
+    <button id="openAlgorithmOptions" type="button" aria-haspopup="dialog">算法设置</button>
+  </div>
+  <p class="run-state"><strong id="currentMode"></strong> <span id="engineStatus" role="status"></span></p>
+  <details class="support-panel">
+    <summary>显示选项与场景说明</summary>
+    <div class="toolbar">
+      <label>卸货后 <select id="handoffMode" title="更改后按相同场景和种子重跑"><option value="nearby">就近接单</option><option value="home">返回原待命位</option></select></label>
+      <label><input type="checkbox" id="showLabels" checked> 显示车号</label>
+      <label><input type="checkbox" id="showRoute" checked> 显示选中车辆的路线</label>
+    </div>
+    <p id="scenarioDescription"></p>
+    <p><span id="portFacts"></span><span id="capacityStatus"></span></p>
+  </details>
+</section>
+<dialog class="algorithm-dialog" id="algorithmOptions" aria-labelledby="algorithmTitle" aria-describedby="algorithmHelp">
+  <form class="algorithm-form" id="algorithmForm">
+    <h2 id="algorithmTitle">算法设置</h2>
+    <p id="algorithmHelp" class="subtle">日常只选运行模式；算法按该模式自动配置。修改后保存，会用同一场景和种子从头运行。</p>
+    <div class="algorithm-fields">
+      <label class="algorithm-field">运行模式
+        <select id="selectCoordination"></select><small id="coordinationHelp"></small>
+      </label>
+      <label class="algorithm-field" id="legacyField">
+        <span><input id="selectLegacy" type="checkbox"> 运行旧版滚动联调</span>
+        <small>仅供历史对照；不支持修订版实验开关。</small>
+      </label>
+    </div>
+    <section class="automatic-algorithms" aria-labelledby="automaticAlgorithmsTitle">
+      <h3 id="automaticAlgorithmsTitle">当前模式的自动算法</h3>
+      <p class="subtle" id="automaticAlgorithmNote" aria-live="polite"></p>
+      <ul id="automaticAlgorithmList"></ul>
+    </section>
+    <details class="prefix-trial" id="advancedCoordination">
+      <summary>高级实验</summary>
+      <details class="prefix-trial">
+      <summary>手动实验开关</summary>
+      <p class="subtle">勾选后点「保存并应用」，同一场景从头开始。开关只允许算法尝试，不保证走法触发或有收益。</p>
+      <div class="algorithm-fields" id="revisionOptions"></div>
+      <p class="subtle" id="revisionNotice"></p>
+      </details>
+      <div class="algorithm-fields">
+      <label class="algorithm-field">空间寻路
+        <select id="selectSpatial"></select><small>整仓运行</small>
+      </label>
+      <label class="algorithm-field" id="enableLllgField" hidden><span><input type="checkbox" id="enableLllg" checked> 启用 LLLG 局部引导</span></label>
+      <label class="algorithm-field" id="enableBatchPriorityField" hidden>
+        <span><input type="checkbox" id="enableBatchPriority" aria-describedby="batchPriorityHelp"> 开启限时合单</span>
+        <small id="batchPriorityHelp">同入口、同出口的兼容货件优先尝试派车。单件等待到点也会优先。</small>
+      </label>
+      </div>
+    <label class="ltm-option"><input id="enableLtm" type="checkbox" aria-describedby="ltmHelp"> 启用 LTM 交通引导</label>
+    <p id="ltmHelp" class="subtle"></p>
+      <p id="jointComposition" class="subtle" hidden>联合组成：RHCR＋异步 RT-LaCAM*＋LSRP-SWAP＋LLLG＋LTM。</p>
+      <label class="algorithm-field" id="windowField" hidden>
+        <span id="windowTitle">联合提交窗口</span>
+        <select id="selectCommit"></select><small id="commitHelp"></small>
+      </label>
+
+      <details class="prefix-trial">
+        <summary>独立试验</summary>
+        <p class="subtle">这些设置和试验不计入整仓结果。</p>
+        <div class="algorithm-fields">
+      <label class="algorithm-field">冷启动构造
+        <select id="selectConstructor"></select><small>独立模块试验</small>
+      </label>
+      <label class="algorithm-field">在线调度
+        <select id="selectDispatch"></select><small>独立模块试验</small>
+      </label>
+      <label class="algorithm-field">故障订单接管
+        <select id="selectFaultRepair"></select><small>独立模块试验</small>
+      </label>
+        </div>
+      <button id="openRealtimeTrial" type="button">打开实时 LaCAM* 独立试验</button>
+    <details class="prefix-trial">
+      <summary>短前缀试验（合成场景）</summary>
+      <p class="subtle">使用自己的订单和场景，不改变整仓配置。</p>
+      <div class="algorithm-fields">
+        <label class="algorithm-field">派单策略<select id="prefixPolicy"></select></label>
+        <label class="algorithm-field">试验场景<select id="prefixFixture"></select><small id="prefixFixtureHelp"></small></label>
+        <label class="algorithm-field">每次最多提交的路线时长<select id="prefixHorizon"></select></label>
+      </div>
+      <button id="runPrefixTrial" type="button">运行短前缀试验</button>
+      <button id="stopPrefixTrial" type="button" hidden>停止试验</button>
+      <p id="prefixStatus" class="subtle" role="status"></p>
+      <details id="prefixResult" hidden>
+        <summary>完整试验结果</summary><pre id="prefixReport"></pre>
+      </details>
+    </details>
+      </details>
+    </details>
+    <div class="algorithm-actions">
+
+      <button id="cancelAlgorithmOptions" type="button">取消</button>
+      <button class="primary" type="submit">保存并应用</button>
+    </div>
+  </form>
+</dialog>
+<section class="stats" aria-label="订单进度">
+  <div class="stat"><strong id="released">0</strong><span>已进件</span></div>
+  <div class="stat stat-delivered"><strong id="delivered">0</strong><span>已送达</span></div>
+  <div class="stat"><strong id="backlog">0</strong><span>未送达</span></div>
+  <div class="stat"><strong id="pending">0</strong><span>等待指派</span></div>
+</section>
+<details class="card support-panel data-details">
+  <summary>队列与车队详情</summary>
+  <div class="stats secondary-stats">
+    <div class="stat"><strong id="moving">0</strong><span>正在行驶</span></div>
+    <div class="stat"><strong id="activeRobots">0</strong><span>累计出动</span></div>
+    <div class="stat"><strong id="servedRobots">0</strong><span>至少送达一单的车</span></div>
+  </div>
+  <p class="subtle" id="queueBreakdown"></p>
+  <p class="subtle" id="handoffBreakdown"></p>
+</details>
+<div class="layout">
+<section class="card">
+  <div class="map-wrap"><svg id="map" viewBox="-1.2 -1.2 62.4 40.4" xmlns="http://www.w3.org/2000/svg" aria-label="仓库车队运行地图">
+    <defs><pattern id="grid" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M2 0 H0 V2" stroke="#668b91" stroke-opacity=".22" stroke-width=".05" fill="none"/></pattern></defs>
+    <g id="ground"></g><g id="bayLayer"></g><g id="route" pointer-events="none"></g><line id="hook" stroke="#73451d" stroke-width=".18" pointer-events="none" visibility="hidden"/><g id="markers"></g>
+  </svg></div>
+  <div class="legend" id="legend"></div>
+  <p class="subtle">点地图里的车辆，可查看任务和路线。</p>
+</section>
+<aside class="side">
+  <section class="card">
+    <h2>车辆详情</h2>
+    <label>车辆 <select id="robot"></select></label>
+    <dl id="vehicleDetail"></dl>
+    <h3>该车最近事件</h3><ul id="robotLog" class="log"></ul>
+  </section>
+  <details class="card support-panel"><summary>仓库事件</summary><ul id="worldLog" class="log"></ul></details>
+</aside>
+</div>
+<details class="card fleet-list support-panel">
+  <summary>全部车辆</summary>
+  <div class="table-wrap roster"><table id="robotTable"><thead><tr><th>车号</th><th>车型</th><th>状态</th><th>速度</th><th>电量</th><th>任务</th><th>载货</th><th>已送达</th></tr></thead><tbody></tbody></table></div>
+</details>
+</main>
+<script src="../engine/warehouse-data.js"></script>
+<script src="../engine/legacy/motion.js"></script><script src="../engine/legacy/simulation.js"></script>
+<script>
+const legacyWarehouseMotion = initWarehouseMotion;
+const legacyWarehouseSimulation = initWarehouseSimulation;
+</script>
+<script src="../engine/motion.js"></script><script src="../engine/coordination.js"></script>
+<script src="../engine/coordination-parking.js"></script><script src="../engine/coordination-score.js"></script>
+<script src="../engine/coordination-dispatch.js"></script><script src="../engine/coordination-relay.js"></script>
+<script src="../engine/coordination-world.js"></script><script src="../engine/simulation.js"></script>
+<script>globalThis.CoPatrolScenarios=[];</script>
+<script src="../场景/日常.js"></script><script src="../场景/双十一.js"></script>
+<script src="../trials/short-prefix/prefix-trial-options.js"></script>
+<script src="../trials/short-prefix/prefix-parking.js"></script><script src="../trials/short-prefix/prefix-transit.js"></script>
+<script src="../trials/short-prefix/prefix-trial-engine.js"></script><script src="../trials/short-prefix/prefix-trial-ui.js"></script>
+<script src="worker.js"></script><script src="view.js"></script>
+<style>
+.copatrol-tooltip{position:fixed;z-index:99999;width:max-content;max-width:min(340px,calc(100vw - 16px));padding:9px 11px;border-radius:7px;background:#183449;color:#fff;text-align:left;line-height:1.55;font-size:13px;box-shadow:0 4px 14px #1731444a;pointer-events:none}
+.copatrol-tooltip[hidden]{display:none}
+</style>
+<script id="copatrol-tooltip-script">
+(()=>{
+  "use strict";
+  const descriptions={
+    rev1:"新版直连、只有一单待取时，在同优先级的合格空车间按直线距离 ÷ 空车速度排序。不预算转弯或等待；真实路径仍按原规则检查。",
+    rev2:"新版直连、两车两单都未锁单时，比较是否换派。两条路线须同时安全可约，预计少一单超时且另一单仍有余量，才一起提交。",
+    rev3:"仅联合调度。已有停车占用堵住充电驶入口的证据时，尝试一个更早的合法停靠点，不放宽预约或充电检查。",
+    rev4:"仅联合调度。同一辆车有待送和待取的货时，若先送能保住时限且不拖晚取货的单，会再尝试先送；不合格就走原顺序。",
+    rev5:"仅联合调度。名额有限时，可用一个尚未锁定、时间宽裕的普通名额换进一张仍赶得上的紧单；不增加总名额。",
+    rev6:"仅联合调度。两种走法原本同分且安全时，优先保持直行；需要转弯或让行时不阻止。",
+    rev7:"仅联合调度。车、任务和预约都没变时，复用同一路线的已知冲突结果；仍可找别的路，条件变了就重查。",
+    rev11:"仅直连爆单场景。恢复供包后，只尝试调整同一辆车、同一出口的相邻卸货次序；新单仍有时间余量才优先卸旧单。",
+    selectCoordination:"直连是默认整仓模式。选联合会手动切到联合整仓模式，不是让系统在两者之间自动切换。",
+    selectCommit:"联合模式：每次最多提交多少仿真秒的路线。旧版联调：这是旧版的滚动窗口。不是订单送达时限。",
+    selectLegacy:"只用于复现旧版滚动联调。打开后不使用这次的修订版实验开关。",
+    selectSpatial:"决定单车如何找路线，不决定整仓是用直连还是联合。",
+    enableLllg:"在联合调度中，用局部路线引导来给候选走法排序。",
+    enableLtm:"在联合模式下根据最近通行情况给候选路线排序；不替代预约检查。",
+    enableBatchPriority:"联合模式下，条件合适时优先考虑给同入口、同出口的兼容订单合单。",
+    inputRate:"每分钟生成多少订单。更改后同一场景从头运行，不代表仓库的最大吞吐量。",
+    handoffMode:"选车卸完货后去哪儿：到附近接单点，或者回原待命位；改动会重开场景。",
+    scale:"只改变画面播放快慢，不改变仿真里车辆、输送或订单的速度。",
+    released:"截至当前仿真时刻，已经进入系统的订单数。",
+    delivered:"在最终出货口已经卸完的原件数，不包括仅预约、装车或中转的订单。",
+    backlog:"已经进件但还没在最终出货口卸完的订单，包括未指派、已预约和运输中的订单。",
+    pending:"已经进件但仍未指派的待取订单，是未送达中的一部分。",
+    prefixPolicy:"只控制短前缀独立试验的派单，不影响整仓。",
+    prefixFixture:"选择短前缀独立试验的合成场景，不是上方的整仓地图。",
+    prefixHorizon:"短前缀试验一次最多提交多少仿真秒的路线，不是整个试验的时长。",
+    runPrefixTrial:"用下方设定运行合成场景，不会改变整仓模式或修订版开关。".replace("下方","本区")
+  };
+  for(const id of Object.keys(descriptions)){
+    const el=document.getElementById(id);
+    if(!el)continue;
+    const target=el.closest("label,.stat")||el;
+    target.dataset.copatrolHelp=id;
+    if(target.classList.contains("stat")) target.tabIndex=0;
+    el.removeAttribute("title");
+  }
+  const bubble=document.createElement("div");
+  bubble.id="copatrolHoverExplanation";
+  bubble.className="copatrol-tooltip";
+  bubble.setAttribute("role","tooltip");
+  bubble.hidden=true;
+  let timer=0,target=null,described=null,oldDescription=null;
+  function hide(){
+    clearTimeout(timer); target=null;
+    bubble.hidden=true;
+    if(described){
+      if(oldDescription===null)described.removeAttribute("aria-describedby");
+      else described.setAttribute("aria-describedby",oldDescription);
+      described=null;oldDescription=null;
+    }
+  }
+  function show(el){
+    if(el!==target||!el.isConnected||!el.getClientRects().length)return;
+    (el.closest("dialog[open]")||document.body).append(bubble);
+    bubble.textContent=descriptions[el.dataset.copatrolHelp];
+    bubble.hidden=false;
+    bubble.style.left="0px";bubble.style.top="0px";
+    const box=el.getBoundingClientRect(), width=bubble.offsetWidth, height=bubble.offsetHeight, pad=8;
+    const top=box.bottom+pad+height<=window.innerHeight-pad
+      ?box.bottom+pad:Math.max(pad,box.top-height-pad);
+    bubble.style.left=Math.max(pad,Math.min(box.left,window.innerWidth-width-pad))+"px";
+    bubble.style.top=top+"px";
+    if(el.contains(document.activeElement)){
+      described=document.activeElement;
+      oldDescription=described.getAttribute("aria-describedby");
+      described.setAttribute("aria-describedby",[oldDescription,bubble.id].filter(Boolean).join(" "));
+    }
+  }
+  function schedule(el,delay){
+    if(!el||el===target)return;
+    hide();target=el;
+    timer=setTimeout(()=>show(el),delay);
+  }
+  const from=node=>node?.closest?.("[data-copatrol-help]")??null;
+  document.addEventListener("pointerover",event=>schedule(from(event.target),200));
+  document.addEventListener("pointerout",event=>{
+    if(target&&from(event.target)===target&&!target.contains(event.relatedTarget))hide();
+  });
+  document.addEventListener("focusin",event=>schedule(from(event.target),120));
+  document.addEventListener("focusout",event=>{
+    if(target&&from(event.target)===target&&!target.contains(event.relatedTarget))hide();
+  });
+  document.addEventListener("pointerdown",hide);
+  document.addEventListener("scroll",hide,true);
+  window.addEventListener("resize",hide);
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")hide()});
+})();
+</script>
+</body>
+</html>
