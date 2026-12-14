@@ -1307,6 +1307,12 @@ class World{
     if(upcomingService?.done?.kind==="delivery")tryEtaSameOutAtService(this,v,plan,upcomingService);
     this.recordPickupStart(plan,events[plan.index]);
     if(plan.index===events.length){
+      // Completing a separate lock (e.g. checkout) does not release the
+      // carrier's outstanding delivery. Resume only after the action ends.
+      if(!plan.deliveryPrefix&&!plan.trip.deliveryMission&&v.prefixOrders?.some(o=>o.status!=="delivered")){
+        v.plan=null;v.phase="awaitingPrefix";v.destination=v.orderIds.join(" / ");
+        return;
+      }
       if(plan.deliveryPrefix){
         if(v.prefixOrders.some(order=>order.status!=="delivered")){
           v.plan=null;v.phase="awaitingPrefix";
