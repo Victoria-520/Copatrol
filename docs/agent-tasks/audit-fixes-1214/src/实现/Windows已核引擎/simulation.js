@@ -65,8 +65,37 @@ function old5Quote(plan,scope,limit,now){
   }
   return {penalty,outs,loads};
 }
+// Reuse a completed native quote, including its exact pickup, route, port
+// and booked OUT slots. Only change parcel labels inside a stationary visit.
+// This makes the second dispatch comparable without inventing an OUT for
+// a displaced batch or calling the path finder.
+function permutations(xs){
+  return xs.length<2?[xs]:xs.flatMap(o=>permutations(xs.filter(x=>x!==o)).map(t=>[o,...t]));
+}
+function* equivalentOutQuotes(plan){
+  const {events}=plan.trip,first=events.findIndex(e=>e.done?.kind==="delivery");
+  const n=plan.batch.length;
+  if(n<2||n>3||first<0)return;
+  const slots=events.slice(first,first+n),head=slots[0],out=head.done.port;
+  if(slots.length!==n||slots.some((e,i)=>e.done?.kind!=="delivery"||e.done.port!==out||
+     e.state!=="delivery"||e.car||e.resources.length!==1||e.resources[0]!==out||
+     !M.same(e.from,head.from)||!M.same(e.to,head.from)||e.heading!==head.heading||
+     e.fromHeading!==head.heading||e.done.order.dropoffS!==head.done.order.dropoffS||
+     Math.abs(e.t1-e.t0-head.done.order.dropoffS)>M.EPS||
+     (i>0&&Math.abs(slots[i-1].t1-e.t0)>M.EPS)))return;
+  const current=slots.map(e=>e.done.order);
+  for(const seq of permutations(current)){
+    if(seq.every((o,i)=>o===current[i]))continue;
+    const copy=events.slice();
+    slots.forEach((e,k)=>{copy[first+k]={...e,done:{...e.done,order:seq[k]}}});
+    const trip=Object.assign(Object.create(Object.getPrototypeOf(plan.trip)),plan.trip,{events:copy});
+    yield {...plan,trip};
+  }
+}
 function chooseOld5Prepared(world,v,original,planned,limit){
-  if(planned.length<2||!Number.isFinite(limit)||limit<=0)return original;
+  const stats=world.old5Stats;
+  stats.second++;
+  if(!planned.length||!Number.isFinite(limit)||limit<=0)return original;
   const scope=new Set(original.batch);
   if(!scope.size||scope.size>3||scope.size!==original.batch.length||
     [...scope].some(o=>o.status!=="waiting"||o.carrier!==null||o.leg!=null||o.parcel!=null||
@@ -74,10 +103,13 @@ function chooseOld5Prepared(world,v,original,planned,limit){
   const a=old5Quote(original,scope,limit,world.time);
   if(!a||a.penalty<=M.EPS)return original;
   let best=original, lowest=a.penalty;
-  for(const p of planned){
+  for(const p of [...planned,...equivalentOutQuotes(original)]){
     if(p===original)continue;
     const b=old5Quote(p,scope,limit,world.time);
-    if(!b||b.penalty>=lowest-M.EPS||[...scope].some(o=>
+    if(!b){stats.incomplete++;continue;}
+    stats.comparable++;
+    if(b.penalty>=lowest-M.EPS||[...scope].some(o=>
+      a.outs.get(o)<=o.releaseAtS+limit+M.EPS&&b.outs.get(o)>o.releaseAtS+limit+M.EPS||
       b.loads.get(o)>o.releaseAtS+600+M.EPS&&b.loads.get(o)>a.loads.get(o)+M.EPS))continue;
     best=p; lowest=b.penalty;
   }
@@ -85,7 +117,9 @@ function chooseOld5Prepared(world,v,original,planned,limit){
   // Only recheck the single selected prepared route using the native reservation probe.
   // Do not replan, and do not accept a moved reservation.
   const booking=world.findBooking(v,best.trip,{searchSeconds:best.old5WaitLimit});
-  return booking&&Math.abs(booking.start-best.booking.start)<=M.EPS?best:original;
+  if(!booking||Math.abs(booking.start-best.booking.start)>M.EPS)return original;
+  stats.selected++;
+  return {...best,booking};
 }
 function canCarry(order,vehicle){
   return order.eligibleTypes.includes(vehicle.type)&&
@@ -201,18 +235,19 @@ function decideEtaSameOutAtBoundary(w,v,margin){
   const orig=slots.map(e=>e.done.order);
   const late=(o,k)=>p.start+slots[k].t1-o.releaseAtS-300;
   const before=new Map(orig.map((o,k)=>[o,late(o,k)]));
-  const permutations=xs=>xs.length<2?[xs]:xs.flatMap(o=>permutations(xs.filter(x=>x!==o)).map(t=>[o,...t]));
+  const baseline=orig.reduce((sum,o)=>sum+old5LatePenalty(before.get(o)),0);
   let best=null;
   for(const seq of permutations(orig)){
-    let rescues=0,tardy=0,worst=0;
+    let rescues=0,penalty=0,worst=0;
     if(seq.some((o,k)=>{
       const d=late(o,k),previous=before.get(o);
-      if(previous<=1e-7&&d>1e-7)return true; // do not create new overdue orders
-      if(previous>1e-7&&d<=1e-7){if(d>-margin+1e-7)return true;rescues++}
-      tardy+=Math.max(0,d);worst=Math.max(worst,d-previous);return false;
-    })||!rescues)continue;
-    if(!best||rescues>best.rescues||rescues===best.rescues&&(tardy<best.tardy-1e-7||Math.abs(tardy-best.tardy)<1e-7&&worst<best.worst-1e-7))
-      best={seq,rescues,tardy,worst};
+      if(previous<=M.EPS&&d>M.EPS)return true;
+      if(previous>M.EPS&&d<=M.EPS){if(d>-margin+M.EPS)return true;rescues++}
+      penalty+=old5LatePenalty(d);worst=Math.max(worst,d);return false;
+    })||!rescues||!(penalty<baseline-M.EPS))continue;
+    if(!best||penalty<best.penalty-M.EPS||Math.abs(penalty-best.penalty)<=M.EPS&&
+       (worst<best.worst-M.EPS||Math.abs(worst-best.worst)<=M.EPS&&rescues>best.rescues))
+      best={seq,rescues,penalty,worst};
   }
   if(!best)return N();
   return {slots,orig,sequence:best.seq};
@@ -248,6 +283,7 @@ class World{
     if(!["baseline","combined"].includes(this.coordinationVariant)){
       throw new Error("不支持的整仓协同算法："+this.coordinationVariant);
     }
+    this.old5Stats={second:0,incomplete:0,comparable:0,selected:0};
     this.nearbyDispatch=scenario.nearbyDispatch!==false;
     this.spatialVariant=scenario.spatialVariant??"dstar_lite";
     if(!["dstar_lite","dijkstra_dstar"].includes(this.spatialVariant)){
@@ -930,28 +966,19 @@ class World{
     const ownsAny=Symbol("prove even same-owner future occupancy");
     const originalState={time:this.time,bookings:this.bookings,pending:this.pending,logs:this.logs,
       dispatched:this.metrics.dispatched,firstHold:first.hold,secondHold:second.hold};
-    const mutableHolds=new Set([...first.hold,...second.hold]);
-    const shadow=()=>{
-      const records=new Map();
-      const bookings=new M.Reservations();
-      // Copy lists and only the two cars' mutable old holds. Untouched records retain identity
-      // across keys (including the parking symbol) and all other vehicles' existing hold lists.
-      for(const [key,source] of originalState.bookings.cells){
-        if(expires())return null;
-        bookings.cells.set(key,source.map(r=>{
-          if(!mutableHolds.has(r))return r;
-          let clone=records.get(r);
-          if(!clone){clone={...r};records.set(r,clone)}
-          return clone;
-        }));
-      }
-      const cars=[first,second].map(v=>({...v,hold:v.hold.map(r=>records.get(r))}));
-      if(cars.some(v=>v.hold.some(r=>!r)))return null;
-      return {world:Object.assign(Object.create(Object.getPrototypeOf(this)),{
-        bookings,scenario:this.scenario,time:this.time,spatialVariant:this.spatialVariant,
-        nearbyDispatch:this.nearbyDispatch,portMap:this.portMap,pathMemo:new Map(),footprintKeys:new WeakMap(),
-        directPairPathContexts:new Map()
-      }),cars};
+    // Tentative rows share the live calendar. Each evaluation restores the
+    // old holds and removes its own appended rows, including on timeout.
+    const trial=()=>{
+      const cars=[first,second].map(v=>({...v}));
+      const bookings=this.bookings;
+      const old=cars.flatMap(v=>v.hold.map(h=>[h,h.t1]));
+      if(old.some(([h])=>h.keys.some(k=>!bookings.cells.get(k)?.includes(h))||
+        !Object.getOwnPropertyDescriptor(h,"t1")?.writable))return null;
+      const journal=this.beginBookingAppend();
+      const restore=()=>{journal.rollback();for(const [h,end] of old)h.t1=end};
+      const world=Object.create(this,{pathMemo:{value:new Map()},footprintKeys:{value:new WeakMap()},
+        directPairPathContexts:{value:new Map()}});
+      return {world,cars,journal,restore};
     };
     const scenario=this.scenario;
     const score=(o,trip,start)=>{
@@ -998,17 +1025,23 @@ class World{
       return row?{row,trip,after,booking:{start,parking,pathEntries}}:null;
     };
     const evaluate=(assignment,stockFirst)=>{
-      const stage=shadow();
+      const stage=trial();
       if(!stage||expires())return null;
-      const {world:w,cars}=stage, rows=[];
+      const {world:w,cars,journal}=stage, rows=[];
+      try{
       for(let i=0;i<2;i++){
         const car=cars[i];
         const result=prepare(w,car,assignment[i],i===0?firstRound:secondFirstRound,i===0?stockFirst:null);
         if(!result||expires())return null;
-        // Reuse the actual native writer, not the instrumentation for published bookings.
+        // The second quote must see the first tentative route.
         const route=assignment[i].pickupPortId+" → "+assignment[i].deliveryPortId;
         const label=result.trip.deliveryEnd?.bayId?route+" · 接单点 "+result.trip.deliveryEnd.bayId:route;
-        applyNativeBooking(w,car,result.trip,label,result.booking);
+        const {start,parking,pathEntries}=result.booking;
+        for(const h of car.hold)h.t1=start;
+        car.hold=journal.add(parking,start,car.id);
+        journal.add(pathEntries,start,car.id);
+        car.plan={trip:result.trip,start,until:start+result.trip.seconds,index:0,label};
+        car.destination=label;
         rows.push({...result,vehicleId:car.id});
       }
       for(const [i,result] of rows.entries()){
@@ -1017,6 +1050,7 @@ class World{
       }
       return {view:rows.map(({row,vehicleId,booking})=>({...row,vehicleId,startS:booking.start})),
         rows,cars,bookings:w.bookings};
+      }finally{stage.restore()}
     };
     const original=evaluate([a,b],originalChoice)?.view;
     if(!original||expires())return last("original-pair-unprepared");
@@ -1049,7 +1083,7 @@ class World{
       orders.every(o=>o.status==="waiting"&&o.carrier===null&&this.pending.get(o.pickupPortId)?.includes(o));
     if(performance.now()>=options.deadlineMs||!fresh())return false;
     const pending=new Map(s.pending), dispatched=new Set(s.dispatched), logs=s.logs.slice();
-    const writes=[[this,"bookings",bookings],[this,"pending",pending],[this,"logs",logs],
+    const writes=[[this,"pending",pending],[this,"logs",logs],
       [this.metrics,"dispatched",dispatched],[this,"nextRobot",options.nextRobot]];
     for(const [i,car] of cars.entries()){
       const order=orders[i], prepared=tx.cars[i], detail="1 件 · "+prepared.destination;
@@ -1059,7 +1093,7 @@ class World{
       dispatched.add(car.id);
       const history=[{time:s.time,event:"接单",detail},...car.history].slice(0,20);
       logs.unshift({time:s.time,event:car.id+" · 接单",detail});
-      writes.push([car,"hold",prepared.hold],[car,"plan",prepared.plan],
+      writes.push([car,"hold",[]],[car,"plan",prepared.plan],
         [car,"destination",prepared.destination],[car,"orderIds",[order.id]],[car,"history",history],
         [car,"nextPlan",s.time+3],[order,"status","reserved"],[order,"carrier",car.id]);
       rows[i].trip.deliveryMission=true;
@@ -1069,8 +1103,26 @@ class World{
     if(performance.now()>=options.deadlineMs||!ordinaryWrites())return false;
     const record=this.reviewDirectPairPublication(bookings,rows.map(({trip,booking},i)=>({vehicle:cars[i],trip,booking})));
     if(!fresh()||!ordinaryWrites())return false;
-    // Native own writable fields only, in one synchronous segment: no setters, callbacks,
-    // per-car commit, async boundaries or independent mutation of third-party reservations.
+    const journal=this.beginBookingAppend(),ends=[];
+    let keep=false;
+    try{
+      for(const [i,car] of cars.entries()){
+        const {pathEntries,parking,start}=rows[i].booking;
+        const wait=bookings.blocks([M.footprint(car.type,car.at,car.heading)],[],0,start-this.time);
+        const own=new Set(car.hold),other=Symbol("all committed movements");
+        if(car.hold.some(h=>h.t1!==Infinity||h.owner!==car.id||!Object.getOwnPropertyDescriptor(h,"t1")?.writable)||
+           (start>this.time&&bookings.overlappingOwners(wait,this.time,other,own).size)||
+           bookings.overlappingOwners([...pathEntries,...parking],start,other,own).size)return false;
+        for(const h of own){ends.push([h,h.t1]);h.t1=start;}
+        const hold=journal.add(parking,start,car.id);
+        writes.find(([o,k])=>o===car&&k==="hold")[2]=hold;
+        journal.add(pathEntries,start,car.id);
+      }
+      if(!fresh()||performance.now()>=options.deadlineMs)return false;
+      keep=true;
+    }finally{
+      if(!keep){journal.rollback();for(const [h,end] of ends)h.t1=end;}
+    }
     for(const [target,key,value] of writes)target[key]=value;
     record?.();
     return true;
