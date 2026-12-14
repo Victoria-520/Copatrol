@@ -6,6 +6,6 @@ Windows：解压或克隆仓库后，双击本目录的 **启动仿真.cmd**。�
 
 300 秒只用于这版仿真的比较，不是业务服务时限。受控例验证换车与回退机制，不代表整仓收益。诊断计数、实验日志和回滚副本不随正式版发布。
 
-安装 Worker SHA-256：99a671a80738b3f08010cea54eea23fc4205eaedee8cf74a37e109a965f07951。
+安装 Worker SHA-256：2fa7d3de0cac955da976642bfe774594a500860b4377af9ea498b703357f0aef。
 
 离线加载检查：在本目录运行 node --test tests/test-combined-worker.cjs。

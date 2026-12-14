@@ -38,7 +38,7 @@ function runWarehouseWorker(configure04=null){
         const parcels=world.orders.map(({id,classId,dimensionsM,weightKg,volumeM3})=>
           ({id,classId,dimensionsM,weightKg,volumeM3}));
         self.postMessage({type:"ready",spatialVariant:world.spatialVariant,
-          revisedKeys:["experimentalSinglePendingPickupEta","directTwoOrderSwap","legalChargeHold",
+          revisedKeys:["experimentalSinglePendingPickupEta","directTwoOrderSwap","old5SecondPenQuote","legalChargeHold",
             "coordinationSafeTakeSend","experimentalUrgentSlot","coordinationStableStraight",
             "coordinationKnownBlockerMemo","burstQueuePriority"].filter(key=>Boolean(world.scenario[key])),
           coordinationVariant:world.coordinationVariant??"baseline",prefixHorizonS:world.coordination?.horizonS??null,
