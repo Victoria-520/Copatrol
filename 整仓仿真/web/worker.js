@@ -4185,7 +4185,13 @@ function makeNativeGroupTransaction({World,M,D,stageController,controllerFresh,w
    if(!timeOk()||o.status!==s[0]||o.carrier!==s[1]||o.firstPickupStartS!==s[2]||o.parcel!==s[3]||
     o.parcel?.status!==s[4]||o.parcel?.carrier!==s[5])return false;
   }
-  if(!controllerFresh(bridge,timeOk)||writes.some(([o,k])=>!writable(o,k))||!timeOk())return false;
+  if(!controllerFresh(bridge,timeOk))return false;
+  if(bridge.transitionRefresh){
+   const next=prepareLatestTransitions(bridge.transitionRefresh,timeOk);
+   if(!next)return false;
+   writes.push([bridge.search,'transitions',next]);
+  }
+  if(writes.some(([o,k])=>!writable(o,k))||!timeOk())return false;
   // No native commit calls, callbacks or accessors between first and last write.
   for(const [o,k,v] of writes)o[k]=v;
   for(const [map,key,,value] of bridge.weak)value===undefined?weakDelete(map,key):weakSet(map,key,value);
@@ -4216,7 +4222,17 @@ function stageController({world,controller:c,startedMs,owners,prepared,rows,chec
  const groupKeys=k=>JSON.parse(k).some(([id])=>affected.has(id));
  const transitionKey=k=>affected.has(JSON.parse(k)[0]);
  put(search,'jointTrees',filtered(search.jointTrees,groupKeys));
- put(search,'transitions',filtered(search.transitions,transitionKey));
+ // Ordinary search may legitimately refresh this cache after staging 2B.
+ // Remember identity now; the immutable replacement is made at publish.
+ let transitionRefresh=null;
+ if(metrics.jointTreeLimit)put(search,'transitions',filtered(search.transitions,transitionKey));
+ else {
+  const map=search.transitions;
+  if(!(map instanceof Map))return null;
+  check();
+  slots.push([search,'transitions',map],[metrics,'jointTreeLimit',metrics.jointTreeLimit]);
+  transitionRefresh={map,affected};
+ }
  let nextKey=c.nextTripKey;
  if(!Number.isSafeInteger(nextKey))return null;
  let continued=0,reassigned=0;
@@ -4257,8 +4273,19 @@ function stageController({world,controller:c,startedMs,owners,prepared,rows,chec
  const audit=c.twoBAudit,priorAudit=audit.slice();
  put(c,'twoBAudit',[...priorAudit,{tick:world.time,startedMs,preparedAfterMs:performance.now()-startedMs,
   orders:traceRows,plans:[...prepared].map(([vehicle,x])=>({vehicle,plan:x.plan,trip:x.plan.trip}))}]);
- return {c,world,search,metrics,slots,writes,mapFresh,weak,poses:c.poses,committedActions:c.committedActions,tripKeys:c.tripKeys,
+ return {c,world,search,metrics,slots,writes,mapFresh,transitionRefresh,weak,poses:c.poses,committedActions:c.committedActions,tripKeys:c.tripKeys,
   previousPaths:previous?.paths,previousSnapshot:previous?.paths?.slice(),audit,priorAudit};
+}
+function prepareLatestTransitions({map,affected},timeOk){
+ const next=new Map();
+ for(const [key,value] of map){
+  if(!timeOk()||typeof key!=='string')return null;
+  let parts;
+  try{parts=JSON.parse(key);}catch{return null;}
+  if(!Array.isArray(parts)||parts.length!==3||typeof parts[0]!=='string')return null;
+  if(!affected.has(parts[0]))next.set(key,value);
+ }
+ return timeOk()?next:null;
 }
 function controllerFresh(b,timeOk){
  const c=b.c;
