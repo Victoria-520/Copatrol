@@ -1,0 +1,5 @@
+{"case":"on-time, backup 1e-9 s earlier","stockOut":100,"backupOut":99.999999999,"status":"better","swap":true}
+{"case":"on-time, backup 0.001 s earlier","stockOut":100,"backupOut":99.999,"status":"better","swap":true}
+{"case":"on-time equal","stockOut":100,"backupOut":100,"status":"equal","swap":false}
+{"case":"late 20 s vs late 20-1e-9 s","stockOut":321,"backupOut":320.999999999,"status":"better","swap":true}
+{"case":"late 9.5 s vs on-time","stockOut":310.5,"backupOut":300.5,"status":"better","swap":true}

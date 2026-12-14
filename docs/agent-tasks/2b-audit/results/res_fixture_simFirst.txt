@@ -1,0 +1,44 @@
+simFirst {
+ "cold": {
+  "writer": false,
+  "staged": false,
+  "out": 26.258093705377927,
+  "stock": true,
+  "backup": false,
+  "seal": [
+   {
+    "event": "seal",
+    "ready": false,
+    "remaining": 193.33628299999998
+   }
+  ]
+ },
+ "actual": {
+  "writer": false,
+  "staged": false,
+  "out": 26.258093705377927,
+  "stock": true,
+  "backup": false,
+  "seal": [
+   {
+    "event": "seal",
+    "ready": false,
+    "remaining": 198.74576099999996
+   }
+  ]
+ },
+ "changed": {
+  "writer": false,
+  "staged": false,
+  "out": 26.258093705377927,
+  "stock": true,
+  "backup": false,
+  "seal": [
+   {
+    "event": "seal",
+    "ready": false,
+    "remaining": 198.68346000000008
+   }
+  ]
+ }
+}

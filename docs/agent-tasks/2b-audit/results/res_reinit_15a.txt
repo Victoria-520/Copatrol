@@ -1,0 +1,28 @@
+[
+ {
+  "at": "fresh realm",
+  "records": 0,
+  "byVehicle": [],
+  "lastDefer": "{}"
+ },
+ {
+  "at": "run1 eta2b actual",
+  "writer": false,
+  "out": 26.258093705377927,
+  "records": 2,
+  "byVehicle": [
+   "Q0"
+  ],
+  "lastDefer": "{}"
+ },
+ {
+  "at": "run2 new World, same realm",
+  "writer": true,
+  "out": 23.302921291584823,
+  "records": 4,
+  "byVehicle": [
+   "Q0"
+  ],
+  "lastDefer": "{}"
+ }
+]

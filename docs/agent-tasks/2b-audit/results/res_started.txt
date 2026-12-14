@@ -1,0 +1,22 @@
+{
+ "actual-baseline": {
+  "writer": true,
+  "staged": true,
+  "out": 23.302921291584823,
+  "stock": false,
+  "backup": true,
+  "seal": [
+   true
+  ]
+ },
+ "actual-started": {
+  "writer": false,
+  "staged": false,
+  "out": 26.258093705377927,
+  "stock": true,
+  "backup": false,
+  "seal": [
+   false
+  ]
+ }
+}
