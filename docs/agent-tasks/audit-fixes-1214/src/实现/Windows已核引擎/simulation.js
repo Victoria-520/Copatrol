@@ -8,7 +8,18 @@ if(typeof module==="object"&&module.exports){
   require("./coordination-world.js");
 }
 const D=globalThis.WarehouseData, M=globalThis.WarehouseMotion;
-const WAIT_TICK=1.5, METER_ENERGY=.085, SERVICE_ENERGY=.015, RESERVE=10;
+const WAIT_TICK=1.5, METER_ENERGY=.085, SERVICE_ENERGY=.015, IDLE_ENERGY=.003, RESERVE=10;
+const waitCost=seconds=>Math.max(0,seconds)*IDLE_ENERGY;
+const eventRate=e=>["waiting","wait","idle","planned","awaitingPrefix"].includes(e.state)&&
+  !e.done&&M.same(e.from,e.to)&&e.heading===e.fromHeading?IDLE_ENERGY:SERVICE_ENERGY;
+// Extend only the dock dwell and following timestamps, not geometry or the incoming route.
+function coverCharge(trip,event,arrival){
+  const more=Math.max(3,(93-arrival)/1.1+3)-(event.t1-event.t0);
+  if(more<=M.EPS)return true;
+  for(const e of trip.events.slice(trip.events.indexOf(event)+1)){e.t0+=more;e.t1+=more;}
+  event.t1+=more;trip.seconds+=more;
+  return false;
+}
 const LABELS={
   awaitingPrefix:"等待续段",idle:"待派单",stagingDrive:"驶向接单点",checkout:"上线检查",planned:"已接单待发车",pickupDrive:"前往投入口",pickup:"正在装货",
   deliveryDrive:"送往投出口",delivery:"正在卸货",returning:"返回待命位",
@@ -497,7 +508,7 @@ class World{
     const t=new M.Trip(v.type,v.at,v.heading), p=profile(v);
     this.approachCharger(t,v,dock,[],avoidHomes);
     if(!t.valid)return t;
-    const seconds=(93-v.energy)/1.1+3;
+    const seconds=Math.max(3,(93-v.energy+this.predictEnergy(t))/1.1+3);
     t.stop(seconds,"charging",[dock.id],{kind:"charge",dock:dock.id});
     t.move(dock.approach,p.dockReverseMps,"chargeDrive",{reverse:true,resources:[dock.id]});
     this.drive(t,v.home,v,"returning",[],avoidHomes);
@@ -505,7 +516,7 @@ class World{
   }
   predictEnergy(trip,energy=0){
     for(const e of trip.events){
-      energy=energy+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*SERVICE_ENERGY;
+      energy=energy+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*eventRate(e);
     }
     return energy;
   }
@@ -606,6 +617,10 @@ class World{
     return {prefix,cargo};
   }
   canRechargeFrom(v,prefix,cargo,readyAtS,energy,deadlineMs,explain){
+    // The caller supplies the action-only end energy. Account for the gap
+    // before the prefix separately from a later wait for a charging slot.
+    energy-=waitCost(readyAtS-prefix.seconds-this.time);
+    if(!Number.isFinite(energy)||energy<RESERVE)return false;
     const docks=[...D.charges].sort((a,b)=>M.distance(prefix.point,a.approach)-M.distance(prefix.point,b.approach));
     const waitLimit=this.scenario.bookingHorizonS??210;
     for(const dock of docks){
@@ -633,9 +648,21 @@ class World{
       }
       const chargeTime=Math.max(3,(93-energyAtDock)/1.1+3);
       route.stop(chargeTime,"charging",[dock.id]);
+      const service=route.events.at(-1);
       route.move(dock.approach,profile(v).dockReverseMps,"chargeDrive",{reverse:true,resources:[dock.id]});
       if(route.valid){
-        if(this.bookings.earliest(this.tripEntries(route),readyAtS,v.id,waitLimit)!==null)return true;
+        // A later start needs a longer slot. Recheck the full amended
+        // reservation, failing closed if a stable slot cannot be established.
+        for(let pass=0;pass<4&&performance.now()<deadlineMs;pass++){
+          const start=this.bookings.earliest(this.tripEntries(route),readyAtS,v.id,waitLimit);
+          if(start===null)break;
+          const arrival=energyAtDock-waitCost(start-readyAtS);
+          if(arrival<RESERVE){
+            if(explain)explain.docks.push({kind:"waitEnergy",dock,arrival});
+            break;
+          }
+          if(coverCharge(route,service,arrival))return true;
+        }
         if(explain)explain.docks.push({kind:"slot",dock});
       }else if(explain)explain.docks.push({kind:"dockGeometry",dock});
     }
@@ -673,6 +700,7 @@ class World{
       this.findBooking(v,prefix,{searchSeconds:horizonS-prefix.seconds});
     if(!booking||!Number.isFinite(booking.start)||booking.start<this.time-M.EPS||
       booking.start+prefix.seconds>this.time+horizonS+M.EPS)return reject("occupied");
+    if(!Number.isFinite(energy)||energy-waitCost(booking.start-this.time)<RESERVE)return reject("energy");
     this[Symbol.for("copatrol.15a.validated-native-delivery-boundary.v1")]?.(v,prefix,cargo,booking.start+prefix.seconds,energy,deadlineMs,booking.start);
     const canRecharge=this.canRechargeFrom(v,prefix,cargo,booking.start+prefix.seconds,energy,deadlineMs,chargeExplain);
     if(performance.now()>=deadlineMs){
@@ -768,9 +796,16 @@ class World{
         const chargeIndex=trip.events.findIndex(e=>e.done?.kind==="charge");
         const chargeEvent=trip.events[chargeIndex];
         const energy=trip.events.slice(0,chargeIndex).reduce((sum,e)=>
-          sum+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*SERVICE_ENERGY,0);
+          sum+M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*eventRate(e),0);
         if(energy>v.energy-2)continue;
-        const booking=this.findBooking(v,trip);
+        let booking=null;
+        for(let pass=0;pass<4;pass++){
+          const slot=this.findBooking(v,trip);
+          if(!slot)break;
+          const arrival=v.energy-energy-waitCost(slot.start-this.time);
+          if(!Number.isFinite(arrival)||arrival<2)break;
+          if(coverCharge(trip,chargeEvent,arrival)){booking=slot;break;}
+        }
         if(!booking)continue;
         const finish=booking.start+chargeEvent.t1;
         if(!best||finish<best.finish)best={dock,trip,booking,finish};
@@ -952,7 +987,7 @@ class World{
         !trip.events.length||!M.same(trip.events[0].from,v.at)||trip.events[0].fromHeading!==v.heading||
         !Number.isFinite(start)||start<this.time-M.EPS)return null;
       const after=v.energy-w.predictEnergy(trip);
-      if(!Number.isFinite(after)||after<RESERVE)return null;
+      if(!Number.isFinite(after)||after-waitCost(start-w.time)<RESERVE)return null;
       const pathEntries=w.tripEntries(trip),parking=w.tripParking(trip);
       const leave=new Set(v.hold);
       const wait=start>this.time+M.EPS?w.bookings.blocks([M.footprint(v.type,v.at,v.heading)],[],0,start-this.time):[];
@@ -1055,6 +1090,7 @@ class World{
       const plan=this.planDeliveryEnd(v,base,baseEnergy,firstRound,waitLimit);
       if(!plan)continue;
       const {trip,booking}=plan, finish=booking.start+firstUnload;
+      if(v.energy-this.predictEnergy(trip)-waitCost(booking.start-this.time)<RESERVE){needsEnergy=true;continue}
       const projectedMisses=trip.events.filter(event=>event.done?.kind==="pickup"&&
         booking.start+event.t0>event.done.order.releaseAtS+PICKUP_LIMIT_S+M.EPS).length;
       const isBest=!best||projectedMisses<best.projectedMisses||
@@ -1207,7 +1243,7 @@ class World{
       }
       v.meters+=meters;
       if(meters>0)v.distanceEvents++;
-      if(profile(v))v.energy=Math.max(0,v.energy-meters*METER_ENERGY-(e.t1-e.t0)*SERVICE_ENERGY);
+      if(profile(v))v.energy=Math.max(0,v.energy-meters*METER_ENERGY-(e.t1-e.t0)*eventRate(e));
       v.at=e.to;v.heading=e.heading;
       this.coordination?.recordTraversal(e);
       if(e.car){
@@ -1255,7 +1291,15 @@ class World{
       const release=this.orders[this.orderIndex]?.releaseAtS??Infinity;
       const burst=this.scenario.burst;
       const modeChange=burst?(this.burstPhase===0?burst.from:this.burstPhase===1?burst.to:Infinity):Infinity;
+      const before=this.time;
       this.time=Math.min(until,this.nextSchedule,atFault,atRepair,release,modeChange,...ends);
+      // Only bill uncovered clock intervals. Planned events settle at their
+      // completion in updateVehicle; polling and planning never spend energy.
+      for(const v of this.robots){
+        if(!["idle","awaitingPrefix"].includes(v.phase))continue;
+        const untilWait=Math.min(this.time,v.plan?.start??this.time);
+        if(untilWait>before)v.energy=Math.max(0,v.energy-waitCost(untilWait-before));
+      }
       if(this.time>=modeChange-M.EPS){
         this.burstPhase++;
         if(this.burstPhase===2)this.observeBurstQueueRecovery();
@@ -1782,7 +1826,7 @@ globalThis.WarehouseSimulation={World,LABELS};
    * Frozen old rule, reproduced without the new wait classifier:
    * every planned event costs 0.085 * metres + 0.015 * action seconds.
    * Pre-booking wait and idle time are not in the event list and are not charged.
-   * This must stay equal to engine World.predictEnergy for the same events.
+   * Archived comparator only. Native waits now settle at the idle rate.
    */
   function legacyReplayEnergy(input) {
     const actions = Array.isArray(input) ? input : input && input.events;
