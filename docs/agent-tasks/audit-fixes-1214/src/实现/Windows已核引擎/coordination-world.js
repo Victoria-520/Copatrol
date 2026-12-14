@@ -1157,6 +1157,7 @@ class Controller{
       });
       const feasible=accepted.filter(({agent},index)=>{
         const {entries,start}=routes[index];
+        if(!accepted[index].prepared.current())return false;
         if(agent.dispatchEdit&&!WarehouseCoordinationDispatch.valid(world,agent.vehicle,agent.orders,agent.dispatchEdit))return false;
         return !world.bookings.overlappingOwners(entries,start,agent.id,released).size&&
           routes.every((other,otherIndex)=>index===otherIndex||!conflicts(routes[index],other));

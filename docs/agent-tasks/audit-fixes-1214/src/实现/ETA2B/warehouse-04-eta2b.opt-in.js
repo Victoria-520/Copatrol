@@ -3432,7 +3432,7 @@ class Controller{
         this.review04ObserveOriginalRootOptions({agent,state,timeS:time,limitMs:limit,options:Object.freeze(candidates.slice())});
       return candidates;
     };
-    const eta2b=world.scenario.eta2b===true?this[Symbol.for("copatrol.eta2b.closed-pair.v1")]?.(
+    const eta2b=world.scenario.lateRecovery04!==false&&world.scenario.eta2b===true?this[Symbol.for("copatrol.eta2b.closed-pair.v1")]?.(
       {controller:this,available,agents,byId,started,searchDeadline,deadlineMs}):null;
     this.metrics.rounds++;
     const previousForRecovery=this.search.previous;
@@ -3525,6 +3525,12 @@ class Controller{
       this.metrics.firstCommitMs.push(firstCommit);
       if(elapsed2b>=this.budgetMs||result?.stats?.timedOut)this.metrics.timeouts++;
       return;
+    }
+    // A rejected transfer is not authority to publish a stale stock plan.
+    // Re-prepare on current state; commit still performs live/peer checks.
+    if(stockPrepared2b){
+      accepted.length=0;
+      if(performance.now()<deadlineMs)prepareStock04();
     }
     const optionalCommitDeadline04=Math.min(deadlineMs,searchDeadline+Math.min(12,(deadlineMs-searchDeadline)*.25));
     if(proposed04&&!takeSendTrial?.action&&performance.now()<optionalCommitDeadline04){
@@ -3782,6 +3788,7 @@ class Controller{
       });
       const feasible=accepted.filter(({agent},index)=>{
         const {entries,start}=routes[index];
+        if(!accepted[index].prepared.current())return false;
         if(agent.dispatchEdit&&!WarehouseCoordinationDispatch.valid(world,agent.vehicle,agent.orders,agent.dispatchEdit))return false;
         return !world.bookings.overlappingOwners(entries,start,agent.id,released).size&&
           routes.every((other,otherIndex)=>index===otherIndex||!conflicts(routes[index],other));
@@ -3926,6 +3933,36 @@ function makeFinalScore({deadlineFor,approvedEarlyOutPoints,onComparison}={}){
 // Native World staging and all-or-nothing publication. Isolated; the stock
 // Controller does not call it yet. Caller supplies already validated trigger,
 // complete paired scoring and the existing Controller's original deadline.
+// Read-only change witness. No second reservation index or routable copy.
+function witnessCalendar(cal,within){
+ const buckets=[],records=new Map();
+ for(const [k,list] of cal.cells){
+  if(!within())return null;
+  const refs=[];
+  for(const r of list){
+   if(!within())return null;
+   refs.push(r);
+   if(!records.has(r))records.set(r,[r.t0,r.t1,r.owner,r.keys,r.keys.slice(),r.box,r.box?.slice()]);
+  }
+  buckets.push([k,list,refs]);
+ }
+ return fits=>{
+  if(cal.cells.size!==buckets.length)return false;
+  for(const [k,list,refs] of buckets){
+   if(!fits()||cal.cells.get(k)!==list||!same(list,refs))return false;
+  }
+  for(const [r,[a,b,id,keys,ks,box,bs]] of records){
+   if(!fits()||r.t0!==a||r.t1!==b||r.owner!==id||r.keys!==keys||!same(keys,ks)||
+      r.box!==box||(box&&!same(box,bs)))return false;
+  }
+  return fits();
+ };
+}
+function orderStamp(o){
+ const fields=x=>[x.id,x.pickupPortId,x.deliveryPortId,x.releaseAtS,x.pickupS,x.dropoffS,x.leg,
+  x.weightKg,x.volumeM3,x.dimensionsM,x.eligibleTypes,x.relay?.feeder,x.relay?.firstCarrier];
+ return JSON.stringify([fields(o),o.parcel&&fields(o.parcel)]);
+}
 function makeNativeGroupTransaction({World,M,D,stageController,controllerFresh,weakSet,weakDelete}){
  const txs=new WeakMap(),E=M.EPS,stop=Symbol('2b native deadline');
  const fallback=reason=>({status:'fallback',reason});
@@ -3965,10 +4002,10 @@ function makeNativeGroupTransaction({World,M,D,stageController,controllerFresh,w
     if(orderlist.some(o=>!oldOrders.has(o))||v.orderIds.length!==orderlist.length||
      !orderlist.every(o=>v.orderIds.includes(o.id)))return fallback('outstanding-custody-unproved');
     snapV.set(v,[v.at,v.at.slice(),v.heading,v.energy,v.phase,v.plan,v.cargo,v.hold,v.prefixOrders,
-     orderlist.slice(),v.orderIds,v.orderIds.slice(),v.destination,v.hold.slice()]);
+     orderlist.slice(),v.orderIds,v.orderIds.slice(),v.destination,v.hold.slice(),v.type]);
     byId.set(id,{...v,prefixOrders:[],orderIds:[],hold:[]});
    }
-   for(const o of oldOrders){check();snapO.set(o,[o.status,o.carrier,o.firstPickupStartS,o.parcel,o.parcel?.status,o.parcel?.carrier]);}
+   for(const o of oldOrders){check();snapO.set(o,[o.status,o.carrier,o.firstPickupStartS,o.parcel,o.parcel?.status,o.parcel?.carrier,orderStamp(o),o.parcel?.firstPickupStartS]);}
    for(const s of specs){
     check();const v=byId.get(s.vehicle?.id);
     if(!v||!owners.has(v.id)||actualSpecs.has(v.id)||!(s.trip instanceof M.Trip)||
@@ -3982,28 +4019,22 @@ function makeNativeGroupTransaction({World,M,D,stageController,controllerFresh,w
     check();if(!actualSpecs.get(rows.get(o).vehicle)?.orders.includes(o))return fallback('missing-dependent-route');
    }
    if(!incumbentProof&&![...oldOrders].some(o=>rows.get(o).vehicle!==o.carrier))return fallback('no-custody-change');
-   // Copy the index, replace aliases only for participants' departing holds.
-   // Other records, incl parked Symbol bucket aliases, stay the exact same objects.
-   const originalHolds=new Map(),copies=new Map(),shadowCal=new M.Reservations(),entries=[];
+   // One receiver; the donor stays parked. Native queries exclude only
+   // the receiver's own hold, which remains live until atomic publication.
+   if(rows.size!==1||actualSpecs.size!==1||owners.size!==2)return fallback('not-closed');
+   const [spec]=actualSpecs.values();
+   if(spec.start!==time)return fallback('not-immediate');
    for(const [id,v] of owners){
-    check();const spec=actualSpecs.get(id);
+    if(!v.hold.length)return fallback('missing-hold');
     for(const h of v.hold){
-     check();if(h.owner!==id||h.t1!==Infinity||!Array.isArray(h.keys)||
-      h.keys.some(k=>!cal.cells.get(k)?.includes(h)))return fallback('hold-binding');
-     originalHolds.set(h,h.t1);
-     if(spec){if(spec.start<h.t0-E)return fallback('hold-release-before-arrival');
-      const copy={...h,t1:spec.start};copies.set(h,copy);byId.get(id).hold.push(copy);
-     }else byId.get(id).hold.push(h);
+     check();
+     if(h.owner!==id||h.t0>time+E||h.t1!==Infinity||
+        h.keys.some(k=>!cal.cells.get(k)?.includes(h)))return fallback('hold-binding');
     }
    }
-   for(const [k,rr] of cal.cells){
-    check();const saved=[];
-    const ll=rr.map(r=>{check();saved.push([r,r.t0,r.t1,r.owner,r.box,r.box?.slice(),r.keys,r.keys.slice()]);return copies.get(r)??r;});
-    entries.push([k,rr,saved]);shadowCal.cells.set(k,ll);
-   }
-   const shadow=Object.create(w,{bookings:{value:shadowCal},byId:{value:byId},pathMemo:{value:new Map()},
+   const shadow=Object.create(w,{byId:{value:byId},pathMemo:{value:new Map()},
     footprintKeys:{value:new WeakMap()},directPairPathContexts:{value:new Map()}});
-   const prepare=World.prototype.prepareDeliveryPrefix,recharge=World.prototype.canRechargeFrom;
+   const prepare=World.prototype.prepareDeliveryPrefix;
    const prepared=new Map();
    for(const [id,s] of actualSpecs){
     check();const v=byId.get(id), orderRefs=s.orders.map(o=>({...o,carrier:id}));
@@ -4022,28 +4053,20 @@ function makeNativeGroupTransaction({World,M,D,stageController,controllerFresh,w
       (t.leg===1||d.done.port!==(t.parcel?.deliveryPortId??t.deliveryPortId))||
       Math.abs(booking.start+d.t1-rows.get(live.get(t)).out)>E)return fallback('incomplete-native-final-out');
     }
-    const wait=s.start>time+E?shadowCal.blocks([M.footprint(v.type,v.at,v.heading)],[],0,s.start-time):[];
-    if(shadowCal.overlappingOwners(wait,time,id).size||
-       shadowCal.overlappingOwners([...booking.pathEntries,...booking.parking],booking.start,id).size)
+    if(cal.overlappingOwners([...booking.pathEntries,...booking.parking],booking.start,id).size)
       return fallback('native-live-or-peer-conflict');
-    if(wait.length)shadowCal.add(wait,time,id);
-    shadowCal.add(booking.pathEntries,booking.start,id);
-    const hold=shadowCal.add(booking.parking,booking.start,id);
     prefix.events=prefix.events.map(e=>{check();return e.done?.order?
       {...e,done:{...e.done,order:live.get(e.done.order)}}:e;});
     prefix.deliveryMission=true;
     const label=s.orders.map(x=>x.id).join(' / ');
-    prepared.set(id,{v,hold,plan:{trip:prefix,start:booking.start,until:booking.start+prefix.seconds,index:0,label,deliveryPrefix:true},
+    prepared.set(id,{v,booking,hold:[],plan:{trip:prefix,start:booking.start,until:booking.start+prefix.seconds,index:0,label,deliveryPrefix:true},
       label,orders:s.orders.slice()});
    }
-   // Validate charging after all peer paths/parking are installed in shadow.
-   for(const {v,plan} of prepared.values()){
-    check();const t=plan.trip,energy=v.energy-shadow.predictEnergy(t);
-    if(!recharge.call(shadow,v,t,[],plan.until,energy,deadlineMs))return fallback('joint-charge-unconfirmed');
-   }
+   // prepareDeliveryPrefix already checked recharge on the live table.
    check();
-   const expected={w,time,cal,entries,snapV,snapO,deadlineMs,now,fault:w.fault,faultPhase:w.fault?.phase};
-   const writes=[[w,'bookings',shadowCal]];
+   const expected={w,time,cal,snapV,snapO,deadlineMs,now,fault:w.fault,faultPhase:w.fault?.phase,
+    controller,startedMs,owners,prepared,rows,search:controller.search,metricsRef:controller.metrics};
+   const writes=[];
    const dispatched=new Set(w.metrics.dispatched);
    for(const [id,v] of owners){
     check();const x=prepared.get(id);
@@ -4060,40 +4083,48 @@ function makeNativeGroupTransaction({World,M,D,stageController,controllerFresh,w
    writes.push([w.metrics,'dispatched',dispatched]);
    expected.metrics=w.metrics;expected.dispatched=w.metrics.dispatched;expected.dispatchedSet=[...w.metrics.dispatched];
    if(incumbentProof)return {status:'fully-validated-incumbent'};
-   const bridge=stageController({world:w,controller,startedMs,owners,prepared,rows,check});
-   if(!bridge)return fallback('controller-bridge-unverified');
-   writes.push(...bridge.writes);
-   const newToken={};txs.set(newToken,{expected,writes,bridge});
+   const newToken={};txs.set(newToken,{expected,writes});
    return {status:'staged-native-group',token:newToken};
   }catch(err){if(err===stop)return fallback('native-deadline');throw err;}
  }
  function publish(world,token){
   const record=txs.get(token);if(!record)return false;txs.delete(token);
-  const {expected:e,writes,bridge}=record,w=world;
+  const {expected:e,writes}=record,w=world;
   const timeOk=()=>e.now()<e.deadlineMs&&performance.now()<e.deadlineMs;
   const sameArray=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
   if(!timeOk()||w!==e.w||w.time!==e.time||w.bookings!==e.cal||w.metrics!==e.metrics||
    w.fault!==e.fault||w.fault?.phase!==e.faultPhase||w.metrics.dispatched!==e.dispatched||!sameArray([...e.dispatched],e.dispatchedSet)||
-   w.bookings.cells.size!==e.entries.length)return false;
-  for(const [k,aa,saved] of e.entries){
-   if(!timeOk()||w.bookings.cells.get(k)!==aa||aa.length!==saved.length)return false;
-   for(let i=0;i<aa.length;i++){
-    const r=aa[i],[ref,t0,t1,owner,box,boxContents,keys,keyContents]=saved[i];
-    if(!timeOk()||r!==ref||r.t0!==t0||r.t1!==t1||r.owner!==owner||r.box!==box||r.keys!==keys||
-     (box&&!sameArray(box,boxContents))||!sameArray(keys,keyContents))return false;
-   }
-  }
+   e.controller.search!==e.search||e.controller.metrics!==e.metricsRef)return false;
   for(const [v,s] of e.snapV){
    if(!timeOk()||w.byId.get(v.id)!==v||v.at!==s[0]||!sameArray(v.at,s[1])||v.heading!==s[2]||v.energy!==s[3]||
     v.phase!==s[4]||v.plan!==s[5]||v.cargo!==s[6]||v.cargo.length||v.hold!==s[7]||v.prefixOrders!==s[8]||
-    !sameArray(v.prefixOrders??[],s[9])||v.orderIds!==s[10]||!sameArray(v.orderIds,s[11])||v.destination!==s[12]||!sameArray(v.hold,s[13]))return false;
+    !sameArray(v.prefixOrders??[],s[9])||v.orderIds!==s[10]||!sameArray(v.orderIds,s[11])||v.destination!==s[12]||!sameArray(v.hold,s[13])||v.type!==s[14])return false;
   }
   for(const [o,s] of e.snapO){
    if(!timeOk()||o.status!==s[0]||o.carrier!==s[1]||o.firstPickupStartS!==s[2]||o.parcel!==s[3]||
-    o.parcel?.status!==s[4]||o.parcel?.carrier!==s[5])return false;
+    o.parcel?.status!==s[4]||o.parcel?.carrier!==s[5]||orderStamp(o)!==s[6]||o.parcel?.firstPickupStartS!==s[7])return false;
   }
-  if(!controllerFresh(bridge,timeOk)||writes.some(([o,k])=>!writable(o,k))||!timeOk())return false;
-  // No native commit calls, callbacks or accessors between first and last write.
+  // Search can legitimately save a tree, transitions and new trip IDs
+  // after staging. Derive cache edits from its final state, never overwrite
+  // unrelated paths with a pre-search snapshot.
+  let bridge;
+  try{
+   bridge=stageController({...e,world:w,check:()=>{if(!timeOk())throw stop;}});
+  }catch(error){if(error===stop)return false;throw error;}
+  if(!bridge||!controllerFresh(bridge,timeOk))return false;
+  writes.push(...bridge.writes);
+  const [row]=e.prepared.values(),v=w.byId.get(row.v.id),b=row.booking;
+  if(!free(v)||v.hold.some(h=>!writable(h,'t1')||h.t1!==Infinity)||
+     writes.some(([o,k])=>!writable(o,k))||!timeOk())return false;
+  // Append on the sole native table. A failed append must leave neither
+  // a partial route nor a shortened old hold.
+  const undo=w.beginBookingAppend();
+  try{
+   undo.add(b.pathEntries,b.start,v.id);
+   row.hold.push(...undo.add(b.parking,b.start,v.id));
+   if(!timeOk()){undo.rollback();return false;}
+  }catch(error){undo.rollback();return false;}
+  for(const h of v.hold)h.t1=b.start;
   for(const [o,k,v] of writes)o[k]=v;
   for(const [map,key,,value] of bridge.weak)value===undefined?weakDelete(map,key):weakSet(map,key,value);
   return true;
@@ -4226,13 +4257,15 @@ function createReuseBridge({World,Controller,M,D}){
   const cal=w.bookings, now=w.time, holds=vehicle.hold.slice(), at=vehicle.at.slice(), heading=vehicle.heading, energy=vehicle.energy;
   const scope=vehicle.prefixOrders, ids=vehicle.orderIds, holdRef=vehicle.hold, cargo=vehicle.cargo;
   const fault=w.fault, faultPhase=fault?.phase;
-  const parcel=order.parcel;
+  const parcel=order.parcel,signature=orderStamp(order);
+  const calendarOK=witnessCalendar(cal,within);
+  if(!calendarOK)return null;
   const fresh=()=>w.coordination===controller&&w.time===now&&w.bookings===cal&&w.fault===fault&&w.fault?.phase===faultPhase&&
     w.byId.get(vehicle.id)===vehicle&&!vehicle.plan&&vehicle.phase==='awaitingPrefix'&&vehicle.energy===energy&&
     same(vehicle.at,at)&&vehicle.heading===heading&&vehicle.hold===holdRef&&same(holds,holdRef)&&
     vehicle.prefixOrders===scope&&same(scope??[],[order])&&vehicle.orderIds===ids&&same(ids,[order.id])&&
     vehicle.cargo===cargo&&!cargo.length&&order.status==='reserved'&&order.carrier===vehicle.id&&order.firstPickupStartS==null&&
-    order.parcel===parcel&&(!parcel||parcel.status==='reserved'&&parcel.carrier===vehicle.id&&parcel.firstPickupStartS==null);
+    orderStamp(order)===signature&&order.parcel===parcel&&(!parcel||parcel.status==='reserved'&&parcel.carrier===vehicle.id&&parcel.firstPickupStartS==null);
   if(!fresh()||!(trip instanceof M.Trip)||!Number.isFinite(row.out))return null;
   const result=M.review04WithDeadline(within,()=>{
     const prepared=World.prototype.prepareDeliveryPrefix.call(w,vehicle,trip,trip.events.length,[order],
@@ -4249,7 +4282,7 @@ function createReuseBridge({World,Controller,M,D}){
   },frame);
   if(!result.completed||!result.value||!within()||!fresh())return null;
   const token={};tokens.set(token,{c:controller,incumbent,fresh});
-  return {token,prepared:result.value};
+  return {token,prepared:result.value,calendarOK,fresh};
  }
  return {...native,certifyStock};
 }
@@ -4350,6 +4383,8 @@ function open({controller,available,agents,started,searchDeadline,deadlineMs,M,D
    const first=controller.firstStep(path);
    const asTrip=assemble(path.steps,M,controller.horizonS);
    if(!asTrip||!within())continue;
+   // Do not spend the one quote on a group with other live commitments.
+   if(best.paths.some(p=>p!==path&&controller.firstStep(p)))return;
    const receiver=select({world:w,M,D,available,agents,order,owner,within});
    if(!receiver)return;
    tried=true;
@@ -4360,8 +4395,11 @@ function open({controller,available,agents,started,searchDeadline,deadlineMs,M,D
    const frame={};
    const proof=bridge.certifyStock(controller,base,deadlineMs,quoteTime,frame);
    if(!proof||!quoteTime())return;
+   const pose=receiver.at.slice(),heading=receiver.heading,energy=receiver.energy,type=receiver.type;
    const alt=readQuote({world:w,M,vehicle:receiver,order,within:quoteTime,horizonS:controller.horizonS,allowsChargeCheck:true,frame});
-   if(!alt||!quoteTime())return;
+   if(!alt||!quoteTime()||!proof.calendarOK(quoteTime)||!proof.fresh()||
+      !free(receiver)||!same(receiver.at,pose)||receiver.heading!==heading||
+      receiver.energy!==energy||receiver.type!==type)return;
    if(!scoring.approvedCompare(base.rows,alt.rows)||!quoteTime())return;
    // Stage under the search cutoff as well; only exact token publication may happen later.
    const signal={status:'verified',kind:'proven-new-opportunity',orderId:order.id,nativeEvidence:first.action};
@@ -4370,7 +4408,7 @@ function open({controller,available,agents,started,searchDeadline,deadlineMs,M,D
      alternative:alt,stockToken:proof.token,approvedCompare:scoring.approvedCompare,now:()=>!staging||quoteTime()?clock():Infinity}),frame);
    staging=false;
    const staged=receipt.completed?receipt.value:null;
-   if(staged?.status==='staged-native-group'&&quoteTime())kept={owner,order,receiver,first,staged,base,alt,path};
+   if(staged?.status==='staged-native-group'&&quoteTime())kept={owner,order,receiver,first,staged,base,alt,path,proof};
    return;
   }
  }
@@ -4385,8 +4423,9 @@ function open({controller,available,agents,started,searchDeadline,deadlineMs,M,D
  }
  function publish({result,accepted}){
   if(!token||!fresh()||result!==sealOf||!held(kept.owner,kept.order)||!free(kept.receiver)||
-   accepted.length!==1||accepted[0].agent.vehicle!==kept.owner||
-   accepted[0].action!==kept.first.action)return false;
+   accepted.length!==1||!accepted[0].prepared.current()||accepted[0].agent.vehicle!==kept.owner||
+   accepted[0].action!==kept.first.action||!kept.proof.fresh()||
+   !kept.proof.calendarOK(fresh))return false;
   const picked=token;token=null;
   return bridge.publish(w,picked)===true;
  }
@@ -4406,7 +4445,7 @@ return bind;
 })();
 const schedule=Controller.prototype.schedule;const handles=new WeakMap();const eta2bHandles=new WeakSet();
 Controller.prototype.schedule=function(){if(!handles.has(this))handles.set(this,bind(this,{finalDueFor:o=>(o.parcel??o).releaseAtS+300}));
- if(this.world.scenario.eta2b===true&&!eta2bHandles.has(this)){
+ if(this.world.scenario.lateRecovery04!==false&&this.world.scenario.eta2b===true&&!eta2bHandles.has(this)){
   eta2bHandles.add(this);
   eta2bBind(this,{World:WarehouseSimulation.World,Controller,M:WarehouseMotion,D:WarehouseData,
    deadlineFor:o=>(o.parcel??o).releaseAtS+300,

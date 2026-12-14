@@ -509,6 +509,20 @@ class World{
     }
     return energy;
   }
+  // Journal only affected bucket lengths. Never clone or replace the index.
+  beginBookingAppend(){
+    const cal=this.bookings, lengths=new Map(),keys=new Set(cal.cells.keys());
+    const undo=()=>{
+      for(const [list,size] of lengths)if(list.length!==size)list.length=size;
+      for(const key of cal.cells.keys())if(!keys.has(key))cal.cells.delete(key);
+    };
+    const track=list=>{if(list&&!lengths.has(list))lengths.set(list,list.length)};
+    for(const key of keys)if(typeof key==="symbol")track(cal.cells.get(key));
+    return {rollback:undo,add(entries,start,id){
+      for(const row of entries)for(const k of row.keys)track(cal.cells.get(k));
+      return M.Reservations.prototype.add.call(cal,entries,start,id);
+    }};
+  }
   tripEntries(trip){
     return trip.events.flatMap(e=>this.bookings.blocks(e.boxes,e.resources,e.t0,e.t1));
   }
@@ -629,7 +643,7 @@ class World{
   }
   commitDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs,onReject}){
     const prepared=this.prepareDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs,onReject});
-    return prepared?this.acceptDeliveryPrefix(v,orders,prepared):null;
+    return prepared?.current()?this.acceptDeliveryPrefix(v,orders,prepared):null;
   }
   prepareDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs,onReject,exactStart,joint=false,dispatchEdit,chargeExplain}){
     const mission=v.prefixOrders, reject=reason=>{onReject?.(reason);return null};
@@ -643,7 +657,8 @@ class World{
         !WarehouseCoordinationDispatch.valid(this,v,orders,dispatchEdit))return reject("custody");
     }else if(mission){
       if(orders.length!==mission.length||!v.cargo.every(order=>mission.includes(order)&&order.status==="onboard")||
-        orders.some(order=>!mission.includes(order)||order.carrier!==v.id||
+        orders.some(order=>!mission.includes(order)||order.carrier!==v.id||!v.orderIds.includes(order.id)||
+          (order.status==="reserved"&&!this.canCarry(order,v))||
           !["reserved","onboard","delivered"].includes(order.status)||
           (order.status==="onboard"&&!v.cargo.includes(order))))return reject("custody");
     }else if(v.cargo.length||v.orderIds.length||orders.some(order=>!this.canCarry(order,v)||order.status!=="waiting"||order.carrier!==null||
@@ -672,7 +687,19 @@ class World{
       }
       return reject("chargeUnconfirmed");
     }
-    return {prefix,booking,mission,dispatchEdit};
+    // Prepared work cannot survive a lock, a different carrier or a moved vehicle.
+    const phase=v.phase,energyAtPrepare=v.energy,at=v.at.slice(),heading=v.heading;
+    const state=orders.map(o=>[o,o.status,o.carrier,o.id,o.pickupPortId,o.deliveryPortId,o.parcel,
+      o.parcel?.carrier,o.parcel?.status,o.firstPickupStartS,o.parcel?.firstPickupStartS]);
+    const current=()=>this.byId.get(v.id)===v&&!v.plan&&v.phase===phase&&v.energy===energyAtPrepare&&
+      M.same(v.at,at)&&v.heading===heading&&v.prefixOrders===mission&&
+      state.length===orders.length&&state.every(([o,status,carrier,id,src,dst,p,pc,ps,first,pFirst],i)=>
+        orders[i]===o&&o.status===status&&o.carrier===carrier&&o.id===id&&
+        o.pickupPortId===src&&o.deliveryPortId===dst&&o.parcel===p&&p?.carrier===pc&&p?.status===ps&&
+        o.firstPickupStartS===first&&p?.firstPickupStartS===pFirst&&
+        (status==="onboard")===v.cargo.includes(o)&&
+        (!mission||dispatchEdit||mission.includes(o)&&v.orderIds.includes(id)));
+    return {prefix,booking,mission,dispatchEdit,current};
   }
   acceptDeliveryPrefix(v,orders,{prefix,booking,mission,dispatchEdit}){
     prefix.deliveryMission=orders.length>0;
@@ -1102,6 +1129,15 @@ class World{
   }
   complete(v,done){
     if(!done)return;
+    if(done.kind==="pickup"||done.kind==="delivery"){
+      const o=done.order,pickup=done.kind==="pickup";
+      if(!o||o.carrier!==v.id||o.status!==(pickup?"reserved":"onboard")||
+         v.cargo.includes(o)===pickup||!v.orderIds.includes(o.id)||
+         done.port!==(pickup?o.pickupPortId:o.deliveryPortId)||
+         (o.parcel&&(o.parcel.carrier!==v.id||o.parcel.status!==o.status))){
+        throw new Error("Invalid service custody "+v.id+" / "+o?.id);
+      }
+    }
     if(done.kind==="pickup"){
       const o=done.order;
       o.status="onboard";v.cargo.push(o);
