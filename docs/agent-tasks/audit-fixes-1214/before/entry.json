@@ -1,0 +1,96 @@
+{
+  "node": "v22.23.2",
+  "platform": "win32",
+  "guard": "        if(configure04&&config.coordinationVariant===\"combined\"&&config.lateRecovery04!==false&&config.eta2b===undefined)config.eta2b=true;",
+  "cases": [
+    {
+      "boot": true,
+      "before": {
+        "coordinationVariant": "combined"
+      },
+      "after": {
+        "coordinationVariant": "combined",
+        "eta2b": true
+      },
+      "added": true
+    },
+    {
+      "boot": true,
+      "before": {
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": false
+      },
+      "after": {
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": false
+      },
+      "added": false
+    },
+    {
+      "boot": true,
+      "before": {
+        "coordinationVariant": "combined",
+        "lateRecovery04": false
+      },
+      "after": {
+        "coordinationVariant": "combined",
+        "lateRecovery04": false
+      },
+      "added": false
+    },
+    {
+      "boot": true,
+      "before": {
+        "coordinationVariant": "baseline"
+      },
+      "after": {
+        "coordinationVariant": "baseline"
+      },
+      "added": false
+    },
+    {
+      "boot": false,
+      "before": {
+        "coordinationVariant": "combined"
+      },
+      "after": {
+        "coordinationVariant": "combined"
+      },
+      "added": false
+    },
+    {
+      "boot": true,
+      "before": {
+        "coordinationVariant": "combined",
+        "lateRecovery04": false,
+        "eta2b": true
+      },
+      "after": {
+        "coordinationVariant": "combined",
+        "lateRecovery04": false,
+        "eta2b": true
+      },
+      "added": false
+    },
+    {
+      "boot": true,
+      "before": {
+        "coordinationVariant": "baseline",
+        "lateRecovery04": true,
+        "eta2b": true
+      },
+      "after": {
+        "coordinationVariant": "baseline",
+        "lateRecovery04": true,
+        "eta2b": true
+      },
+      "added": false
+    }
+  ],
+  "asset": "08696281070414a8bce01b23e8ef884346fd89de49be7b3882bfa4ae33992a70",
+  "pin": "08696281070414a8bce01b23e8ef884346fd89de49be7b3882bfa4ae33992a70",
+  "aux": "2cc2527726eeb74f3d89a6d59259fd201f5fe2fad95b7febf999854ffbe1480d",
+  "refusal": "AssertionError [ERR_ASSERTION]: not the installed 04 worker\n+ actual - expected\n\n+ '2cc2527726eeb74f3d89a6d59259fd201f5fe2fad95b7febf999854ffbe1480d'\n- 'd9b516c44e955f999e00af21e684dc157dc4d0a8fcd5e4b0dc78659c68cdb4c9'\n"
+}

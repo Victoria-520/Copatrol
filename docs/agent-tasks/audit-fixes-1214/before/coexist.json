@@ -1,0 +1,673 @@
+{
+  "chrome": "158.0.8127.109",
+  "out": [
+    {
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "progress": [
+          {
+            "at": "afterStep",
+            "tree": 0,
+            "trans": 1,
+            "trip": 0
+          },
+          {
+            "at": "beforePublish",
+            "tree": 0,
+            "trans": 1,
+            "trip": 0
+          }
+        ],
+        "oldEnd": 4.5,
+        "writerAt": 27.900000005960464,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              true
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "lockKept": false,
+        "newEnd": 34.34062814737678,
+        "lockInCalendar": true,
+        "first": {
+          "carrier": "Q0",
+          "status": "reserved",
+          "plans": [
+            {
+              "id": "Q0",
+              "phase": "awaitingPrefix",
+              "label": "LOCK",
+              "ids": [
+                "one"
+              ],
+              "start": 1.5,
+              "energy": 100,
+              "mission": [
+                "one"
+              ]
+            },
+            {
+              "id": "Q1",
+              "phase": "idle",
+              "ids": [],
+              "energy": 100
+            }
+          ],
+          "del": 0,
+          "at": 1.5
+        },
+        "log": [
+          {
+            "carrier": "Q0",
+            "status": "delivered",
+            "plans": [
+              {
+                "id": "Q0",
+                "phase": "idle",
+                "ids": [],
+                "energy": 97.90259057778951
+              },
+              {
+                "id": "Q1",
+                "phase": "idle",
+                "ids": [],
+                "energy": 100
+              }
+            ],
+            "del": 1,
+            "at": 34.34062814737678,
+            "first": 10.371400321344705
+          }
+        ]
+      },
+      "quotes": 1,
+      "writer": false,
+      "marks": [
+        "beforePublish"
+      ],
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 128.5,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 173.59999999403954
+        }
+      ],
+      "out": 26.258093705377927,
+      "deliveryCount": 1,
+      "actualCarrier": "Q0",
+      "name": "locked"
+    },
+    {
+      "ordinary": 0,
+      "attempted": true,
+      "begin": 22.76427959092977,
+      "end": 19.76427959092977,
+      "at": 1.5,
+      "unchanged": true,
+      "committed": 0,
+      "name": "obstacleOn"
+    },
+    {
+      "ordinary": 0,
+      "attempted": true,
+      "begin": 22.76427959092977,
+      "end": 19.76427959092977,
+      "at": 1.5,
+      "unchanged": true,
+      "committed": 0,
+      "name": "obstacleOff"
+    },
+    {
+      "ordinary": 0,
+      "attempted": true,
+      "begin": 1.5,
+      "end": 19.76427959092977,
+      "at": 1.5,
+      "unchanged": true,
+      "committed": 0,
+      "name": "obstacleActive"
+    },
+    {
+      "ordinary": 0,
+      "attempted": true,
+      "begin": 3.4206896551724144,
+      "end": 19.76427959092977,
+      "at": 1.5,
+      "unchanged": true,
+      "committed": 0,
+      "name": "obstacleSoon"
+    },
+    {
+      "ordinary": 0,
+      "attempted": true,
+      "begin": 22.76427959092977,
+      "end": 19.76427959092977,
+      "at": 1.5,
+      "unchanged": true,
+      "committed": 0,
+      "name": "obstacleDisabled"
+    },
+    {
+      "history": [
+        [
+          280.8714003213447,
+          "Q0",
+          "pickup",
+          "two"
+        ],
+        [
+          299.6956799122745,
+          "Q0",
+          "delivery",
+          "one"
+        ],
+        [
+          301.6956799122745,
+          "Q0",
+          "delivery",
+          "two"
+        ]
+      ],
+      "steps": [
+        [
+          270,
+          290.0160037288608,
+          [
+            [
+              "pickup",
+              "two"
+            ]
+          ]
+        ],
+        [
+          290.0260037288608,
+          309.77821435427336,
+          [
+            [
+              "delivery",
+              "one"
+            ],
+            [
+              "delivery",
+              "two"
+            ]
+          ]
+        ]
+      ],
+      "lockSame": true,
+      "bound04": true,
+      "bound2": true,
+      "published2": 0,
+      "delivered": 2,
+      "at": 309.78821435427335,
+      "name": "pairOff"
+    },
+    {
+      "history": [
+        [
+          280.8714003213447,
+          "Q0",
+          "pickup",
+          "two"
+        ],
+        [
+          299.6956799122745,
+          "Q0",
+          "delivery",
+          "one"
+        ],
+        [
+          301.6956799122745,
+          "Q0",
+          "delivery",
+          "two"
+        ]
+      ],
+      "steps": [
+        [
+          270,
+          290.0160037288608,
+          [
+            [
+              "pickup",
+              "two"
+            ]
+          ]
+        ],
+        [
+          290.0260037288608,
+          309.77821435427336,
+          [
+            [
+              "delivery",
+              "one"
+            ],
+            [
+              "delivery",
+              "two"
+            ]
+          ]
+        ]
+      ],
+      "lockSame": true,
+      "bound04": true,
+      "bound2": true,
+      "published2": 0,
+      "delivered": 2,
+      "at": 309.78821435427335,
+      "name": "pairOn"
+    },
+    {
+      "calls": [
+        0,
+        1
+      ],
+      "prepared": true,
+      "commit": 1,
+      "status": "onboard",
+      "at": 21.516003728860802,
+      "name": "defer"
+    },
+    {
+      "calls": [
+        0,
+        1
+      ],
+      "prepared": true,
+      "commit": 0,
+      "status": "reserved",
+      "at": 1.5,
+      "name": "deferBlock"
+    },
+    {
+      "calls": [
+        0,
+        1
+      ],
+      "prepared": true,
+      "commit": 1,
+      "status": "onboard",
+      "at": 21.516003728860802,
+      "name": "highDependent"
+    },
+    {
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "progress": [
+          {
+            "at": "afterStep",
+            "tree": 0,
+            "trans": 1,
+            "trip": 0
+          },
+          {
+            "at": "beforePublish",
+            "tree": 0,
+            "trans": 1,
+            "trip": 0
+          }
+        ],
+        "writerAt": 2.0999999940395355,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "first": {
+          "carrier": "Q0",
+          "status": "reserved",
+          "plans": [
+            {
+              "id": "Q0",
+              "phase": "awaitingPrefix",
+              "label": "one",
+              "ids": [
+                "one"
+              ],
+              "start": 1.5,
+              "energy": 100,
+              "mission": [
+                "one"
+              ]
+            },
+            {
+              "id": "Q1",
+              "phase": "idle",
+              "ids": [],
+              "energy": 100
+            }
+          ],
+          "del": 0,
+          "at": 1.5
+        },
+        "log": [
+          {
+            "carrier": "Q0",
+            "status": "delivered",
+            "plans": [
+              {
+                "id": "Q0",
+                "phase": "idle",
+                "ids": [],
+                "energy": 97.90259057778951
+              },
+              {
+                "id": "Q1",
+                "phase": "idle",
+                "ids": [],
+                "energy": 100
+              }
+            ],
+            "del": 1,
+            "at": 34.34062814737678,
+            "first": 10.371400321344705
+          }
+        ]
+      },
+      "quotes": 0,
+      "writer": false,
+      "marks": [],
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 133.80000001192093,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": false,
+          "remaining": 198.09999999403954
+        }
+      ],
+      "out": 26.258093705377927,
+      "deliveryCount": 1,
+      "actualCarrier": "Q0",
+      "name": "fault"
+    },
+    {
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "progress": [
+          {
+            "at": "afterStep",
+            "tree": 0,
+            "trans": 1,
+            "trip": 0
+          },
+          {
+            "at": "beforePublish",
+            "tree": 0,
+            "trans": 1,
+            "trip": 0
+          }
+        ],
+        "writerAt": 1.7000000178813934,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "first": {
+          "carrier": "Q0",
+          "status": "reserved",
+          "plans": [
+            {
+              "id": "Q0",
+              "phase": "awaitingPrefix",
+              "label": "one",
+              "ids": [
+                "one"
+              ],
+              "start": 1.5,
+              "energy": 100,
+              "mission": [
+                "one"
+              ]
+            },
+            {
+              "id": "Q1",
+              "phase": "fault",
+              "ids": [],
+              "energy": 100
+            }
+          ],
+          "del": 0,
+          "at": 1.5
+        },
+        "log": [
+          {
+            "carrier": "Q0",
+            "status": "delivered",
+            "plans": [
+              {
+                "id": "Q0",
+                "phase": "idle",
+                "ids": [],
+                "energy": 97.90259057778951
+              },
+              {
+                "id": "Q1",
+                "phase": "fault",
+                "ids": [],
+                "energy": 100
+              }
+            ],
+            "del": 1,
+            "at": 34.34062814737678,
+            "first": 10.371400321344705
+          }
+        ]
+      },
+      "quotes": 0,
+      "writer": false,
+      "marks": [],
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.09999999403954,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": false,
+          "remaining": 198.40000000596046
+        }
+      ],
+      "out": 26.258093705377927,
+      "deliveryCount": 1,
+      "actualCarrier": "Q0",
+      "name": "backupActive"
+    },
+    {
+      "metered": 9.888318288294164,
+      "beforeStart": 12.806745335204896,
+      "chargeAt": 168.5137762955249,
+      "log": [
+        {
+          "e": 100,
+          "end": 97.90259057778935,
+          "dep": false,
+          "calls": 1,
+          "defer": 0,
+          "prepared": true
+        },
+        {
+          "e": 100,
+          "end": 97.90259057778935,
+          "dep": true,
+          "calls": 1,
+          "defer": 0,
+          "prepared": true
+        },
+        {
+          "e": 27.4,
+          "end": 25.302590577789346,
+          "dep": false,
+          "calls": 1,
+          "defer": 0,
+          "prepared": true
+        },
+        {
+          "e": 14.904154757415553,
+          "end": 12.806745335204901,
+          "dep": false,
+          "calls": 1,
+          "defer": 0,
+          "prepared": true
+        }
+      ],
+      "detail": {},
+      "ready": 34.34062814737678,
+      "out": 26.258093705377927,
+      "after": 12.806745335204896,
+      "committed": 1,
+      "minDock": "C01",
+      "minCost": 2.7567453352049016,
+      "minTravelTime": 33.95635568032675,
+      "waitForMin": 100.21679246782142,
+      "withWait": 9.749349622596537,
+      "charge": true,
+      "wait": 99.18467835410027,
+      "afterWaiting": 9.888318288294164,
+      "actualDock": "C02",
+      "arrival": 9.888318288294178,
+      "arrivalWithWait": 9.590764253231876,
+      "name": "energyTravel"
+    }
+  ]
+}

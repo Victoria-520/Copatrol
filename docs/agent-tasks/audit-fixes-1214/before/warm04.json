@@ -1,0 +1,142 @@
+{
+  "chrome": "158.0.8127.109",
+  "out": [
+    {
+      "seen": [
+        true,
+        true
+      ],
+      "why": [],
+      "log04": {
+        "native-target-round": 1,
+        "both-lanes-admitted-on-same-round": 1,
+        "original-prepare-witness-before-optimization": 1,
+        "stock-lane-seeded-from-verified-native-prefix": 1,
+        "alternate-started-before-stock-complete-out": 1,
+        "alt-continuation-turn": 1
+      },
+      "history": [
+        [
+          295.8714003213447,
+          "Q0",
+          "pickup",
+          "two"
+        ],
+        [
+          314.6956799122745,
+          "Q0",
+          "delivery",
+          "one"
+        ],
+        [
+          316.6956799122745,
+          "Q0",
+          "delivery",
+          "two"
+        ]
+      ],
+      "steps": [
+        [
+          285,
+          305.0160037288608,
+          [
+            [
+              "pickup",
+              "two"
+            ]
+          ]
+        ],
+        [
+          305.0260037288608,
+          324.77821435427336,
+          [
+            [
+              "delivery",
+              "one"
+            ],
+            [
+              "delivery",
+              "two"
+            ]
+          ]
+        ]
+      ],
+      "lockSame": true,
+      "bound04": true,
+      "bound2": false,
+      "delivered": 2,
+      "at": 324.78821435427335,
+      "name": "warm04off2B"
+    },
+    {
+      "seen": [
+        true,
+        true
+      ],
+      "why": [],
+      "log04": {
+        "native-target-round": 1,
+        "both-lanes-admitted-on-same-round": 1,
+        "original-prepare-witness-before-optimization": 2,
+        "stock-lane-seeded-from-verified-native-prefix": 2,
+        "alternate-started-before-stock-complete-out": 1,
+        "alt-continuation-turn": 2,
+        "stock-complete-from-native-incumbent": 1,
+        "substep-cutoff": 1
+      },
+      "history": [
+        [
+          295.8714003213447,
+          "Q0",
+          "pickup",
+          "two"
+        ],
+        [
+          314.6956799122745,
+          "Q0",
+          "delivery",
+          "one"
+        ],
+        [
+          316.6956799122745,
+          "Q0",
+          "delivery",
+          "two"
+        ]
+      ],
+      "steps": [
+        [
+          285,
+          305.0160037288608,
+          [
+            [
+              "pickup",
+              "two"
+            ]
+          ]
+        ],
+        [
+          305.0260037288608,
+          324.77821435427336,
+          [
+            [
+              "delivery",
+              "one"
+            ],
+            [
+              "delivery",
+              "two"
+            ]
+          ]
+        ]
+      ],
+      "lockSame": true,
+      "bound04": true,
+      "bound2": true,
+      "published2": 0,
+      "delivered": 2,
+      "at": 324.78821435427335,
+      "name": "warm04on2B"
+    }
+  ]
+}

@@ -1,0 +1,762 @@
+{
+  "chrome": "158.0.8127.109",
+  "out": [
+    {
+      "pre": [
+        [
+          "A0",
+          511.4247603720446
+        ],
+        [
+          "A1",
+          518.0914270387112
+        ]
+      ],
+      "trace": [
+        [
+          490.8714003213447,
+          "Q0",
+          "pickup",
+          "A0"
+        ],
+        [
+          492.8714003213447,
+          "Q0",
+          "pickup",
+          "A1"
+        ],
+        [
+          511.4247603720446,
+          "Q0",
+          "delivery",
+          "A0"
+        ],
+        [
+          518.0914270387112,
+          "Q0",
+          "delivery",
+          "A1"
+        ]
+      ],
+      "final": [
+        {
+          "id": "A0",
+          "out": 511.4247603720446,
+          "due": 301,
+          "late": 210.4247603720446
+        },
+        {
+          "id": "A1",
+          "out": 518.0914270387112,
+          "due": 513,
+          "late": 5.091427038711231
+        }
+      ],
+      "delivered": 2,
+      "calendar": true,
+      "penalty": 1203.489510015068,
+      "late": 2,
+      "controller": false,
+      "name": "sameOff"
+    },
+    {
+      "pre": [
+        [
+          "A0",
+          511.4247603720446
+        ],
+        [
+          "A1",
+          518.0914270387112
+        ]
+      ],
+      "trace": [
+        [
+          490.8714003213447,
+          "Q0",
+          "pickup",
+          "A0"
+        ],
+        [
+          492.8714003213447,
+          "Q0",
+          "pickup",
+          "A1"
+        ],
+        [
+          511.4247603720446,
+          "Q0",
+          "delivery",
+          "A1"
+        ],
+        [
+          518.0914270387112,
+          "Q0",
+          "delivery",
+          "A0"
+        ]
+      ],
+      "final": [
+        {
+          "id": "A0",
+          "out": 518.0914270387112,
+          "due": 301,
+          "late": 217.09142703871123
+        },
+        {
+          "id": "A1",
+          "out": 511.4247603720446,
+          "due": 513,
+          "late": 0
+        }
+      ],
+      "delivered": 2,
+      "calendar": true,
+      "penalty": 1241.7314163096898,
+      "late": 1,
+      "controller": false,
+      "name": "sameOn"
+    },
+    {
+      "log": [
+        {
+          "e": 100,
+          "end": 97.90259057778935,
+          "dep": false,
+          "calls": 1,
+          "defer": 0,
+          "prepared": true
+        },
+        {
+          "e": 100,
+          "end": 97.90259057778935,
+          "dep": true,
+          "calls": 1,
+          "defer": 0,
+          "prepared": true
+        },
+        {
+          "e": 27.4,
+          "end": 25.302590577789346,
+          "dep": false,
+          "calls": 1,
+          "defer": 0,
+          "prepared": true
+        },
+        {
+          "e": 14.904154757415553,
+          "end": 12.806745335204901,
+          "dep": false,
+          "calls": 1,
+          "defer": 0,
+          "prepared": true
+        }
+      ],
+      "detail": {},
+      "ready": 34.34062814737678,
+      "out": 26.258093705377927,
+      "after": 12.806745335204896,
+      "committed": 1,
+      "minDock": "C01",
+      "minCost": 2.7567453352049016,
+      "minTravelTime": 33.95635568032675,
+      "waitForMin": 100.21679246782142,
+      "withWait": 9.749349622596537,
+      "charge": true,
+      "wait": 99.18467835410027,
+      "afterWaiting": 12.806745335204896,
+      "actualDock": "C02",
+      "arrival": 9.888318288294178,
+      "arrivalWithWait": 9.590764253231876,
+      "name": "energy"
+    },
+    {
+      "calls": [
+        {
+          "id": "Q0",
+          "second": false,
+          "quotes": [
+            [
+              "A1"
+            ],
+            [
+              "A2"
+            ],
+            [
+              "A0"
+            ]
+          ],
+          "selected": [
+            "A0"
+          ]
+        },
+        {
+          "id": "Q1",
+          "second": true,
+          "quotes": [
+            [
+              "A2"
+            ],
+            [
+              "A3"
+            ],
+            [
+              "A1"
+            ]
+          ],
+          "selected": [
+            "A1"
+          ]
+        }
+      ],
+      "actual": [
+        [
+          "A0",
+          "Q0",
+          679.4247603720446
+        ],
+        [
+          "A1",
+          "Q1",
+          696.0630054802157
+        ],
+        [
+          "A2",
+          null,
+          null
+        ],
+        [
+          "A3",
+          null,
+          null
+        ]
+      ],
+      "controller": false,
+      "name": "old5"
+    },
+    {
+      "calls": [
+        {
+          "id": "Q0",
+          "second": false,
+          "quotes": [
+            [
+              "A1"
+            ],
+            [
+              "A2"
+            ],
+            [
+              "A0"
+            ]
+          ],
+          "selected": [
+            "A0"
+          ]
+        },
+        {
+          "id": "Q1",
+          "second": false,
+          "quotes": [
+            [
+              "A2"
+            ],
+            [
+              "A3"
+            ],
+            [
+              "A1"
+            ]
+          ],
+          "selected": [
+            "A1"
+          ]
+        }
+      ],
+      "actual": [
+        [
+          "A0",
+          "Q0",
+          679.4247603720446
+        ],
+        [
+          "A1",
+          "Q1",
+          696.0630054802157
+        ],
+        [
+          "A2",
+          null,
+          null
+        ],
+        [
+          "A3",
+          null,
+          null
+        ]
+      ],
+      "controller": false,
+      "name": "old5off"
+    },
+    {
+      "name": "reinit0",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          9.416227907551601,
+          "Q1",
+          "pickup",
+          "one",
+          "Q1",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          23.302921291584823,
+          "Q1",
+          "delivery",
+          "one",
+          "Q1",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 18.19999998807907,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              true
+            ]
+          ],
+          "carrier": "Q1"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "idle",
+            null,
+            []
+          ],
+          [
+            "Q1",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ]
+        ],
+        "carrier": "Q1",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": true,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 130.40000000596046,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 183.30000001192093
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": true,
+      "out": 23.302921291584823,
+      "stockPhysicallyDelivered": false,
+      "backupPhysicallyDelivered": true,
+      "fence15A": true,
+      "nativeFallback": false
+    },
+    {
+      "name": "reinit1",
+      "marks": [],
+      "quotes": 0,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": null,
+      "observed": [],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "reinit2",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          9.416227907551601,
+          "Q1",
+          "pickup",
+          "one",
+          "Q1",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          23.302921291584823,
+          "Q1",
+          "delivery",
+          "one",
+          "Q1",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 6.9000000059604645,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              true
+            ]
+          ],
+          "carrier": "Q1"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "idle",
+            null,
+            []
+          ],
+          [
+            "Q1",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ]
+        ],
+        "carrier": "Q1",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": true,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.5,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 193.90000000596046
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": true,
+      "out": 23.302921291584823,
+      "stockPhysicallyDelivered": false,
+      "backupPhysicallyDelivered": true,
+      "fence15A": true,
+      "nativeFallback": false
+    },
+    {
+      "pre": [
+        [
+          "A0",
+          511.4247603720446
+        ],
+        [
+          "A1",
+          518.0914270387112
+        ]
+      ],
+      "trace": [
+        [
+          490.8714003213447,
+          "Q0",
+          "pickup",
+          "A0"
+        ],
+        [
+          492.8714003213447,
+          "Q0",
+          "pickup",
+          "A1"
+        ],
+        [
+          511.4247603720446,
+          "Q0",
+          "delivery",
+          "A1"
+        ],
+        [
+          518.0914270387112,
+          "Q0",
+          "delivery",
+          "A0"
+        ]
+      ],
+      "final": [
+        {
+          "id": "A0",
+          "out": 518.0914270387112,
+          "due": 301,
+          "late": 217.09142703871123
+        },
+        {
+          "id": "A1",
+          "out": 511.4247603720446,
+          "due": 513,
+          "late": 0
+        }
+      ],
+      "delivered": 2,
+      "calendar": true,
+      "penalty": 1241.7314163096898,
+      "late": 1,
+      "controller": false,
+      "name": "reinit3"
+    },
+    {
+      "name": "reinit4",
+      "marks": [],
+      "quotes": 0,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": null,
+      "observed": [],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    }
+  ]
+}

@@ -1,0 +1,2071 @@
+{
+  "chrome": "158.0.8127.109",
+  "out": [
+    {
+      "name": "normal",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          9.416227907551601,
+          "Q1",
+          "pickup",
+          "one",
+          "Q1",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          23.302921291584823,
+          "Q1",
+          "delivery",
+          "one",
+          "Q1",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 21.400000005960464,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              true
+            ]
+          ],
+          "carrier": "Q1"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "idle",
+            null,
+            []
+          ],
+          [
+            "Q1",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ]
+        ],
+        "carrier": "Q1",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": true,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 129.59999999403954,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 180.09999999403954
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": true,
+      "out": 23.302921291584823,
+      "stockPhysicallyDelivered": false,
+      "backupPhysicallyDelivered": true,
+      "fence15A": true,
+      "nativeFallback": false
+    },
+    {
+      "name": "off",
+      "marks": [],
+      "quotes": 0,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": null,
+      "observed": [],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "same",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "same": true,
+        "writerAt": 7.700000017881393,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.19999998807907,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 193
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "cell",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 6.800000011920929,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.09999999403954,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 194
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "commitment",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 6.300000011920929,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            [
+              "new"
+            ]
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.19999998807907,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 194.30000001192093
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "pickup",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 6.5,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.30000001192093,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 194
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "ownerChanged",
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 133.7000000178814,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 194.59999999403954
+        }
+      ],
+      "writer": false,
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 5.9000000059604645,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q1"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q1",
+        "m15": 0,
+        "noFirstPlan": true,
+        "next": "Q1"
+      },
+      "delivered": 0
+    },
+    {
+      "name": "locked",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "lock": {
+          "trip": {
+            "type": "S",
+            "point": [
+              4,
+              7.4
+            ],
+            "heading": "east",
+            "seconds": 3,
+            "events": [
+              {
+                "from": [
+                  4,
+                  7.4
+                ],
+                "to": [
+                  4,
+                  7.4
+                ],
+                "fromHeading": "east",
+                "heading": "east",
+                "t0": 0,
+                "t1": 3,
+                "state": "checkout",
+                "boxes": [
+                  [
+                    3.75,
+                    7.15,
+                    4.25,
+                    7.65
+                  ]
+                ],
+                "resources": [],
+                "done": null,
+                "car": null
+              }
+            ],
+            "valid": true
+          },
+          "start": 1.5,
+          "until": 4.5,
+          "index": 0,
+          "label": "LOCK"
+        },
+        "writerAt": 6.300000011920929,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              true
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.2999999821186,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 194.2999999821186
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "error": "Error: 订单交付状态异常 one Error: 订单交付状态异常 one\n    at World.complete (blob:null/REDACTED:8698:67)\n    at w.complete (eval at self.onmessage (blob:null/REDACTED:10468:49), <anonymous>:38:201)\n    at World.updateVehicle (blob:null/REDACTED:8759:12)\n    at eval (eval at self.onmessage (blob:null/REDACTED:10468:49), <anonymous>:82:68)\n    at eval (eval at self.onmessage (blob:null/REDACTED:10468:49), <anonymous>:88:3)\n    at eval (<anonymous>)\n    at self.onmessage (blob:null/REDACTED:10468:49)",
+      "name": "dest"
+    },
+    {
+      "name": "expired",
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.10000002384186,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 194.2000000178814
+        },
+        {
+          "event": "step",
+          "remaining": 134.40000000596046,
+          "routes": [
+            [
+              "service",
+              3,
+              35.84062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 193.7000000178814
+        }
+      ],
+      "writer": false,
+      "marks": [
+        "beforePublish",
+        "beforePublish"
+      ],
+      "quotes": 2,
+      "trace": [],
+      "extra": {
+        "quote": 24.802921291584823,
+        "writerAt": 201,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            null,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0,
+        "noFirstPlan": true,
+        "next": "Q0"
+      },
+      "delivered": 0
+    },
+    {
+      "name": "missing",
+      "marks": [],
+      "quotes": 1,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 3.5999999940395355,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.40000000596046,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": false,
+          "remaining": 196.5
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "quoteTimeout",
+      "marks": [],
+      "quotes": 1,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 27.80000001192093,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.5,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": false,
+          "remaining": 172.30000001192093
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "earlyTable",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          9.416227907551601,
+          "Q1",
+          "pickup",
+          "one",
+          "Q1",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          23.302921291584823,
+          "Q1",
+          "delivery",
+          "one",
+          "Q1",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "same": true,
+        "writerAt": 5.800000011920929,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              true
+            ]
+          ],
+          "carrier": "Q1"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "idle",
+            null,
+            []
+          ],
+          [
+            "Q1",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ]
+        ],
+        "carrier": "Q1",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": true,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.59999999403954,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 194.69999998807907
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": true,
+      "out": 23.302921291584823,
+      "stockPhysicallyDelivered": false,
+      "backupPhysicallyDelivered": true,
+      "fence15A": true,
+      "nativeFallback": false
+    },
+    {
+      "name": "earlyConflict",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          9.416227907551601,
+          "Q1",
+          "pickup",
+          "one",
+          "Q1",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          23.302921291584823,
+          "Q1",
+          "delivery",
+          "one",
+          "Q1",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "same": true,
+        "baseConflict": [
+          "X"
+        ],
+        "writerAt": 4.800000011920929,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              true
+            ]
+          ],
+          "carrier": "Q1"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "idle",
+            null,
+            []
+          ],
+          [
+            "Q1",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ]
+        ],
+        "carrier": "Q1",
+        "m15": 0
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": true,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.5,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 195.89999997615814
+        }
+      ],
+      "rootCalls": 4,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": true,
+      "out": 23.302921291584823,
+      "stockPhysicallyDelivered": false,
+      "backupPhysicallyDelivered": true,
+      "fence15A": true,
+      "nativeFallback": false
+    },
+    {
+      "name": "lateConflict",
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.40000000596046,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 195.69999998807907
+        },
+        {
+          "event": "step",
+          "remaining": 134.59999999403954,
+          "routes": [
+            [
+              "service",
+              3,
+              35.84062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 195.2999999821186
+        }
+      ],
+      "writer": false,
+      "marks": [
+        "beforePublish",
+        "beforePublish"
+      ],
+      "quotes": 2,
+      "trace": [],
+      "extra": {
+        "quote": 24.802921291584823,
+        "baseConflict": [
+          "X"
+        ],
+        "writerAt": 5.0999999940395355,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            null,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 0,
+        "noFirstPlan": true,
+        "next": "Q0"
+      },
+      "delivered": 0
+    },
+    {
+      "name": "stockBetter",
+      "marks": [],
+      "quotes": 1,
+      "trace": [
+        [
+          9.416227907551601,
+          "Q1",
+          "pickup",
+          "one",
+          "Q1",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          23.302921291584823,
+          "Q1",
+          "delivery",
+          "one",
+          "Q1",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 26.258093705377927,
+        "writerAt": 2.300000011920929,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q1"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "idle",
+            null,
+            []
+          ],
+          [
+            "Q1",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ]
+        ],
+        "carrier": "Q1",
+        "m15": 2
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134.40000000596046,
+          "routes": [
+            [
+              "service",
+              1.5,
+              33.2061453887561,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q1"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": false,
+          "remaining": 197.80000001192093
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q1",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 23.302921291584823,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "tree",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          26.258093705377927,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 5,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 2
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 134,
+          "routes": [
+            [
+              "service",
+              1.5,
+              34.34062814737678,
+              [
+                "pickup",
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 195.39999997615814
+        }
+      ],
+      "rootCalls": 24,
+      "nativeCalls": 0,
+      "triedStock": 2,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "pickup",
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup",
+        "delivery"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 26.258093705377927,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    },
+    {
+      "name": "native",
+      "marks": [
+        "beforePublish"
+      ],
+      "quotes": 1,
+      "trace": [
+        [
+          12.371400321344705,
+          "Q0",
+          "pickup",
+          "one",
+          "Q0",
+          "IN04",
+          "OUT07"
+        ],
+        [
+          31.185680912274474,
+          "Q0",
+          "delivery",
+          "one",
+          "Q0",
+          "OUT07",
+          "OUT07"
+        ]
+      ],
+      "extra": {
+        "quote": 23.302921291584823,
+        "writerAt": 5.699999988079071,
+        "post": {
+          "plans": [
+            [
+              "Q0",
+              false
+            ],
+            [
+              "Q1",
+              false
+            ]
+          ],
+          "carrier": "Q0"
+        },
+        "immediate": [
+          [
+            "Q0",
+            "awaitingPrefix",
+            1.5,
+            [
+              "one"
+            ]
+          ],
+          [
+            "Q1",
+            "idle",
+            null,
+            []
+          ]
+        ],
+        "carrier": "Q0",
+        "m15": 2
+      },
+      "delivered": 1,
+      "activated": true,
+      "mutated": false,
+      "writer": false,
+      "observed": [
+        {
+          "event": "step",
+          "remaining": 131.2999999821186,
+          "routes": [
+            [
+              "service",
+              1.5,
+              21.516003728860802,
+              [
+                "pickup"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "step",
+          "remaining": 129.7999999821186,
+          "routes": [
+            [
+              "service",
+              1.5,
+              21.516003728860802,
+              [
+                "pickup"
+              ]
+            ],
+            [
+              "service",
+              21.516003728860802,
+              39.26821435427333,
+              [
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": true,
+          "remaining": 179.89999997615814
+        },
+        {
+          "event": "step",
+          "remaining": 134.30000001192093,
+          "routes": [
+            [
+              "service",
+              21.516004728860803,
+              39.26821535427334,
+              [
+                "delivery"
+              ]
+            ]
+          ],
+          "agents": [
+            "Q0"
+          ],
+          "available": [
+            "Q0",
+            "Q1"
+          ]
+        },
+        {
+          "event": "seal",
+          "ready": false,
+          "remaining": 194.30000001192093
+        }
+      ],
+      "rootCalls": 0,
+      "nativeCalls": 0,
+      "triedStock": 0,
+      "bestProof": [
+        [
+          "Q0",
+          [
+            [
+              "delivery"
+            ]
+          ]
+        ]
+      ],
+      "planBefore": [
+        "pickup"
+      ],
+      "stats": {
+        "v": 0,
+        "r": {}
+      },
+      "staged": false,
+      "out": 31.185680912274474,
+      "stockPhysicallyDelivered": true,
+      "backupPhysicallyDelivered": false,
+      "fence15A": true,
+      "nativeFallback": true
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+独立 Node 检查在装载时终止，未执行断言。ENOENT: 实现/whole-pilot/controller-atomic-bridge.cjs；调用自 实现/ETA2B/reuse-bridge.cjs:7。已移除本机路径。
