@@ -94,4 +94,3 @@ for(const [k,src] of Object.entries(cases)){
  new Function('return '+src);
 }
 module.exports={boot,cases,plain};
-
