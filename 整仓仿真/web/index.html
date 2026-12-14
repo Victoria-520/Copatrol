@@ -111,6 +111,13 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
       <label class="algorithm-field">运行模式
         <select id="selectCoordination"></select><small id="coordinationHelp"></small>
       </label>
+      <label class="algorithm-field" for="selectScoringPriority">计分优先级
+        <select id="selectScoringPriority" aria-describedby="scoringPriorityHelp">
+          <option value="penalty" selected>罚分优先</option>
+          <option value="on-time" disabled>准时率优先（暂未开放）</option>
+        </select>
+        <small id="scoringPriorityHelp">当前仅用于同站换序，其他调度不变。准时率优先暂不能仿真。</small>
+      </label>
       <label class="algorithm-field" id="legacyField">
         <span><input id="selectLegacy" type="checkbox"> 运行旧版滚动联调</span>
         <small>仅供历史对照；不支持修订版实验开关。</small>

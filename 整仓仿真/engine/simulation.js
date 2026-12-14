@@ -220,18 +220,34 @@ function decideEtaSameOutAtBoundary(w,v,margin){
   const orig=slots.map(e=>e.done.order);
   const late=(o,k)=>p.start+slots[k].t1-o.releaseAtS-300;
   const before=new Map(orig.map((o,k)=>[o,late(o,k)]));
+  // Use the existing segmented simulation score for the same affected orders.
+  // This does not change the +300 s trial line or the existing rescue rules.
+  const originalPenalty=orig.reduce((sum,o)=>sum+old5LatePenalty(before.get(o)),0);
+  if(!Number.isFinite(originalPenalty))return N();
   const permutations=xs=>xs.length<2?[xs]:xs.flatMap(o=>permutations(xs.filter(x=>x!==o)).map(t=>[o,...t]));
-  let best=null;
+  const eligible=[];
+  let minimumPenalty=Infinity;
   for(const seq of permutations(orig)){
-    let rescues=0,tardy=0,worst=0;
+    let rescues=0,tardy=0,worst=0,penalty=0;
     if(seq.some((o,k)=>{
       const d=late(o,k),previous=before.get(o);
       if(previous<=1e-7&&d>1e-7)return true; // do not create new overdue orders
       if(previous>1e-7&&d<=1e-7){if(d>-margin+1e-7)return true;rescues++}
+      penalty+=old5LatePenalty(d);
       tardy+=Math.max(0,d);worst=Math.max(worst,d-previous);return false;
-    })||!rescues)continue;
-    if(!best||rescues>best.rescues||rescues===best.rescues&&(tardy<best.tardy-1e-7||Math.abs(tardy-best.tardy)<1e-7&&worst<best.worst-1e-7))
-      best={seq,rescues,tardy,worst};
+    })||!rescues||!Number.isFinite(penalty)||!(penalty<originalPenalty-1e-7))continue;
+    eligible.push({seq,penalty,rescues,tardy,worst});
+    minimumPenalty=Math.min(minimumPenalty,penalty);
+  }
+  // Compare ties to the global minimum, not to the prior candidate's score.
+  // This avoids chaining several near ties into a non-tied higher penalty.
+  let best=null;
+  for(const row of eligible){
+    if(row.penalty-minimumPenalty>1e-7)continue;
+    const {rescues,tardy,worst}=row;
+    if(!best||rescues>best.rescues||rescues===best.rescues&&
+       (tardy<best.tardy-1e-7||Math.abs(tardy-best.tardy)<1e-7&&worst<best.worst-1e-7))
+      best=row;
   }
   if(!best)return N();
   return {slots,orig,sequence:best.seq};
