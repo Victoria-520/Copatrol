@@ -795,6 +795,12 @@ class World{
     const choices=[...D.charges].sort((a,b)=>M.distance(v.at,a.approach)-M.distance(v.at,b.approach));
     let best=null;
     for(const dock of choices){
+      // A necessary energy bound only: straight-line travel to the same
+      // vehicle centre used by approachCharger, with no wait or service cost.
+      const face=M.V[dock.heading];
+      const target=dock.port.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+      const minEnergy=Math.max(0,M.distance(v.at,target)-M.EPS)*METER_ENERGY;
+      if(minEnergy>v.energy-2+M.EPS)continue;
       for(const avoidHomes of [false,true]){
         const trip=this.buildCharge(v,dock,avoidHomes);
         if(!trip.valid)continue;
