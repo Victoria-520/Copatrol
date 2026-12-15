@@ -6,6 +6,8 @@ Windows：解压或克隆仓库后，双击本目录的 **启动仿真.cmd**。�
 
 300 秒只用于这版仿真的比较，不是业务服务时限。受控例验证换车与回退机制，不代表整仓收益。诊断计数、实验日志和回滚副本不随正式版发布。
 
-安装 Worker SHA-256：7e6e08a5f7bc07f5424239e04c65bbb11674135ad5d22f4b72c461ea324a980c。
+联合并启用 04 与 ETA 2B 时，默认提前停止已确定输掉的备用报价；设置 `eta2bPreTailReject: false` 即可恢复原报价流程。直派及命令行入口不变。
+
+安装 Worker SHA-256：0ef5235ea241b31106c4362f1db2023251c177782c6206d1d40f8cff48f915cb。
 
 离线加载检查：在本目录运行 node --test tests/test-combined-worker.cjs。

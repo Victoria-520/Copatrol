@@ -33,6 +33,8 @@ function runWarehouseWorker(configure04=null){
     try{
       if(type==="init"){
         if(configure04&&config.coordinationVariant==="combined"&&config.lateRecovery04!==false&&config.eta2b===undefined)config.eta2b=true;
+        if(configure04&&config.coordinationVariant==="combined"&&config.lateRecovery04!==false&&
+          config.eta2b===true&&config.eta2bPreTailReject===undefined)config.eta2bPreTailReject=true;
         configure04?.(config);
         world=new WarehouseSimulation.World(config);
         const parcels=world.orders.map(({id,classId,dimensionsM,weightKg,volumeM3})=>
@@ -4433,7 +4435,7 @@ function rank({world,M,D,available,agents,order,owner,within}){
  }
  return best?.v??null;
 }
-function quote({world,M,vehicle,order,within,horizonS,allowsChargeCheck,frame={}}){
+function quote({world,M,vehicle,order,within,horizonS,allowsChargeCheck,rejectOut,frame={}}){
  if(typeof M.review04WithDeadline!=='function'||!within()||!allowsChargeCheck)return null;
  const local=new Map(), seen=world.pathMemo;
  const memo={has:key=>local.has(key)||seen.has(key),get:key=>local.has(key)?local.get(key):seen.get(key),
@@ -4443,6 +4445,13 @@ function quote({world,M,vehicle,order,within,horizonS,allowsChargeCheck,frame={}
  const result=M.review04WithDeadline(within,()=>{
   const trip=view.buildDelivery(vehicle,[order],false);
   if(!trip.valid||!within()||trip.seconds>horizonS+M.EPS)return null;
+  // The accepted booking must start now. Native terminal planning only appends
+  // return/parking moves, so it cannot change this single order's final OUT.
+  if(rejectOut){
+   const earlyOut=finalOut([{action:{trip},startS:world.time}],order);
+   if(finite(earlyOut)&&rejectOut(earlyOut)===true)return null;
+   if(!within())return null;
+  }
   const planned=view.planDeliveryEnd(vehicle,trip,view.predictEnergy(trip),false,0);
   if(!planned||!within()||planned.booking.start!==world.time||planned.trip.seconds>horizonS+M.EPS)return null;
   const out=finalOut([{action:{trip:planned.trip},startS:planned.booking.start}],order);
@@ -4499,7 +4508,9 @@ function open({controller,available,agents,started,searchDeadline,deadlineMs,M,D
    const frame={};
    const proof=bridge.certifyStock(controller,base,deadlineMs,quoteTime,frame);
    if(!proof||!quoteTime())return;
-   const alt=readQuote({world:w,M,vehicle:receiver,order,within:quoteTime,horizonS:controller.horizonS,allowsChargeCheck:true,frame});
+   const rejectOut=w.scenario?.eta2bPreTailReject===true
+    ?out=>scoring.record(base.rows,[{vehicle:receiver.id,order,out}]).status==='worse':undefined;
+   const alt=readQuote({world:w,M,vehicle:receiver,order,within:quoteTime,horizonS:controller.horizonS,allowsChargeCheck:true,rejectOut,frame});
    if(!alt||!quoteTime())return;
    if(!scoring.approvedCompare(base.rows,alt.rows)||!quoteTime())return;
    // Stage under the search cutoff as well; only exact token publication may happen later.
