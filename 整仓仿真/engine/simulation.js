@@ -1110,8 +1110,11 @@ class World{
     if(!best){if(needsEnergy)this.charge(v);return}
     if(pair&&this.#tryPublishDirectTwoOrder(v,pair.second,best,{...pair,firstRound,deadlineMs:performance.now()+pair.budgetMs}))return true;
     if(planned)best=chooseOld5Prepared(this,v,best,planned,this.scenario.old5OutLimitS??300);
-    const {trip,booking,batch}=best, inlet=batch[0].pickupPortId;
-    if(this.burstQueueRecoveryAtS!==undefined)this.preferBurstBacklog(v,trip,booking);
+    if(this.burstQueueRecoveryAtS!==undefined)this.preferBurstBacklog(v,best.trip,best.booking);
+    this.#publishNativeDelivery(v,best);
+  }
+  #publishNativeDelivery(v,{trip,booking,batch}){
+    const inlet=batch[0].pickupPortId;
     const route=inlet+" → "+[...new Set(batch.map(o=>o.deliveryPortId))].join(" / ");
     const label=trip.deliveryEnd?.bayId?route+" · 接单点 "+trip.deliveryEnd.bayId:route;
     trip.deliveryMission=true;
