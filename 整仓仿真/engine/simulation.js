@@ -506,6 +506,7 @@ class World{
     const waitLimit=searchSeconds??this.scenario.bookingHorizonS??210;
     const findStart=this.bookings.prepareEarliest(prefix,this.time,v.id,waitLimit);
     if(!findStart)return null;
+    if(this.burstPhase===2&&findStart([])===null)return null;
     let best=null;
     for(const target of targets){
       const trip=new M.Trip(v.type,base.point,base.heading);
