@@ -278,6 +278,12 @@ function applyNativeBooking(world,v,trip,label,booking){
 }
 class World{
   constructor(scenario){
+    // Official Task 10 policy: native burst mode only; explicit opt-out remains supported.
+    // Keep ordinary and combined scenarios byte-for-byte unchanged.
+    if(scenario.burst&&(scenario.coordinationVariant??"baseline")==="baseline"&&scenario.commitWindowS==null){
+      scenario={...scenario,burstFirstLoad600:scenario.burstFirstLoad600??true,
+        burstFirstLoadExit:scenario.burstFirstLoadExit??true,burstFirstLoadGraceS:scenario.burstFirstLoadGraceS??3};
+    }
     this.scenario=scenario;
     this.coordinationVariant=scenario.coordinationVariant??"baseline";
     if(!["baseline","combined"].includes(this.coordinationVariant)){
@@ -298,6 +304,10 @@ class World{
     this.byId=new Map(this.vehicles.map(v=>[v.id,v]));
     this.orders=makeOrders(scenario);
     this.orderIndex=0;this.pending=new Map(D.inputs.map(port=>[port.id,[]]));
+    if((scenario.burstFirstLoadExit===true&&scenario.burst&&scenario.commitWindowS==null&&
+      this.coordinationVariant==="baseline"&&!scenario.relay)||scenario.burstFirstLoadAudit===true){
+      this.burstFirstLoadLedger={firstComplete:new Map(),remaining:null,ebbAt:null,frozenCount:null,completeAt:null};
+    }
     this.deliveryTimes=[];
     this.handoffMetrics={localStops:0,homeStops:0,departuresFromStaging:0,emptyAfterDeliveryM:0};
     this.portMap=new Map([...D.inputs,...D.outputs].map(p=>[p.id,p]));
@@ -872,6 +882,8 @@ class World{
       Number.isFinite(pair.minSlackS)&&pair.minSlackS>=0&&Number.isFinite(pair.budgetMs)&&pair.budgetMs>0;
     let pairTried=false, old5Pens=0;
     const old5Enabled=this.scenario.old5SecondPenQuote!==false&&!this.relay&&this.coordinationVariant==="baseline";
+    if(this.firstLoadRescueActive())this.firstLoadRescuePass={quotesLeft:8,checkMs:0};
+    try{
     for(let indexInQueue=0;indexInQueue<ordered.length;indexInQueue++){
       const index=ordered[indexInQueue];
       if(attempts>=14)break;
@@ -897,6 +909,7 @@ class World{
       if(paired){attempts++;indexInQueue++;old5Pens+=2}
       else if(v.plan?.trip?.deliveryMission)old5Pens++;
     }
+    }finally{this.firstLoadRescuePass=null}
   }
   // Diagnostic entry point never returns a writable staged plan or publishes either arm.
   prepareDirectTwoOrderPreview(first,second,originalChoice,options){
@@ -1081,7 +1094,112 @@ class World{
     record?.();
     return true;
   }
+  freezeBurstFirstLoadLedger(ebbAt){
+    const ledger=this.burstFirstLoadLedger;
+    if(!ledger)return;
+    const remaining=new Set();
+    for(let i=0;i<this.orderIndex;i++){
+      const o=this.orders[i];
+      if(o.releaseAtS<ebbAt&&!ledger.firstComplete.has(o.id))remaining.add(o.id);
+    }
+    ledger.remaining=remaining;
+    ledger.ebbAt=ebbAt;ledger.frozenCount=remaining.size;
+    ledger.completeAt=remaining.size?null:this.time;
+  }
+  burstFirstLoadAuditSummary(){
+    const ledger=this.burstFirstLoadLedger;
+    if(!ledger)return null;
+    const rows=[...ledger.firstComplete.values()];
+    const counts={within600:0,after600Through603:0,after603:0};
+    for(const row of rows){
+      if(row.completedAt<=row.releaseAtS+600)counts.within600++;
+      else if(row.completedAt<=row.releaseAtS+603)counts.after600Through603++;
+      else counts.after603++;
+    }
+    return {ebbAt:ledger.ebbAt,frozenCount:ledger.frozenCount,completeAt:ledger.completeAt,
+      remaining:ledger.remaining?[...ledger.remaining]:null,counts,rows};
+  }
+  burstFirstLoadExitStatus(){
+    const q=this.burstFirstLoadLedger?.remaining;
+    if(!this.burstFirstLoadLedger)return {state:"disabled",remaining:[]};
+    if(!q)return {state:"not-started",remaining:[]};
+    return {state:q.size?"pending":"complete",remaining:[...q]};
+  }
+  recordBurstFirstLoadGate(reason){
+    const counts=this.burstFirstLoadGateCounts??=Object.create(null);
+    counts[reason]=(counts[reason]??0)+1;
+  }
+  firstLoadRescueActive(){
+    const q=this.scenario;
+    return q.burstFirstLoad600===true&&q.commitWindowS==null&&
+      this.coordinationVariant==="baseline"&&!this.coordination&&!this.relay&&
+      !!q.burst&&this.burstPhase===2&&this.time>=q.burst.to&&
+      (q.burstFirstLoadExit!==true||!!this.burstFirstLoadLedger?.remaining?.size);
+  }
+  chooseBurstFirstLoad600(original,quotes,budget){
+    if(!original||!quotes?.length)return original;
+    const clock=performance.now(), limit=clock+Math.max(0,1-budget.checkMs);
+    const grace=this.scenario.burstFirstLoadGraceS===3?3:0;
+    const ebb=this.scenario.burst.to;
+    // Only complete quotes prepared by this vehicle in the current dispatch.
+    // No queue/fleet scans, extra planned routes, or new reservation searches.
+    const read=(quote)=>{
+      const events=quote.trip.events;
+      if(!Number.isFinite(quote.booking.start)||quote.batch.length>8||events.length>96)return null;
+      const facts=new Map(quote.batch.map(o=>[o,{}]));
+      for(const e of events){
+        if(performance.now()>=limit)return null;
+        const f=facts.get(e.done?.order);
+        if(!f)continue;
+        const at=quote.booking.start+e.t1;
+        if(!Number.isFinite(at))return null;
+        if(e.done.kind==="pickup")f.load??=at;
+        if(e.done.kind==="delivery"&&e.done.port===e.done.order.deliveryPortId)f.out=at;
+      }
+      return [...facts.values()].every(f=>Number.isFinite(f.load)&&Number.isFinite(f.out))?facts:null;
+    };
+    const audit=this.scenario.burstFirstLoadGateAudit===true;
+    const keep=()=>{
+      if(audit)this.recordBurstFirstLoadGate("prepared-keep");
+      return original;
+    };
+    try{
+      const before=read(original);
+      if(!before)return keep();
+      let pick=original, bestStrict=0, bestGrace=0;
+      for(const quote of quotes){
+        if(performance.now()>=limit)break;
+        if(quote===original||quote.batch.length<original.batch.length)continue;
+        const after=read(quote);
+        // An original order may not be dropped, loaded later, or delivered later.
+        if(!after||[...before].some(([o,old])=>{
+          const next=after.get(o);
+          return !next||next.load>old.load||next.out>old.out;
+        }))continue;
+        let strict=0, buffered=0;
+        for(const [o,f] of after){
+          if(o.releaseAtS>=ebb||!Number.isFinite(o.releaseAtS)||o.status!=="waiting"||
+            o.parcel!=null||o.leg!=null||o.firstPickupStartS!==undefined||
+            (this.scenario.burstFirstLoadExit===true&&!this.burstFirstLoadLedger?.remaining?.has(o.id)))continue;
+          const prev=before.get(o)?.load??Infinity, due=o.releaseAtS+600;
+          if(f.load<=due&&prev>due)strict++;
+          else if(grace&&f.load<=due+grace&&prev>due+grace)buffered++;
+        }
+        if(strict>bestStrict||(strict===bestStrict&&buffered>bestGrace)){
+          pick=quote;bestStrict=strict;bestGrace=buffered;
+        }
+      }
+      if(pick===original)return keep();
+      if(audit)this.recordBurstFirstLoadGate(bestStrict?"prepared-strict-selected":"prepared-buffer-selected");
+      return pick;
+    }finally{budget.checkMs+=performance.now()-clock}
+  }
   dispatch(v,choices,firstRound,pair,old5Second=false){
+    // Shared by all vehicles in one schedule pass: at most eight full quotes
+    // retained from original work. The 1 ms check cutoff is cooperative, not
+    // a hard wall time guarantee against synchronous process preemption.
+    const rescue=!pair&&this.firstLoadRescuePass?.quotesLeft>0?this.firstLoadRescuePass:null;
+    const prepared=rescue?[]:null;
     let best=null, needsEnergy=false;
     const planned=old5Second&&this.scenario.old5SecondPenQuote!==false&&!this.relay&&!this.coordination&&
       this.coordinationVariant==="baseline"?[]:null;
@@ -1100,9 +1218,12 @@ class World{
         booking.start+event.t0>event.done.order.releaseAtS+PICKUP_LIMIT_S+M.EPS).length;
       const isBest=!best||projectedMisses<best.projectedMisses||
         (projectedMisses===best.projectedMisses&&finish<best.finish);
-      if(isBest||planned){
+      if(isBest||planned||(rescue&&rescue.quotesLeft>0&&rescue.checkMs<1)){
         const candidate={trip,booking,batch,finish,projectedMisses};
         if(planned){candidate.old5WaitLimit=waitLimit;planned.push(candidate)}
+        if(rescue&&rescue.quotesLeft>0&&rescue.checkMs<1){
+          rescue.quotesLeft--;prepared.push(candidate);
+        }
         if(isBest)best=candidate;
       }
       if(!projectedMisses&&(!firstRound||booking.start<=this.time+12))break;
@@ -1110,6 +1231,7 @@ class World{
     if(!best){if(needsEnergy)this.charge(v);return}
     if(pair&&this.#tryPublishDirectTwoOrder(v,pair.second,best,{...pair,firstRound,deadlineMs:performance.now()+pair.budgetMs}))return true;
     if(planned)best=chooseOld5Prepared(this,v,best,planned,this.scenario.old5OutLimitS??300);
+    if(prepared?.length&&rescue.checkMs<1)best=this.chooseBurstFirstLoad600(best,prepared,rescue);
     if(this.burstQueueRecoveryAtS!==undefined)this.preferBurstBacklog(v,best.trip,best.booking);
     this.#publishNativeDelivery(v,best);
   }
@@ -1171,11 +1293,23 @@ class World{
     }
     f.next=this.time+4.5;
   }
-  complete(v,done){
+  complete(v,done,eventAt=this.time){
     if(!done)return;
     if(done.kind==="pickup"){
       const o=done.order;
       o.status="onboard";v.cargo.push(o);
+      const ledger=this.burstFirstLoadLedger;
+      if(ledger&&o.leg!==2){
+        const original=o.parcel??o;
+        const id=original.id;
+        // Do not backdate a pickup processed after its event end, or grant
+        // early completion when native event polling admits it within EPS.
+        const completedAt=Math.max(this.time,eventAt);
+        if(!ledger.firstComplete.has(id)){
+          ledger.firstComplete.set(id,{id,releaseAtS:original.releaseAtS,completedAt});
+        }
+        if(ledger.remaining?.delete(id)&&!ledger.remaining.size)ledger.completeAt=completedAt;
+      }
       if(o.parcel){
         o.parcel.status="onboard";o.parcel.carrier=v.id;
         if(o.leg===2){
@@ -1248,7 +1382,7 @@ class World{
       if(e.car){
         const damaged=this.byId.get(e.car.id);damaged.at=e.car.to;damaged.heading=e.heading;
       }
-      this.complete(v,e.done);
+      this.complete(v,e.done,plan.start+e.t1);
     }
     const upcomingService=events[plan.index];
     if(upcomingService?.done?.kind==="delivery")tryEtaSameOutAtService(this,v,plan,upcomingService);
@@ -1301,7 +1435,10 @@ class World{
       }
       if(this.time>=modeChange-M.EPS){
         this.burstPhase++;
-        if(this.burstPhase===2)this.observeBurstQueueRecovery();
+        if(this.burstPhase===2){
+          this.freezeBurstFirstLoadLedger(burst.to);
+          this.observeBurstQueueRecovery();
+        }
         this.log(this.burstPhase===1?"双十一爆单开始":"恢复正常到货",this.burstPhase===1?"供包速率 ×2.5":"供包速率 ×1");
       }
       this.releaseOrders();
