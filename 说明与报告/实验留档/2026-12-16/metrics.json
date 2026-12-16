@@ -1,0 +1,1337 @@
+{
+  "date": "2026-12-16",
+  "units": {
+    "s": "simulation seconds unless a field explicitly says wall",
+    "roundSumMs": "wall milliseconds summed only over timed controller calls",
+    "p95Ms": "controller call wall milliseconds",
+    "energy": "battery percentage points"
+  },
+  "scope": "Public machine-readable selection; no process metadata, private references, unrelated files or runtime claims.",
+  "released": {
+    "base": "abb13f8df643274de2979cada571e10ae5a7d57c",
+    "candidate": "0dd57600b58fa8009e60c9e86752f743255ef49b",
+    "sourceSha256": {
+      "stock": {
+        "engine/simulation.js": "8b674aa237ba4ab2dfbebd3c255b553f11311e92414a5c2084dbe5dc3251727d",
+        "engine/motion.js": "a6715728aedb69c021abb822aa34fbaaa00298a4f27b4cc21e4e8bce14c507f1",
+        "engine/coordination-world.js": "2cd8385bafefef748b77bbd840f41d21d4138d918efc52ef1b62f27816cdd18d",
+        "web/worker.js": "107ffdbe4493fa9907f2b8680548aff345f40c76a89a5dd953c4d901e82ebcb8",
+        "web/view.js": "a020596e3f8d93c267444adc891bc868075643024aee7863e33f78fc5dfb4335",
+        "web/index.html": "ce73a2fd69c049bd184469f044146381f5e693ffaca5ab1e56d0cee8c62ba470"
+      },
+      "candidate": {
+        "engine/simulation.js": "6747aedda6a0ddc035470e7808585d4b72f1ee21f9e5321765ffd8fbe5022c14",
+        "engine/motion.js": "a6715728aedb69c021abb822aa34fbaaa00298a4f27b4cc21e4e8bce14c507f1",
+        "engine/coordination-world.js": "2cd8385bafefef748b77bbd840f41d21d4138d918efc52ef1b62f27816cdd18d",
+        "web/worker.js": "107ffdbe4493fa9907f2b8680548aff345f40c76a89a5dd953c4d901e82ebcb8",
+        "web/view.js": "a020596e3f8d93c267444adc891bc868075643024aee7863e33f78fc5dfb4335",
+        "web/index.html": "ce73a2fd69c049bd184469f044146381f5e693ffaca5ab1e56d0cee8c62ba470"
+      }
+    },
+    "rank": {
+      "comparisons": 1920,
+      "batches": 5952,
+      "distA": 80640,
+      "distB": 47664,
+      "skipped": 1152,
+      "largest": {
+        "s": {
+          "vtype": "S",
+          "now": 72,
+          "nearby": false,
+          "first": true,
+          "again": true,
+          "n": 6,
+          "variant": 0,
+          "take": 999
+        },
+        "old": 144,
+        "new": 90
+      }
+    },
+    "boundary": {
+      "matchCount": 12,
+      "stock": {
+        "homeWait": {
+          "outcome": {
+            "events": [],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "homeFits": {
+          "outcome": {
+            "events": [
+              [
+                "Q",
+                100.025
+              ]
+            ],
+            "status": [
+              "reserved",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "homeNoSlot": {
+          "outcome": {
+            "events": [],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "homeImmediate": {
+          "outcome": {
+            "events": [
+              [
+                "Q",
+                0
+              ]
+            ],
+            "status": [
+              "reserved",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "homeAlternate": {
+          "outcome": {
+            "events": [
+              [
+                "ALT",
+                0
+              ]
+            ],
+            "status": [
+              "waiting",
+              "reserved"
+            ]
+          },
+          "calls": []
+        },
+        "homeCharge": {
+          "outcome": {
+            "events": [
+              "charge"
+            ],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "nearWait": {
+          "outcome": {
+            "events": [],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "nearFits": {
+          "outcome": {
+            "events": [
+              [
+                "Q",
+                100.025
+              ]
+            ],
+            "status": [
+              "reserved",
+              "waiting"
+            ]
+          },
+          "calls": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "nearNoSlot": {
+          "outcome": {
+            "events": [],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "nearImmediate": {
+          "outcome": {
+            "events": [
+              [
+                "Q",
+                0
+              ]
+            ],
+            "status": [
+              "reserved",
+              "waiting"
+            ]
+          },
+          "calls": [
+            2
+          ]
+        },
+        "nearAlternate": {
+          "outcome": {
+            "events": [
+              [
+                "ALT",
+                0
+              ]
+            ],
+            "status": [
+              "waiting",
+              "reserved"
+            ]
+          },
+          "calls": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "nearCharge": {
+          "outcome": {
+            "events": [
+              "charge"
+            ],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "candidate": {
+        "homeWait": {
+          "outcome": {
+            "events": [],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "homeFits": {
+          "outcome": {
+            "events": [
+              [
+                "Q",
+                100.025
+              ]
+            ],
+            "status": [
+              "reserved",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "homeNoSlot": {
+          "outcome": {
+            "events": [],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "homeImmediate": {
+          "outcome": {
+            "events": [
+              [
+                "Q",
+                0
+              ]
+            ],
+            "status": [
+              "reserved",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "homeAlternate": {
+          "outcome": {
+            "events": [
+              [
+                "ALT",
+                0
+              ]
+            ],
+            "status": [
+              "waiting",
+              "reserved"
+            ]
+          },
+          "calls": []
+        },
+        "homeCharge": {
+          "outcome": {
+            "events": [
+              "charge"
+            ],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "nearWait": {
+          "outcome": {
+            "events": [],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "nearFits": {
+          "outcome": {
+            "events": [
+              [
+                "Q",
+                100.025
+              ]
+            ],
+            "status": [
+              "reserved",
+              "waiting"
+            ]
+          },
+          "calls": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "nearNoSlot": {
+          "outcome": {
+            "events": [],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": []
+        },
+        "nearImmediate": {
+          "outcome": {
+            "events": [
+              [
+                "Q",
+                0
+              ]
+            ],
+            "status": [
+              "reserved",
+              "waiting"
+            ]
+          },
+          "calls": [
+            1
+          ]
+        },
+        "nearAlternate": {
+          "outcome": {
+            "events": [
+              [
+                "ALT",
+                0
+              ]
+            ],
+            "status": [
+              "waiting",
+              "reserved"
+            ]
+          },
+          "calls": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "nearCharge": {
+          "outcome": {
+            "events": [
+              "charge"
+            ],
+            "status": [
+              "waiting",
+              "waiting"
+            ]
+          },
+          "calls": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "nativeShortCases": {
+      "normal": {
+        "a": {
+          "calls": {
+            "energy": 17,
+            "tailEnergy": 14,
+            "drive": 13
+          },
+          "commitCount": 3,
+          "commitHash": "967e3571291f025f4147dbaf1e9442a6fb50415dea16c8a65b88b92f565a77ce",
+          "input": "4dee48bce05f3a7aba9d9d8cf038e36f3fd4076b1d3e692b3638aae97e7fd87a",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 120,
+          "events": [
+            {
+              "id": "A",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 31.758093705377927
+            },
+            {
+              "id": "B",
+              "vehicle": "Q1",
+              "port": "OUT08",
+              "s": 48.39633881354908
+            },
+            {
+              "id": "C",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 68.28050749848137
+            }
+          ],
+          "statuses": [
+            [
+              "A",
+              "delivered",
+              "Q0",
+              31.758093705377927
+            ],
+            [
+              "B",
+              "delivered",
+              "Q1",
+              48.39633881354908
+            ],
+            [
+              "C",
+              "delivered",
+              "Q0",
+              68.28050749848137
+            ]
+          ]
+        },
+        "b": {
+          "calls": {
+            "energy": 10,
+            "tailEnergy": 7,
+            "drive": 13
+          },
+          "commitCount": 3,
+          "commitHash": "967e3571291f025f4147dbaf1e9442a6fb50415dea16c8a65b88b92f565a77ce",
+          "input": "4dee48bce05f3a7aba9d9d8cf038e36f3fd4076b1d3e692b3638aae97e7fd87a",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 120,
+          "events": [
+            {
+              "id": "A",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 31.758093705377927
+            },
+            {
+              "id": "B",
+              "vehicle": "Q1",
+              "port": "OUT08",
+              "s": 48.39633881354908
+            },
+            {
+              "id": "C",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 68.28050749848137
+            }
+          ],
+          "statuses": [
+            [
+              "A",
+              "delivered",
+              "Q0",
+              31.758093705377927
+            ],
+            [
+              "B",
+              "delivered",
+              "Q1",
+              48.39633881354908
+            ],
+            [
+              "C",
+              "delivered",
+              "Q0",
+              68.28050749848137
+            ]
+          ]
+        }
+      },
+      "home": {
+        "a": {
+          "calls": {
+            "energy": 2,
+            "tailEnergy": 0,
+            "drive": 6
+          },
+          "commitCount": 2,
+          "commitHash": "a38e55d09eb2673d27b9599ad0133586607d321710e149d96921f64c511ec8ab",
+          "input": "bcc03692b15e44286b50da121077164a71afebd5be14b02723312d75e8bf0033",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 160,
+          "events": [
+            {
+              "id": "I",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 31.758093705377927
+            },
+            {
+              "id": "J",
+              "vehicle": "Q1",
+              "port": "OUT08",
+              "s": 48.39633881354908
+            }
+          ],
+          "statuses": [
+            [
+              "I",
+              "delivered",
+              "Q0",
+              31.758093705377927
+            ],
+            [
+              "J",
+              "delivered",
+              "Q1",
+              48.39633881354908
+            ]
+          ]
+        },
+        "b": {
+          "calls": {
+            "energy": 2,
+            "tailEnergy": 0,
+            "drive": 6
+          },
+          "commitCount": 2,
+          "commitHash": "a38e55d09eb2673d27b9599ad0133586607d321710e149d96921f64c511ec8ab",
+          "input": "bcc03692b15e44286b50da121077164a71afebd5be14b02723312d75e8bf0033",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 160,
+          "events": [
+            {
+              "id": "I",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 31.758093705377927
+            },
+            {
+              "id": "J",
+              "vehicle": "Q1",
+              "port": "OUT08",
+              "s": 48.39633881354908
+            }
+          ],
+          "statuses": [
+            [
+              "I",
+              "delivered",
+              "Q0",
+              31.758093705377927
+            ],
+            [
+              "J",
+              "delivered",
+              "Q1",
+              48.39633881354908
+            ]
+          ]
+        }
+      },
+      "burst": {
+        "a": {
+          "calls": {
+            "energy": 9,
+            "tailEnergy": 6,
+            "drive": 9
+          },
+          "commitCount": 3,
+          "commitHash": "501911b2971ea0482f2a37ddf839341f12f1a7d2a37e8698c82b020068548fd8",
+          "input": "9175bcef5d94903a35039da48fecc0efcf935931683e1ad81c836198a366ff89",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 150,
+          "events": [
+            {
+              "id": "D",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 31.758093705377927
+            },
+            {
+              "id": "E",
+              "vehicle": "Q1",
+              "port": "OUT08",
+              "s": 58.26843853296414
+            },
+            {
+              "id": "F",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 68.28050749848137
+            }
+          ],
+          "statuses": [
+            [
+              "D",
+              "delivered",
+              "Q0",
+              31.758093705377927
+            ],
+            [
+              "E",
+              "delivered",
+              "Q1",
+              58.26843853296414
+            ],
+            [
+              "F",
+              "delivered",
+              "Q0",
+              68.28050749848137
+            ]
+          ]
+        },
+        "b": {
+          "calls": {
+            "energy": 6,
+            "tailEnergy": 3,
+            "drive": 9
+          },
+          "commitCount": 3,
+          "commitHash": "501911b2971ea0482f2a37ddf839341f12f1a7d2a37e8698c82b020068548fd8",
+          "input": "9175bcef5d94903a35039da48fecc0efcf935931683e1ad81c836198a366ff89",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 150,
+          "events": [
+            {
+              "id": "D",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 31.758093705377927
+            },
+            {
+              "id": "E",
+              "vehicle": "Q1",
+              "port": "OUT08",
+              "s": 58.26843853296414
+            },
+            {
+              "id": "F",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 68.28050749848137
+            }
+          ],
+          "statuses": [
+            [
+              "D",
+              "delivered",
+              "Q0",
+              31.758093705377927
+            ],
+            [
+              "E",
+              "delivered",
+              "Q1",
+              58.26843853296414
+            ],
+            [
+              "F",
+              "delivered",
+              "Q0",
+              68.28050749848137
+            ]
+          ]
+        }
+      },
+      "combined": {
+        "a": {
+          "calls": {
+            "energy": 15,
+            "tailEnergy": 0,
+            "drive": 493
+          },
+          "commitCount": 8,
+          "commitHash": "7f3c50adde6d4a63531cf5ed3f3fe1cc7153cbac142fe0a64300b274e7030361",
+          "input": "f2a896a1fa05a202907ee760494de4e77ee0d808e938d7f22e743f02ebc263be",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 108,
+          "events": [
+            {
+              "id": "G",
+              "vehicle": "Q1",
+              "port": "OUT07",
+              "s": 45.12829687306884
+            },
+            {
+              "id": "H",
+              "vehicle": "Q0",
+              "port": "OUT08",
+              "s": 70.10415894203436
+            }
+          ],
+          "statuses": [
+            [
+              "G",
+              "delivered",
+              "Q1",
+              45.12829687306884
+            ],
+            [
+              "H",
+              "delivered",
+              "Q0",
+              70.10415894203436
+            ]
+          ]
+        },
+        "b": {
+          "calls": {
+            "energy": 15,
+            "tailEnergy": 0,
+            "drive": 493
+          },
+          "commitCount": 8,
+          "commitHash": "7f3c50adde6d4a63531cf5ed3f3fe1cc7153cbac142fe0a64300b274e7030361",
+          "input": "f2a896a1fa05a202907ee760494de4e77ee0d808e938d7f22e743f02ebc263be",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 108,
+          "events": [
+            {
+              "id": "G",
+              "vehicle": "Q1",
+              "port": "OUT07",
+              "s": 45.12829687306884
+            },
+            {
+              "id": "H",
+              "vehicle": "Q0",
+              "port": "OUT08",
+              "s": 70.10415894203436
+            }
+          ],
+          "statuses": [
+            [
+              "G",
+              "delivered",
+              "Q1",
+              45.12829687306884
+            ],
+            [
+              "H",
+              "delivered",
+              "Q0",
+              70.10415894203436
+            ]
+          ]
+        }
+      }
+    },
+    "compositionWitness": {
+      "clock": "controlled monotonic budget clock; actual simulated booked times and OUT",
+      "fixtureResource": "IN04",
+      "fixtureReleaseS": 23,
+      "arms": {
+        "a": {
+          "calls": {
+            "energy": 25,
+            "tailEnergy": 22,
+            "drive": 17
+          },
+          "commitCount": 3,
+          "commitHash": "2b9c3c5d0dfa0882eae49bae53e03d715c93292774385940a608ced4dfaef947",
+          "input": "4dee48bce05f3a7aba9d9d8cf038e36f3fd4076b1d3e692b3638aae97e7fd87a",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 120,
+          "events": [
+            {
+              "id": "A",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 45.74861094675724
+            },
+            {
+              "id": "B",
+              "vehicle": "Q1",
+              "port": "OUT08",
+              "s": 62.38685605492839
+            },
+            {
+              "id": "C",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 83.28050749848137
+            }
+          ],
+          "statuses": [
+            [
+              "A",
+              "delivered",
+              "Q0",
+              45.74861094675724
+            ],
+            [
+              "B",
+              "delivered",
+              "Q1",
+              62.38685605492839
+            ],
+            [
+              "C",
+              "delivered",
+              "Q0",
+              83.28050749848137
+            ]
+          ],
+          "batches": [
+            [
+              3,
+              "Q0",
+              [
+                "A"
+              ]
+            ],
+            [
+              4.5,
+              "Q1",
+              [
+                "B"
+              ]
+            ],
+            [
+              54,
+              "Q0",
+              [
+                "C"
+              ]
+            ]
+          ],
+          "ranked": 2,
+          "waiting": [
+            [
+              "Q0",
+              3,
+              16.990517241379308
+            ],
+            [
+              "Q1",
+              4.5,
+              29.618417521964247
+            ]
+          ]
+        },
+        "b": {
+          "calls": {
+            "energy": 14,
+            "tailEnergy": 11,
+            "drive": 17
+          },
+          "commitCount": 3,
+          "commitHash": "2b9c3c5d0dfa0882eae49bae53e03d715c93292774385940a608ced4dfaef947",
+          "input": "4dee48bce05f3a7aba9d9d8cf038e36f3fd4076b1d3e692b3638aae97e7fd87a",
+          "init": "da136d2db9a9cb3f52a2937740c7df937317b558b07cf297116c67c2a9c1e20b",
+          "stop": 120,
+          "events": [
+            {
+              "id": "A",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 45.74861094675724
+            },
+            {
+              "id": "B",
+              "vehicle": "Q1",
+              "port": "OUT08",
+              "s": 62.38685605492839
+            },
+            {
+              "id": "C",
+              "vehicle": "Q0",
+              "port": "OUT07",
+              "s": 83.28050749848137
+            }
+          ],
+          "statuses": [
+            [
+              "A",
+              "delivered",
+              "Q0",
+              45.74861094675724
+            ],
+            [
+              "B",
+              "delivered",
+              "Q1",
+              62.38685605492839
+            ],
+            [
+              "C",
+              "delivered",
+              "Q0",
+              83.28050749848137
+            ]
+          ],
+          "batches": [
+            [
+              3,
+              "Q0",
+              [
+                "A"
+              ]
+            ],
+            [
+              4.5,
+              "Q1",
+              [
+                "B"
+              ]
+            ],
+            [
+              54,
+              "Q0",
+              [
+                "C"
+              ]
+            ]
+          ],
+          "ranked": 0,
+          "waiting": [
+            [
+              "Q0",
+              3,
+              16.990517241379308
+            ],
+            [
+              "Q1",
+              4.5,
+              29.618417521964247
+            ]
+          ]
+        }
+      }
+    },
+    "regression": {
+      "tests": 31,
+      "passed": 31,
+      "node": "24.24.0"
+    }
+  },
+  "isolated": {
+    "dispatchFailureDiagnostics": {
+      "default": false,
+      "fixedComparisons": 27,
+      "sampleLimit": 128,
+      "businessReasons": [
+        "no-slot",
+        "base-energy",
+        "tail-energy",
+        "wait-energy-only"
+      ],
+      "newDispatchOrChargeAction": false,
+      "naturalFrequencyKnown": false
+    },
+    "sameAgentSecondParking": {
+      "default": false,
+      "actualPort": "OUT07",
+      "actualOutS": 508.4024348041,
+      "energyPctCases": [
+        {
+          "energy": 13.67,
+          "stock": false,
+          "candidate": false
+        },
+        {
+          "energy": 13.68,
+          "stock": false,
+          "candidate": true
+        },
+        {
+          "energy": 13.7,
+          "stock": true,
+          "candidate": true
+        }
+      ]
+    },
+    "entryYield": {
+      "caseType": "fixed; penalty estimated for two side fallback quotes, not whole warehouse",
+      "cases": [
+        {
+          "result": "no gain",
+          "targetGain": 0,
+          "netGain": 0
+        },
+        {
+          "result": "SIDE_COST_UNKNOWN",
+          "targetGain": 146.405,
+          "sideCost": null,
+          "netGain": null
+        },
+        {
+          "result": "NET_RESCUE",
+          "targetGain": 146.405,
+          "sideCost": 52.103,
+          "netGain": 94.302
+        }
+      ]
+    }
+  },
+  "historicalReadback": {
+    "graceBand": {
+      "note": "Archive values only; isolated scorer call; no simulation advanced. Four same-batch tails are not all offered to formal dispatch.",
+      "picks": [
+        {
+          "grace": 3,
+          "formalGateGivenQuotes": "Q04",
+          "oldBand": "within-grace",
+          "rows": [
+            {
+              "id": "Q01",
+              "band": "within-grace",
+              "load": 602.3060020590254,
+              "out": 620.8593621097253,
+              "readyAt": 627.9074137931035,
+              "readyDelayS": 0,
+              "trulyRescuesOutsideGrace": false
+            },
+            {
+              "id": "Q02",
+              "band": "within-grace",
+              "load": 602.1611744728185,
+              "out": 620.7145345235184,
+              "readyAt": 630.4522413793103,
+              "readyDelayS": 2.544827586206793,
+              "trulyRescuesOutsideGrace": false
+            },
+            {
+              "id": "Q03",
+              "band": "within-grace",
+              "load": 602.0442779210944,
+              "out": 620.5976379717943,
+              "readyAt": 637.231896551724,
+              "readyDelayS": 9.324482758620547,
+              "trulyRescuesOutsideGrace": false
+            },
+            {
+              "id": "Q04",
+              "band": "strict",
+              "load": 599.5714003213448,
+              "out": 618.1247603720446,
+              "readyAt": 637.7090189519744,
+              "readyDelayS": 9.80160515887087,
+              "trulyRescuesOutsideGrace": false
+            }
+          ]
+        },
+        {
+          "grace": 0,
+          "formalGateGivenQuotes": "Q04",
+          "oldBand": "over-grace",
+          "rows": [
+            {
+              "id": "Q01",
+              "band": "over-grace",
+              "load": 602.3060020590254,
+              "out": 620.8593621097253,
+              "readyAt": 627.9074137931035,
+              "readyDelayS": 0,
+              "trulyRescuesOutsideGrace": false
+            },
+            {
+              "id": "Q02",
+              "band": "over-grace",
+              "load": 602.1611744728185,
+              "out": 620.7145345235184,
+              "readyAt": 630.4522413793103,
+              "readyDelayS": 2.544827586206793,
+              "trulyRescuesOutsideGrace": false
+            },
+            {
+              "id": "Q03",
+              "band": "over-grace",
+              "load": 602.0442779210944,
+              "out": 620.5976379717943,
+              "readyAt": 637.231896551724,
+              "readyDelayS": 9.324482758620547,
+              "trulyRescuesOutsideGrace": false
+            },
+            {
+              "id": "Q04",
+              "band": "strict",
+              "load": 599.5714003213448,
+              "out": 618.1247603720446,
+              "readyAt": 637.7090189519744,
+              "readyDelayS": 9.80160515887087,
+              "trulyRescuesOutsideGrace": true
+            }
+          ]
+        }
+      ],
+      "replays": [
+        {
+          "case": "no-demand",
+          "strictMissDelta": -1,
+          "graceMissDelta": 0,
+          "nextOutDeltaS": null,
+          "sideOutDeltaS": null
+        },
+        {
+          "case": "next-by-Q0",
+          "strictMissDelta": -1,
+          "graceMissDelta": 0,
+          "nextOutDeltaS": 17.208620689655163,
+          "sideOutDeltaS": null
+        },
+        {
+          "case": "spare-Q1",
+          "strictMissDelta": -1,
+          "graceMissDelta": 0,
+          "nextOutDeltaS": 0,
+          "sideOutDeltaS": null
+        },
+        {
+          "case": "spare-with-second-job",
+          "strictMissDelta": -1,
+          "graceMissDelta": 0,
+          "nextOutDeltaS": 0,
+          "sideOutDeltaS": 13.768346848081364
+        },
+        {
+          "case": "late-near-Q04",
+          "strictMissDelta": -1,
+          "graceMissDelta": 0,
+          "nextOutDeltaS": -14.75689655172414,
+          "sideOutDeltaS": null
+        }
+      ]
+    },
+    "frozenWarehouseCheck": [
+      {
+        "seed": 2423448933,
+        "orders": 300,
+        "stopS": 960,
+        "out": [
+          219,
+          219
+        ],
+        "oldOverGraceNotLoaded": [
+          16,
+          16
+        ],
+        "applied": 0,
+        "wallMs": [
+          91920,
+          110123
+        ]
+      },
+      {
+        "seed": 4070533825,
+        "orders": 294,
+        "stopS": 960,
+        "out": [
+          199,
+          199
+        ],
+        "oldOverGraceNotLoaded": [
+          20,
+          20
+        ],
+        "applied": 0,
+        "wallMs": [
+          106545.847,
+          110725.9808
+        ]
+      },
+      {
+        "case": "G6 final burst",
+        "stopS": 660,
+        "out": [
+          134,
+          134
+        ],
+        "oldOut": [
+          125,
+          125
+        ],
+        "applied": 0,
+        "verdict": "FAIL"
+      },
+      {
+        "case": "G7 final ordinary",
+        "out": [
+          105,
+          105
+        ],
+        "wallMs": [
+          53840.96,
+          54949.77
+        ],
+        "verdict": "PASS under preregistered ordinary non-inferiority bound"
+      },
+      {
+        "case": "G8 diagnostic",
+        "out": [
+          138,
+          138
+        ],
+        "oldOut": [
+          127,
+          127
+        ],
+        "applied": 0,
+        "verdict": "Task 10-4 closed, no whole-warehouse gain established"
+      }
+    ],
+    "combinedBlocker": {
+      "scope": "historical timed controller rounds, not end-to-end",
+      "rows": [
+        {
+          "seed": "1374541491",
+          "a": {
+            "delivered": 122,
+            "out300Miss": 116,
+            "rounds": 1133,
+            "memoHits": 0,
+            "roundSumMs": 165795.0580079995,
+            "p95Ms": 201.93046399999002,
+            "meanBacklog": 57.3861114331773
+          },
+          "b": {
+            "delivered": 136,
+            "out300Miss": 103,
+            "rounds": 1117,
+            "memoHits": 29,
+            "roundSumMs": 168735.2932049997,
+            "p95Ms": 204.87262400001055,
+            "meanBacklog": 51.585255172322135
+          },
+          "deltaDelivered": 14,
+          "deltaOut300Miss": -13,
+          "deltaRoundPct": 1.7734154638423094,
+          "deltaMeanBacklog": -5.800856260855163
+        },
+        {
+          "seed": "1506620890",
+          "a": {
+            "delivered": 125,
+            "out300Miss": 114,
+            "rounds": 1133,
+            "memoHits": 0,
+            "roundSumMs": 152784.60586800016,
+            "p95Ms": 183.69859400001587,
+            "meanBacklog": 55.243394777179255
+          },
+          "b": {
+            "delivered": 146,
+            "out300Miss": 109,
+            "rounds": 1144,
+            "memoHits": 138,
+            "roundSumMs": 156659.80771400043,
+            "p95Ms": 189.55030800000532,
+            "meanBacklog": 55.02230573372816
+          },
+          "deltaDelivered": 21,
+          "deltaOut300Miss": -5,
+          "deltaRoundPct": 2.5363823953234554,
+          "deltaMeanBacklog": -0.22108904345109437
+        },
+        {
+          "seed": "2278728356",
+          "a": {
+            "delivered": 101,
+            "out300Miss": 130,
+            "rounds": 1138,
+            "memoHits": 0,
+            "roundSumMs": 153058.92238899972,
+            "p95Ms": 198.94441699999152,
+            "meanBacklog": 62.65930176303772
+          },
+          "b": {
+            "delivered": 100,
+            "out300Miss": 139,
+            "rounds": 1134,
+            "memoHits": 404,
+            "roundSumMs": 146589.75632,
+            "p95Ms": 161.6423749999958,
+            "meanBacklog": 63.69630278287425
+          },
+          "deltaDelivered": -1,
+          "deltaOut300Miss": 9,
+          "deltaRoundPct": -4.2265854012471955,
+          "deltaMeanBacklog": 1.0370010198365307
+        }
+      ],
+      "missing": [
+        "1618424713"
+      ]
+    }
+  }
+}
