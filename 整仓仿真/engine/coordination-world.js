@@ -789,7 +789,10 @@ class Controller{
       if(optionCache.has(key))return optionCache.get(key);
       const safe=[...this.candidates(agent,state,time,limit,[])];
       let candidates=safe;
-      if(safe.length<2&&performance.now()<limit){
+      // Native route and hold checks already exclude this vehicle.
+      // Retrying with only its own ID cannot add a distinct candidate.
+      const excludesPeer=excluded.length>1||(excluded.length===1&&excluded[0]!==agent.id);
+      if(safe.length<2&&(excludesPeer||world.coordinationPathExclusions?.length)&&performance.now()<limit){
         world.coordinationPathExclusions=excluded;
         try{
           const distinct=[...this.candidates(agent,state,time,limit,excluded)].filter(action=>

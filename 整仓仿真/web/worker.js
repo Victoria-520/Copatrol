@@ -36,7 +36,11 @@ function runWarehouseWorker(configure04=null){
         if(configure04&&config.coordinationVariant==="combined"&&config.lateRecovery04!==false&&
           config.eta2b===true&&config.eta2bPreTailReject===undefined)config.eta2bPreTailReject=true;
         configure04?.(config);
-        world=new WarehouseSimulation.World(config);
+        // This Worker clamps every advance to durationS; plain World does not.
+        // Only the native GUI mode can enable the same-OUT stop safeguard.
+        const fixedNativeStop=configure04&&config.coordinationVariant==="baseline"&&config.commitWindowS==null;
+        world=new WarehouseSimulation.World(fixedNativeStop
+          ?{...config,etaSameOutRespectFixedStop:config.etaSameOutRespectFixedStop??true}:config);
         const parcels=world.orders.map(({id,classId,dimensionsM,weightKg,volumeM3})=>
           ({id,classId,dimensionsM,weightKg,volumeM3}));
         self.postMessage({type:"ready",spatialVariant:world.spatialVariant,
@@ -1892,7 +1896,23 @@ class Reservations{
     // Reuse candidate offsets during this search, before any reservation changes.
     return additions=>{
       const suffix=forbiddenStarts(this.cells,additions,earliest,last,owner,ignore);
-      return suffix&&earliestUnblocked(prefix.concat(suffix),earliest,last);
+      if(!suffix)return null;
+      if(!prefix.length)return earliestUnblocked(suffix,earliest,last);
+      suffix.sort(compareForbiddenStarts);
+      // Prefix is sorted and immutable for this prepared query. Consume only
+      // the blocked prefix of the union; do not copy or re-sort both lists.
+      let start=earliest,a=0,b=0;
+      while(a<prefix.length||b<suffix.length){
+        review04Check();
+        const usePrefix=b===suffix.length||(a<prefix.length&&compareForbiddenStarts(prefix[a],suffix[b])<=0);
+        const [from,to]=usePrefix?prefix[a++]:suffix[b++];
+        if(from>=start)break;
+        if(to>start){
+          start=to+EPS+.025;
+          if(start>last)return null;
+        }
+      }
+      return start;
     };
   }
   cleanup(time){
@@ -3496,7 +3516,10 @@ class Controller{
       if(optionCache.has(key))return optionCache.get(key);
       const safe=[...this.candidates(agent,state,time,limit,[])];
       let candidates=safe;
-      if(safe.length<2&&performance.now()<limit){
+      // Native route and hold checks already exclude this vehicle.
+      // Retrying with only its own ID cannot add a distinct candidate.
+      const excludesPeer=excluded.length>1||(excluded.length===1&&excluded[0]!==agent.id);
+      if(safe.length<2&&(excludesPeer||world.coordinationPathExclusions?.length)&&performance.now()<limit){
         world.coordinationPathExclusions=excluded;
         try{
           const distinct=[...this.candidates(agent,state,time,limit,excluded)].filter(action=>

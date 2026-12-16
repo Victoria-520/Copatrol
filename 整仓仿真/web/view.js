@@ -278,7 +278,7 @@ function renderQueueStatus(stats,arrivalRate){
   text("queueBreakdown",stats?
     "未送达 "+stats.backlog+" 件 · 待指派 "+stats.pending+" · 已派待取 "+stats.reserved+" · 已装车 "+stats.onboard+
     "　|　预约待发 "+stats.waitingToDepart+" 台　|　近 60 仿真秒送达 "+stats.deliveredInLastMinute+" 件"+
-    (stats.firstPickup?"　|　首次装货超 90 秒 "+stats.firstPickup.violations+" 件":""):"");
+    (stats.firstPickup?"　|　首次取货未在 "+stats.firstPickup.limitS+" 秒内开始 "+stats.firstPickup.violations+" 件":""):"");
   text("handoffBreakdown",stats?
     "卸货后空驶 "+stats.emptyAfterDeliveryM.toFixed(1)+" 米 · 就近停靠 "+stats.localStops+
     " 次 · 从接单点再出发 "+stats.departuresFromStaging+" 次 · 返回原位 "+stats.homeStops+" 次":"");
@@ -417,13 +417,15 @@ let selectedSpatial=spatialVariants.has(requestedSpatial)?requestedSpatial:"dsta
 let selectedCoordination=query.get("coordination")==="combined"?"combined":"baseline";
 let selectedWindow=(selectedCoordination==="combined"?combinedCommitWindows:shortCommitWindows).includes(requestedWindow)?
   requestedWindow:selectedCoordination==="combined"?"30":"";
-let enabledLllg=query.get("lllg")!=="0",enabledLtm=query.get("ltm")!=="0";
+let enabledLllg=query.get("lllg")!=="0";
 const candidateStorageKey="copatrol.algorithmCandidates";
 let savedCandidates={};
 try{
   const stored=JSON.parse(localStorage.getItem(candidateStorageKey));
   if(stored&&typeof stored==="object")savedCandidates=stored;
 }catch{}
+// Keep the combined ranking switch independent of the out-of-process trial.
+let enabledLtm=query.has("ltm")?query.get("ltm")!=="0":savedCandidates.combinedLtm!==false;
 let enabledBatchPriority=query.has("batchPriority")?
   query.get("batchPriority")==="1":savedCandidates.enableBatchPriority===true;
 for(const [id,entries] of Object.entries(candidateOptions)){
@@ -514,7 +516,7 @@ function updateCoordinationOptions(){
   $("enableLtm").checked=combined?enabledLtm:savedCandidates.enableLtm===true;
   $("enableLllg").checked=enabledLllg;
   text("coordinationHelp",combined?"只用联合模式，不会自动从直连切换。":legacy?"当前选择旧版对照。":"使用新版直连和场景默认设置。");
-  text("ltmHelp",combined?"使用近期实际通行记录对候选排序。":"独立试验可以读取此选项。");
+  text("ltmHelp",combined?"使用近期实际通行记录对候选排序，不改独立试验偏好。":"仅用于独立试验，不改联合调度偏好。");
   text("windowTitle",combined?"联合每次最多提交多少秒的路线":"旧版滚动窗口");
   text("commitHelp",combined?"单位为仿真秒。":"仅用于旧版对照。");
   const commit=$("selectCommit"), prior=commit.value;
@@ -531,7 +533,9 @@ $("selectCoordination").addEventListener("change",updateCoordinationOptions);
 $("old5Pen").addEventListener("change",renderAutomaticAlgorithms);
 $("openRealtimeTrial").addEventListener("click",()=>{
   const url=new URL("../../Copatrol/整仓仿真/trials/realtime-lacam/realtime-lacam.html",location.href);
-  url.searchParams.set("ltm",$("enableLtm").checked?"1":"0");
+  const trialLtm=$("selectCoordination").value==="combined"?
+    savedCandidates.enableLtm===true:$("enableLtm").checked;
+  url.searchParams.set("ltm",trialLtm?"1":"0");
   window.open(url.href,"_blank","noopener");
 });
 $("openAlgorithmOptions").addEventListener("click",()=>{
@@ -553,8 +557,11 @@ $("algorithmForm").addEventListener("submit",event=>{
   const nextLllg=nextCoordination==="combined"?$("enableLllg").checked:enabledLllg;
   const nextLtm=nextCoordination==="combined"?$("enableLtm").checked:enabledLtm;
   const nextBatchPriority=nextCoordination==="combined"?$("enableBatchPriority").checked:enabledBatchPriority;
+  const trialLtm=nextCoordination==="combined"?savedCandidates.enableLtm===true:$("enableLtm").checked;
+  const combinedPreference=nextCoordination==="combined"?nextLtm:savedCandidates.combinedLtm;
   savedCandidates=Object.fromEntries(Object.keys(candidateOptions).map(id=>[id,$(id).value]));
-  savedCandidates.enableLtm=nextCoordination==="combined"?false:$("enableLtm").checked;
+  savedCandidates.enableLtm=trialLtm;
+  if(typeof combinedPreference==="boolean")savedCandidates.combinedLtm=combinedPreference;
   savedCandidates.enableBatchPriority=nextBatchPriority;
   try{localStorage.setItem(candidateStorageKey,JSON.stringify(savedCandidates))}catch{}
   const nextSpatial=$("selectSpatial").value, nextWindow=$("selectCommit").value;

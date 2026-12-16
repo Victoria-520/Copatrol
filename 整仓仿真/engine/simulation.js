@@ -134,7 +134,10 @@ function makeVehicle(data){
 const PICKUP_LIMIT_S=D.pickupLimitS;
 function makeOrders(s){
   const cutoff=s.orderCutoffS??s.durationS;
+  // The release cursor expects chronological order. Sorting this copy keeps
+  // input order for ties and leaves the caller's frozen tape unchanged.
   if(s.orderRecords)return s.orderRecords.filter(order=>order.releaseAtS<=cutoff)
+    .sort((a,b)=>a.releaseAtS-b.releaseAtS)
     .map(order=>({...order,status:"unreleased",carrier:null}));
   const warm=s.warmupS||0;
   const burst=s.burst||null;
@@ -217,6 +220,10 @@ function decideEtaSameOutAtBoundary(w,v,margin){
   }
   if(slots.length<2||slots.length!==v.cargo.length||new Set(slots.map(e=>e.done.order)).size!==slots.length||
      !slots.every(e=>v.cargo.includes(e.done.order)))return N();
+  // The GUI worker has a fixed scenario stop. Arbitrary World.advance()
+  // checkpoints, including CLI segments, do not opt into this boundary.
+  const fixedStop=w.scenario.etaSameOutRespectFixedStop===true?w.scenario.durationS:null;
+  if(Number.isFinite(fixedStop)&&p.start+slots.at(-1).t1>fixedStop+M.EPS)return N();
   const orig=slots.map(e=>e.done.order);
   const late=(o,k)=>p.start+slots[k].t1-o.releaseAtS-300;
   const before=new Map(orig.map((o,k)=>[o,late(o,k)]));
@@ -1138,6 +1145,12 @@ class World{
   }
   chooseBurstFirstLoad600(original,quotes,budget){
     if(!original||!quotes?.length)return original;
+    // The selected plan cannot compete with itself. Preserve the same audit
+    // result without reading its events or spending the rescue budget.
+    if(quotes.length===1&&quotes[0]===original){
+      if(this.scenario.burstFirstLoadGateAudit===true)this.recordBurstFirstLoadGate("prepared-keep");
+      return original;
+    }
     const clock=performance.now(), limit=clock+Math.max(0,1-budget.checkMs);
     const grace=this.scenario.burstFirstLoadGraceS===3?3:0;
     const ebb=this.scenario.burst.to;
@@ -1433,15 +1446,19 @@ class World{
         const end=v.plan?Math.min(this.time,v.plan.start):this.time;
         if(end>previous)v.energy=Math.max(0,v.energy-waitingEnergy(previous,end));
       }
+      let enteredEbb=false;
       if(this.time>=modeChange-M.EPS){
         this.burstPhase++;
         if(this.burstPhase===2){
-          this.freezeBurstFirstLoadLedger(burst.to);
+          enteredEbb=true;
           this.observeBurstQueueRecovery();
         }
         this.log(this.burstPhase===1?"双十一爆单开始":"恢复正常到货",this.burstPhase===1?"供包速率 ×2.5":"供包速率 ×1");
       }
       this.releaseOrders();
+      // The tolerance can put release and ebb in the same tick. Include any
+      // just-released pre-ebb order, but not orders stamped exactly at ebb.
+      if(enteredEbb)this.freezeBurstFirstLoadLedger(burst.to);
       for(const v of this.vehicles)this.updateVehicle(v);
       if(this.time>=atFault-M.EPS)this.beginFault();
       if(this.time>=atRepair-M.EPS){

@@ -148,7 +148,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
       </div>
     <label class="ltm-option"><input id="enableLtm" type="checkbox" aria-describedby="ltmHelp"> 启用 LTM 交通引导</label>
     <p id="ltmHelp" class="subtle"></p>
-      <p id="jointComposition" class="subtle" hidden>联合组成：RHCR＋异步 RT-LaCAM*＋LSRP-SWAP＋LLLG＋LTM。</p>
+      <p id="jointComposition" class="subtle" hidden>联合实现借鉴 RHCR、RT-LaCAM* 和 LSRP-SWAP，结合 LLLG 局部引导和 LTM 通行记录。</p>
       <label class="algorithm-field" id="windowField" hidden>
         <span id="windowTitle">联合提交窗口</span>
         <select id="selectCommit"></select><small id="commitHelp"></small>
@@ -159,16 +159,17 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
         <p class="subtle">这些设置和试验不计入整仓结果。</p>
         <div class="algorithm-fields">
       <label class="algorithm-field">冷启动构造
-        <select id="selectConstructor"></select><small>独立模块试验</small>
+        <select id="selectConstructor"></select><small>仅保存选择，不会运行</small>
       </label>
       <label class="algorithm-field">在线调度
-        <select id="selectDispatch"></select><small>独立模块试验</small>
+        <select id="selectDispatch"></select><small>仅保存选择，不会运行</small>
       </label>
       <label class="algorithm-field">故障订单接管
-        <select id="selectFaultRepair"></select><small>独立模块试验</small>
+        <select id="selectFaultRepair"></select><small>仅保存选择，不会运行</small>
       </label>
         </div>
       <button id="openRealtimeTrial" type="button">打开实时 LaCAM* 独立试验</button>
+      <p class="subtle">此试验需另有完整 CoPatrol 项目目录，不随本整仓包提供。</p>
     <details class="prefix-trial">
       <summary>短前缀试验（合成场景）</summary>
       <p class="subtle">使用自己的订单和场景，不改变整仓配置。</p>

@@ -613,7 +613,22 @@ class Reservations{
     // Reuse candidate offsets during this search, before any reservation changes.
     return additions=>{
       const suffix=forbiddenStarts(this.cells,additions,earliest,last,owner,ignore);
-      return suffix&&earliestUnblocked(prefix.concat(suffix),earliest,last);
+      if(!suffix)return null;
+      if(!prefix.length)return earliestUnblocked(suffix,earliest,last);
+      suffix.sort(compareForbiddenStarts);
+      // Prefix is sorted and immutable for this prepared query. Consume only
+      // the blocked prefix of the union; do not copy or re-sort both lists.
+      let start=earliest,a=0,b=0;
+      while(a<prefix.length||b<suffix.length){
+        const usePrefix=b===suffix.length||(a<prefix.length&&compareForbiddenStarts(prefix[a],suffix[b])<=0);
+        const [from,to]=usePrefix?prefix[a++]:suffix[b++];
+        if(from>=start)break;
+        if(to>start){
+          start=to+EPS+.025;
+          if(start>last)return null;
+        }
+      }
+      return start;
     };
   }
   cleanup(time){
