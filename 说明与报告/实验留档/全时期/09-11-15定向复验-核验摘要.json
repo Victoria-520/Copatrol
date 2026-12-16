@@ -1,0 +1,245 @@
+{
+  "09": {
+    "fixedStopS": 36,
+    "validationCount": 7873,
+    "commits": [
+      46,
+      46
+    ],
+    "rechecked": 174,
+    "ownerDifferences": 0,
+    "firstTraceSplitS": 4.5,
+    "affectedOrder": "IN02-0002",
+    "firstBookingS": [
+      4.5,
+      13.5
+    ],
+    "wallTimed": [
+      {
+        "stop": 72,
+        "released": 41,
+        "wallMs": 7031.373612,
+        "prefixes": 79,
+        "timeouts": 45,
+        "actual": [
+          [
+            "IN04-0002",
+            "OUT08",
+            51.12288307996539
+          ],
+          [
+            "IN09-0001",
+            "OUT03",
+            65.4660554937585
+          ]
+        ],
+        "source": {
+          "web/index.html": "ce73a2fd69c049bd184469f044146381f5e693ffaca5ab1e56d0cee8c62ba470",
+          "web/worker.js": "107ffdbe4493fa9907f2b8680548aff345f40c76a89a5dd953c4d901e82ebcb8",
+          "engine/simulation.js": "6747aedda6a0ddc035470e7808585d4b72f1ee21f9e5321765ffd8fbe5022c14",
+          "engine/coordination.js": "1c75fe12e4caa17cbcfe0e26ebe8e158f0d7b72a4d32e09ef7d008adf9fe573d",
+          "engine/coordination-world.js": "2cd8385bafefef748b77bbd840f41d21d4138d918efc52ef1b62f27816cdd18d",
+          "engine/motion.js": "a6715728aedb69c021abb822aa34fbaaa00298a4f27b4cc21e4e8bce14c507f1"
+        },
+        "input": "ca65d3f93117c692e45115cd510ae00ffea59317f6ef81ef5640181aceb806df",
+        "initial": "757f0fa3523fdb081b1d174e20f72900c8aa06d8633e19c966b7d39b6bbc1dec",
+        "variant": "A"
+      },
+      {
+        "stop": 72,
+        "released": 41,
+        "wallMs": 6914.442831,
+        "prefixes": 79,
+        "timeouts": 41,
+        "actual": [
+          [
+            "IN04-0002",
+            "OUT08",
+            52.62288307996539
+          ],
+          [
+            "IN08-0001",
+            "OUT01",
+            44.68520804114071
+          ]
+        ],
+        "source": {
+          "web/index.html": "ce73a2fd69c049bd184469f044146381f5e693ffaca5ab1e56d0cee8c62ba470",
+          "web/worker.js": "107ffdbe4493fa9907f2b8680548aff345f40c76a89a5dd953c4d901e82ebcb8",
+          "engine/simulation.js": "6747aedda6a0ddc035470e7808585d4b72f1ee21f9e5321765ffd8fbe5022c14",
+          "engine/coordination.js": "1c75fe12e4caa17cbcfe0e26ebe8e158f0d7b72a4d32e09ef7d008adf9fe573d",
+          "engine/coordination-world.js": "2cd8385bafefef748b77bbd840f41d21d4138d918efc52ef1b62f27816cdd18d",
+          "engine/motion.js": "a6715728aedb69c021abb822aa34fbaaa00298a4f27b4cc21e4e8bce14c507f1"
+        },
+        "input": "ca65d3f93117c692e45115cd510ae00ffea59317f6ef81ef5640181aceb806df",
+        "initial": "757f0fa3523fdb081b1d174e20f72900c8aa06d8633e19c966b7d39b6bbc1dec",
+        "variant": "C"
+      },
+      {
+        "stop": 72,
+        "released": 41,
+        "wallMs": 7105.963558,
+        "prefixes": 74,
+        "timeouts": 45,
+        "actual": [
+          [
+            "IN04-0002",
+            "OUT08",
+            49.62288307996539
+          ],
+          [
+            "IN08-0001",
+            "OUT01",
+            46.18520804114071
+          ],
+          [
+            "IN09-0001",
+            "OUT03",
+            71.58674514893092
+          ]
+        ],
+        "source": {
+          "web/index.html": "ce73a2fd69c049bd184469f044146381f5e693ffaca5ab1e56d0cee8c62ba470",
+          "web/worker.js": "107ffdbe4493fa9907f2b8680548aff345f40c76a89a5dd953c4d901e82ebcb8",
+          "engine/simulation.js": "6747aedda6a0ddc035470e7808585d4b72f1ee21f9e5321765ffd8fbe5022c14",
+          "engine/coordination.js": "1c75fe12e4caa17cbcfe0e26ebe8e158f0d7b72a4d32e09ef7d008adf9fe573d",
+          "engine/coordination-world.js": "2cd8385bafefef748b77bbd840f41d21d4138d918efc52ef1b62f27816cdd18d",
+          "engine/motion.js": "a6715728aedb69c021abb822aa34fbaaa00298a4f27b4cc21e4e8bce14c507f1"
+        },
+        "input": "ca65d3f93117c692e45115cd510ae00ffea59317f6ef81ef5640181aceb806df",
+        "initial": "757f0fa3523fdb081b1d174e20f72900c8aa06d8633e19c966b7d39b6bbc1dec",
+        "variant": "C"
+      },
+      {
+        "stop": 72,
+        "released": 41,
+        "wallMs": 6809.626492,
+        "prefixes": 91,
+        "timeouts": 44,
+        "actual": [
+          [
+            "IN04-0002",
+            "OUT08",
+            48.922883079965395
+          ],
+          [
+            "IN04-0003",
+            "OUT07",
+            59.21220804114072
+          ],
+          [
+            "IN08-0001",
+            "OUT01",
+            43.18520804114071
+          ],
+          [
+            "IN09-0002",
+            "OUT10",
+            58.321158942034344
+          ]
+        ],
+        "source": {
+          "web/index.html": "ce73a2fd69c049bd184469f044146381f5e693ffaca5ab1e56d0cee8c62ba470",
+          "web/worker.js": "107ffdbe4493fa9907f2b8680548aff345f40c76a89a5dd953c4d901e82ebcb8",
+          "engine/simulation.js": "6747aedda6a0ddc035470e7808585d4b72f1ee21f9e5321765ffd8fbe5022c14",
+          "engine/coordination.js": "1c75fe12e4caa17cbcfe0e26ebe8e158f0d7b72a4d32e09ef7d008adf9fe573d",
+          "engine/coordination-world.js": "2cd8385bafefef748b77bbd840f41d21d4138d918efc52ef1b62f27816cdd18d",
+          "engine/motion.js": "a6715728aedb69c021abb822aa34fbaaa00298a4f27b4cc21e4e8bce14c507f1"
+        },
+        "input": "ca65d3f93117c692e45115cd510ae00ffea59317f6ef81ef5640181aceb806df",
+        "initial": "757f0fa3523fdb081b1d174e20f72900c8aa06d8633e19c966b7d39b6bbc1dec",
+        "variant": "A"
+      }
+    ],
+    "decision": "隔离封存，旧版手动可开、默认关。"
+  },
+  "11": {
+    "checkedFixtures": [
+      {
+        "scenario": "clear",
+        "receipt": "native-kept",
+        "stockPlan": true,
+        "sideSearch": 0,
+        "liveSpeculativeSearch": 0,
+        "actual": 110.63519342479299,
+        "planTime": 118.07117614265391
+      },
+      {
+        "scenario": "original-farther-window",
+        "receipt": "native-kept",
+        "stockPlan": true,
+        "sideSearch": 0,
+        "liveSpeculativeSearch": 0,
+        "actual": 131.61191756272402,
+        "planTime": 139.04790028058494
+      },
+      {
+        "scenario": "same-horizon",
+        "receipt": "native-horizon",
+        "stockPlan": false,
+        "sideSearch": 6,
+        "liveSpeculativeSearch": 0,
+        "actual": null,
+        "planTime": null
+      },
+      {
+        "scenario": "no-stock-but-direct",
+        "receipt": null,
+        "stockPlan": false,
+        "sideSearch": 3,
+        "liveSpeculativeSearch": 0,
+        "actual": 110.63519342479299,
+        "planTime": 117.68324510817115
+      },
+      {
+        "scenario": "expired",
+        "receipt": "budget",
+        "stockPlan": false,
+        "sideSearch": 0,
+        "liveSpeculativeSearch": 0,
+        "actual": null,
+        "planTime": null
+      },
+      {
+        "scenario": "switch-off",
+        "receipt": "off",
+        "stockPlan": false,
+        "sideSearch": 0,
+        "liveSpeculativeSearch": 0,
+        "actual": null,
+        "planTime": null
+      }
+    ],
+    "scope": "受控场景，回执仅证机制；不是自然机会。",
+    "jointWindowCounterexampleS": [
+      25,
+      26
+    ],
+    "decision": "隔离，无自然同窗补位见证。"
+  },
+  "15": {
+    "stopS": 240,
+    "inputCount": 75,
+    "ordersDelivered": [
+      30,
+      30
+    ],
+    "commitments": [
+      49,
+      49
+    ],
+    "reasonCoverage": {
+      "attempts": 362,
+      "dropped": 234,
+      "retained": 128,
+      "firstS": 123,
+      "lastS": 186,
+      "reasonRows": {
+        "no-slot": 128
+      },
+      "waitRows": [],
+      "chargeFallbackRows": 0
+    },
+    "decision": "只观察，不改充电。未留样不能计为无等待掉电。"
+  }
+}

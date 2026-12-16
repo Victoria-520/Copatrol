@@ -1,0 +1,776 @@
+{
+  "scope": "12/07–12/12，不重复早期37组，不是现行版收益。",
+  "items": [
+    {
+      "group": "同站换序（历史旧规则）",
+      "sourceSha256": "62f524173b1b37da1c94234a6f7e06e6efff3b5479a47fbf10a5907ece5614f5",
+      "scope": "自然配对，非现行罚分优先版；+300实验线；保留零采用和逐对口径",
+      "facts": {
+        "seed": 3566824212,
+        "rate": 12,
+        "orders": 387,
+        "stop": 1800,
+        "delivered": [
+          335,
+          335
+        ],
+        "out300": [
+          {
+            "mature": 326,
+            "met": 256,
+            "miss": 70
+          },
+          {
+            "mature": 326,
+            "met": 258,
+            "miss": 68
+          }
+        ],
+        "in600": [
+          {
+            "mature": 265,
+            "met": 264,
+            "miss": 1
+          },
+          {
+            "mature": 265,
+            "met": 264,
+            "miss": 1
+          }
+        ],
+        "applied": 2,
+        "sameNativeLocks": true,
+        "outsideChangedBatches": 0
+      }
+    },
+    {
+      "group": "同站换序（历史旧规则）",
+      "sourceSha256": "08f726b7e5e2cbd7fe7cca35dfb80dbba9a2a589c25eb194238469eda32cc7f6",
+      "scope": "自然配对，非现行罚分优先版；+300实验线；保留零采用和逐对口径",
+      "facts": {
+        "seed": 2536105797,
+        "rate": 20,
+        "orders": 648,
+        "stop": 1800,
+        "delivered": [
+          449,
+          449
+        ],
+        "out300": [
+          {
+            "mature": 548,
+            "met": 245,
+            "miss": 303
+          },
+          {
+            "mature": 548,
+            "met": 248,
+            "miss": 300
+          }
+        ],
+        "in600": [
+          {
+            "mature": 447,
+            "met": 346,
+            "miss": 101
+          },
+          {
+            "mature": 447,
+            "met": 346,
+            "miss": 101
+          }
+        ],
+        "applied": 3,
+        "sameNativeLocks": true,
+        "outsideChangedBatches": 0
+      }
+    },
+    {
+      "group": "同站换序（历史旧规则）",
+      "sourceSha256": "32ba4cc253125795f5915155e4e22e47bbf2113bb13e805bcc84c31f1929e0c6",
+      "scope": "自然配对，非现行罚分优先版；+300实验线；保留零采用和逐对口径",
+      "facts": {
+        "seed": 3184440012,
+        "rate": 20,
+        "orders": 647,
+        "stop": 1800,
+        "delivered": [
+          444,
+          444
+        ],
+        "out300": [
+          {
+            "mature": 546,
+            "met": 264,
+            "miss": 282
+          },
+          {
+            "mature": 546,
+            "met": 264,
+            "miss": 282
+          }
+        ],
+        "in600": [
+          {
+            "mature": 447,
+            "met": 357,
+            "miss": 90
+          },
+          {
+            "mature": 447,
+            "met": 357,
+            "miss": 90
+          }
+        ],
+        "applied": 0,
+        "sameNativeLocks": true,
+        "outsideChangedBatches": 0
+      }
+    },
+    {
+      "group": "同站换序（历史旧规则）",
+      "sourceSha256": "1a62a4cf3c647acc707ce613726db89a1820f4c17809e7472fcbd16193e6b6a3",
+      "scope": "自然配对，非现行罚分优先版；+300实验线；保留零采用和逐对口径",
+      "facts": {
+        "seed": 2765110310,
+        "rate": 20,
+        "orders": 644,
+        "stop": 1800,
+        "delivered": [
+          462,
+          462
+        ],
+        "out300": [
+          {
+            "mature": 544,
+            "met": 255,
+            "miss": 289
+          },
+          {
+            "mature": 544,
+            "met": 258,
+            "miss": 286
+          }
+        ],
+        "in600": [
+          {
+            "mature": 442,
+            "met": 357,
+            "miss": 85
+          },
+          {
+            "mature": 442,
+            "met": 357,
+            "miss": 85
+          }
+        ],
+        "applied": 3,
+        "sameNativeLocks": true,
+        "outsideChangedBatches": 0
+      }
+    },
+    {
+      "group": "同站换序（历史旧规则）",
+      "sourceSha256": "19a845ec265113ca07fdb3202eab6640b55b88069976b36a64edc124290efc9b",
+      "scope": "自然配对，非现行罚分优先版；+300实验线；保留零采用和逐对口径",
+      "facts": {
+        "seed": 992851937,
+        "rate": 28,
+        "orders": 905,
+        "stop": 1800,
+        "delivered": [
+          545,
+          545
+        ],
+        "out300": [
+          {
+            "mature": 767,
+            "met": 272,
+            "miss": 495
+          },
+          {
+            "mature": 767,
+            "met": 273,
+            "miss": 494
+          }
+        ],
+        "in600": [
+          {
+            "mature": 622,
+            "met": 440,
+            "miss": 182
+          },
+          {
+            "mature": 622,
+            "met": 440,
+            "miss": 182
+          }
+        ],
+        "applied": 1,
+        "sameNativeLocks": true,
+        "outsideChangedBatches": 0
+      }
+    },
+    {
+      "group": "同站换序（历史旧规则）",
+      "sourceSha256": "0c9672a7b5bf1b42199a76144772a7c70726c0292008742bdf9a344791076d0d",
+      "scope": "自然配对，非现行罚分优先版；+300实验线；保留零采用和逐对口径",
+      "facts": {
+        "seed": 1915994539,
+        "rate": 28,
+        "orders": 906,
+        "stop": 1800,
+        "delivered": [
+          535,
+          535
+        ],
+        "out300": [
+          {
+            "mature": 768,
+            "met": 258,
+            "miss": 510
+          },
+          {
+            "mature": 768,
+            "met": 263,
+            "miss": 505
+          }
+        ],
+        "in600": [
+          {
+            "mature": 628,
+            "met": 404,
+            "miss": 224
+          },
+          {
+            "mature": 628,
+            "met": 404,
+            "miss": 224
+          }
+        ],
+        "applied": 5,
+        "sameNativeLocks": true,
+        "outsideChangedBatches": 0
+      }
+    },
+    {
+      "group": "同站换序（历史旧规则）",
+      "sourceSha256": "b3a5f2fd354dfe9fdd18138449e75259e5c6c1ec975201438388a7c0f62b2993",
+      "scope": "自然配对，非现行罚分优先版；+300实验线；保留零采用和逐对口径",
+      "facts": {
+        "seed": 670306687,
+        "rate": 12,
+        "orders": 388,
+        "stop": 1800,
+        "delivered": [
+          328,
+          328
+        ],
+        "out300": [
+          {
+            "mature": 328,
+            "met": 254,
+            "miss": 74
+          },
+          {
+            "mature": 328,
+            "met": 255,
+            "miss": 73
+          }
+        ],
+        "in600": [
+          {
+            "mature": 266,
+            "met": 260,
+            "miss": 6
+          },
+          {
+            "mature": 266,
+            "met": 260,
+            "miss": 6
+          }
+        ],
+        "applied": 1,
+        "sameNativeLocks": true,
+        "outsideChangedBatches": 0
+      }
+    },
+    {
+      "group": "04已锁乙同车两站同约",
+      "sourceSha256": "19797c241387b24f7c712212029ecf1f91b66ff84e824754fedb4f948e999c3e",
+      "scope": "整仓有效诊断，两臂零安装；C为乙先实验控制，不是未改正式；差值不归因",
+      "facts": {
+        "seed": 3281890175,
+        "C": {
+          "delivered": 89,
+          "miss300": 124,
+          "miss600": 12,
+          "windows": [
+            40,
+            45,
+            4
+          ],
+          "funnel": {
+            "native-commit-hooks": 1128,
+            "natural-locked-pair": 1036,
+            "stock-selected-locked-pair": 206,
+            "stock-prepared-locked-pair": 37,
+            "not-single-native-commit-group": 11,
+            "no-pair-selected-by-stock": 419,
+            "stock-first-prefix-lacks-beta-service": 15,
+            "stock-actual-beta-prefix": 10,
+            "common-stock-hold": 10,
+            "physically-impossible-under-lower-bound": 10,
+            "no-stock-prepared-locked-pair": 163
+          },
+          "installed": []
+        },
+        "T": {
+          "delivered": 122,
+          "miss300": 114,
+          "miss600": 7,
+          "windows": [
+            39,
+            38,
+            45
+          ],
+          "funnel": {
+            "native-commit-hooks": 1131,
+            "natural-locked-pair": 380,
+            "no-pair-selected-by-stock": 193,
+            "stock-selected-locked-pair": 113,
+            "stock-prepared-locked-pair": 40,
+            "not-single-native-commit-group": 10,
+            "stock-first-prefix-lacks-beta-service": 16,
+            "stock-actual-beta-prefix": 14,
+            "common-stock-hold": 14,
+            "physically-impossible-under-lower-bound": 13,
+            "no-stock-prepared-locked-pair": 68,
+            "possible-under-optimistic-bound": 1,
+            "paired-attempt": 1,
+            "stock-exact-cache-hit": 1,
+            "stock-exact-cache-miss": 2,
+            "bounded-orthogonal-connector": 2,
+            "no-exact-control-prefix": 1
+          },
+          "installed": []
+        }
+      }
+    },
+    {
+      "group": "04已锁乙同车两站同约",
+      "sourceSha256": "fd1e5cfae77302bec0eece3251fcd16abba3f14852f63ca985e711a4c58ebe96",
+      "scope": "整仓有效诊断，两臂零安装；C为乙先实验控制，不是未改正式；差值不归因",
+      "facts": {
+        "seed": 3412624951,
+        "C": {
+          "delivered": 103,
+          "miss300": 135,
+          "miss600": 31,
+          "windows": [
+            42,
+            27,
+            34
+          ],
+          "funnel": {
+            "native-commit-hooks": 1139,
+            "natural-locked-pair": 794,
+            "stock-selected-locked-pair": 226,
+            "no-stock-prepared-locked-pair": 183,
+            "stock-prepared-locked-pair": 31,
+            "stock-actual-beta-prefix": 11,
+            "common-stock-hold": 11,
+            "physically-impossible-under-lower-bound": 11,
+            "stock-first-prefix-lacks-beta-service": 13,
+            "not-single-native-commit-group": 7,
+            "no-pair-selected-by-stock": 497
+          },
+          "installed": []
+        },
+        "T": {
+          "delivered": 92,
+          "miss300": 135,
+          "miss600": 20,
+          "windows": [
+            42,
+            31,
+            19
+          ],
+          "funnel": {
+            "native-commit-hooks": 1133,
+            "natural-locked-pair": 452,
+            "stock-selected-locked-pair": 140,
+            "stock-prepared-locked-pair": 53,
+            "stock-actual-beta-prefix": 14,
+            "common-stock-hold": 14,
+            "physically-impossible-under-lower-bound": 14,
+            "not-single-native-commit-group": 12,
+            "no-pair-selected-by-stock": 253,
+            "no-stock-prepared-locked-pair": 78,
+            "stock-first-prefix-lacks-beta-service": 27
+          },
+          "installed": []
+        }
+      }
+    },
+    {
+      "group": "04已锁乙同车两站同约",
+      "sourceSha256": "dfcebd402d7061b4b37696cc300a1fec3f2ea6afd9cd64f039113b5a66c0f3cd",
+      "scope": "整仓有效诊断，两臂零安装；C为乙先实验控制，不是未改正式；差值不归因",
+      "facts": {
+        "seed": 2217796755,
+        "C": {
+          "delivered": 131,
+          "miss300": 106,
+          "miss600": 1,
+          "windows": [
+            43,
+            56,
+            32
+          ],
+          "funnel": {
+            "native-commit-hooks": 1125,
+            "natural-locked-pair": 577,
+            "stock-selected-locked-pair": 148,
+            "stock-prepared-locked-pair": 61,
+            "stock-first-prefix-lacks-beta-service": 21,
+            "no-pair-selected-by-stock": 268,
+            "stock-actual-beta-prefix": 24,
+            "common-stock-hold": 24,
+            "physically-impossible-under-lower-bound": 21,
+            "not-single-native-commit-group": 16,
+            "no-stock-prepared-locked-pair": 74,
+            "possible-under-optimistic-bound": 3,
+            "paired-attempt": 3,
+            "stock-exact-cache-hit": 7,
+            "stock-exact-cache-miss": 5,
+            "bounded-orthogonal-connector": 5,
+            "exact-control-prefix": 1,
+            "exact-both-prefixes": 1,
+            "no-deadline-rescue-with-beta-and-ready-margin": 1,
+            "no-exact-control-prefix": 2
+          },
+          "installed": []
+        },
+        "T": {
+          "delivered": 88,
+          "miss300": 137,
+          "miss600": 18,
+          "windows": [
+            46,
+            31,
+            11
+          ],
+          "funnel": {
+            "native-commit-hooks": 1136,
+            "natural-locked-pair": 397,
+            "no-pair-selected-by-stock": 223,
+            "stock-selected-locked-pair": 140,
+            "stock-prepared-locked-pair": 27,
+            "not-single-native-commit-group": 9,
+            "stock-first-prefix-lacks-beta-service": 10,
+            "no-stock-prepared-locked-pair": 110,
+            "stock-actual-beta-prefix": 8,
+            "common-stock-hold": 8,
+            "physically-impossible-under-lower-bound": 7,
+            "possible-under-optimistic-bound": 1,
+            "paired-attempt": 1,
+            "stock-exact-cache-hit": 1,
+            "stock-exact-cache-miss": 1,
+            "bounded-orthogonal-connector": 1,
+            "no-exact-control-prefix": 1
+          },
+          "installed": []
+        }
+      }
+    },
+    {
+      "group": "ETA 2A完整云端配对",
+      "sourceSha256": "60dd6aff0fde4b3407b18e1ad10ddc131c125e82150a6ca612342429961abef4",
+      "scope": "均清尾、精确整仓差值0；新策略零换车，不证明触发后会赢。保留真实结束和登记观察上限的区别",
+      "facts": {
+        "seed": 1532071803,
+        "orders": 631,
+        "sameBoot": "2a70d8fa-d406-4237-a333-4bec47d3048c",
+        "contract": {
+          "scope": "2a-whole-native-40-v1",
+          "rate": 20,
+          "intakeS": 1800,
+          "followS": 5400,
+          "searchMs": 22,
+          "totalMs": 40,
+          "hz": 5
+        },
+        "wholeWarehouseCost": {
+          "seed": 1532071803,
+          "orders": 631,
+          "horizon": 5400,
+          "coverage": {
+            "bothActualOut": 631,
+            "beforeOnly": 0,
+            "afterOnly": 0,
+            "neitherActualOut": 0
+          },
+          "before": {
+            "actualDelivered": 631,
+            "unsent": 0,
+            "mature": 631,
+            "timeout": 331,
+            "matureUnsent": 0,
+            "actualDeliveredPenalty": 767642.9850970568,
+            "unresolvedPenaltyAtLeast": 0,
+            "totalLatePenaltyAtLeast": 767642.9850970568,
+            "exactWholeLatePenalty": 767642.9850970568
+          },
+          "after": {
+            "actualDelivered": 631,
+            "unsent": 0,
+            "mature": 631,
+            "timeout": 331,
+            "matureUnsent": 0,
+            "actualDeliveredPenalty": 767642.9850970568,
+            "unresolvedPenaltyAtLeast": 0,
+            "totalLatePenaltyAtLeast": 767642.9850970568,
+            "exactWholeLatePenalty": 767642.9850970568
+          },
+          "commonPhysicallyDeliveredDiagnostic": {
+            "count": 631,
+            "beforePenalty": 767642.9850970568,
+            "afterPenalty": 767642.9850970568
+          },
+          "exactWholeLatePenaltyDelta": 0,
+          "wholeLatePenaltyComparison": "exact"
+        },
+        "observedEffect": "no-actual-2a-publication-no-demonstrated-effect"
+      }
+    },
+    {
+      "group": "ETA 2A完整云端配对",
+      "sourceSha256": "87ca777a036b0d6ebd72004e47e5b3a596ec6ab0c495851709e1b877de83b18c",
+      "scope": "均清尾、精确整仓差值0；新策略零换车，不证明触发后会赢。保留真实结束和登记观察上限的区别",
+      "facts": {
+        "seed": 256792950,
+        "orders": 646,
+        "sameBoot": "0b2bf641-d279-426b-9458-dec62490f559",
+        "contract": {
+          "scope": "2a-whole-native-40-v1",
+          "rate": 20,
+          "intakeS": 1800,
+          "followS": 5400,
+          "searchMs": 22,
+          "totalMs": 40,
+          "hz": 5
+        },
+        "wholeWarehouseCost": {
+          "seed": 256792950,
+          "orders": 646,
+          "horizon": 5400,
+          "coverage": {
+            "bothActualOut": 646,
+            "beforeOnly": 0,
+            "afterOnly": 0,
+            "neitherActualOut": 0
+          },
+          "before": {
+            "actualDelivered": 646,
+            "unsent": 0,
+            "mature": 646,
+            "timeout": 352,
+            "matureUnsent": 0,
+            "actualDeliveredPenalty": 1009049.1807174908,
+            "unresolvedPenaltyAtLeast": 0,
+            "totalLatePenaltyAtLeast": 1009049.1807174908,
+            "exactWholeLatePenalty": 1009049.1807174908
+          },
+          "after": {
+            "actualDelivered": 646,
+            "unsent": 0,
+            "mature": 646,
+            "timeout": 352,
+            "matureUnsent": 0,
+            "actualDeliveredPenalty": 1009049.1807174908,
+            "unresolvedPenaltyAtLeast": 0,
+            "totalLatePenaltyAtLeast": 1009049.1807174908,
+            "exactWholeLatePenalty": 1009049.1807174908
+          },
+          "commonPhysicallyDeliveredDiagnostic": {
+            "count": 646,
+            "beforePenalty": 1009049.1807174908,
+            "afterPenalty": 1009049.1807174908
+          },
+          "exactWholeLatePenaltyDelta": 0,
+          "wholeLatePenaltyComparison": "exact"
+        },
+        "observedEffect": "no-actual-2a-publication-no-demonstrated-effect"
+      }
+    },
+    {
+      "group": "04第二条V4R2云端配对",
+      "sourceSha256": "f9bb94dae87e922f84cb34be42463e24ce2a57f8c92d1da7babb7365e4e8d545",
+      "scope": "639件5400s停表；两臂未清尾，不比较罚分下界；实装0，产量差不归因",
+      "facts": {
+        "seed": 3167529463,
+        "counts": {
+          "sameCar": {
+            "native-target-round": 24,
+            "both-lanes-admitted-on-same-round": 24,
+            "stock-lane-seeded-from-verified-native-prefix": 1,
+            "alternate-started-before-stock-complete-out": 2,
+            "alt-continuation-turn": 3,
+            "alt-visited-service-phase-0": 3,
+            "alt-native-generator-entered": 3,
+            "alt-native-safe-action-generated": 2,
+            "alternate-started-before-stock-prefix": 1,
+            "alt-native-generator-cutoff": 1,
+            "substep-cutoff": 1
+          },
+          "crossCar": {
+            "native-cross-car-round-opened": 2298,
+            "native-cross-car-no-b-first-target": 2274,
+            "native-b-first-target": 23,
+            "native-reserved-receiver-eligible": 354,
+            "native-reserved-custody-ineligible": 527,
+            "native-cross-car-jobs-queued": 23,
+            "native-cross-car-job-constructed": 23,
+            "native-cross-car-search-started": 23,
+            "transfer-turn": 24,
+            "native-cross-affected-peer-generator-entered": 55,
+            "native-cross-affected-peer-action-generated": 95,
+            "native-cross-group-reservation-rejected": 39,
+            "native-cross-car-job-exhausted": 20,
+            "native-cross-car-cutoff-after-start": 23,
+            "native-cross-donor-generator-entered": 16,
+            "native-cross-donor-action-generated": 38,
+            "native-cross-receiver-generator-entered": 6,
+            "native-cross-receiver-action-generated": 6,
+            "stock-turn": 1,
+            "transfer-turn-before-any-stock-prefix": 14,
+            "native-cross-donor-out-forecast": 2,
+            "admission-deadline-during-scan": 1,
+            "native-cross-car-cutoff-before-search": 1
+          }
+        },
+        "actualCrossCarAlternateInstalls": 0,
+        "actualSameCarAlternateInstalls": 0,
+        "wholeWarehouseCost": {
+          "seed": 3167529463,
+          "orders": 639,
+          "horizon": 5400,
+          "coverage": {
+            "bothActualOut": 51,
+            "beforeOnly": 35,
+            "afterOnly": 54,
+            "neitherActualOut": 499
+          },
+          "before": {
+            "actualDelivered": 86,
+            "unsent": 553,
+            "mature": 639,
+            "timeout": 617,
+            "matureUnsent": 553,
+            "actualDeliveredPenalty": 388696.668893845,
+            "unresolvedPenaltyAtLeast": 18151885.959944006,
+            "totalLatePenaltyAtLeast": 18540582.62883785,
+            "exactWholeLatePenalty": null
+          },
+          "after": {
+            "actualDelivered": 105,
+            "unsent": 534,
+            "mature": 639,
+            "timeout": 613,
+            "matureUnsent": 534,
+            "actualDeliveredPenalty": 561649.980955392,
+            "unresolvedPenaltyAtLeast": 17482010.20105602,
+            "totalLatePenaltyAtLeast": 18043660.18201141,
+            "exactWholeLatePenalty": null
+          },
+          "commonPhysicallyDeliveredDiagnostic": {
+            "count": 51,
+            "beforePenalty": 184676.544574273,
+            "afterPenalty": 197564.10017659314
+          },
+          "exactWholeLatePenaltyDelta": null,
+          "wholeLatePenaltyComparison": "unknown-unresolved-final-out"
+        }
+      }
+    },
+    {
+      "group": "旧5原案下一车工作前移",
+      "sourceSha256": "291a0fce62af55026584638bcc9dfb9f089451e97c63d8803c065cc81c82c433",
+      "scope": "两对180秒短窗只证本轮复用和订单实际状态不变，不是正式改派或收益",
+      "facts": {
+        "rows": [
+          {
+            "seed": 2607010618,
+            "rate": 12,
+            "orders": 67,
+            "equal": {
+              "nativeState": true,
+              "bookings": true,
+              "executed": true
+            },
+            "events": {
+              "transferred-prewrite": 14,
+              "stock-reused": 14,
+              "unproven-skip": 3
+            },
+            "physicalOut": [
+              26,
+              26
+            ],
+            "realPickup": [
+              34,
+              34
+            ]
+          },
+          {
+            "seed": 2706169004,
+            "rate": 20,
+            "orders": 107,
+            "equal": {
+              "nativeState": true,
+              "bookings": true,
+              "executed": true
+            },
+            "events": {
+              "transferred-prewrite": 23,
+              "stock-reused": 23,
+              "unproven-skip": 3
+            },
+            "physicalOut": [
+              38,
+              38
+            ],
+            "realPickup": [
+              49,
+              49
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "group": "04 同版A/A",
+      "sourceSha256": "7909f5ba4bcc1225fd40973c298eca00b435fd4227fd0177f3055efa44c18640",
+      "scope": "同版90秒，从7.5s原生预约轨迹即分岔；非收益对照，也不能倒推Windows差值",
+      "facts": {
+        "seed": 2291458401,
+        "equalInputs": true,
+        "sameBoot": true,
+        "horizon": 90,
+        "nativePrefixCommits": [
+          100,
+          113
+        ],
+        "actualPickups": [
+          24,
+          28
+        ],
+        "actualFinalOut": [
+          4,
+          4
+        ]
+      }
+    }
+  ]
+}

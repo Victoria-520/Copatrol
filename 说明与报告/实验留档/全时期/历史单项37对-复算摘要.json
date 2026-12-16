@@ -1,0 +1,2616 @@
+{
+  "scope": "历史修订单项，不等于当前编号；原始双臂逐单重算。+300 是实验线。IN600 如只有原生首装开始和终态计数，不能冒称已逐件重算实际首装完成。",
+  "pairs": [
+    {
+      "id": "rev01-1058060526",
+      "topic": "01",
+      "orderSeed": 1058060526,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 216,
+          "out300": {
+            "mature": 200,
+            "met": 193,
+            "miss": 7
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 220,
+          "out300": {
+            "mature": 200,
+            "met": 199,
+            "miss": 1
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        358
+      ],
+      "rawSha": [
+        "aa9b60102b82d628798bfb26ace846f432d23fbbacd3db3562420846673bfa18",
+        "2295c86cebaf6408356b9c54a838f5b1fb437438e8e3d24f2ed94cf9ab04d577"
+      ],
+      "declaredOrderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev01-1275999677",
+      "topic": "01",
+      "orderSeed": 1275999677,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 215,
+          "out300": {
+            "mature": 200,
+            "met": 187,
+            "miss": 13
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 220,
+          "out300": {
+            "mature": 200,
+            "met": 189,
+            "miss": 11
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        279
+      ],
+      "rawSha": [
+        "1e296da7098f96f1bcdae7b5b18ccbc3a30aa6dcc37085d888b45376df4a5e5a",
+        "b99338f6ea004c9909703c38c17244ee674c7652f36f8e3d7225bca968dbf4a4"
+      ],
+      "declaredOrderSha256": "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev01-1374740261",
+      "topic": "01",
+      "orderSeed": 1374740261,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 221,
+          "out300": {
+            "mature": 200,
+            "met": 200,
+            "miss": 0
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 223,
+          "out300": {
+            "mature": 200,
+            "met": 200,
+            "miss": 0
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        294
+      ],
+      "rawSha": [
+        "44eaf56d8b32cf3e654e28e0fc245a56ca9c109998ddfafa011de23598845e85",
+        "e31298517cd697df8f5b2cdc723eb131885fa4554f57398d7022ebd11f7ca43a"
+      ],
+      "declaredOrderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev01-1438771130",
+      "topic": "01",
+      "orderSeed": 1438771130,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 219,
+          "out300": {
+            "mature": 200,
+            "met": 193,
+            "miss": 7
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 222,
+          "out300": {
+            "mature": 200,
+            "met": 199,
+            "miss": 1
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        272
+      ],
+      "rawSha": [
+        "bc13e1e0b2d40e86c7602e9483f869e1ceee3f6ac41a0b2f4c35b7de68213ecf",
+        "92c8a9602ad05c8478d2a3dbdaa8b60787d26d07486d1b5d217ca4518776a9d8"
+      ],
+      "declaredOrderSha256": "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev01-1497933716",
+      "topic": "01",
+      "orderSeed": 1497933716,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 216,
+          "out300": {
+            "mature": 200,
+            "met": 195,
+            "miss": 5
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 216,
+          "out300": {
+            "mature": 200,
+            "met": 199,
+            "miss": 1
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        255
+      ],
+      "rawSha": [
+        "18a11b0e32f919d93be6ff5fcea1f7f3c6a4b5e567193be47c6e6616164186b2",
+        "a3bb3c8c30eda4928ac3ca2eeffce62f2626e19aeed9b06ea6652d6de9a9faf0"
+      ],
+      "declaredOrderSha256": "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev01-2347777871",
+      "topic": "01",
+      "orderSeed": 2347777871,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 215,
+          "out300": {
+            "mature": 200,
+            "met": 196,
+            "miss": 4
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 216,
+          "out300": {
+            "mature": 200,
+            "met": 197,
+            "miss": 3
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        325
+      ],
+      "rawSha": [
+        "220068c61b5d69de9dd5849c408a9f5a28a8e0704b2b7e3eb72b2b91eb34e5d3",
+        "cb8d713a51640ae0cac87dbb38fbd7b9c41fab50c2ed898f2d0880aaa8fb44c4"
+      ],
+      "declaredOrderSha256": "ab3e36d4d57536bfa6ffb04c8263876305f8068a39dcb774283b7ee249a23742",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev01-2452034434",
+      "topic": "01",
+      "orderSeed": 2452034434,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 216,
+          "out300": {
+            "mature": 200,
+            "met": 194,
+            "miss": 6
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 221,
+          "out300": {
+            "mature": 200,
+            "met": 196,
+            "miss": 4
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        295
+      ],
+      "rawSha": [
+        "33b8c2e3366df563eedc3c3b97f566be6658153f08b928269561a29bef49dfaf",
+        "502c256df29a87e4cd999a01d28fe2cd7e80216874e47dc17d696756a132b074"
+      ],
+      "declaredOrderSha256": "2beec0ae88a06d68a128d7862e96ecb771e3e57cee7efeebb8b354aeb4ffe074",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev01-3442131538",
+      "topic": "01",
+      "orderSeed": 3442131538,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 216,
+          "out300": {
+            "mature": 200,
+            "met": 196,
+            "miss": 4
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 213,
+          "out300": {
+            "mature": 200,
+            "met": 195,
+            "miss": 5
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        308
+      ],
+      "rawSha": [
+        "d7051f88d1810727cbc76b0a2171dfa93a3d42f6600bae9f37608d54abb4c767",
+        "4e3f72f5200f161bc4641811f5053dcff3d25f0c7a583e36b875fc72f4d6b387"
+      ],
+      "declaredOrderSha256": "5ea2f46b7be768a3086212a511e96b7d3e8fb1ad50b9c1515c369452c9824d14",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev01-345780173",
+      "topic": "01",
+      "orderSeed": 345780173,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 211,
+          "out300": {
+            "mature": 200,
+            "met": 189,
+            "miss": 11
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 215,
+          "out300": {
+            "mature": 200,
+            "met": 192,
+            "miss": 8
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        306
+      ],
+      "rawSha": [
+        "3db85048cd687bb82591c9655f11f56129f12f09236f0bd467de9b662fb35272",
+        "a42263cab0369efa19205eca6c5b7a7414a89c6c515c3d012684ab3ba6dc54af"
+      ],
+      "declaredOrderSha256": "13a69830b9fb70501fe8f61bf8129c7cdf6649dd7997407980d082f0c0592031",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev01-4186368619",
+      "topic": "01",
+      "orderSeed": 4186368619,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalSinglePendingPickupEta": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 216,
+          "out300": {
+            "mature": 200,
+            "met": 197,
+            "miss": 3
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 220,
+          "out300": {
+            "mature": 200,
+            "met": 193,
+            "miss": 7
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        null,
+        334
+      ],
+      "rawSha": [
+        "75e41be35273e9ac10dd2ca61211946fd1e1be042aea280fddf1188255c2d8dd",
+        "780dd642ce61017618b52a7a780ae4571e611cc47fb1632763104c1531667105"
+      ],
+      "declaredOrderSha256": "5f87c32c47d32f8e746bad38e3bb814651350ef5abe259f311b004a2ca7f0b8e",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-1660144325",
+      "topic": "02",
+      "orderSeed": 1660144325,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 216,
+          "out300": {
+            "mature": 200,
+            "met": 197,
+            "miss": 3
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 216,
+          "out300": {
+            "mature": 200,
+            "met": 197,
+            "miss": 3
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "a8817de75969d0f6c1f6d552061a2c4901fa41060d272f46bcd21f635efbc2b7",
+        "488faa89eb14213c67b1fdde3eb68a179afefeca6e6e66726fbbd704a5acf384"
+      ],
+      "declaredOrderSha256": "f516913019f120b068266dc4ff141e822526788a8f5b95ceae67f813d866b5a2",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-1701280208",
+      "topic": "02",
+      "orderSeed": 1701280208,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 220,
+          "out300": {
+            "mature": 200,
+            "met": 189,
+            "miss": 11
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 220,
+          "out300": {
+            "mature": 200,
+            "met": 189,
+            "miss": 11
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "d7287804ac29cc87fd2c6cf36df5ec715e31fc0c7c4fe96b8d23f8acb6c40da7",
+        "128b6ac03f9c5337eda513d6e66be0aefae12f593fd4468535d36c04ca79c801"
+      ],
+      "declaredOrderSha256": "2d254623e4ef298f04d89109e4e9c626ab62fc648140503daf7d1dff6c8165b2",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-1959793855",
+      "topic": "02",
+      "orderSeed": 1959793855,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 217,
+          "out300": {
+            "mature": 200,
+            "met": 194,
+            "miss": 6
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 217,
+          "out300": {
+            "mature": 200,
+            "met": 194,
+            "miss": 6
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "8050db03da1e135b76755058df45bab22da35bb40fa7743e8548186d4c5b395d",
+        "3e5cf01bdab1869bb564e4262ca59571b000522f27e516374fd2079d9cd4fbab"
+      ],
+      "declaredOrderSha256": "dd3586795b67381c8baae6dc25a5922faffd6e0bef30f73811662c1e60235c25",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-2803575912",
+      "topic": "02",
+      "orderSeed": 2803575912,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 214,
+          "out300": {
+            "mature": 200,
+            "met": 187,
+            "miss": 13
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 214,
+          "out300": {
+            "mature": 200,
+            "met": 187,
+            "miss": 13
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "7d76f9f47a66680eb118bd25ca24ce668b3af563ad668371e800efde2486c1ff",
+        "25e6857c93e93d2ae9271d3cab3979b92e8d11b35833f325339fc1979e97767f"
+      ],
+      "declaredOrderSha256": "c06f52aa40a2c876fa7e957e019ff7c46884a8501a9ea755255a7fe39fef59bb",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-3410383908",
+      "topic": "02",
+      "orderSeed": 3410383908,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 221,
+          "out300": {
+            "mature": 200,
+            "met": 193,
+            "miss": 7
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 221,
+          "out300": {
+            "mature": 200,
+            "met": 193,
+            "miss": 7
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "a13f8c09a008d6f1c1c0eb045b93dccd3dee6a9824555157c25bdc2fc2f3bfe9",
+        "5e571eb4f3cf63f69cba8dfb695ec9f1d28541e8b9582d1902d9d7751d3eef45"
+      ],
+      "declaredOrderSha256": "230539c71c457627534c45428f0cb9d5dd438645bcc17d2ea9dbba9efa0689dd",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-3566723424",
+      "topic": "02",
+      "orderSeed": 3566723424,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 217,
+          "out300": {
+            "mature": 200,
+            "met": 189,
+            "miss": 11
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 217,
+          "out300": {
+            "mature": 200,
+            "met": 189,
+            "miss": 11
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "b5db092313674d9d779580efd9857dbceb5f497fb7d757957f086182f4e23e3e",
+        "5d43b472189605533c9e6fb5af108adc61be8836fd4b74145f1df87b3f6ba74a"
+      ],
+      "declaredOrderSha256": "cc1ec2a32ea2750bc48ab7dc71e66bdb7ab1e2726608276c0d601e32a4c5a04e",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-3720225155",
+      "topic": "02",
+      "orderSeed": 3720225155,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 213,
+          "out300": {
+            "mature": 200,
+            "met": 194,
+            "miss": 6
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 213,
+          "out300": {
+            "mature": 200,
+            "met": 194,
+            "miss": 6
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "b856ac25fd60bedf4351f76cc83326c82c070cd20623c730d185f6594fa9603c",
+        "3d0c8f5c5057708950b3a66b15e5cbd31c405fa29910e0be6c420cbde984b2fc"
+      ],
+      "declaredOrderSha256": "b5d8542f291e7db578117629f4f05ee32a70412d3eb809a59dfe27d51b4cc212",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-481574144",
+      "topic": "02",
+      "orderSeed": 481574144,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 218,
+          "out300": {
+            "mature": 200,
+            "met": 191,
+            "miss": 9
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 218,
+          "out300": {
+            "mature": 200,
+            "met": 191,
+            "miss": 9
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "c7b3a7490527fd710ebb3c76f8f30b48b32d460419c1683ccb0389375173813d",
+        "ea805816b117cba9ff07bdf90accc829b740ba238459f3d80a35072b9e4d4092"
+      ],
+      "declaredOrderSha256": "d5edcaeee20b4fa66a533192c80d1acf87f67e3ef515403041c44fc5fdcc7b6e",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-503775844",
+      "topic": "02",
+      "orderSeed": 503775844,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 214,
+          "out300": {
+            "mature": 200,
+            "met": 194,
+            "miss": 6
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 214,
+          "out300": {
+            "mature": 200,
+            "met": 194,
+            "miss": 6
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "e9af048f5b722576ed9ba65d845df5cbd57d3fc5e3244d85ce632cd2463d1398",
+        "2048a2446b0a42176a7dfc78dcfa0e2e1f717d2080c77fa2ac4da2eea2c793be"
+      ],
+      "declaredOrderSha256": "dc4e1d01897897385ea2034abc1e797b41855e3278a7507d7e36e3b97fa463ea",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev02-748975927",
+      "topic": "02",
+      "orderSeed": 748975927,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "directTwoOrderSwap": [
+          null,
+          {
+            "minSlackS": 15,
+            "finalOutLimitS": 300,
+            "budgetMs": 200
+          }
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 215,
+          "out300": {
+            "mature": 200,
+            "met": 198,
+            "miss": 2
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 215,
+          "out300": {
+            "mature": 200,
+            "met": 198,
+            "miss": 2
+          },
+          "in600": {
+            "mature": 160,
+            "met": 160,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        0,
+        0
+      ],
+      "rawSha": [
+        "77d8666c4a108f547d6ba441b9ed1b1ca4898cc572bc036f9a80a39d95b2d83e",
+        "268ea6f9e5d8022abf15d944f61999b2ec3545a0713095b1a2730f67b7c63365"
+      ],
+      "declaredOrderSha256": "3c476439a93ca4e6e36e04acc89f3afd0dea2751c0416ffd1c638a897a1596d8",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev03-1659215893",
+      "topic": "03",
+      "orderSeed": 1659215893,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "legalChargeHold": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 72,
+          "out300": {
+            "mature": 200,
+            "met": 63,
+            "miss": 137
+          },
+          "in600": {
+            "mature": 160,
+            "met": 136,
+            "miss": 24
+          }
+        },
+        {
+          "delivered": 77,
+          "out300": {
+            "mature": 200,
+            "met": 65,
+            "miss": 135
+          },
+          "in600": {
+            "mature": 160,
+            "met": 142,
+            "miss": 18
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "dd1302e99398d64765d50a78c63c154890747210e1d290629dfccd541cebc1e8",
+        "e39e4e3e9816a7f62f1536dc8a325b4ece265480cb9c83b8cea64c4b5d993f27"
+      ],
+      "declaredOrderSha256": "464c92e5cb8b1763d08bb21c48ead7f0468741cec50739b8b0ab1b41a141ac7d",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev03-188763632",
+      "topic": "03",
+      "orderSeed": 188763632,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "legalChargeHold": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 102,
+          "out300": {
+            "mature": 200,
+            "met": 62,
+            "miss": 138
+          },
+          "in600": {
+            "mature": 160,
+            "met": 138,
+            "miss": 22
+          }
+        },
+        {
+          "delivered": 114,
+          "out300": {
+            "mature": 200,
+            "met": 72,
+            "miss": 128
+          },
+          "in600": {
+            "mature": 160,
+            "met": 151,
+            "miss": 9
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "f9d277060c98126c05760ca9ec2557cc712e0f3c565a725634142d8fe3ddd3a1",
+        "30c1b23a5f8a02ad3c4f4a8a05053c077354c77ce5a0c50c3fdecee361763fc2"
+      ],
+      "declaredOrderSha256": "386531245b208b3cbb35f764b697c50f9d188a9687773b04c0bd9e55608cf1e1",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev03-2350237199",
+      "topic": "03",
+      "orderSeed": 2350237199,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "legalChargeHold": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 102,
+          "out300": {
+            "mature": 200,
+            "met": 65,
+            "miss": 135
+          },
+          "in600": {
+            "mature": 160,
+            "met": 142,
+            "miss": 18
+          }
+        },
+        {
+          "delivered": 122,
+          "out300": {
+            "mature": 200,
+            "met": 87,
+            "miss": 113
+          },
+          "in600": {
+            "mature": 160,
+            "met": 146,
+            "miss": 14
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "ece0a3a66bcea14bd7ffd26df3f17f4a6399dbdfd76b20d26a749257eb62f501",
+        "55ac0af4a8dc278a84ef7295bca80f300e25de070307d6cb77c43dfb687bdae1"
+      ],
+      "declaredOrderSha256": "080c911781a8f351756bcf7eeb468baef84f2564ec5cb5b15063484b9b0883d7",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev03-306178484",
+      "topic": "03",
+      "orderSeed": 306178484,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "legalChargeHold": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 136,
+          "out300": {
+            "mature": 200,
+            "met": 92,
+            "miss": 108
+          },
+          "in600": {
+            "mature": 160,
+            "met": 152,
+            "miss": 8
+          }
+        },
+        {
+          "delivered": 59,
+          "out300": {
+            "mature": 200,
+            "met": 51,
+            "miss": 149
+          },
+          "in600": {
+            "mature": 160,
+            "met": 120,
+            "miss": 40
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "27975ab01180825dea426417f68d85167b9f583ffe5843057048897df01a39e6",
+        "323baa10d9de0c4b735eb5df9641534be30627525ee272f5b55ae699a37c9f24"
+      ],
+      "declaredOrderSha256": "00ecb8826c61d83be1a9f6b616e3b264819470fa14486dc2f670d14bbfff6e8f",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev03-3143340239",
+      "topic": "03",
+      "orderSeed": 3143340239,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "legalChargeHold": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 151,
+          "out300": {
+            "mature": 200,
+            "met": 104,
+            "miss": 96
+          },
+          "in600": {
+            "mature": 160,
+            "met": 153,
+            "miss": 7
+          }
+        },
+        {
+          "delivered": 145,
+          "out300": {
+            "mature": 200,
+            "met": 110,
+            "miss": 90
+          },
+          "in600": {
+            "mature": 160,
+            "met": 154,
+            "miss": 6
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "b4fa37782d2e3990e04bf0b936cf94f8528f82761f0409be997472ad9420ca13",
+        "7231f193b25fa18acd0004a737a3f3ed61799392e3bad895118c2594c30bbc71"
+      ],
+      "declaredOrderSha256": "76fcfc1f25f9e15d11bb601f488fdc94e061672c3129cc3b3a284253a7b9710a",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev03-881955562",
+      "topic": "03",
+      "orderSeed": 881955562,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "legalChargeHold": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 159,
+          "out300": {
+            "mature": 200,
+            "met": 101,
+            "miss": 99
+          },
+          "in600": {
+            "mature": 160,
+            "met": 154,
+            "miss": 6
+          }
+        },
+        {
+          "delivered": 105,
+          "out300": {
+            "mature": 200,
+            "met": 68,
+            "miss": 132
+          },
+          "in600": {
+            "mature": 160,
+            "met": 145,
+            "miss": 15
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "a3c9f3f595d2b0ca66ffaff5c824527e8a7ca9ef99d78df3a2ff864ead7a335f",
+        "3f448ae95b475d1767810a144267a0cd4d736859130edebea588d7d8fe983648"
+      ],
+      "declaredOrderSha256": "f7bdac3992a4136a1357b2b1a7b2eb8017e167137e50a6638f486801cb1c740f",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev04-3180292608",
+      "topic": "04",
+      "orderSeed": 3180292608,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "coordinationSafeTakeSend": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 111,
+          "out300": {
+            "mature": 200,
+            "met": 62,
+            "miss": 138
+          },
+          "in600": {
+            "mature": 160,
+            "met": 135,
+            "miss": 25
+          }
+        },
+        {
+          "delivered": 84,
+          "out300": {
+            "mature": 200,
+            "met": 62,
+            "miss": 138
+          },
+          "in600": {
+            "mature": 160,
+            "met": 131,
+            "miss": 29
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "756bff8c3e4e9d5f6469a5d1a56b1302b1d2f6aa4ed8f0cdb184fb2c6068ba8e",
+        "f716e8ba617c3537d9f1743b1cc5ce2ddfd3f70bccfe1e5e83d22dfc467930ed"
+      ],
+      "declaredOrderSha256": "820cf403cb3fff9d6f77a7e404b3218f944c7625328a51e08846e09421c32aae",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev05-2679124613",
+      "topic": "05",
+      "orderSeed": 2679124613,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalUrgentSlot": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 131,
+          "out300": {
+            "mature": 200,
+            "met": 90,
+            "miss": 110
+          },
+          "in600": {
+            "mature": 160,
+            "met": 149,
+            "miss": 11
+          }
+        },
+        {
+          "delivered": 99,
+          "out300": {
+            "mature": 200,
+            "met": 69,
+            "miss": 131
+          },
+          "in600": {
+            "mature": 160,
+            "met": 142,
+            "miss": 18
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "4e7994e3a36f286e54524b52147c57185ed634598342abb4376d8e78686f02e1",
+        "d9eab71438c4b8a584c93938b814d52713482072dfc4320e067367093edcf377"
+      ],
+      "declaredOrderSha256": "7479395df7cc20e577b63fd1673efbdfd02e82592b6cb5971e2077b171860c25",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev05-3339352398",
+      "topic": "05",
+      "orderSeed": 3339352398,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "experimentalUrgentSlot": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 80,
+          "out300": {
+            "mature": 200,
+            "met": 63,
+            "miss": 137
+          },
+          "in600": {
+            "mature": 160,
+            "met": 114,
+            "miss": 46
+          }
+        },
+        {
+          "delivered": 91,
+          "out300": {
+            "mature": 200,
+            "met": 70,
+            "miss": 130
+          },
+          "in600": {
+            "mature": 160,
+            "met": 148,
+            "miss": 12
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "71da41f66dadff56eab85ad9bb07689aacf64d67054eb8490c876f43917e0883",
+        "fbc360e18a66b9ac3fa80f521059e4b3ef7a3443cb2d1fddcbaed5446be49fee"
+      ],
+      "declaredOrderSha256": "ca6d920b436bd41b6c7d36cbda6c539c57f561349e82b067c2e8a30262bdd257",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev06-1238897831",
+      "topic": "06",
+      "orderSeed": 1238897831,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "coordinationStableStraight": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 105,
+          "out300": {
+            "mature": 200,
+            "met": 77,
+            "miss": 123
+          },
+          "in600": {
+            "mature": 160,
+            "met": 146,
+            "miss": 14
+          }
+        },
+        {
+          "delivered": 122,
+          "out300": {
+            "mature": 200,
+            "met": 90,
+            "miss": 110
+          },
+          "in600": {
+            "mature": 160,
+            "met": 152,
+            "miss": 8
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "0c3150662b1a595ca23c090f9f322c4eee79fd1c637e8f6338767560b80a82f5",
+        "56f803324a5e20619d1d3453445d4a5adaab7cb093b4d6ae7c0590a1c6815690"
+      ],
+      "declaredOrderSha256": "de13350f88e42d0f26305378412cc54e9c664f5ffc49c0c0710de7e04a8074cd",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev06-1504744528",
+      "topic": "06",
+      "orderSeed": 1504744528,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "coordinationStableStraight": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 89,
+          "out300": {
+            "mature": 200,
+            "met": 52,
+            "miss": 148
+          },
+          "in600": {
+            "mature": 160,
+            "met": 140,
+            "miss": 20
+          }
+        },
+        {
+          "delivered": 118,
+          "out300": {
+            "mature": 200,
+            "met": 81,
+            "miss": 119
+          },
+          "in600": {
+            "mature": 160,
+            "met": 142,
+            "miss": 18
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "c56950e3de6a5564d9cee1fc48a12aba79a5fce741e6d1a69ca0e475cf47be4c",
+        "129c3b9173a5798d84ebe692454a4c76fa54945643fbad70659d74611298871d"
+      ],
+      "declaredOrderSha256": "328928098f3c7bbd8040cc69b72dd8905f51afdcb1128d0483de493262109ce5",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev06-3067342104",
+      "topic": "06",
+      "orderSeed": 3067342104,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "coordinationStableStraight": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 107,
+          "out300": {
+            "mature": 200,
+            "met": 59,
+            "miss": 141
+          },
+          "in600": {
+            "mature": 160,
+            "met": 123,
+            "miss": 37
+          }
+        },
+        {
+          "delivered": 119,
+          "out300": {
+            "mature": 200,
+            "met": 76,
+            "miss": 124
+          },
+          "in600": {
+            "mature": 160,
+            "met": 134,
+            "miss": 26
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "fffc25c477d7d6d3be95459ccf748f90734360e0bb40e3df1e03262dacd182ac",
+        "c6a70964c3aa721a227096ddc409e558982c423c6861b8b375f4fc9b2c22d527"
+      ],
+      "declaredOrderSha256": "d483f6c3412263d2ed189a6ca265079fc26ec839d10dcbc160fe62006b2561cf",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev07-1374541491",
+      "topic": "07",
+      "orderSeed": 1374541491,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "coordinationKnownBlockerMemo": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 122,
+          "out300": {
+            "mature": 200,
+            "met": 84,
+            "miss": 116
+          },
+          "in600": {
+            "mature": 160,
+            "met": 144,
+            "miss": 16
+          }
+        },
+        {
+          "delivered": 136,
+          "out300": {
+            "mature": 200,
+            "met": 97,
+            "miss": 103
+          },
+          "in600": {
+            "mature": 160,
+            "met": 153,
+            "miss": 7
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "df9a9a0a6bf5611e8c1576830eccd162a8074dbef596922140f7aca6edc9e5ce",
+        "9b483d3b62ecf53adf3bfd887d3d3f1265feed5bdf204150ffa7b4aa2dd5da5b"
+      ],
+      "declaredOrderSha256": "02b3185e078fe1441d357e82fcc72fe584611d97ede43228c4cd511483ee2f0f",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev07-1506620890",
+      "topic": "07",
+      "orderSeed": 1506620890,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "coordinationKnownBlockerMemo": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 125,
+          "out300": {
+            "mature": 200,
+            "met": 86,
+            "miss": 114
+          },
+          "in600": {
+            "mature": 160,
+            "met": 145,
+            "miss": 15
+          }
+        },
+        {
+          "delivered": 146,
+          "out300": {
+            "mature": 200,
+            "met": 91,
+            "miss": 109
+          },
+          "in600": {
+            "mature": 160,
+            "met": 149,
+            "miss": 11
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "67860b713ab35e2939d45fb9c220dadc47861e777e40a178482feab1286c44ac",
+        "c64a12d232b70483a7ded953012f7bd5449262615bbe710b87d02c244b06c135"
+      ],
+      "declaredOrderSha256": "ca251fd1e7579089c8f3ca9d5b8549c20eac49eb03a2862636a5a30259512bae",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev07-2278728356",
+      "topic": "07",
+      "orderSeed": 2278728356,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {
+        "coordinationKnownBlockerMemo": [
+          null,
+          true
+        ]
+      },
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 101,
+          "out300": {
+            "mature": 200,
+            "met": 70,
+            "miss": 130
+          },
+          "in600": {
+            "mature": 160,
+            "met": 135,
+            "miss": 25
+          }
+        },
+        {
+          "delivered": 100,
+          "out300": {
+            "mature": 200,
+            "met": 61,
+            "miss": 139
+          },
+          "in600": {
+            "mature": 160,
+            "met": 140,
+            "miss": 20
+          }
+        }
+      ],
+      "activation": [
+        null,
+        null
+      ],
+      "rawSha": [
+        "506a3e0b6bc4c3991127d42db55c44664b4560bd59f349e9fe7e47b077aba982",
+        "81520215a144b01c2fa8e83cd0579e0110aa25831f4dfe4e6f1a35e1266aab0f"
+      ],
+      "declaredOrderSha256": "4abf59a0e977c55f34c3b9c2ee8993535421e29065543d47f24bbf60febcda5a",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev11-2037517707",
+      "topic": "11",
+      "orderSeed": 2037517707,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {},
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 251,
+          "out300": {
+            "mature": 240,
+            "met": 202,
+            "miss": 38
+          },
+          "in600": {
+            "mature": 200,
+            "met": 200,
+            "miss": 0
+          }
+        },
+        {
+          "delivered": 251,
+          "out300": {
+            "mature": 240,
+            "met": 202,
+            "miss": 38
+          },
+          "in600": {
+            "mature": 200,
+            "met": 200,
+            "miss": 0
+          }
+        }
+      ],
+      "activation": [
+        {
+          "observedRecoveryAtS": null,
+          "candidatePlans": 0,
+          "sameOutPairs": 0,
+          "mixedOldFirst": 0,
+          "mixedFreshFirst": 0,
+          "swaps": 0
+        },
+        {
+          "observedRecoveryAtS": 900,
+          "candidatePlans": 127,
+          "sameOutPairs": 3,
+          "mixedOldFirst": 1,
+          "mixedFreshFirst": 0,
+          "swaps": 0
+        }
+      ],
+      "rawSha": [
+        "37c75ccc0608129291d01124616d17924fed08dd0c8f57c88746b7d59b1ba9b2",
+        "41fc40923f2cae169e9f8c75ae02e23f96ead474142696e8c166107e6c7bc39c"
+      ],
+      "declaredOrderSha256": "d2e9ed54b2d5ad4d50d5fb97661d68b09d9e3b5f5f38229a9f41e0c644d8a0e4",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    },
+    {
+      "id": "rev11-2749179918",
+      "topic": "11",
+      "orderSeed": 2749179918,
+      "classification": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW",
+      "checks": {
+        "sameDeclaredOrderSha": true,
+        "sameOrderedIdReleaseTape": true,
+        "sameFullStops": true,
+        "allOriginalOrdersTracked": true,
+        "nativeSafetyAndActionAudit": true,
+        "outCountRecomputed": true,
+        "out300MissRecomputed": true,
+        "matchingNativeEnvironment": true
+      },
+      "nativeConfigDifferences": {},
+      "stop": [
+        1800,
+        1800
+      ],
+      "metrics": [
+        {
+          "delivered": 258,
+          "out300": {
+            "mature": 240,
+            "met": 211,
+            "miss": 29
+          },
+          "in600": {
+            "mature": 200,
+            "met": 198,
+            "miss": 2
+          }
+        },
+        {
+          "delivered": 258,
+          "out300": {
+            "mature": 240,
+            "met": 211,
+            "miss": 29
+          },
+          "in600": {
+            "mature": 200,
+            "met": 198,
+            "miss": 2
+          }
+        }
+      ],
+      "activation": [
+        {
+          "observedRecoveryAtS": null,
+          "candidatePlans": 0,
+          "sameOutPairs": 0,
+          "mixedOldFirst": 0,
+          "mixedFreshFirst": 0,
+          "swaps": 0
+        },
+        {
+          "observedRecoveryAtS": 900,
+          "candidatePlans": 130,
+          "sameOutPairs": 8,
+          "mixedOldFirst": 1,
+          "mixedFreshFirst": 0,
+          "swaps": 0
+        }
+      ],
+      "rawSha": [
+        "d0527a67384015e3da7ec3f916df19805053bbaa6b898da041ee726041399a0a",
+        "43ad55c7857b645770a8516da5aed1848a53918906bae8d0c38fc069bd926d83"
+      ],
+      "declaredOrderSha256": "ca28d029d40fd6e13ce70fe7fbaac8239c60f587dfa0875022d46c34d2c02555",
+      "notEstablished": [
+        "strict wall-time equivalence or host exclusivity",
+        "full input ports from raw outputs lacking port columns; matching recorded input hash and ordered ID/time projections were checked",
+        "modern release reproducibility",
+        "IN600 physical event history where only native firstPickupStartS/aggregate retained"
+      ]
+    }
+  ]
+}

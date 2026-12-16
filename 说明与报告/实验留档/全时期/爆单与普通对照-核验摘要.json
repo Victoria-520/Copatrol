@@ -1,0 +1,99 @@
+{
+  "scope": "从完成双臂、配对核验和逐单事件摘录；不发布本机完整目录或诊断日志。",
+  "groups": [
+    {
+      "id": "G6",
+      "seed": 4108517566,
+      "stopS": 660,
+      "entered": 236,
+      "actualOut": [
+        134,
+        134
+      ],
+      "oldOut": [
+        125,
+        125
+      ],
+      "acceptance": "FAIL",
+      "wallMs": [
+        67935.2694,
+        66659.8477
+      ],
+      "check": "VALID_FOR_SCORING"
+    },
+    {
+      "id": "G7",
+      "seed": 990224286,
+      "stopS": 600,
+      "entered": 152,
+      "actualOut": [
+        105,
+        105
+      ],
+      "oldOut": null,
+      "acceptance": "PASS",
+      "wallMs": [
+        53840.955299999994,
+        54949.7733
+      ],
+      "check": "VALID_FOR_SCORING"
+    },
+    {
+      "id": "G8",
+      "seed": 2156131515,
+      "stopS": 660,
+      "entered": 239,
+      "actualOut": [
+        138,
+        138
+      ],
+      "oldOut": [
+        127,
+        127
+      ],
+      "acceptance": "reserve-diagnostic",
+      "wallMs": [
+        49524.8335,
+        63831.480599999995
+      ],
+      "check": "VALID_FOR_SCORING"
+    },
+    {
+      "id": "IN09",
+      "seed": 1526467124,
+      "stopS": 660,
+      "entered": 239,
+      "actualOut": [
+        136,
+        139
+      ],
+      "oldOut": [
+        128,
+        127
+      ],
+      "note": "同点原生换序，恢复期新单增量抵消旧单减少；无正式截止。"
+    },
+    {
+      "id": "首装保护-2423448933",
+      "seed": 2423448933,
+      "stopS": 960,
+      "entered": 300,
+      "actualOut": [
+        219,
+        219
+      ],
+      "note": "零采用，有效诊断，不当收益。2423448933 的外层 runner 标签修正见缺档说明。"
+    },
+    {
+      "id": "首装保护-4070533825",
+      "seed": 4070533825,
+      "stopS": 960,
+      "entered": 294,
+      "actualOut": [
+        199,
+        199
+      ],
+      "note": "零采用，有效诊断，不当收益。2423448933 的外层 runner 标签修正见缺档说明。"
+    }
+  ]
+}
