@@ -472,23 +472,26 @@ class World{
     const oldest=choices.slice(0,broaden?choices.length:3).map(([inlet,items])=>
       [inlet,items.find(order=>order.eligibleTypes.includes(v.type))]);
     if(alreadyDispatched)for(const [inlet,order] of oldest)yield this.cargoBatch(v,inlet,order);
+    const firsts=new Set(oldest.map(([,order])=>order.id));
     const short=[];
     for(const [inlet,items] of choices){
       const pickup=this.portMap.get(inlet).at, seen=new Set();
+      let toPickup;
       for(const order of items){
         if(!order.eligibleTypes.includes(v.type)||seen.has(order.deliveryPortId))continue;
         seen.add(order.deliveryPortId);
+        // Mark the first destination order even when it already belongs to oldest.
+        if(firsts.has(order.id))continue;
         const dropOff=this.portMap.get(order.deliveryPortId).at;
-        const span=M.distance(v.at,pickup)+M.distance(pickup,dropOff)+(this.nearbyDispatch?0:M.distance(dropOff,v.home));
+        toPickup??=M.distance(v.at,pickup);
+        const span=toPickup+M.distance(pickup,dropOff)+(this.nearbyDispatch?0:M.distance(dropOff,v.home));
         const priority=Math.min(30,(this.time-order.releaseAtS)/7);
         short.push({order,inlet,rank:span-priority});
       }
     }
     short.sort((a,b)=>a.rank-b.rank);
-    const firsts=new Set(oldest.map(([,order])=>order.id));
     let alternatives=0;
     for(const {inlet,order} of short){
-      if(firsts.has(order.id))continue;
       yield this.cargoBatch(v,inlet,order);
       if(++alternatives===(firstRound?6:2))break;
     }
@@ -529,10 +532,12 @@ class World{
       const trip=new M.Trip(v.type,base.point,base.heading);
       trip.seconds=base.seconds;
       this.drive(trip,target.at,v,target.id?"stagingDrive":"returning",[],avoidHomes);
-      if(!trip.valid||this.predictEnergy(trip,baseEnergy)>v.energy-RESERVE)continue;
+      if(!trip.valid)continue;
+      const tailEnergy=this.predictEnergy(trip,baseEnergy);
+      if(tailEnergy>v.energy-RESERVE)continue;
       const tail=this.tripEntries(trip), parking=this.tripParking(trip);
       const start=findStart([...tail,...parking]);
-      if(start===null||this.predictEnergy(trip,baseEnergy)+waitingEnergy(this.time,start)>v.energy-RESERVE)continue;
+      if(start===null||tailEnergy+waitingEnergy(this.time,start)>v.energy-RESERVE)continue;
       const readyAt=start+trip.seconds;
       if(!best||readyAt<best.readyAt){
         const tailMeters=trip.events.reduce((distance,e)=>distance+M.distance(e.from,e.to),0);
