@@ -19,6 +19,13 @@ const withWorldClock=(world,fn)=>{
 };
 const WAIT_TICK=1.5, METER_ENERGY=.085, SERVICE_ENERGY=.015, IDLE_ENERGY=.003, RESERVE=10;
 const CHARGE_RATE=1.1, MAX_CHARGE_BOOKING_ATTEMPTS=6;
+const S01_AREA=M.narrowAreas.find(area=>area.id==="S01");
+const S01_BOX=S01_AREA?S01_AREA.box:null;
+const CORRIDOR_BYPASS_WAIT_S=3.5;
+const CORRIDOR_BYPASS_GAIN_S=1.0;
+const entriesUseS01=entries=>Array.isArray(entries)&&entries.some(e=>!e.box&&e.keys[0]==="@S01");
+const tripUsesS01=trip=>Boolean(S01_BOX&&trip?.events?.some(e=>
+  e.resources?.includes("S01")||e.boxes?.some(b=>M.intersects(b,S01_BOX))));
 const waitingEnergy=(from,to)=>IDLE_ENERGY*Math.max(0,to-from);
 
 // Re-time the stationary charging event and its suffix, not the geometry.
@@ -285,6 +292,7 @@ function tryEtaSameOutAtService(w,v,plan,event){
 }
 function applyNativeBooking(world,v,trip,label,booking){
     const {start,parking,pathEntries}=booking;
+    if(trip?._corridorBypass&&world.metrics)world.metrics.corridorBypasses=(world.metrics.corridorBypasses||0)+1;
     if(world._queuedBooking){
       const hold=world.bookings.add(parking,start,v.id);
       const pathRecords=world.bookings.add(pathEntries,start,v.id);
@@ -339,7 +347,8 @@ class World{
     this.handoffMetrics={localStops:0,homeStops:0,departuresFromStaging:0,emptyAfterDeliveryM:0};
     this.portMap=new Map([...D.inputs,...D.outputs].map(p=>[p.id,p]));
     this.fault=null;this.burstPhase=0;this.nextRobot=0;this.logs=[];this.pathMemo=new Map();this.footprintKeys=new WeakMap();
-    this.metrics={released:0,delivered:0,dispatched:new Set(),checkout:new Set(),peakMoving:0,charges:0,repairs:0};
+    this._extraAvoidBoxes=null;
+    this.metrics={released:0,delivered:0,dispatched:new Set(),checkout:new Set(),peakMoving:0,charges:0,repairs:0,corridorBypasses:0};
     for(const v of this.vehicles){
       const override=scenario.initialBattery?.[v.id];
       if(override!==undefined)v.energy=override;
@@ -417,11 +426,21 @@ class World{
   stationary(v,at,heading,start,resource){
     return this.bookings.add(this.bookings.blocks([M.footprint(v.type,at,heading)],resource?[resource]:[],0,Infinity),start,v.id);
   }
+  withExtraAvoidBoxes(boxes,fn){
+    const prev=this._extraAvoidBoxes;
+    this._extraAvoidBoxes=boxes&&boxes.length?boxes:null;
+    try{return fn();}
+    finally{this._extraAvoidBoxes=prev;}
+  }
   path(trip,to,excluded,{speed,turn90S,goalHeading,avoidFutureParking=false,candidateBoxes=[]}){
     if(this.coordinationPathExclusions)excluded=[...excluded,...this.coordinationPathExclusions];
     const parked=this.bookings.parkedBoxes(this.time+trip.seconds,excluded,avoidFutureParking);
-    const extra=candidateBoxes.length?[...parked,...candidateBoxes]:parked;
-    const key=[trip.type,trip.heading,speed,turn90S,goalHeading,trip.point[0],trip.point[1],to[0],to[1]].join("|");
+    const avoid=this._extraAvoidBoxes;
+    const extra=(candidateBoxes.length||avoid?.length)
+      ?[...parked,...candidateBoxes,...(avoid??[])]
+      :parked;
+    const baseKey=[trip.type,trip.heading,speed,turn90S,goalHeading,trip.point[0],trip.point[1],to[0],to[1]].join("|");
+    const key=avoid?.length?baseKey+"|avoid:"+avoid.map(b=>b.join(",")).join(";"):baseKey;
     const cached=this.pathMemo.get(key);
     if(cached!==undefined){
       let valid=true;
@@ -619,7 +638,7 @@ class World{
     if(!this.nearbyDispatch)this.drive(t,v.home,v,"returning",[],avoidHomes);
     return t;
   }
-  planDeliveryEnd(v,base,baseEnergy,avoidHomes,searchSeconds){
+  _planDeliveryEndCore(v,base,baseEnergy,avoidHomes,searchSeconds){
     if(!this.nearbyDispatch){
       const booking=this.findBooking(v,base,{searchSeconds});
       return booking&&baseEnergy+waitingEnergy(this.time,booking.start)<=v.energy-RESERVE?{trip:base,booking}:null;
@@ -656,6 +675,45 @@ class World{
       if(start<=this.time+0.25)break;
     }
     return best;
+  }
+  planDeliveryEnd(v,base,baseEnergy,avoidHomes,searchSeconds,batch=null){
+    const planned=this._planDeliveryEndCore(v,base,baseEnergy,avoidHomes,searchSeconds);
+    if(!S01_BOX||this._extraAvoidBoxes||this.scenario.congestionBypass===false)return planned;
+    const origWait=planned?planned.booking.start-this.time:Infinity;
+    const usesS01=planned?entriesUseS01(planned.booking.pathEntries):tripUsesS01(base);
+    if(!usesS01||origWait<=CORRIDOR_BYPASS_WAIT_S)return planned;
+    if(!planned){
+      const s01Records=this.bookings.cells.get("@S01");
+      if(!s01Records||!s01Records.length)return null;
+    }
+    const baseUsesS01=tripUsesS01(base);
+    const origFinish=planned?planned.booking.start+planned.trip.seconds:Infinity;
+    const origFirstUnload=base.events.find(e=>e.done?.kind==="delivery")?.t1;
+    const alt=this.withExtraAvoidBoxes([S01_BOX],()=>{
+      let altBase=base, altEnergy=baseEnergy, altSearch=searchSeconds;
+      if(baseUsesS01){
+        const orders=batch??base.events.filter(e=>e.done?.kind==="pickup").map(e=>e.done.order);
+        if(!orders.length)return null;
+        altBase=this.buildDelivery(v,orders,avoidHomes);
+        if(!altBase.valid)return null;
+        altEnergy=this.predictEnergy(altBase);
+        if(altEnergy>v.energy-RESERVE)return null;
+        if(searchSeconds!==undefined&&Number.isFinite(origFirstUnload)){
+          const altFirstUnload=altBase.events.find(e=>e.done?.kind==="delivery")?.t1;
+          if(!Number.isFinite(altFirstUnload))return null;
+          altSearch=searchSeconds-Math.max(0,altFirstUnload-origFirstUnload);
+          if(altSearch<0)return null;
+        }
+      }
+      return this._planDeliveryEndCore(v,altBase,altEnergy,avoidHomes,altSearch);
+    });
+    if(!alt)return planned;
+    const altFinish=alt.booking.start+alt.trip.seconds;
+    if(!planned||altFinish<origFinish-CORRIDOR_BYPASS_GAIN_S){
+      alt.trip._corridorBypass=true;
+      return alt;
+    }
+    return planned;
   }
   approachCharger(trip,v,dock,cargo,avoidHomes,explainInbound){
     const p=profile(v), face=M.V[dock.heading];
@@ -768,6 +826,7 @@ class World{
       hold.vehicleTypes.includes(v.type)&&M.same(hold.at,prefix.point));
     if(!progresses||!knownHold||!M.boxesClear([body])||prefix.events.at(-1).resources.length||
       M.narrowAreas.some(area=>M.intersects(body,area.box)))return null;
+    if(candidate._corridorBypass)prefix._corridorBypass=true;
     return {prefix,cargo};
   }
   canRechargeFrom(v,prefix,cargo,readyAtS,energy,deadlineMs,explain){
@@ -1255,7 +1314,7 @@ class World{
         if(!Number.isFinite(firstUnload))return null;
         const waitLimit=early?Math.min(330,scenario.durationS-this.time-firstUnload):undefined;
         if(early&&(!Number.isFinite(waitLimit)||waitLimit<0))return null;
-        choice=w.planDeliveryEnd(v,base,energy,early,waitLimit);
+        choice=w.planDeliveryEnd(v,base,energy,early,waitLimit,[o]);
       }
       const trip=choice?.trip,start=choice?.booking?.start;
       if(expires()||!trip?.valid||!(trip instanceof M.Trip)||trip.type!==v.type||
@@ -1339,6 +1398,8 @@ class World{
         [car,"nextPlan",s.time+3],[order,"status","reserved"],[order,"carrier",car.id]);
       rows[i].trip.deliveryMission=true;
     }
+    const bypassCount=rows.filter(r=>r.trip?._corridorBypass).length;
+    if(bypassCount&&this.metrics)writes.push([this.metrics,"corridorBypasses",(this.metrics.corridorBypasses||0)+bypassCount]);
     if(logs.length>80)logs.length=80;
     const ordinaryWrites=()=>writes.every(([target,key])=>Object.getOwnPropertyDescriptor(target,key)?.writable===true);
     if(budgetNow(this)>=options.deadlineMs||!ordinaryWrites())return false;
@@ -1479,9 +1540,11 @@ class World{
       const firstUnload=base.events.find(e=>e.done?.kind==="delivery").t1;
       const waitLimit=firstRound?Math.min(330,this.scenario.durationS-this.time-firstUnload):undefined;
       if(firstRound&&waitLimit<0)continue;
-      const plan=this.planDeliveryEnd(v,base,baseEnergy,firstRound,waitLimit);
+      const plan=this.planDeliveryEnd(v,base,baseEnergy,firstRound,waitLimit,batch);
       if(!plan)continue;
-      const {trip,booking}=plan, finish=booking.start+firstUnload;
+      const {trip,booking}=plan;
+      const planUnload=trip.events.find(e=>e.done?.kind==="delivery")?.t1??firstUnload;
+      const finish=booking.start+planUnload;
       const projectedMisses=trip.events.filter(event=>event.done?.kind==="pickup"&&
         booking.start+event.t0>event.done.order.releaseAtS+PICKUP_LIMIT_S+M.EPS).length;
       const isBest=!best||projectedMisses<best.projectedMisses||

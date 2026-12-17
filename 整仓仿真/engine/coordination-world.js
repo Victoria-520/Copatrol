@@ -14,6 +14,9 @@ const withClockFor=(world,fallback,fn)=>{
   return B&&c?B.withClock(c,fn):fn();
 };
 const MAX_AGENTS=6, MAX_NEW_ORDERS=4;
+const S01_AREA=M.narrowAreas.find(area=>area.id==="S01");
+const S01_BOX=S01_AREA?S01_AREA.box:null;
+const COMBINED_BYPASS_WAIT_S=4.0;
 // This is a promotion age, never a minimum time to wait for more freight.
 const PRIORITY_WAIT_S=30, PICKUP_MARGIN_S=8;
 const metricNames=["rounds","timeouts","committedPlans","committedPrefixes","assignedOrders",
@@ -499,6 +502,16 @@ class Controller{
       }
       return out;
     };
+    const canBypass=Boolean(S01_BOX&&!world._extraAvoidBoxes&&world.scenario.congestionBypass!==false&&typeof world.withExtraAvoidBoxes==="function");
+    let bypassYielded=false, serviceS01Blocked=false;
+    const isS01Congested=action=>{
+      if(!canBypass||bypassYielded||budgetNow(world)>=deadline)return false;
+      if(!action.entries.some(e=>!e.box&&e.keys[0]==="@S01"))return false;
+      const s01=world.bookings.cells.get("@S01");
+      if(!s01||!s01.some(r=>r.owner!==vehicle.id&&r.t1>time+M.EPS))return false;
+      const earliest=world.bookings.earliest([...action.entries,...action.parking],time,vehicle.id,Math.max(0,horizon-action.durationS));
+      return earliest===null||earliest>time+COMBINED_BYPASS_WAIT_S;
+    };
     let yielded=0;
     if(target?.port){
       const stageItems=state.remaining.filter(order=>state.status.get(order)===(target.pickup?"reserved":"onboard"));
@@ -526,11 +539,35 @@ class Controller{
           if(!fit(trip))continue;
           const action=this.action(agent,state,trip,"service/"+target.port.id+"/"+keyOf(hold)+"/"+count,
             "service",(target.pickup?35:60)*count);
-          if(action){yielded++;yield action}
+          if(action){
+            yielded++;yield action;
+            if(isS01Congested(action)){
+              serviceS01Blocked=true;
+              const altAction=world.withExtraAvoidBoxes([S01_BOX],()=>{
+                const altBase=start();
+                world.visit(altBase,vehicle,target.port,batch,target.pickup,state.cargo,true);
+                if(!fit(altBase))return null;
+                const altHolds=[hold,...targets.filter(h=>h!==hold&&altBase.seconds+M.distance(altBase.point,h.at)/tailSpeed<horizon).slice(0,2)];
+                for(const h of altHolds){
+                  if(budgetNow(world)>=deadline)return null;
+                  const altTrip=Object.assign(new M.Trip(vehicle.type,altBase.point,altBase.heading),altBase,{events:[...altBase.events]});
+                  world.drive(altTrip,h.at,vehicle,target.pickup?"deliveryDrive":"stagingDrive",after,true,h.heading);
+                  altTrip.turn(h.heading,"stagingDrive",turn90S);
+                  if(!fit(altTrip))continue;
+                  altTrip._corridorBypass=true;
+                  return this.action(agent,state,altTrip,"service/"+target.port.id+"/"+keyOf(h)+"/"+count+"/bypass",
+                    "service",(target.pickup?35:60)*count);
+                }
+                return null;
+              });
+              if(altAction){bypassYielded=true;yield altAction;}
+            }
+          }
         }
       }
     }
-    if(serviceOnly||yielded>=maxTotal||budgetNow(world)>=deadline)return;
+    const needTravelBypass=Boolean(serviceS01Blocked&&!bypassYielded&&target&&yielded>=maxTotal);
+    if(serviceOnly||(yielded>=maxTotal&&!needTravelBypass)||budgetNow(world)>=deadline)return;
     let ranked;
     if(target){
       const rankingVehicle={...vehicle,at:state.at,heading:state.heading,cargo:state.cargo};
@@ -547,12 +584,26 @@ class Controller{
     const current=target?M.staticRouteDistance(vehicle.type,state.at,target.approach):0;
     for(const hold of ranked){
       budgetTick(world,2);
-      if(budgetNow(world)>=deadline||yielded>=maxTotal)break;
+      if(budgetNow(world)>=deadline||(needTravelBypass?bypassYielded:yielded>=maxTotal))break;
       const key=keyOf(hold);
       if(visited.has(key)||tried.has(hold.at.join(","))||M.distance(state.at,hold.at)<.4||M.distance(state.at,hold.at)/speed>horizon)continue;
       visited.add(key);
       const remaining=target?M.staticRouteDistance(vehicle.type,hold.at,target.approach):0;
       if(target&&remaining>=current-.25)continue;
+      if(needTravelBypass){
+        const altAction=world.withExtraAvoidBoxes([S01_BOX],()=>{
+          const altTrip=start();
+          world.drive(altTrip,hold.at,vehicle,stage,state.cargo,true,hold.heading);
+          if(!altTrip.valid)return null;
+          altTrip.turn(hold.heading,stage,turn90S);
+          if(!fit(altTrip))return null;
+          altTrip._corridorBypass=true;
+          return this.action(agent,state,altTrip,"hold/"+key+"/bypass","travel",
+            Math.max(1,Math.min(20,current-remaining)));
+        });
+        if(altAction){bypassYielded=true;yield altAction;break;}
+        continue;
+      }
       const trip=start();
       world.drive(trip,hold.at,vehicle,target?stage:"stagingDrive",state.cargo,true,hold.heading);
       if(!trip.valid)continue;
@@ -561,7 +612,22 @@ class Controller{
       const improvement=target?current-remaining:0;
       const action=this.action(agent,state,trip,"hold/"+key,target?"travel":"yield",
         target?Math.max(1,Math.min(20,improvement)):.05);
-      if(action){yielded++;yield action}
+      if(action){
+        yielded++;yield action;
+        if(target&&isS01Congested(action)){
+          const altAction=world.withExtraAvoidBoxes([S01_BOX],()=>{
+            const altTrip=start();
+            world.drive(altTrip,hold.at,vehicle,stage,state.cargo,true,hold.heading);
+            if(!altTrip.valid)return null;
+            altTrip.turn(hold.heading,stage,turn90S);
+            if(!fit(altTrip))return null;
+            altTrip._corridorBypass=true;
+            return this.action(agent,state,altTrip,"hold/"+key+"/bypass","travel",
+              Math.max(1,Math.min(20,improvement)));
+          });
+          if(altAction){bypassYielded=true;yield altAction;}
+        }
+      }
     }
     // A certified stop that temporarily adds distance can open a new route.
     // Try it only on the actual boundary when no forward candidate succeeded, and retain visited stops.
