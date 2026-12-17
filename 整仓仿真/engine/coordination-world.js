@@ -765,6 +765,12 @@ class Controller{
     const ranked=[...urgentFault,...(this.metrics.rounds%3===2?[...tail,...oldest]:[...oldest,...tail])];
     const wipFull=activeMissions>=18&&agents.length>0;
     const etaTracker=world.etaTracker;
+    const selectedVehicles=new Set(agents.map(a=>a.vehicle));
+    let freeIdleCount=world.robots.reduce((n,r)=>n+(
+      !r.plan&&r.phase==="idle"&&!r.prefixOrders&&!r.coordinationHomebound&&
+      !r.cargo.length&&!r.orderIds.length&&r.energy>27&&!selectedVehicles.has(r)&&
+      (world.scenario.fault?.robotId!==r.id||world.fault?.phase==="done")
+    ?1:0),0);
     for(const order of ranked){
       if(wipFull||agents.length>=MAX_AGENTS-1)break;
       if(dispatched.has(order))continue;
@@ -783,12 +789,18 @@ class Controller{
       if(!options.length)continue;
       const attempts=this.retries.get(order)??0;
       const vehicle=options[attempts%Math.min(12,options.length)];
+      const availQueue=(world.pending.get(order.pickupPortId)??[]).filter(item=>!dispatched.has(item));
+      const batch=world.cargoBatch(vehicle,order.pickupPortId,order,availQueue).filter(item=>!dispatched.has(item));
+      if(batch.length===1&&typeof world.shouldHoldSingleton==="function"&&world.shouldHoldSingleton(order,freeIdleCount)){
+        world.metrics.singletonHolds=(world.metrics.singletonHolds||0)+1;
+        continue;
+      }
       const hadRetry=ordinary!==null&&this.retries.has(order);
       this.retries.set(order,attempts+1);
-      const batch=world.cargoBatch(vehicle,order.pickupPortId,order).filter(item=>!dispatched.has(item));
       for(const item of batch)dispatched.add(item);
       const agent=this.agent(vehicle,batch,50+Math.min(45,world.time-order.releaseAtS));
       agents.push(agent);
+      freeIdleCount=Math.max(0,freeIdleCount-1);
       if(ordinary)ordinary.push({agent,order,attempts,hadRetry});
     }
     if(ordinary)urgentSlotRescue(D,M,this,waiting,ready,agents,ordinary,roundDeadline);
@@ -1453,9 +1465,16 @@ class Controller{
         return {v,eta:travel+wait+repeatPenalty(v)};
       }).sort((a,b)=>a.eta-b.eta||a.v.id.localeCompare(b.v.id));
       const vehicle=shortlist[0].v;
-      const batch=world.cargoBatch(vehicle,order.pickupPortId,order)
+      const availQueue=(world.pending.get(order.pickupPortId)??[])
+        .filter(item=>!assignedOrders.has(item)&&item.status==="waiting"&&item.carrier===null&&!(item.releaseAtS>now+M.EPS));
+      const batch=world.cargoBatch(vehicle,order.pickupPortId,order,availQueue)
         .filter(item=>!assignedOrders.has(item)&&item.status==="waiting"&&item.carrier===null&&!(item.releaseAtS>now+M.EPS));
       if(!batch.length)continue;
+      const freeIdleCount=idleVehicles.length-usedVehicles.size;
+      if(batch.length===1&&typeof world.shouldHoldSingleton==="function"&&world.shouldHoldSingleton(order,freeIdleCount)){
+        world.metrics.singletonHolds=(world.metrics.singletonHolds||0)+1;
+        continue;
+      }
       const agent=this.agent(vehicle,batch,50+Math.min(45,now-order.releaseAtS));
       if(tryCommitAgent(agent)){
         usedVehicles.add(vehicle);

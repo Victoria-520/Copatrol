@@ -386,6 +386,7 @@ function chooseOld5Prepared(world,v,original,planned,limit){
   if(planned.length<2||!Number.isFinite(limit)||limit<=0)return original;
   const scope=new Set(original.batch);
   if(!scope.size||scope.size>3||scope.size!==original.batch.length||
+    new Set(original.batch.map(o=>o.deliveryPortId)).size>1||
     [...scope].some(o=>o.status!=="waiting"||o.carrier!==null||o.leg!=null||o.parcel!=null||
       !world.pending.get(o.pickupPortId)?.includes(o)))return original;
   const a=old5Quote(original,scope,limit,world.time);
@@ -634,7 +635,7 @@ class World{
     this.portMap=new Map([...D.inputs,...D.outputs].map(p=>[p.id,p]));
     this.fault=null;this.burstPhase=0;this.nextRobot=0;this.logs=[];this.pathMemo=new Map();this.footprintKeys=new WeakMap();
     this._extraAvoidBoxes=null;
-    this.metrics={released:0,delivered:0,dispatched:new Set(),checkout:new Set(),peakMoving:0,charges:0,repairs:0,corridorBypasses:0,faultReleasedOrders:0};
+    this.metrics={released:0,delivered:0,dispatched:new Set(),checkout:new Set(),peakMoving:0,charges:0,repairs:0,corridorBypasses:0,faultReleasedOrders:0,singletonHolds:0,multiOutBatches:0};
     this.etaTracker=scenario.etaRolling!==false?new PortEtaTracker(this):null;
     for(const v of this.vehicles){
       const override=scenario.initialBattery?.[v.id];
@@ -871,17 +872,77 @@ class World{
       order.parcel.carrier=v.id;
     }
   }
+  freeIdleRobotCount(){
+    let n=0;
+    for(let i=0;i<this.robots.length;i++){
+      const r=this.robots[i];
+      if(!r.plan&&r.phase==="idle"&&!r.prefixOrders&&!r.coordinationHomebound&&
+        !r.cargo.length&&!r.orderIds.length&&r.energy>27&&
+        (this.scenario.fault?.robotId!==r.id||this.fault?.phase==="done"))n++;
+    }
+    return n;
+  }
+  shouldHoldSingleton(order,freeIdleCount){
+    if(this.scenario.departBounded!==true||!order)return false;
+    if(order._faultReleased===true||order.leg!=null)return false;
+    if(this.orders.length<=10||this.time<20)return false;
+    if(freeIdleCount>14)return false;
+    if(!Number.isFinite(order.releaseAtS)||order.releaseAtS+75<=this.time)return false;
+    const holdS=this.scenario.departBoundedHoldS??6.0;
+    return this.time-order.releaseAtS<holdS;
+  }
   cargoBatch(v,inlet,first,queue=this.pending.get(inlet)){
+    const p=profile(v);
     const chosen=[first];
+    if(!queue||!p)return chosen;
     let considered=0;
     for(const order of queue){
-      if(order===first||order.deliveryPortId!==first.deliveryPortId||!this.canCarry(order,v))continue;
-      if(D.cargoFits(profile(v),[...chosen,order]))chosen.push(order);
+      if(order===first||order.deliveryPortId!==first.deliveryPortId||!this.canCarry(order,v)||
+        order.releaseAtS>this.time+M.EPS)continue;
+      if(D.cargoFits(p,[...chosen,order]))chosen.push(order);
       if(++considered===16||chosen.length===3)break;
+    }
+    if(chosen.length===1&&!first.leg&&this.scenario.multiOutBatch!==false){
+      const firstOutPort=this.portMap.get(first.deliveryPortId);
+      const inletPort=this.portMap.get(inlet);
+      if(firstOutPort&&inletPort){
+        const maxOutDist=this.scenario.multiOutMaxDistM??16.0;
+        const firstOutApproach=M.portApproach(firstOutPort);
+        const inletApproach=M.portApproach(inletPort);
+        let bestCand=null, bestDist=Infinity, bestCandApproach=null;
+        let scanned=0;
+        for(const cand of queue){
+          if(cand===first||cand.deliveryPortId===first.deliveryPortId||cand.leg||
+            !this.canCarry(cand,v)||cand.releaseAtS>this.time+M.EPS)continue;
+          const candOutPort=this.portMap.get(cand.deliveryPortId);
+          if(!candOutPort)continue;
+          const candOutApproach=M.portApproach(candOutPort);
+          const dist=M.staticRouteDistance(v.type,firstOutApproach,candOutApproach);
+          if(!Number.isFinite(dist)||dist>maxOutDist+M.EPS)continue;
+          if(!D.cargoFits(p,[first,cand]))continue;
+          if(dist<bestDist-M.EPS||(Math.abs(dist-bestDist)<=M.EPS&&cand.releaseAtS<(bestCand?.releaseAtS??Infinity))){
+            bestCand=cand;
+            bestDist=dist;
+            bestCandApproach=candOutApproach;
+          }
+          if(++scanned>=24)break;
+        }
+        if(bestCand){
+          const firstFromInlet=M.staticRouteDistance(v.type,inletApproach,firstOutApproach);
+          const candFromInlet=M.staticRouteDistance(v.type,inletApproach,bestCandApproach);
+          const keepFirstUrgent=first._faultReleased===true||
+            (Number.isFinite(first.releaseAtS)&&Number.isFinite(bestCand.releaseAtS)&&first.releaseAtS+60<bestCand.releaseAtS);
+          if(!keepFirstUrgent&&Number.isFinite(candFromInlet)&&Number.isFinite(firstFromInlet)&&
+            candFromInlet<firstFromInlet-M.EPS){
+            return [bestCand,first];
+          }
+          chosen.push(bestCand);
+        }
+      }
     }
     return chosen;
   }
-  *deliveryCandidates(v,choices,firstRound=false){
+  *deliveryCandidates(v,choices,firstRound=false,holdOpts=null){
     const sisr=this.scenario.faultSisr!==false;
     const faultSeeded=new Set();
     if(sisr){
@@ -895,11 +956,22 @@ class World{
         }
       }
     }
+    const maybeAccept=batch=>{
+      if(holdOpts&&batch.length===1&&this.shouldHoldSingleton(batch[0],holdOpts.freeIdleCount)){
+        this.metrics.singletonHolds=(this.metrics.singletonHolds||0)+1;
+        holdOpts.held=true;
+        return false;
+      }
+      return true;
+    };
     const broaden=firstRound&&this.time>=72, alreadyDispatched=this.metrics.dispatched.has(v.id);
     const oldest=choices.slice(0,broaden?choices.length:3).map(([inlet,items])=>
       [inlet,items.find(order=>order.eligibleTypes.includes(v.type))]);
     if(alreadyDispatched)for(const [inlet,order] of oldest){
-      if(!faultSeeded.has(order.id))yield this.cargoBatch(v,inlet,order);
+      if(!faultSeeded.has(order.id)){
+        const batch=this.cargoBatch(v,inlet,order);
+        if(maybeAccept(batch))yield batch;
+      }
     }
     const firsts=new Set([...faultSeeded,...oldest.map(([,order])=>order.id)]);
     const short=[];
@@ -931,11 +1003,16 @@ class World{
     short.sort((a,b)=>a.rank-b.rank);
     let alternatives=0;
     for(const {inlet,order} of short){
-      yield this.cargoBatch(v,inlet,order);
+      const batch=this.cargoBatch(v,inlet,order);
+      if(!maybeAccept(batch))continue;
+      yield batch;
       if(++alternatives===(firstRound?6:2))break;
     }
     if(!alreadyDispatched)for(const [inlet,order] of oldest){
-      if(!faultSeeded.has(order.id))yield this.cargoBatch(v,inlet,order);
+      if(!faultSeeded.has(order.id)){
+        const batch=this.cargoBatch(v,inlet,order);
+        if(maybeAccept(batch))yield batch;
+      }
     }
   }
   buildDeliveryOnboard(v,cargoOrders,reservedOrders=[],avoidHomes=false){
@@ -1306,6 +1383,9 @@ class World{
       return booking.start;
     }
     if(mission)return booking.start;
+    if(new Set(orders.map(o=>o.deliveryPortId)).size>1&&this.metrics){
+      this.metrics.multiOutBatches=(this.metrics.multiOutBatches||0)+1;
+    }
     v.prefixOrders=orders.slice();
     for(const order of orders){
       order.status="reserved";order.carrier=v.id;
@@ -1989,7 +2069,8 @@ class World{
     let best=null, needsEnergy=false;
     const planned=old5Second&&this.scenario.old5SecondPenQuote!==false&&!this.relay&&!this.coordination&&
       this.coordinationVariant==="baseline"?[]:null;
-    for(const batch of this.deliveryCandidates(v,choices,firstRound)){
+    const holdOpts=!pair?{freeIdleCount:this.freeIdleRobotCount(),held:false}:null;
+    for(const batch of this.deliveryCandidates(v,choices,firstRound,holdOpts)){
       const base=this.buildDelivery(v,batch,firstRound);
       if(!base.valid)continue;
       const baseEnergy=this.predictEnergy(base);
@@ -2016,7 +2097,7 @@ class World{
       }
       if(!projectedMisses&&(!firstRound||booking.start<=this.time+12))break;
     }
-    if(!best){if(needsEnergy)this.charge(v);return}
+    if(!best){if(needsEnergy)this.charge(v);else if(holdOpts?.held)v.nextPlan=this.time;return}
     if(pair&&this.#tryPublishDirectTwoOrder(v,pair.second,best,{...pair,firstRound,deadlineMs:budgetNow(this)+pair.budgetMs}))return true;
     if(planned)best=this.chooseOld5Prepared(v,best,planned,this.scenario.old5OutLimitS??300);
     if(prepared?.length&&rescue.checkMs<1)best=this.chooseBurstFirstLoad600(best,prepared,rescue);
@@ -2026,7 +2107,9 @@ class World{
   }
   #publishNativeDelivery(v,{trip,booking,batch}){
     const inlet=batch[0].pickupPortId;
-    const route=inlet+" → "+[...new Set(batch.map(o=>o.deliveryPortId))].join(" / ");
+    const outPorts=new Set(batch.map(o=>o.deliveryPortId));
+    if(outPorts.size>1&&this.metrics)this.metrics.multiOutBatches=(this.metrics.multiOutBatches||0)+1;
+    const route=inlet+" → "+[...outPorts].join(" / ");
     const label=trip.deliveryEnd?.bayId?route+" · 接单点 "+trip.deliveryEnd.bayId:route;
     trip.deliveryMission=true;
     this.commitBooking(v,trip,label,booking);
