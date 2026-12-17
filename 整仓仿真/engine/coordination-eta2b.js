@@ -524,7 +524,7 @@ function initWarehouseEta2b() {
     return result.completed && within() ? result.value : null;
   }
   function open({controller, available, agents, started, searchDeadline, deadlineMs, M, D, bridge, scoring, clock = () => budgetNow(controller.world),
-    readQuote = quote, select = rank, sliceMs = 25}) {
+    readQuote = quote, select = rank, sliceMs = 12}) {
     const w = controller.world, epoch = w.bookings, time = w.time;
     const within = () => clock() < searchDeadline && budgetNow(w) < searchDeadline && w.time === time && w.bookings === epoch;
     const fresh = () => clock() < deadlineMs && budgetNow(w) < deadlineMs && w.time === time && w.bookings === epoch;
@@ -563,11 +563,11 @@ function initWarehouseEta2b() {
       if (!asTrip || !within()) return;
       tried = true;
       budgetTick(w, 5);
-      const limit = Math.min(searchDeadline, clock() + Math.min(sliceMs, (searchDeadline - started) * .45));
+      const limit = Math.min(searchDeadline, clock() + Math.min(sliceMs, (searchDeadline - started) * .20));
       const quoteTime = () => within() && clock() < limit;
       const base = {rows: [{vehicle: owner.id, order, out}], specs: [{vehicle: owner, orders: [order], ...asTrip, ordinaryFence: asTrip.trip === first.action.trip}]};
       const frame = {};
-      const proof = bridge.certifyStock(controller, base, deadlineMs, quoteTime, frame);
+      const proof = bridge.certifyStock(controller, base, limit, quoteTime, frame);
       if (!proof || !quoteTime()) return;
       const rejectOut = w.scenario?.eta2bPreTailReject === true
         ? out => scoring.record(base.rows, [{vehicle: receiver.id, order, out}]).status === "worse" : undefined;

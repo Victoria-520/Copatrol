@@ -808,8 +808,6 @@ function initWarehouse04() {
               if (!prepared.completed || !prepared.value || !within()) {
                 refusedNativePaths.add(nativePath); count("original-not-prepared-within-optional-budget"); return;
               }
-              if (observed === undefined) observed = snapshot(controller.world, agents, within);
-              if (!observed || !within()) { refusedNativePaths.add(nativePath); count("observation-cutoff"); return; }
               protectedPath = nativePath; count("original-prepare-witness-before-optimization");
             }
             if (pair.outBoundPath !== nativePath) {
@@ -903,7 +901,7 @@ function initWarehouse04() {
               for (const other of pair.out[1 - leg.arm]) {
                 if (!within()) return;
                 const [stockPath, altPath] = leg.arm === 0 ? [next.candidate, other] : [other, next.candidate];
-                const proof = verifyComplete({controller: scratch, subjects: pair.s, seed: pair.stockBest, stockPath, altPath, within, deadlineMs,
+                const proof = verifyComplete({controller: scratch, subjects: pair.s, seed: pair.stockBest, stockPath, altPath, within, deadlineMs: stop,
                   finalDueFor, compareAbovePickup, guard});
                 count(proof.reason);
                 pair.compared.push({proof, stockSeedPaths: pair.stockBest.paths});
@@ -926,8 +924,12 @@ function initWarehouse04() {
                 proofs.push({...log, seedIsFinalNativeResult: final});
                 if (candidate || !final || !activeAlternative || proof.reason !== "active-same-car-pair-native-verified") continue;
                 const row = proof.evidence.alternatives.find(r => r.reason === "complete-native-forecast-pair" && r.preference === "alternative");
-                if (row) candidate = {id: pair.s.agent.id, nowS, books, agents, subject: pair.s, snapshot: observed, stockResult: result, alt: activeAlternative,
-                  row, cost: finalOutCost(row.rows)};
+                if (row && sameSnapshot() === true) {
+                  if (observed === undefined) observed = snapshot(controller.world, agents, () => sameSnapshot() === true && budgetNow(controller.world) < searchDeadline);
+                  if (observed) candidate = {id: pair.s.agent.id, nowS, books, agents, subject: pair.s, snapshot: observed, stockResult: result, alt: activeAlternative,
+                    row, cost: finalOutCost(row.rows)};
+                  else count("observation-cutoff");
+                }
               }
             }
             const observedRelease = pairs.map(p => ({vehicle: p.s.agent.id, original: releaseForecast(p.out[0][0]),

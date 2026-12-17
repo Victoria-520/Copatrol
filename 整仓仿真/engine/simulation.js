@@ -2617,17 +2617,26 @@ function evaluate(world, v, prefix, cargo, readyAtS, endEnergy, ctx, mode, stats
     durationS: r6(seconds),
     rough
   };
-  // Cross-round guard (condition 4). It remembers the last deferred route for
-  // the vehicle even if an intervening candidate was probed. A later candidate
-  // on a different route must be natively probed again before it is committed.
-  // This applies to the rough layer too.
-  const previous = stats.byVehicle[v.id];
+  // Cross-round guard (condition 4). Re-probe natively whenever energy margin
+  // above staticBudget + RESERVE is tight (< 5) or static charger coverage is
+  // incomplete (< 1). High-battery prefixes landing at a different certified
+  // bay whose static table entry already passed with generous margin (>= 5)
+  // and full routeCoverage === 1 do not force a redundant 10-dock probe.
   const priorDefer = stats.lastDefer[v.id] || null;
   const key = routeKeyValue;
   const routeChanged = Boolean(priorDefer && priorDefer.routeKey !== key);
+  const fullStaticCoverage = lookup.routeCoverage === 1;
+  const roughMargin = endEnergy - lookup.budget - RESERVE;
 
   if (rough.covered) {
-    if (routeChanged) {
+    if (priorDefer && roughMargin < 5 - EPS) {
+      stats.crossRound.deferThenTightProbe++;
+      return {
+        ...base, routeKey: key, decision: "probe", layer: "cross-round",
+        reasons: ["cross-round-margin-tight"], nativeCalls: 1
+      };
+    }
+    if (routeChanged && !(fullStaticCoverage && roughMargin >= 5 - EPS)) {
       stats.crossRound.deferThenChangedProbe++;
       return {
         ...base, routeKey: key, decision: "probe", layer: "cross-round",
@@ -2652,18 +2661,18 @@ function evaluate(world, v, prefix, cargo, readyAtS, endEnergy, ctx, mode, stats
       reasons: fine.reasons.length ? fine.reasons : ["fine-probe"], nativeCalls: 1
     };
   }
-  if (routeChanged) {
-    stats.crossRound.deferThenChangedProbe++;
-    return {
-      ...base, fine, decision: "probe", layer: "cross-round",
-      reasons: ["cross-round-route-changed"], nativeCalls: 1
-    };
-  }
-  if (priorDefer && fine.margin <= CLEAR + 1 + EPS) {
+  if (priorDefer && fine.margin < 5 - EPS) {
     stats.crossRound.deferThenTightProbe++;
     return {
       ...base, fine, decision: "probe", layer: "cross-round",
       reasons: ["cross-round-margin-tight"], nativeCalls: 1
+    };
+  }
+  if (routeChanged && !(fullStaticCoverage && fine.margin >= 5 - EPS)) {
+    stats.crossRound.deferThenChangedProbe++;
+    return {
+      ...base, fine, decision: "probe", layer: "cross-round",
+      reasons: ["cross-round-route-changed"], nativeCalls: 1
     };
   }
   if (priorDefer) stats.crossRound.deferThenDefer++;

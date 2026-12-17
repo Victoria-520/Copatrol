@@ -268,7 +268,7 @@ class RollingSearch{
     const endS=nowS+horizonS;
     const stats={expansions:0,events:0,generated:0,invalid:0,rejectedPlans:0,improvements:0,
       inheritances:0,yieldMoves:0,warmPaths:0,forecastPaths:0,reusedTransitions:0,revalidatedTransitions:0,
-      timedOut:false,expansionLimit:false,firstPlanMs:null,
+      timedOut:false,budgetExhausted:false,converged:false,complete:false,expansionLimit:false,firstPlanMs:null,
       jointRootMatches:0,jointNodesGenerated:0,jointNodesReused:0,jointPendingExpanded:0,
       jointRetainedNodes:0,jointRevalidatedBranches:0,jointRejectedBranches:0,jointAnchorOnlyMatches:0,
       jointEffectiveResumes:0,jointRootPendingExpired:0,jointRootPendingAvailable:0,
@@ -278,15 +278,42 @@ class RollingSearch{
       jointParkingRepairAttempts:0,jointParkingRepairAccepted:0,
       jointRootPendingExpanded:0,jointRootPendingUnfinished:0,jointRootPendingUnfinishedAtDeadline:0};
     const startedAt=now();
-    const stopped=()=>{
-      stats.timedOut||=now()>=deadlineMs;
-      return stats.timedOut||(!anytime&&best!==null);
-    };
     const root=agents.map(agent=>{
       const readyAtS=Math.max(nowS,agent.readyAtS??nowS);
       return {id:agent.id,agent,initialState:agent.state,initialReadyAtS:readyAtS,state:agent.state,readyAtS,steps:[]};
     }).sort((a,b)=>(b.agent.priority??0)-(a.agent.priority??0));
+    const activeIds=new Set(root.filter(p=>!problem.terminal?.(p.agent,p.initialState)&&
+      p.initialReadyAtS<=nowS+EPS&&!p.agent.yielding).map(p=>p.id));
+    if(!activeIds.size){
+      for(const p of root)if(!problem.terminal?.(p.agent,p.initialState)&&p.initialReadyAtS<=nowS+EPS)activeIds.add(p.id);
+    }
     let best=null;
+    let expansionsSinceImprove=0;
+    const rootPending=new Set();
+    const evaluateBest=plan=>{
+      if(!plan?.paths?.length)return {complete:false,zeroWait:false};
+      const complete=activeIds.size>0&&plan.paths.every(p=>!activeIds.has(p.id)||
+        p.steps.some(({action})=>!isWait(action))||Boolean(problem.terminal?.(p.agent,p.state)));
+      const zeroWait=complete&&plan.paths.every(p=>!p.steps.length||
+        (!p.steps.some(({action})=>isWait(action))&&p.steps[0].startS<=p.initialReadyAtS+EPS));
+      return {complete,zeroWait};
+    };
+    const stopped=()=>{
+      if(stats.converged)return true;
+      if(anytime&&best!==null&&rootPending.size===0&&expansionsSinceImprove>=32){
+        const {complete,zeroWait}=evaluateBest(best);
+        if((complete&&zeroWait&&expansionsSinceImprove>=32)||expansionsSinceImprove>=48){
+          stats.converged=true;
+          stats.complete=complete;
+          return true;
+        }
+      }
+      if(now()>=deadlineMs){
+        stats.timedOut=true;
+        stats.budgetExhausted=true;
+      }
+      return stats.timedOut||(!anytime&&best!==null);
+    };
     const canReuse=transitionReuse&&problem.versionKey!==undefined&&typeof problem.stateKey==="function"&&
       typeof problem.reuseAction==="function";
     const treeLimit=this.options.jointTreeLimit;
@@ -297,7 +324,6 @@ class RollingSearch{
     const oldRoot=stored?this.findJointRoot(stored,stateKey(root,nowS),nowS,problem.versionKey):null;
     if(oldRoot)stats.jointRootMatches++;
     if(oldRoot?.confirmed&&!oldRoot.branches.length)stats.jointAnchorOnlyMatches++;
-    const rootPending=new Set();
     if(oldRoot&&this.options.jointCommitAnchors){
       for(const branch of oldRoot.branches){
         if(branch.expanded)continue;
@@ -339,8 +365,10 @@ class RollingSearch{
       const score=problem.scorePlan?.(candidate)??scorePaths(paths,problem);
       if(best&&!better(score,best.score))return revalidating;
       if(!revalidating&&!alreadyValidated&&!problem.validatePlan(candidate)){stats.rejectedPlans++;return false}
-      if(now()>=deadlineMs){stats.timedOut=true;return false}
+      if(now()>=deadlineMs){stats.timedOut=true;stats.budgetExhausted=true;return false}
       best={paths,nowS,endS,timeS,versionKey:problem.versionKey,score};
+      expansionsSinceImprove=0;
+      stats.complete=evaluateBest(best).complete;
       if(!stopped()&&best?.paths?.length)problem.eta2bAdvance?.(best);
       stats.improvements++;
       stats.firstPlanMs??=now()-startedAt;
@@ -424,6 +452,7 @@ class RollingSearch{
           }
         }
         options.set(index,actions);
+        if(timeS===nowS&&!actions.some(a=>!isWait(a)))activeIds.delete(path.id);
       }
       const candidates=options.get(index).map(action=>({action,rank:rank(path,action,timeS,askedToYield.has(path.id))}));
       candidates.sort((a,b)=>a.rank-b.rank);
@@ -450,6 +479,7 @@ class RollingSearch{
         if(stopped())return;
         if(stats.expansions>=maxExpansions){stats.expansionLimit=true;return}
         stats.expansions++;
+        expansionsSinceImprove++;
         tick(10);
         if(!action){yield* combinations(paths,remaining,timeS,options,askedToYield,inherited);continue}
         if(!allowed(path,action,timeS,context))continue;
@@ -522,6 +552,7 @@ class RollingSearch{
         if(action)next[index]=append(path,action,timeS);
         if(!next.some((p,i)=>p!==before[i]&&progress(p.steps.at(-1).action)>0))continue;
         stats.expansions++;
+        expansionsSinceImprove++;
         tick(10);
         stats.jointParkingRepairAttempts++;
         const context=view(next,timeS);
@@ -666,6 +697,7 @@ class RollingSearch{
       this.saveJointTree(groupKey,problem.versionKey,initial.node);
       stats.jointRetainedNodes=walkJointTree(initial.node);
     }
+    stats.complete=best?evaluateBest(best).complete:false;
     stats.jointRootPendingUnfinished=rootPending.size;
     if(stats.timedOut)stats.jointRootPendingUnfinishedAtDeadline=rootPending.size;
     return {...(best??{paths:[],nowS,endS,timeS:nowS,versionKey:problem.versionKey,score:null}),stats};
