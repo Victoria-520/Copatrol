@@ -15,8 +15,13 @@ const trafficKeys=event=>M.distance(event.from,event.to)<=M.EPS?[]:[
   M.interpolate(event.from,event.to,.5).map(value=>Math.floor(value/2)).join(",")+"/"+M.direction(event.from,event.to)
 ];
 
+const KEY_04=Symbol.for("copatrol.review04.aligned-active-native-round.v1");
+const KEY_ETA2B=Symbol.for("copatrol.eta2b.closed-pair.v1");
+
+const check04=M.review04Check;
 function conflicts(left,right,onConflict){
   for(const a of left.entries)for(const b of right.entries){
+    if(check04)check04();
     if(left.start+a.t1<=right.start+b.t0+M.EPS||right.start+b.t1<=left.start+a.t0+M.EPS)continue;
     const overlap=a.box&&b.box?M.intersects(a.box,b.box):!a.box&&!b.box&&a.keys[0]===b.keys[0];
     if(overlap){
@@ -450,6 +455,7 @@ class Controller{
   }
   *candidates(agent,state,time,deadline,excluded,targetOverride=null,serviceOnly=false){
     const {vehicle}=agent, world=this.world;
+    if(targetOverride&&("target" in targetOverride||"serviceProofOnly" in targetOverride)){serviceOnly=targetOverride.serviceProofOnly===true;targetOverride=targetOverride.target??(targetOverride.port?targetOverride:null);}
     const target=targetOverride??this.target(state,agent), horizon=Math.min(this.horizonS,this.world.time+this.lookaheadS-time);
     const {turn90S}=D.transportProfiles[vehicle.type];
     const speed=D.movementSpeed(vehicle.type,state.cargo);
@@ -755,8 +761,65 @@ class Controller{
     const waiting=startS>now+M.EPS?this.occupied(vehicle.at,vehicle.heading,vehicle,now-startS,0):[];
     return {id:agent.id,start:startS,entries:[...waiting,...action.entries,...action.parking]};
   }
+  review04NativeValidateForecast(plan,{world,now,byId,released,still},traceRejection){
+    const routes=[];
+    for(const path of plan.paths){
+      if(still&&!still())return false;
+      routes.push({id:path.id,...this.route(byId.get(path.id),path,true,Boolean(traceRejection))});
+    }
+    for(let index=0;index<routes.length;index++){
+      if(still&&!still())return false;
+      const {entries,id}=routes[index];
+      if(world.bookings.overlappingOwners(entries,now,id,released).size){
+        traceRejection?.("jointRootPendingForecastLiveConflict");
+        return false;
+      }
+      const route=routes[index];
+      let stationary;
+      const peer=routes.slice(0,index).find(other=>conflicts(route,other,traceRejection?(a,b)=>{
+        this.recordPeerConflict(route,other,a,b);
+        stationary=b.conflictKind==="stationaryHold"||b.conflictKind==="afterActionHold";
+      }:undefined));
+      if(peer){
+        traceRejection?.("jointRootPendingForecastPeerConflict",stationary?[peer.id,id]:[id,peer.id]);
+        return false;
+      }
+    }
+    // The forecast may depart a bay again within the lookahead, but the
+    // submitted first prefix has to keep that bay reserved indefinitely.
+    const prefixes=[];
+    for(const path of plan.paths){
+      if(still&&!still())return false;
+      prefixes.push(this.prefixRoute(byId.get(path.id),path));
+    }
+    return prefixes.every((route,index)=>{
+      if(still&&!still())return false;
+      if(world.bookings.overlappingOwners(route.entries,route.start,route.id,released).size){
+        traceRejection?.("jointRootPendingCommitLiveConflict");
+        return false;
+      }
+      const peer=prefixes.slice(0,index).find(other=>conflicts(route,other));
+      if(peer){
+        traceRejection?.("jointRootPendingCommitPeerConflict",[route.id,peer.id]);
+        return false;
+      }
+      return true;
+    });
+  }
   schedule(){
     const world=this.world, now=world.time;
+    if(world.scenario.lateRecovery04===true&&!this[KEY_04]){
+      const mod04=globalThis.WarehouseCoordination04||
+        (typeof require==="function"?require("./coordination-04.js"):null);
+      mod04?.bind(this,{finalDueFor:o=>(o.parcel??o).releaseAtS+300});
+    }
+    if(world.scenario.eta2b===true&&!this[KEY_ETA2B]){
+      const mod2b=globalThis.WarehouseCoordinationEta2b||
+        (typeof require==="function"?require("./coordination-eta2b.js"):null);
+      mod2b?.bind(this,{World:globalThis.WarehouseSimulation.World,Controller,M,D,
+        deadlineFor:o=>(o.parcel??o).releaseAtS+300,
+        approvedEarlyOutPoints:({dueS,outS})=>dueS-outS});
+    }
     const ready=world.robots.filter(v=>!v.plan&&["idle","awaitingPrefix"].includes(v.phase)&&
       (world.scenario.fault?.robotId!==v.id||world.fault?.phase==="done"));
     for(const v of ready){
@@ -781,6 +844,15 @@ class Controller{
     const knownBlocker=this.knownBlocker?.(now,released);
     const searchDeadline=deadlineMs-Math.min(65,this.budgetMs*.35);
     const generationDeadline=started+(searchDeadline-started)*.58;
+    const aligned04=this[KEY_04];
+    let round04, current04=true, proposed04;
+    const books04=world.bookings;
+    const openNote04=ctx=>{
+      if(!aligned04||takeSendTrial?.action||!ctx.stockBest?.paths?.length||ctx.now()>=searchDeadline)return;
+      if(round04===undefined)round04=aligned04.open({controller:this,agents,nowS:now,versionKey,searchDeadline,
+        sameSnapshot:()=>current04&&world.time===now&&world.bookings===books04})??null;
+      round04?.advance(ctx);
+    };
     const optionCache=new Map();
     const safeTakeSend=world.scenario.coordinationSafeTakeSend===true;
     let takeSendTrial=null;
@@ -818,8 +890,12 @@ class Controller{
       }
       if(performance.now()<limit||candidates.length)optionCache.set(key,candidates);
       this.metrics.candidatePrefixes+=candidates.length;
+      if(time===now&&state===agent.state&&typeof this.review04ObserveOriginalRootOptions==="function")
+        this.review04ObserveOriginalRootOptions({agent,state,timeS:time,limitMs:limit,options:Object.freeze(candidates.slice())});
       return candidates;
     };
+    const eta2b=world.scenario.eta2b===true?this[KEY_ETA2B]?.(
+      {controller:this,available,agents,byId,started,searchDeadline,deadlineMs}):null;
     this.metrics.rounds++;
     const previousForRecovery=this.search.previous;
     let result;
@@ -829,6 +905,8 @@ class Controller{
         options(agent,agent.state,now,generationDeadline);
       }
       result=this.search.plan({nowS:now,horizonS:this.lookaheadS,deadlineMs:searchDeadline,agents,
+        eta2bAdvance:eta2b?.step,
+        aligned04Advance:aligned04?openNote04:undefined,
         candidates:(agent,state,time)=>options(agent,state,time,searchDeadline),
         guidanceCandidates:(agent,state,time,meta)=>agent.locked?[]:options(agent,state,time,meta?.deadlineMs??searchDeadline),
         wait:(agent,state,time,durationS)=>({id:"wait",kind:"wait",state,durationS,progress:0}),
@@ -865,45 +943,13 @@ class Controller{
           return view.paths.every(other=>other.id===agent.id||
             !conflicts(route,this.route(byId.get(other.id),other,false)));
         },
-        validatePlan:(plan,traceRejection)=>{
-          const routes=plan.paths.map(path=>({id:path.id,...this.route(byId.get(path.id),path,true,Boolean(traceRejection))}));
-          for(let index=0;index<routes.length;index++){
-            const {entries,id}=routes[index];
-            if(world.bookings.overlappingOwners(entries,now,id,released).size){
-              traceRejection?.("jointRootPendingForecastLiveConflict");
-              return false;
-            }
-            const route=routes[index];
-            let stationary;
-            const peer=routes.slice(0,index).find(other=>conflicts(route,other,traceRejection?(a,b)=>{
-              this.recordPeerConflict(route,other,a,b);
-              stationary=b.conflictKind==="stationaryHold"||b.conflictKind==="afterActionHold";
-            }:undefined));
-            if(peer){
-              traceRejection?.("jointRootPendingForecastPeerConflict",stationary?[peer.id,id]:[id,peer.id]);
-              return false;
-            }
-          }
-          // The forecast may depart a bay again within the lookahead, but the
-          // submitted first prefix has to keep that bay reserved indefinitely.
-          const prefixes=plan.paths.map(path=>this.prefixRoute(byId.get(path.id),path));
-          return prefixes.every((route,index)=>{
-            if(world.bookings.overlappingOwners(route.entries,route.start,route.id,released).size){
-              traceRejection?.("jointRootPendingCommitLiveConflict");
-              return false;
-            }
-            const peer=prefixes.slice(0,index).find(other=>conflicts(route,other));
-            if(peer){
-              traceRejection?.("jointRootPendingCommitPeerConflict",[route.id,peer.id]);
-              return false;
-            }
-            return true;
-          });
-        }
+        validatePlan:(plan,traceRejection)=>this.review04NativeValidateForecast(plan,{world,now,byId,released},traceRejection)
       });
     }finally{
+      try{proposed04=round04?.finish(result);}finally{current04=false;}
       this.metrics.searchMs+=performance.now()-started;
     }
+    eta2b?.seal(result);
     const validationStarted=performance.now();
     if(movable.length<agents.length&&result?.stats.jointRootMatches)this.metrics.jointInFlightRootMatches++;
     if(result?.stats)for(const [key,value] of Object.entries(result.stats)){
@@ -915,19 +961,46 @@ class Controller{
       this.metrics.validationFailures++;
       this.metrics.rejections[reason]=(this.metrics.rejections[reason]??0)+1;
     };
-    for(const path of result?.paths??[]){
-      const agent=byId.get(path.id), step=this.firstStep(path);
-      if(!step)continue;
-      const {vehicle,orders}=agent, {action:{trip},startS:start}=step;
-      const prepared=world.prepareDeliveryPrefix(vehicle,trip,trip.events.length,orders,
-        {exactStart:start,joint:true,horizonS:this.horizonS,deadlineMs,onReject,dispatchEdit:agent.dispatchEdit,[Symbol.for("copatrol.15a.current-route-fence.v2")]:agent.dispatchEdit?undefined:"native-group"});
-      if(prepared)accepted.push({agent,prepared,action:step.action});
-    }
+    const prepareStock04=()=>{
+      for(const path of result?.paths??[]){
+        const agent=byId.get(path.id), step=this.firstStep(path);
+        if(!step)continue;
+        const {vehicle,orders}=agent, {action:{trip},startS:start}=step;
+        const prepared=world.prepareDeliveryPrefix(vehicle,trip,trip.events.length,orders,
+          {exactStart:start,joint:true,horizonS:this.horizonS,deadlineMs,onReject,dispatchEdit:agent.dispatchEdit,[Symbol.for("copatrol.15a.current-route-fence.v2")]:agent.dispatchEdit?undefined:"native-group"});
+        if(prepared)accepted.push({agent,prepared,action:step.action});
+      }
+    };
     const attemptedUnload=Boolean(takeSendTrial?.action&&result?.paths?.some(path=>
       path.id===takeSendTrial.agent.id&&this.firstStep(path)?.action?.trip===takeSendTrial.action.trip));
     let firstCommit=null;
     const recordCommit=()=>{firstCommit??=performance.now()-started};
-    let committed=accepted.length?this.commit(accepted,deadlineMs,recordCommit):[];
+    let committed=[];
+    let stockPrepared2b=false;
+    if(!takeSendTrial?.action&&!proposed04&&eta2b?.ready()){prepareStock04();stockPrepared2b=true;}
+    const eta2bCommitted=!(takeSendTrial?.action||proposed04)&&eta2b?.publish({result,accepted});
+    if(eta2bCommitted){
+      recordCommit();
+      this.metrics.validationMs+=performance.now()-validationStarted;
+      const elapsed2b=performance.now()-started;
+      this.metrics.roundMs.push(elapsed2b);
+      this.metrics.firstCommitMs.push(firstCommit);
+      if(elapsed2b>=this.budgetMs||result?.stats?.timedOut)this.metrics.timeouts++;
+      return;
+    }
+    const optionalCommitDeadline04=Math.min(deadlineMs,searchDeadline+Math.min(12,(deadlineMs-searchDeadline)*.25));
+    if(proposed04&&!takeSendTrial?.action&&performance.now()<optionalCommitDeadline04){
+      const trial04=aligned04.prepare(proposed04,{result,deadlineMs:optionalCommitDeadline04,byId,released});
+      if(trial04){
+        const changed04=this.commit(trial04.prepared,optionalCommitDeadline04,recordCommit,{allOrNone:true,still:trial04.still});
+        if(changed04.length){
+          result=trial04.result;
+          committed=changed04;
+          aligned04.published(trial04,changed04);
+        }else aligned04.declined(proposed04,"native-strict-commit-rejected");
+      }
+    }
+    if(!committed.length){if(!stockPrepared2b)prepareStock04();committed=accepted.length?this.commit(accepted,deadlineMs,recordCommit):[];}
     if(committed.length){
       const paths=result.paths.filter(path=>committed.some(({agent})=>agent.id===path.id));
       this.search.remember({...result,paths},versionKey);
@@ -964,6 +1037,7 @@ class Controller{
         this.metrics.jointTreePeakNodes=Math.max(this.metrics.jointTreePeakNodes,recorded.nodes);
       }
     }
+    aligned04?.afterCommit({committed,deadlineMs});
     this.metrics.validationMs+=performance.now()-validationStarted;
     const elapsed=performance.now()-started;
     this.metrics.roundMs.push(elapsed);
@@ -1147,9 +1221,19 @@ class Controller{
     }
     return [];
   }
-  commit(candidates,deadlineMs,recordCommit){
+  commit(candidates,deadlineMs,recordCommit,strict04){
     const world=this.world, now=world.time;
     // A failed final energy or custody check may invalidate another agent's use of its released hold.
+    if(strict04){
+      const allIds=new Set(candidates.map(r=>r.agent.vehicle.id)), changedOrders=new Set(), claimed=new Set();
+      if(allIds.size!==candidates.length)return [];
+      for(const {agent} of candidates){
+        const edit=agent.dispatchEdit;
+        if(edit?.donor&&allIds.has(edit.donor.id))return [];
+        if(edit){if(changedOrders.has(edit.order))return [];changedOrders.add(edit.order);}
+        for(const o of agent.orders||[]){if(claimed.has(o))return [];claimed.add(o);}
+      }
+    }
     let accepted=candidates;
     while(accepted.length&&performance.now()<deadlineMs){
       const released=new Set(accepted.flatMap(({agent})=>agent.vehicle.hold));
@@ -1164,8 +1248,20 @@ class Controller{
         return !world.bookings.overlappingOwners(entries,start,agent.id,released).size&&
           routes.every((other,otherIndex)=>index===otherIndex||!conflicts(routes[index],other));
       });
-      if(feasible.length<accepted.length){accepted=feasible;continue}
-      if(performance.now()>=deadlineMs)break;
+      if(feasible.length<accepted.length){if(strict04?.allOrNone)return [];accepted=feasible;continue}
+      // Move any optional D* detour metric probe ahead of the first write.
+      const detours04=new Set();
+      if(strict04){
+        for(const {agent,prepared} of accepted){
+          if(performance.now()>=deadlineMs)return [];
+          if(agent.state.remaining.length>0&&!prepared.prefix.events.some(event=>event.done)){
+            const goal=this.target(agent.state,agent), vehicle=agent.vehicle;
+            if(goal&&M.staticRouteDistance(vehicle.type,prepared.prefix.point,goal.approach)>=
+              M.staticRouteDistance(vehicle.type,agent.state.at,goal.approach)-.25)detours04.add(agent);
+          }
+        }
+      }
+      if(performance.now()>=deadlineMs||(strict04&&!strict04.still()))break;
       for(const {agent,prepared} of accepted){
         for(const hold of agent.vehicle.hold)hold.t1=prepared.booking.start;
       }
@@ -1175,7 +1271,8 @@ class Controller{
         this.poses.set(vehicle,{goal:agent.poseGoal,visited:new Set([
           ...[...agent.visitedPoses].slice(-5),vehicle.at.join(",")
         ])});
-        if(agent.state.remaining.length&&!prepared.prefix.events.some(event=>event.done)){
+        if(strict04){if(detours04.has(agent))this.metrics.detourPrefixes++;}
+        else if(agent.state.remaining.length&&!prepared.prefix.events.some(event=>event.done)){
           const goal=this.target(agent.state,agent);
           if(goal&&M.staticRouteDistance(vehicle.type,prepared.prefix.point,goal.approach)>=
             M.staticRouteDistance(vehicle.type,agent.state.at,goal.approach)-.25)this.metrics.detourPrefixes++;

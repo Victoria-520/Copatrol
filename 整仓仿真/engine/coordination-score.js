@@ -40,6 +40,17 @@ function initWarehouseCoordinationScore() {
     // common horizon. Travel progress distinguishes windows without a service.
     return [duePickups,deliveries,otherPickups,progress,-finish,-work];
   }
-  globalThis.WarehouseCoordinationScore = {scorePlan};
+  function lateDeliveryPenalty(late) {
+    const d = Math.max(0, Number(late) || 0);
+    return Math.min(d, 10)
+      + 2 * Math.max(0, Math.min(d, 15) - 10)
+      + 3 * Math.max(0, Math.min(d, 60) - 15)
+      + 5 * Math.max(0, Math.min(d, 120) - 60)
+      + 8 * Math.max(0, d - 120)
+      + 10 * Math.min(1, Math.max(0, (d - 2) / 3));
+  }
+
+  globalThis.WarehouseCoordinationScore = {scorePlan,lateDeliveryPenalty};
+  if (typeof module === "object" && module.exports) module.exports = globalThis.WarehouseCoordinationScore;
 }
 initWarehouseCoordinationScore();

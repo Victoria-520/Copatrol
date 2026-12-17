@@ -1,5 +1,36 @@
 function initWarehouseMotion(){
 "use strict";
+let review04Frame=null;
+const review04Expiry=Symbol('04 native round expired');
+function review04Check(immediate=false){
+  if(!review04Frame)return;
+  if((immediate||(++review04Frame.ticks&63)===0)&&!review04Frame.within())throw review04Expiry;
+}
+// Same absolute native cutoff from Controller. Running a private fork never
+// borrows an extra quote deadline and never shares unfinished D* contexts.
+function review04WithDeadline(within,work,key,{retainPostReturn=false}={}){
+  if(review04Frame||typeof within!=='function'||typeof work!=='function')throw TypeError('04 native frame');
+  const local=key??{};
+  review04Frame={within,ticks:0,spatialContexts:local.spatialContexts??=new Map(),
+    masks:local.masks??=new Map(),lowerFields:local.lowerFields??=new Map(),local};
+  let returned=false,value;
+  try{
+    review04Check(true);
+    value=work();returned=true;
+    review04Check(true);
+    return {completed:true,value};
+  }catch(error){
+    // A partially updated native graph must never survive an interrupted fork.
+    local.spatialContexts.clear();
+    if(error!==review04Expiry)throw error;
+    const interrupted={completed:false,reason:'native-round-deadline-or-snapshot-change'};
+    // Only an opted-in caller receives the output of an already returned operation.
+    // All unfinished spatial contexts are still discarded before returning.
+    if(retainPostReturn&&returned)return {...interrupted,postReturnValue:value};
+    return interrupted;
+  }finally{review04Frame=null;}
+}
+
 const D=globalThis.WarehouseData;
 const EPS=1e-7;
 const V={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
@@ -103,26 +134,32 @@ const lowerFields=new Map(), MAX_LOWER_FIELDS=36*Uint32Array.BYTES_PER_ELEMENT/L
 let stepCosts=null;
 function gridCosts(){
   if(stepCosts)return stepCosts;
-  stepCosts=new Float64Array(POSES);
+  if(review04Frame?.local.stepCosts)return review04Frame.local.stepCosts;
+  const calculated=new Float64Array(POSES);
   for(let id=0;id<COUNT;id++){
+    if(review04Frame)review04Check();
     for(let dir=0;dir<4;dir++){
       const adjacent=neighbors[id*4+dir];
-      if(adjacent>=0)stepCosts[id*4+dir]=STEP/terrainSpeed(interpolate(xy(id),xy(adjacent),.5),DIRECTIONS[dir]);
+      if(adjacent>=0)calculated[id*4+dir]=STEP/terrainSpeed(interpolate(xy(id),xy(adjacent),.5),DIRECTIONS[dir]);
     }
   }
-  return stepCosts;
+  if(review04Frame)review04Frame.local.stepCosts=calculated;else stepCosts=calculated;
+  return calculated;
 }
 function mask(type){
   if(masks.has(type))return masks.get(type);
+  const out=review04Frame?.masks??masks;
+  if(out.has(type))return out.get(type);
   const cached=new Uint8Array(COUNT), r=radius(type);
-  for(let i=0;i<COUNT;i++)cached[i]=Number(boxesClear([footprint(type,xy(i),"east",r)]));
-  masks.set(type,cached);return cached;
+  for(let i=0;i<COUNT;i++){if(review04Frame)review04Check();cached[i]=Number(boxesClear([footprint(type,xy(i),"east",r)]));}
+  out.set(type,cached);return cached;
 }
 function available(type,extra){
   const base=mask(type), allowed=base.slice(), blocked=new Set(), r=radius(type);
   for(const b of extra){
     for(let x=Math.max(0,Math.ceil((b[0]-r)/STEP));x<=Math.min(COLS-1,Math.floor((b[2]+r)/STEP));x++)
       for(let y=Math.max(0,Math.ceil((b[1]-r)/STEP));y<=Math.min(ROWS-1,Math.floor((b[3]+r)/STEP));y++){
+        if(review04Frame)review04Check();
         const cell=x+y*COLS;
         if(base[cell])blocked.add(cell);
         allowed[cell]=0;
@@ -176,6 +213,8 @@ function proveStaticInbound(type,from,to,deadlineMs){
 function lowerField(type,target){
   const key=[type,...target].join(":");
   if(lowerFields.has(key))return lowerFields.get(key);
+  const out=review04Frame?.lowerFields??lowerFields;
+  if(out.has(key))return out.get(key);
   const base=mask(type), field=new LowerFieldArray(COUNT).fill(UNREACHABLE_HOPS), queue=new LowerFieldArray(COUNT);
   let head=0, tail=0;
   for(const {id} of anchors(target,type,base,[])){
@@ -186,6 +225,7 @@ function lowerField(type,target){
   // A static geometric hop count gives an admissible obstacle-aware lower bound
   // even when temporary occupancy changes the available route.
   while(head<tail){
+    if(review04Frame)review04Check();
     const cell=queue[head++], d=field[cell]+1;
     for(let dir=0;dir<4;dir++){
       const next=neighbors[cell*4+dir];
@@ -195,8 +235,8 @@ function lowerField(type,target){
       }
     }
   }
-  if(lowerFields.size>=MAX_LOWER_FIELDS)lowerFields.delete(lowerFields.keys().next().value);
-  lowerFields.set(key,field);
+  if(out.size>=MAX_LOWER_FIELDS)out.delete(out.keys().next().value);
+  out.set(key,field);
   return field;
 }
 function startRange(startEdges,field){
@@ -288,6 +328,7 @@ class DStarLite{
     }
     // Reverse exploration uses the cost of the original predecessor-to-pose edge.
     while(queue.data.length){
+      if(review04Frame)review04Check();
       const [cost,,pose]=queue.pop();
       if(cost!==this.g[pose])continue;
       const cell=this.previousCell(pose);
@@ -322,6 +363,7 @@ class DStarLite{
   }
   top(){
     while(this.open.data.length){
+      if(review04Frame)review04Check();
       const first=this.open.data[0];
       if(this.tickets[first[2]]===first[3])return first;
       this.open.pop();
@@ -378,13 +420,14 @@ class DStarLite{
     this.startEdges=startEdges;
     this.allowed=allowed;
     this.blocked=blocked;
-    for(const cell of affected)for(let heading=0;heading<4;heading++)this.update(cell*4+heading);
+    for(const cell of affected){if(review04Frame)review04Check();for(let heading=0;heading<4;heading++)this.update(cell*4+heading);}
     for(const [pose,edge] of oldGoalEdges)if(edge.cost!==goalEdges.get(pose)?.cost)this.update(pose);
     for(const [pose,edge] of goalEdges)if(edge.cost!==oldGoalEdges.get(pose)?.cost)this.update(pose);
     this.update(VIRTUAL_START);
   }
   repair(){
     while(true){
+      if(review04Frame)review04Check();
       const top=this.top();
       // A grid pose may attach to the virtual start at zero cost. Repair
       // ties before extracting a path through that pose.
@@ -428,7 +471,7 @@ class DStarLite{
     if(this.open.data.length>POSES){
       const old=this.open.data;
       this.open=new Heap();
-      for(const entry of old)if(this.tickets[entry[2]]===entry[3])this.open.push(entry);
+      for(const entry of old){if(review04Frame)review04Check();if(this.tickets[entry[2]]===entry[3])this.open.push(entry);}
     }
   }
   route(){
@@ -442,6 +485,7 @@ class DStarLite{
     const path=start.path.slice();
     remaining=this.g[pose];
     while(true){
+      if(review04Frame)review04Check();
       const terminal=this.goalEdges.get(pose);
       if(terminal?.cost===remaining)return simplify([...path,...terminal.path]);
       const cell=pose>>2, heading=pose&3;
@@ -464,6 +508,8 @@ class DStarLite{
 }
 const spatialContexts=new Map(), MAX_SPATIAL_CONTEXTS=24;
 function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportContext){
+  if(review04Frame)review04Check(true);
+  const contexts=review04Frame?.spatialContexts??spatialContexts;
   if(variant!=="dstar_lite"&&variant!=="dijkstra_dstar")throw new RangeError("Unknown spatial planner: "+variant);
   if(same(from,to))return [from];
   const profile=D.transportProfiles[type], tow=D.towProfiles[type];
@@ -487,7 +533,7 @@ function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportCo
   const field=lowerField(type,to);
   if(startRange(startEdges,field)[0]===Infinity)return null;
   const contextKey=[type,...to,speed,turn90S,goalHeading,variant].join(":");
-  const contextCache=options.contextCache??spatialContexts;
+  const contextCache=review04Frame?contexts:(options.contextCache??contexts);
   let context=contextCache.get(contextKey);
   reportContext?.(context?"findPathRepair":"findPathCold");
   if(context)contextCache.delete(contextKey);
@@ -522,6 +568,7 @@ function forbiddenStarts(cells,entries,earliest,last,owner,ignore){
       const records=cells.get(key);
       if(!records)continue;
       for(const booked of records){
+        if(review04Frame)review04Check();
         if(booked.owner===owner||ignore.includes(booked.owner))continue;
         // Offsetting the candidate trip by a start time inside this interval causes a conflict.
         const from=booked.t0-entry.t1+EPS, to=booked.t1-entry.t0-EPS;
@@ -542,6 +589,7 @@ function earliestUnblocked(forbidden,earliest,last){
   forbidden.sort(compareForbiddenStarts);
   let start=earliest;
   for(const [from,to] of forbidden){
+    if(review04Frame)review04Check();
     if(from>=start)break;
     if(to>start){
       start=to+EPS+.025;
@@ -589,6 +637,7 @@ class Reservations{
       const from=start+entry.t0,to=start+entry.t1;
       for(const key of entry.keys){
         for(const record of this.cells.get(key)??[]){
+          if(review04Frame)review04Check();
           if(record.owner===owner||release.has(record)||to<=record.t0+EPS||from>=record.t1-EPS)continue;
           if(entry.box&&record.box&&!intersects(entry.box,record.box))continue;
           owners.add(record.owner);
@@ -620,6 +669,7 @@ class Reservations{
       // the blocked prefix of the union; do not copy or re-sort both lists.
       let start=earliest,a=0,b=0;
       while(a<prefix.length||b<suffix.length){
+        if(review04Frame)review04Check();
         const usePrefix=b===suffix.length||(a<prefix.length&&compareForbiddenStarts(prefix[a],suffix[b])<=0);
         const [from,to]=usePrefix?prefix[a++]:suffix[b++];
         if(from>=start)break;
@@ -659,6 +709,7 @@ class Trip{
     const dir=direction(start,to), heading=reverse?this.heading:dir;
     const count=Math.ceil(span/.55);
     for(let i=1;i<=count;i++){
+      if(review04Frame)review04Check();
       const next=interpolate(start,to,i/count), p=this.point;
       const boxes=[union(footprint(this.type,p,heading),footprint(this.type,next,heading))];
       let car=null;
@@ -675,6 +726,7 @@ class Trip{
   follow(path,speed,state,turn90S){
     if(!path){this.valid=false;return}
     for(const p of path.slice(1)){
+      if(review04Frame)review04Check();
       if(same(this.point,p))continue;
       this.turn(direction(this.point,p),state,turn90S);
       this.move(p,speed,state);
@@ -685,6 +737,7 @@ class Trip{
   }
 }
 globalThis.WarehouseMotion={EPS,V,DIRECTIONS,ANGLES,turningAngle,orientedBody,bodiesOverlap,distance,same,direction,footprint,radius,rectangle,intersects,union,
-  obstacles,narrowAreas,boxesClear,terrainSpeed,interpolate,findPath,staticRouteDistance,proveStaticInbound,portApproach,Reservations,Trip};
+  obstacles,narrowAreas,boxesClear,terrainSpeed,interpolate,findPath,staticRouteDistance,proveStaticInbound,portApproach,Reservations,Trip,review04WithDeadline,review04Check};
+if(typeof module==="object"&&module.exports)module.exports=globalThis.WarehouseMotion;
 }
 initWarehouseMotion();

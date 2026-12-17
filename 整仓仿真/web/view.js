@@ -129,7 +129,7 @@ const spatialVariants=new Map([
   ["dstar_lite","全程 D* Lite"],
   ["dijkstra_dstar","Dijkstra 初始化＋D* Lite 维护"]
 ]);
-const shortCommitWindows=CoPatrolPrefixOptions.warehouseWindows.map(String);
+const shortCommitWindows=(globalThis.CoPatrolPrefixOptions?.warehouseWindows??[20,25,30]).map(String);
 const combinedCommitWindows=["20","25","30","35","40"];
 const coordinationModes=[
   ["baseline","直连（默认）"],

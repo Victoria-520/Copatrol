@@ -338,6 +338,7 @@ class RollingSearch{
       if(!revalidating&&!alreadyValidated&&!problem.validatePlan(candidate)){stats.rejectedPlans++;return false}
       if(now()>=deadlineMs){stats.timedOut=true;return false}
       best={paths,nowS,endS,timeS,versionKey:problem.versionKey,score};
+      if(!stopped()&&best?.paths?.length)problem.eta2bAdvance?.(best);
       stats.improvements++;
       stats.firstPlanMs??=now()-startedAt;
       return true;
@@ -621,6 +622,8 @@ class RollingSearch{
         if(metric==="jointRootPendingForecastPeerConflict"||metric==="jointRootPendingCommitPeerConflict")peerIds=ids;
       }:undefined;
       const valid=paths!==current.paths&&offer(paths,current.timeS,revalidating,traceRejection);
+      if(typeof problem.aligned04Advance==="function"&&now()<deadlineMs)
+        problem.aligned04Advance({stockBest:best,now,deadlineMs});
       if(revalidating&&(!valid||stopped())){
         if(stats.jointRejectedBranches>rejectedBefore&&rootPending.delete(record))stats.jointRootPendingPlanRejected++;
         const repair=this.options.jointParkingRepair&&peerIds&&repairPeerConflict(current.paths,paths,current.timeS,peerIds);
