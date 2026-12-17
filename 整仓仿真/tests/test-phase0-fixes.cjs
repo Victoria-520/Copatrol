@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {performance} = require("node:perf_hooks");
 const {test} = require("node:test");
+const vm = require("node:vm");
 
 require("../engine/warehouse-data.js");
 require("../engine/motion.js");
@@ -405,4 +406,426 @@ test("web/index.html removes dead controls and stale rev3/rev6 tooltips while ke
   assert.doesNotMatch(descBlock, /\brev3\s*:/, "stale rev3 description must be removed");
   assert.doesNotMatch(descBlock, /\brev6\s*:/, "stale rev6 description must be removed");
   assert.match(descBlock, /\bold5Pen\s*:\s*"[^"]+"/, "old5Pen description must be present");
+});
+
+test("web/view.js schedules 0 RAF while paused, stops RAF on pause/completion, and skips collapsed <details> DOM redraws until toggled open", () => {
+  const byId = new Map();
+  const makeEl = (tag, id = "") => {
+    const attrs = new Map();
+    const classes = new Set();
+    const listeners = new Map();
+    let idVal = "";
+    let textVal = "";
+    const el = {
+      tagName: tag.toUpperCase(),
+      parentNode: null,
+      children: [],
+      style: {},
+      dataset: {},
+      options: [],
+      value: "",
+      checked: false,
+      disabled: false,
+      hidden: false,
+      open: false,
+      _textWrites: 0,
+      _replaceCount: 0,
+      get id() { return idVal; },
+      set id(v) {
+        idVal = String(v);
+        if (idVal) byId.set(idVal, el);
+      },
+      get textContent() { return textVal; },
+      set textContent(v) {
+        textVal = String(v);
+        el._textWrites += 1;
+      },
+      classList: {
+        toggle(name, force) {
+          const on = force === undefined ? !classes.has(name) : Boolean(force);
+          if (on) classes.add(name);
+          else classes.delete(name);
+          return on;
+        },
+        contains(name) { return classes.has(name); }
+      },
+      setAttribute(k, v) { attrs.set(String(k), String(v)); },
+      getAttribute(k) { return attrs.has(String(k)) ? attrs.get(String(k)) : null; },
+      append(...nodes) {
+        for (const node of nodes) {
+          if (node && typeof node === "object") node.parentNode = el;
+          el.children.push(node);
+        }
+      },
+      replaceChildren(...nodes) {
+        el._replaceCount += 1;
+        el.children.length = 0;
+        el.options.length = 0;
+        el.append(...nodes);
+      },
+      add(option) {
+        el.options.push(option);
+        if (el.value === "") el.value = String(option.value);
+      },
+      closest(selector) {
+        const want = selector.toUpperCase();
+        for (let cur = el; cur; cur = cur.parentNode) {
+          if (cur.tagName === want) return cur;
+        }
+        return null;
+      },
+      addEventListener(type, fn) {
+        if (!listeners.has(type)) listeners.set(type, []);
+        listeners.get(type).push(fn);
+      },
+      dispatchEvent(type, event = {}) {
+        for (const fn of listeners.get(type) ?? []) fn({type, preventDefault() {}, ...event});
+      },
+      showModal() { el.open = true; },
+      close() { el.open = false; }
+    };
+    if (id) el.id = id;
+    return el;
+  };
+
+  // Build minimal DOM mirroring web/index.html structure, including the 3 collapsed <details> panels
+  const queueDetails = makeEl("details");
+  const worldLogDetails = makeEl("details");
+  const fleetDetails = makeEl("details");
+  for (const id of ["moving", "activeRobots", "servedRobots", "queueBreakdown", "handoffBreakdown"]) {
+    queueDetails.append(makeEl("div", id));
+  }
+  const worldLog = makeEl("ul", "worldLog");
+  worldLogDetails.append(worldLog);
+
+  const robotTable = makeEl("table", "robotTable");
+  const tbody = makeEl("tbody");
+  tbody.rows = [];
+  tbody.insertRow = () => {
+    const row = makeEl("tr");
+    row.cells = [];
+    row.insertCell = () => {
+      const td = makeEl("td");
+      row.cells.push(td);
+      row.append(td);
+      return td;
+    };
+    tbody.rows.push(row);
+    tbody.append(row);
+    return row;
+  };
+  robotTable.tBodies = [tbody];
+  robotTable.append(tbody);
+  fleetDetails.append(robotTable);
+
+  for (const [tag, id] of [
+    ["g", "ground"], ["g", "bayLayer"], ["g", "route"], ["line", "hook"], ["g", "markers"],
+    ["div", "legend"], ["dl", "vehicleDetail"], ["ul", "robotLog"],
+    ["select", "scenario"], ["select", "inputRate"], ["select", "scale"], ["select", "handoffMode"],
+    ["select", "robot"], ["select", "selectSpatial"], ["select", "selectCoordination"], ["select", "selectCommit"],
+    ["button", "play"], ["button", "step"], ["button", "restart"],
+    ["button", "openAlgorithmOptions"], ["button", "cancelAlgorithmOptions"],
+    ["input", "showLabels"], ["input", "showRoute"], ["input", "selectLegacy"],
+    ["input", "enableLllg"], ["input", "enableBatchPriority"], ["input", "enableLtm"],
+    ["div", "enableLllgField"], ["div", "enableBatchPriorityField"], ["div", "enableLtmField"],
+    ["div", "legacyField"], ["div", "windowField"], ["div", "jointComposition"],
+    ["div", "revisionOptions"], ["p", "revisionNotice"], ["ul", "automaticAlgorithmList"], ["p", "automaticAlgorithmNote"],
+    ["dialog", "algorithmOptions"], ["form", "algorithmForm"], ["details", "advancedCoordination"],
+    ["span", "coordinationHelp"], ["span", "ltmHelp"], ["span", "windowTitle"], ["span", "commitHelp"],
+    ["output", "clock"], ["strong", "released"], ["strong", "delivered"], ["strong", "backlog"], ["strong", "pending"],
+    ["strong", "currentMode"], ["span", "engineStatus"], ["p", "scenarioDescription"],
+    ["span", "portFacts"], ["span", "capacityStatus"], ["p", "mapFacts"]
+  ]) {
+    makeEl(tag, id);
+  }
+  byId.get("scale").value = "3";
+  byId.get("handoffMode").value = "nearby";
+  byId.get("showLabels").checked = true;
+  byId.get("showRoute").checked = true;
+  byId.get("enableLllg").checked = true;
+
+  const fleet = [...D.fleet, ...D.towHomes];
+  const makeFrame = (time, statsOverrides = {}) => ({
+    time,
+    burst: 0,
+    faultId: "R45",
+    stats: {
+      released: 20,
+      delivered: 11,
+      backlog: 9,
+      pending: 3,
+      reserved: 2,
+      onboard: 4,
+      waitingToDepart: 1,
+      deliveredInLastMinute: 6,
+      moving: 7,
+      activeRobots: 12,
+      servedRobots: 5,
+      emptyAfterDeliveryM: 12.5,
+      localStops: 3,
+      departuresFromStaging: 2,
+      homeStops: 1,
+      ...statsOverrides
+    },
+    cars: fleet.map((v, idx) => ({
+      at: [idx === 0 ? 10 + time : 5, 6],
+      angle: 0,
+      phase: idx === 0 ? "deliveryDrive" : "idle",
+      speed: idx === 0 ? 1.5 : 0,
+      energy: 88.5,
+      meters: 42.3,
+      delivered: idx === 0 ? 2 : 0,
+      task: idx === 0 ? "OUT01" : null,
+      orders: [],
+      load: idx === 0 ? 1 : 0,
+      kg: idx === 0 ? 2.5 : 0,
+      litres: idx === 0 ? 4.0 : 0,
+      start: null
+    }))
+  });
+  const makeInfo = (selected = "R01") => ({
+    id: selected,
+    history: [{time: 0.2, event: "出发", detail: `${selected} -> IN01`}],
+    logs: [{time: 0.5, event: "派单", detail: "P1 -> R01"}],
+    route: null,
+    start: null
+  });
+
+  // Deterministic RAF + clock + mock worker harness
+  let fakeNow = 1000;
+  let nextRafId = 1;
+  let rafScheduled = 0;
+  let rafCancelled = 0;
+  const rafActive = new Map();
+  const flushNextRaf = (now) => {
+    assert(rafActive.size > 0, "expected a pending RAF callback to flush");
+    const [[id, cb]] = rafActive.entries();
+    rafActive.delete(id);
+    fakeNow = now;
+    cb(now);
+  };
+
+  let activeWorker = null;
+  const createWarehouseWorker = () => {
+    const w = {
+      posted: [],
+      terminated: false,
+      onmessage: null,
+      onerror: null,
+      postMessage(msg) { w.posted.push(msg); },
+      terminate() { w.terminated = true; }
+    };
+    activeWorker = w;
+    return w;
+  };
+  const emitReady = (frame, info = makeInfo()) => {
+    const initMsg = activeWorker.posted.find(m => m.type === "init");
+    assert(initMsg, "worker must have received init message");
+    const cfg = initMsg.config;
+    const revisedKeys = [
+      "experimentalSinglePendingPickupEta", "directTwoOrderSwap", "old5SecondPenQuote",
+      "coordinationSafeTakeSend", "experimentalUrgentSlot", "coordinationKnownBlockerMemo", "burstQueuePriority"
+    ].filter(key => Boolean(cfg[key]));
+    activeWorker.onmessage({
+      data: {
+        type: "ready",
+        spatialVariant: cfg.spatialVariant,
+        revisedKeys,
+        coordinationVariant: cfg.coordinationVariant,
+        prefixHorizonS: cfg.prefixHorizonS,
+        commitWindowS: cfg.commitWindowS,
+        frames: [frame],
+        info,
+        parcels: []
+      }
+    });
+  };
+
+  const sandbox = {
+    document: {
+      getElementById: (id) => byId.get(id) ?? null,
+      createElement: (tag) => makeEl(tag),
+      createElementNS: (_ns, tag) => makeEl(tag)
+    },
+    Option: class Option {
+      constructor(text = "", value = text) {
+        this.text = String(text);
+        this.value = String(value);
+      }
+    },
+    URLSearchParams,
+    location: {search: "", hash: ""},
+    localStorage: {getItem: () => null, setItem() {}},
+    performance: {now: () => fakeNow},
+    requestAnimationFrame(cb) {
+      const id = nextRafId++;
+      rafScheduled += 1;
+      rafActive.set(id, cb);
+      return id;
+    },
+    cancelAnimationFrame(id) {
+      if (rafActive.delete(id)) rafCancelled += 1;
+    },
+    WarehouseData: D,
+    WarehouseSimulation,
+    CoPatrolScenarios: [
+      {id: "normal", name: "日常", durationS: 600, description: "日常场景"},
+      {id: "double11", name: "双十一", durationS: 2, burst: true, description: "双十一短时长场景"}
+    ],
+    createWarehouseWorker
+  };
+  vm.createContext(sandbox);
+  const viewSource = fs.readFileSync(path.join(__dirname, "../web/view.js"), "utf8");
+  vm.runInContext(viewSource, sandbox, {filename: "web/view.js"});
+
+  const view = sandbox.CoPatrolView;
+  const debug = sandbox.__copatrolDebug;
+
+  // 1) Initial load (paused): 0 RAF callbacks scheduled
+  assert.equal(rafScheduled, 0, "must schedule 0 RAF on initial paused load");
+  assert.equal(rafActive.size, 0);
+  assert.equal(view.playing, false);
+  assert.equal(view.loopRunning, false);
+  assert.equal(debug.isLoopRunning(), false);
+
+  // Worker ready while paused: still 0 RAF callbacks scheduled
+  emitReady(makeFrame(0));
+  assert.equal(view.ready, true);
+  assert.equal(view.playing, false);
+  assert.equal(rafScheduled, 0, "worker ready while paused must schedule 0 RAF");
+  assert.equal(rafActive.size, 0);
+  assert.equal(view.loopRunning, false);
+
+  // Single-step & UI toggles while paused: still 0 RAF callbacks scheduled
+  byId.get("step").dispatchEvent("click");
+  activeWorker.onmessage({data: {type: "frames", frames: [makeFrame(1)], info: makeInfo()}});
+  assert.equal(view.time, 1);
+  byId.get("showLabels").checked = false;
+  byId.get("showLabels").dispatchEvent("change");
+  view.select("R01");
+  assert.equal(rafScheduled, 0, "step/select/toggle while paused must schedule 0 RAF");
+  assert.equal(rafActive.size, 0);
+
+  // 2) Collapsed <details> panels skipped DOM redraws while visible stats updated
+  assert.equal(byId.get("released").textContent, "20");
+  assert.equal(byId.get("delivered").textContent, "11");
+  assert.equal(byId.get("backlog").textContent, "9");
+  assert.equal(byId.get("pending").textContent, "3");
+
+  assert.equal(queueDetails.open, false);
+  assert.equal(byId.get("moving").textContent, "0", "collapsed queueDetails must skip #moving redraw");
+  assert.equal(byId.get("activeRobots").textContent, "0", "collapsed queueDetails must skip #activeRobots redraw");
+  assert.equal(byId.get("servedRobots").textContent, "0", "collapsed queueDetails must skip #servedRobots redraw");
+  assert.equal(byId.get("queueBreakdown").textContent, "", "collapsed queueDetails must skip #queueBreakdown redraw");
+  assert.equal(byId.get("handoffBreakdown").textContent, "", "collapsed queueDetails must skip #handoffBreakdown redraw");
+
+  assert.equal(worldLogDetails.open, false);
+  assert.equal(worldLog._replaceCount, 0, "collapsed worldLogDetails must skip #worldLog DOM redraw");
+  assert.equal(worldLog.children.length, 0);
+
+  const r01Row = tbody.rows.find(r => r.dataset.vehicleRow === "R01");
+  assert(r01Row, "R01 row must exist in #robotTable");
+  assert.equal(fleetDetails.open, false);
+  assert.equal(r01Row.classList.contains("active"), false, "collapsed fleetDetails must skip row active class");
+  for (let i = 1; i <= 7; i++) {
+    assert.equal(r01Row.cells[i]._textWrites, 0, `collapsed fleetDetails must skip cell[${i}] writes`);
+    assert.equal(r01Row.cells[i].textContent, "");
+  }
+
+  // 3) Start playback -> active RAF loop -> still skips collapsed <details> -> pause cancels RAF immediately
+  byId.get("play").dispatchEvent("click");
+  assert.equal(view.playing, true);
+  assert.equal(view.loopRunning, true);
+  assert.equal(debug.isLoopRunning(), true);
+  assert.equal(rafScheduled, 1);
+  assert.equal(rafActive.size, 1);
+
+  activeWorker.onmessage({data: {type: "frames", frames: [makeFrame(2), makeFrame(5)], info: makeInfo()}});
+  flushNextRaf(1250);
+  flushNextRaf(1500);
+  assert(view.time > 1, "playback RAF should advance displayTime");
+  assert.equal(rafScheduled, 3);
+  assert.equal(rafActive.size, 1);
+
+  // Even during active playback with updatePanel=true, collapsed <details> remain skipped
+  assert.equal(byId.get("moving").textContent, "0");
+  assert.equal(byId.get("queueBreakdown").textContent, "");
+  assert.equal(worldLog._replaceCount, 0);
+  assert.equal(r01Row.cells[1]._textWrites, 0);
+
+  // Pause immediately cancels the pending RAF callback
+  byId.get("play").dispatchEvent("click");
+  assert.equal(view.playing, false);
+  assert.equal(view.loopRunning, false);
+  assert.equal(debug.isLoopRunning(), false);
+  assert.equal(rafCancelled, 1, "pausing must immediately cancel the active RAF handle");
+  assert.equal(rafActive.size, 0, "no RAF callbacks may remain pending after pause");
+
+  const rafBeforePausedFrames = rafScheduled;
+  activeWorker.onmessage({data: {type: "frames", frames: [makeFrame(6)], info: makeInfo()}});
+  assert.equal(rafScheduled, rafBeforePausedFrames, "trailing frames while paused must schedule 0 RAF");
+
+  // 4) Toggling each collapsed <details> open immediately redraws that panel (with 0 new RAF while paused)
+  queueDetails.open = true;
+  queueDetails.dispatchEvent("toggle");
+  assert.equal(byId.get("moving").textContent, "7");
+  assert.equal(byId.get("activeRobots").textContent, "12");
+  assert.equal(byId.get("servedRobots").textContent, "5");
+  assert.match(byId.get("queueBreakdown").textContent, /未送达 9 件/);
+  assert.match(byId.get("handoffBreakdown").textContent, /卸货后空驶 12\.5 米/);
+  assert.equal(worldLog._replaceCount, 0, "opening queueDetails must not redraw still-collapsed worldLogDetails");
+  assert.equal(r01Row.cells[1]._textWrites, 0, "opening queueDetails must not redraw still-collapsed fleetDetails");
+  assert.equal(rafScheduled, rafBeforePausedFrames);
+
+  worldLogDetails.open = true;
+  worldLogDetails.dispatchEvent("toggle");
+  assert.equal(worldLog._replaceCount, 1);
+  assert.equal(worldLog.children.length, 1);
+  assert.match(worldLog.children[0].textContent, /派单 · P1 -> R01/);
+  assert.equal(r01Row.cells[1]._textWrites, 0, "opening worldLogDetails must not redraw still-collapsed fleetDetails");
+  assert.equal(rafScheduled, rafBeforePausedFrames);
+
+  fleetDetails.open = true;
+  fleetDetails.dispatchEvent("toggle");
+  assert.equal(r01Row.classList.contains("active"), true);
+  assert.equal(r01Row.cells[1].textContent, "S");
+  assert.equal(r01Row.cells[2].textContent, WarehouseSimulation.LABELS.deliveryDrive);
+  assert.equal(r01Row.cells[3].textContent, "1.50 m/s");
+  assert.equal(r01Row.cells[4].textContent, "88.5%");
+  assert.equal(r01Row.cells[5].textContent, "OUT01");
+  assert.equal(r01Row.cells[6].textContent, "1 件");
+  assert.equal(r01Row.cells[7].textContent, "2");
+  assert.equal(rafScheduled, rafBeforePausedFrames, "toggling <details> while paused must schedule 0 RAF");
+
+  // 5) Completion (displayTime >= config.durationS) stops RAF immediately without rescheduling
+  view.reset("double11", false);
+  assert.equal(rafScheduled, rafBeforePausedFrames, "reset(..., false) must schedule 0 RAF");
+  assert.equal(rafActive.size, 0);
+  emitReady(makeFrame(0));
+  activeWorker.onmessage({data: {type: "frames", frames: [makeFrame(1), makeFrame(2)], info: makeInfo()}});
+  byId.get("scale").value = "10";
+
+  const rafBeforeCompletionRun = rafScheduled;
+  byId.get("play").dispatchEvent("click");
+  assert.equal(view.playing, true);
+  assert.equal(view.loopRunning, true);
+  assert.equal(rafActive.size, 1);
+
+  flushNextRaf(2000); // initializes lastFrame (displayTime = 0), reschedules
+  assert.equal(view.time, 0);
+  assert.equal(rafActive.size, 1);
+
+  flushNextRaf(2100); // delta = 0.1s * 10x -> displayTime = 1.0s < 2s, reschedules
+  assert.equal(view.time, 1);
+  assert.equal(rafActive.size, 1);
+
+  flushNextRaf(2200); // delta = 0.1s * 10x -> displayTime = 2.0s >= durationS(2), stops immediately
+  assert.equal(view.time, 2);
+  assert.equal(view.playing, false, "reaching durationS must immediately stop playing");
+  assert.equal(view.loopRunning, false, "reaching durationS must not reschedule RAF");
+  assert.equal(debug.isLoopRunning(), false);
+  assert.equal(rafActive.size, 0, "no RAF callbacks may remain pending after completion");
+  assert.equal(rafScheduled, rafBeforeCompletionRun + 3, "exact RAF count: 1 on play + 2 reschedules, 0 after completion");
+  assert.equal(byId.get("play").textContent, "再运行");
+  assert.equal(byId.get("step").disabled, true);
 });

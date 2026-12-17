@@ -4,6 +4,7 @@ from __future__ import annotations
 from itertools import combinations
 from math import exp, inf, log, sqrt
 from random import Random
+from time import perf_counter
 
 from model import (
     Budget, Evaluation, Plan, Route, angular_order, base_leg, can_carry,
@@ -224,7 +225,9 @@ def construct(ev: Evaluation, plan: Plan, pending: set[int], budget: Budget, var
         for factor in (0.85, 1.0, 1.25):
             if budget.expired():
                 break
-            groups = merge_savings(ev, singletons, budget, factor, adjacent_only=False)
+            now = perf_counter()
+            merge_budget = Budget(now, now + max(0.001, (budget.deadline - now) * 0.45))
+            groups = merge_savings(ev, singletons, merge_budget, factor, adjacent_only=False)
             trial = assign_groups(ev, plan, groups, budget)
             trial = local_improve(ev, trial, budget, "2opt")
             if ev.score(trial) < ev.score(best):
