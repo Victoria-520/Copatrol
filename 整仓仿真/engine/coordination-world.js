@@ -699,18 +699,21 @@ class Controller{
         const due=world.time+M.EPS>=tryBy;
         const batch=world.cargoBatch(vehicle,inlet,order,queue);
         if(!due&&batch.length<2)continue;
-        candidates.push({order,vehicle,batch,tryBy,due,attempts,travelS,
+        const etaWait=world.etaTracker?world.etaTracker.estimateWait(inlet,world.time+travelS,vehicle.id):0;
+        candidates.push({order,vehicle,batch,tryBy,due,attempts,travelS,rankS:travelS+etaWait,
           lastAttempt:this.priorityRetries.get(order)??-Infinity});
       }
     }
     return candidates.sort((a,b)=>Number(b.due)-Number(a.due)||a.lastAttempt-b.lastAttempt||
-      a.tryBy-b.tryBy||b.batch.length-a.batch.length||a.travelS-b.travelS||
+      a.tryBy-b.tryBy||b.batch.length-a.batch.length||a.rankS-b.rankS||
       a.vehicle.id.localeCompare(b.vehicle.id))[0]??null;
   }
   selectAgents(ready,blockerIds=[],roundDeadline=Infinity){
     const ordinary=this.world.scenario.experimentalUrgentSlot===true?[]:null;
     const world=this.world;
-    const waiting=[...world.pending.values()].flat().filter(o=>!(o.releaseAtS>world.time+M.EPS)).sort((a,b)=>a.releaseAtS-b.releaseAtS);
+    const sisr=world.scenario.faultSisr!==false;
+    const waiting=[...world.pending.values()].flat().filter(o=>!(o.releaseAtS>world.time+M.EPS))
+      .sort((a,b)=>(sisr?(Number(Boolean(b._faultReleased))-Number(Boolean(a._faultReleased))):0)||a.releaseAtS-b.releaseAtS);
     const edit=this.metrics.onlineDispatch?WarehouseCoordinationDispatch.propose(world,ready,waiting,this.onlineRetryAt,
       budgetNow(world)+this.budgetMs*.1,clockFor(world,this.budgetClock)):null;
     if(edit){
@@ -753,12 +756,15 @@ class Controller{
       agents.push(this.agent(vehicle,orders,96,!orders.length&&!vehicle.coordinationHomebound));
     }
     this.metrics.blockerAgents+=blockers.length;
-    const oldest=waiting.slice(0,MAX_NEW_ORDERS-1);
-    const later=waiting.slice(oldest.length);
+    const urgentFault=sisr?waiting.filter(o=>o._faultReleased):[];
+    const normalWaiting=sisr&&urgentFault.length?waiting.filter(o=>!o._faultReleased):waiting;
+    const oldest=normalWaiting.slice(0,MAX_NEW_ORDERS-1);
+    const later=normalWaiting.slice(oldest.length);
     const rotation=later.length?Math.floor(world.time/1.5)%later.length:0;
     const tail=[...later.slice(rotation),...later.slice(0,rotation)];
-    const ranked=this.metrics.rounds%3===2?[...tail,...oldest]:[...oldest,...tail];
+    const ranked=[...urgentFault,...(this.metrics.rounds%3===2?[...tail,...oldest]:[...oldest,...tail])];
     const wipFull=activeMissions>=18&&agents.length>0;
+    const etaTracker=world.etaTracker;
     for(const order of ranked){
       if(wipFull||agents.length>=MAX_AGENTS-1)break;
       if(dispatched.has(order))continue;
@@ -766,7 +772,11 @@ class Controller{
       const options=ready.filter(v=>!v.prefixOrders&&!v.coordinationHomebound&&v.energy>27&&
         (world.canCarry?world.canCarry(order,v):order.eligibleTypes.includes(v.type))&&!agents.some(agent=>agent.vehicle===v));
       options.sort((a,b)=>{
-        const eta=v=>M.distance(v.at,inlet.at)/D.transportProfiles[v.type].emptyMps;
+        const eta=v=>{
+          const travel=M.distance(v.at,inlet.at)/D.transportProfiles[v.type].emptyMps;
+          const wait=etaTracker?etaTracker.estimateWait(order.pickupPortId,world.time+travel,v.id):0;
+          return travel+wait;
+        };
         const repeat=v=>world.scenario.firstRound&&world.time<72&&world.metrics.dispatched.has(v.id)?12:0;
         return eta(a)+repeat(a)-eta(b)-repeat(b)||a.id.localeCompare(b.id);
       });
@@ -940,8 +950,17 @@ class Controller{
     }
     const ready=world.robots.filter(v=>!v.plan&&["idle","awaitingPrefix"].includes(v.phase)&&
       (world.scenario.fault?.robotId!==v.id||world.fault?.phase==="done"));
-    for(const v of ready){
-      if(v.energy<=27&&v.nextPlan<=now&&!v.prefixOrders){
+    const needCharge=ready.filter(v=>v.energy<=27&&v.nextPlan<=now&&!v.prefixOrders);
+    if(needCharge.length>=2&&world.scenario.calendarExactCharge!==false&&typeof world.planBatchCharging==="function"){
+      const chargePlan=world.planBatchCharging(needCharge);
+      needCharge.sort((a,b)=>(chargePlan.get(a.id)?.start??Infinity)-(chargePlan.get(b.id)?.start??Infinity)||
+        a.energy-b.energy||a.id.localeCompare(b.id));
+      for(const v of needCharge){
+        v.nextPlan=now+3;
+        world.charge(v,chargePlan.get(v.id)?.dock??null);
+      }
+    }else{
+      for(const v of needCharge){
         v.nextPlan=now+3;
         world.charge(v);
       }
@@ -1400,9 +1419,10 @@ class Controller{
     let activeMissions=world.robots.filter(v=>v.prefixOrders?.length).length;
     const awaitingOnboard=continuations.filter(v=>!v.plan&&v.cargo.length>0).length;
     if(activeMissions>=14||awaitingOnboard>2)return surplusCommitted;
+    const sisr=world.scenario.faultSisr!==false;
     const waiting=[...world.pending.values()].flat()
       .filter(o=>o.status==="waiting"&&o.carrier===null&&!(o.releaseAtS>now+M.EPS))
-      .sort((a,b)=>a.releaseAtS-b.releaseAtS||a.id.localeCompare(b.id));
+      .sort((a,b)=>(sisr?(Number(Boolean(b._faultReleased))-Number(Boolean(a._faultReleased))):0)||a.releaseAtS-b.releaseAtS||a.id.localeCompare(b.id));
     if(!waiting.length)return surplusCommitted;
     const idleVehicles=world.robots.filter(v=>!v.plan&&
       v.phase==="idle"&&!v.prefixOrders&&!v.coordinationHomebound&&
@@ -1412,6 +1432,7 @@ class Controller{
     const usedVehicles=new Set();
     const assignedOrders=new Set();
     const repeatPenalty=v=>world.scenario.firstRound&&now<72&&world.metrics.dispatched.has(v.id)?12:0;
+    const etaTracker=world.etaTracker;
     for(const order of waiting){
       if(remainingSlots<=0||activeMissions>=14||budgetNow(world)>=deadlineMs-3)break;
       if(assignedOrders.has(order)||order.status!=="waiting"||order.carrier!==null)continue;
@@ -1426,9 +1447,11 @@ class Controller{
         const eb=M.distance(b.at,approach)/D.transportProfiles[b.type].emptyMps+repeatPenalty(b);
         return ea-eb||a.id.localeCompare(b.id);
       });
-      const shortlist=eligible.slice(0,10).map(v=>({
-        v,eta:M.staticRouteDistance(v.type,v.at,approach)/D.transportProfiles[v.type].emptyMps+repeatPenalty(v)
-      })).sort((a,b)=>a.eta-b.eta||a.v.id.localeCompare(b.v.id));
+      const shortlist=eligible.slice(0,10).map(v=>{
+        const travel=M.staticRouteDistance(v.type,v.at,approach)/D.transportProfiles[v.type].emptyMps;
+        const wait=etaTracker?etaTracker.estimateWait(order.pickupPortId,now+travel,v.id):0;
+        return {v,eta:travel+wait+repeatPenalty(v)};
+      }).sort((a,b)=>a.eta-b.eta||a.v.id.localeCompare(b.v.id));
       const vehicle=shortlist[0].v;
       const batch=world.cargoBatch(vehicle,order.pickupPortId,order)
         .filter(item=>!assignedOrders.has(item)&&item.status==="waiting"&&item.carrier===null&&!(item.releaseAtS>now+M.EPS));

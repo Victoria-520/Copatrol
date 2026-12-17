@@ -28,6 +28,288 @@ const tripUsesS01=trip=>Boolean(S01_BOX&&trip?.events?.some(e=>
   e.resources?.includes("S01")||e.boxes?.some(b=>M.intersects(b,S01_BOX))));
 const waitingEnergy=(from,to)=>IDLE_ENERGY*Math.max(0,to-from);
 
+// Rule 1 read-only live queue wait at a port/dock resource from world.bookings.
+function portLiveTailWait(world,portId,estArrival,excludeOwner=null){
+  const records=world?.bookings?.cells?.get("@"+portId);
+  if(!records||!records.length||!Number.isFinite(estArrival))return 0;
+  let cursor=estArrival;
+  for(let i=0;i<records.length;i++){
+    const r=records[i];
+    if(excludeOwner&&r.owner===excludeOwner)continue;
+    if(!Number.isFinite(r.t1)||r.t1<=cursor+M.EPS)continue;
+    if(r.t0<=cursor+0.1+M.EPS){
+      if(r.t1>cursor)cursor=r.t1;
+    }else break;
+  }
+  return Math.max(0,cursor-estArrival);
+}
+
+// 09: Causal rolling residual port wait estimator (AGENTS.md:44,45).
+// Strictly for s_guide dispatch ranking — NEVER injected into h_lb, Trip, Reservations, or energy.
+class PortEtaTracker{
+  constructor(world,{perKeyMax=12,globalMax=50}={}){
+    this.world=world;
+    this.perKeyMax=perKeyMax;
+    this.globalMax=globalMax;
+    this.byKey=new Map();
+    this.global=[];
+    this.observations=0;
+    this.nominalPickup=new WeakMap();
+    this.nominalDelivery=new WeakMap();
+    this.nominalCharge=new WeakMap();
+  }
+  rushRegime(){
+    return this.world?.burstPhase===1?1:0;
+  }
+  bias(portId,rushRegime=this.rushRegime()){
+    const key=portId+"|"+rushRegime;
+    const list=this.byKey.get(key);
+    const src=list&&list.length?list:this.global;
+    if(!src.length)return 0;
+    let sum=0;
+    for(let i=0;i<src.length;i++)sum+=src[i];
+    return sum/src.length;
+  }
+  liveQueueWait(portId,estArrival,excludeOwner=null){
+    return portLiveTailWait(this.world,portId,estArrival,excludeOwner);
+  }
+  estimateWait(portId,estArrival,excludeOwner=null){
+    const live=this.liveQueueWait(portId,estArrival,excludeOwner);
+    const b=this.bias(portId);
+    return Math.max(0,live+b);
+  }
+  recordBooking(v,trip,dispatchTime){
+    const world=this.world;
+    if(!v||!trip?.events?.length||!Number.isFinite(dispatchTime)||!profile(v))return;
+    let cursorAt=v.at, cursorT=dispatchTime, prevPort=null;
+    const cargo=[...v.cargo];
+    for(let i=0;i<trip.events.length;i++){
+      const done=trip.events[i].done;
+      if(!done)continue;
+      if(done.kind==="pickup"||done.kind==="delivery"){
+        const order=done.order, portId=done.port;
+        if(!order||!portId)continue;
+        const port=world.portMap.get(portId);
+        if(!port)continue;
+        const approach=M.portApproach(port);
+        let nominalBeginS;
+        if(portId!==prevPort){
+          const speed=D.movementSpeed(v.type,cargo);
+          const rawDist=M.staticRouteDistance(v.type,cursorAt,approach);
+          const dist=Number.isFinite(rawDist)?rawDist:M.distance(cursorAt,approach);
+          const estArrival=cursorT+dist/speed;
+          const liveWait=portLiveTailWait(world,portId,estArrival,v.id);
+          nominalBeginS=estArrival+liveWait;
+          cursorAt=approach;
+          prevPort=portId;
+          cursorT=nominalBeginS;
+        }else{
+          nominalBeginS=cursorT;
+        }
+        const workS=done.kind==="pickup"?(order.pickupS||0):(order.dropoffS||0);
+        cursorT+=workS;
+        if(done.kind==="pickup"){
+          this.nominalPickup.set(order,nominalBeginS);
+          if(!cargo.includes(order))cargo.push(order);
+        }else{
+          this.nominalDelivery.set(order,nominalBeginS);
+          const ci=cargo.indexOf(order);
+          if(ci>=0)cargo.splice(ci,1);
+        }
+      }else if(done.kind==="charge"&&done.dock){
+        const dock=D.charges.find(d=>d.id===done.dock);
+        if(!dock)continue;
+        const speed=D.movementSpeed(v.type,cargo);
+        const rawDist=M.staticRouteDistance(v.type,cursorAt,dock.approach);
+        const dist=Number.isFinite(rawDist)?rawDist:M.distance(cursorAt,dock.approach);
+        const estArrival=cursorT+dist/speed;
+        const nominalBeginS=estArrival+portLiveTailWait(world,dock.id,estArrival,v.id);
+        this.nominalCharge.set(v,{dockId:dock.id,nominalBeginS});
+      }
+    }
+  }
+  observeComplete(v,done,actualStartS){
+    if(!done||!Number.isFinite(actualStartS))return;
+    let portId=null, nominalBeginS;
+    if(done.kind==="pickup"&&done.order){
+      portId=done.port??done.order.pickupPortId;
+      nominalBeginS=this.nominalPickup.get(done.order);
+      this.nominalPickup.delete(done.order);
+    }else if(done.kind==="delivery"&&done.order){
+      portId=done.port??done.order.deliveryPortId;
+      nominalBeginS=this.nominalDelivery.get(done.order);
+      this.nominalDelivery.delete(done.order);
+    }else if(done.kind==="charge"&&done.dock){
+      portId=done.dock;
+      const rec=this.nominalCharge.get(v);
+      if(rec&&rec.dockId===done.dock){
+        nominalBeginS=rec.nominalBeginS;
+        this.nominalCharge.delete(v);
+      }
+    }
+    if(!portId||!Number.isFinite(nominalBeginS))return;
+    const residual=Math.max(-15,Math.min(60,actualStartS-nominalBeginS));
+    const key=portId+"|"+this.rushRegime();
+    let list=this.byKey.get(key);
+    if(!list){list=[];this.byKey.set(key,list);}
+    list.push(residual);
+    if(list.length>this.perKeyMax)list.shift();
+    this.global.push(residual);
+    if(this.global.length>this.globalMax)this.global.shift();
+    this.observations++;
+  }
+}
+
+// 06: Event-driven Branch-and-Bound charging calendar scheduler (AGENTS.md Rule 1 & L39).
+// Reads locked intervals strictly read-only from world.bookings.cells.get("@" + dock.id).
+function calendarExactSchedule(requests,world,budgetMs=8){
+  const assignments=new Map();
+  if(!Array.isArray(requests)||!requests.length){
+    return {assignments,stats:{accepted:0,pending:0,totalWait:0,nodes:0,budgetHit:false}};
+  }
+  const now=world?.time??0;
+  const GAP=0.03;
+  const MAX_NODES=512;
+  const dockById=new Map();
+  const baseLocked=new Map();
+  const normalized=[];
+  for(const req of requests){
+    const v=req.vehicle;
+    if(!v||!req.docks?.length||!Number.isFinite(req.duration)||!Number.isFinite(req.latestClear))continue;
+    const exitTail=Number.isFinite(req.exitTail)?req.exitTail:4;
+    const span=req.duration+exitTail;
+    const arrivalMap=req.arrivalByDock instanceof Map?req.arrivalByDock:new Map(Object.entries(req.arrivalByDock||{}));
+    const dockIds=[];
+    let minArrival=Infinity;
+    for(const d of req.docks){
+      const id=typeof d==="string"?d:d.id;
+      const arr=arrivalMap.get(id);
+      if(!Number.isFinite(arr))continue;
+      if(typeof d==="object")dockById.set(id,d);
+      dockIds.push(id);
+      if(arr<minArrival)minArrival=arr;
+      if(!baseLocked.has(id)){
+        const records=world?.bookings?.cells?.get("@"+id)||[];
+        const locked=[];
+        for(let i=0;i<records.length;i++){
+          const r=records[i];
+          if(!Number.isFinite(r.t1)||r.t1<=now-M.EPS)continue;
+          locked.push([r.t0,r.t1]);
+        }
+        locked.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+        baseLocked.set(id,locked);
+      }
+    }
+    if(!dockIds.length)continue;
+    normalized.push({
+      id:v.id,vehicle:v,dockIds,arrivalMap,minArrival,span,
+      latestClear:req.latestClear,slack:req.latestClear-minArrival-span
+    });
+  }
+  if(!normalized.length){
+    return {assignments,stats:{accepted:0,pending:requests.length,totalWait:0,nodes:0,budgetHit:false}};
+  }
+  const dockPlacements=(req,occupied,dockId)=>{
+    const arrival=req.arrivalMap.get(dockId);
+    const maxStart=req.latestClear-req.span;
+    if(!Number.isFinite(arrival)||arrival>maxStart+M.EPS)return [];
+    const intervals=occupied.get(dockId)||[];
+    if(!intervals.length)return [{start:arrival,dockId,end:arrival+req.span}];
+    const sorted=intervals.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    const out=[];
+    let cursor=arrival;
+    for(let i=0;i<sorted.length;i++){
+      const [a,b]=sorted[i];
+      if(b<=cursor-M.EPS)continue;
+      if(cursor+req.span<=a-M.EPS){
+        if(cursor<=maxStart+M.EPS)out.push({start:cursor,dockId,end:cursor+req.span});
+      }
+      const next=b+GAP;
+      if(next>cursor)cursor=next;
+      if(cursor>maxStart+M.EPS)break;
+    }
+    if(cursor<=maxStart+M.EPS)out.push({start:cursor,dockId,end:cursor+req.span});
+    return out;
+  };
+  const allPlacements=(req,occupied,cap)=>{
+    const list=[];
+    for(let i=0;i<req.dockIds.length;i++){
+      const found=dockPlacements(req,occupied,req.dockIds[i]);
+      for(let j=0;j<found.length;j++)list.push(found[j]);
+    }
+    list.sort((a,b)=>a.start-b.start||a.dockId.localeCompare(b.dockId));
+    return cap&&list.length>cap?list.slice(0,cap):list;
+  };
+  const cloneLocked=()=>{
+    const copy=new Map();
+    for(const [id,list] of baseLocked)copy.set(id,list.slice());
+    return copy;
+  };
+  // 1. Warm-start greedy incumbent (earliest arrival first).
+  const greedyOcc=cloneLocked();
+  const greedyOrder=normalized.slice().sort((a,b)=>a.minArrival-b.minArrival||a.id.localeCompare(b.id));
+  let incumbent=new Map(), bestCount=0, bestWait=0;
+  for(const req of greedyOrder){
+    const opts=allPlacements(req,greedyOcc,0);
+    if(!opts.length)continue;
+    const pick=opts[0];
+    greedyOcc.get(pick.dockId).push([pick.start,pick.end]);
+    const wait=Math.max(0,pick.start-req.minArrival);
+    incumbent.set(req.id,{vehicle:req.vehicle,dock:dockById.get(pick.dockId)??null,
+      dockId:pick.dockId,start:pick.start,end:pick.end,wait});
+    bestCount++;
+    bestWait+=wait;
+  }
+  // 2. Tightest-slack-first DFS Branch-and-Bound under budgetClock & node cap.
+  const startMs=budgetNow(world);
+  const deadlineMs=startMs+Math.max(0,budgetMs);
+  const bnbOcc=cloneLocked();
+  const ordered=normalized.slice().sort((a,b)=>a.slack-b.slack||a.minArrival-b.minArrival||a.id.localeCompare(b.id));
+  const current=new Map();
+  const branchCap=Math.max(4,Math.min(6,ordered.length+1));
+  let nodes=0, stopped=false;
+  const search=(index,count,wait)=>{
+    nodes++;
+    budgetTick(world,1);
+    if(nodes>MAX_NODES||budgetNow(world)>=deadlineMs){stopped=true;return;}
+    const maxCount=count+(ordered.length-index);
+    if(maxCount<bestCount||(maxCount===bestCount&&wait>=bestWait-M.EPS))return;
+    if(index===ordered.length){
+      if(count>bestCount||(count===bestCount&&wait<bestWait-M.EPS)){
+        incumbent=new Map(current);
+        bestCount=count;
+        bestWait=wait;
+      }
+      return;
+    }
+    const req=ordered[index];
+    const opts=allPlacements(req,bnbOcc,branchCap);
+    for(let i=0;i<opts.length;i++){
+      const p=opts[i];
+      const stepWait=Math.max(0,p.start-req.minArrival);
+      if(maxCount===bestCount&&wait+stepWait>=bestWait-M.EPS)continue;
+      const list=bnbOcc.get(p.dockId);
+      list.push([p.start,p.end]);
+      current.set(req.id,{vehicle:req.vehicle,dock:dockById.get(p.dockId)??null,
+        dockId:p.dockId,start:p.start,end:p.end,wait:stepWait});
+      search(index+1,count+1,wait+stepWait);
+      list.pop();
+      current.delete(req.id);
+      if(stopped)return;
+    }
+    if(count+(ordered.length-index-1)>=bestCount){
+      search(index+1,count,wait);
+    }
+  };
+  if(budgetMs>0)search(0,0,0);
+  else stopped=true;
+  for(const [k,val] of incumbent)assignments.set(k,val);
+  return {
+    assignments,
+    stats:{accepted:bestCount,pending:requests.length-bestCount,totalWait:bestWait,nodes,budgetHit:stopped}
+  };
+}
+
 // Re-time the stationary charging event and its suffix, not the geometry.
 function extendCharging(trip,chargeIndex,extraS){
   if(extraS===0)return trip;
@@ -292,6 +574,9 @@ function tryEtaSameOutAtService(w,v,plan,event){
 }
 function applyNativeBooking(world,v,trip,label,booking){
     const {start,parking,pathEntries}=booking;
+    if(world.etaTracker&&world.etaTracker.world===world){
+      world.etaTracker.recordBooking(v,trip,world.time);
+    }
     if(trip?._corridorBypass&&world.metrics)world.metrics.corridorBypasses=(world.metrics.corridorBypasses||0)+1;
     if(world._queuedBooking){
       const hold=world.bookings.add(parking,start,v.id);
@@ -300,10 +585,11 @@ function applyNativeBooking(world,v,trip,label,booking){
       v.queuedPlan={trip,start,until:start+trip.seconds,index:0,committedTo:trip.events.length,label,pathRecords,hold,deliveryPrefix:true};
       return start;
     }
-    for(const record of v.hold)record.t1=start;
+    const prevHold=v.hold;
+    for(const record of prevHold)record.t1=start;
     v.hold=world.bookings.add(parking,start,v.id);
     const pathRecords=world.bookings.add(pathEntries,start,v.id);
-    v.plan={trip,start,until:start+trip.seconds,index:0,committedTo:trip.events.length,label,pathRecords};
+    v.plan={trip,start,until:start+trip.seconds,index:0,committedTo:trip.events.length,label,pathRecords,prevHold};
     v.queuedPlan=null;
     v.destination=label;
     return start;
@@ -348,7 +634,8 @@ class World{
     this.portMap=new Map([...D.inputs,...D.outputs].map(p=>[p.id,p]));
     this.fault=null;this.burstPhase=0;this.nextRobot=0;this.logs=[];this.pathMemo=new Map();this.footprintKeys=new WeakMap();
     this._extraAvoidBoxes=null;
-    this.metrics={released:0,delivered:0,dispatched:new Set(),checkout:new Set(),peakMoving:0,charges:0,repairs:0,corridorBypasses:0};
+    this.metrics={released:0,delivered:0,dispatched:new Set(),checkout:new Set(),peakMoving:0,charges:0,repairs:0,corridorBypasses:0,faultReleasedOrders:0};
+    this.etaTracker=scenario.etaRolling!==false?new PortEtaTracker(this):null;
     for(const v of this.vehicles){
       const override=scenario.initialBattery?.[v.id];
       if(override!==undefined)v.energy=override;
@@ -595,12 +882,29 @@ class World{
     return chosen;
   }
   *deliveryCandidates(v,choices,firstRound=false){
+    const sisr=this.scenario.faultSisr!==false;
+    const faultSeeded=new Set();
+    if(sisr){
+      for(const [inlet,items] of choices){
+        for(const order of items){
+          if(order._faultReleased&&order.eligibleTypes.includes(v.type)){
+            faultSeeded.add(order.id);
+            yield this.cargoBatch(v,inlet,order);
+            break;
+          }
+        }
+      }
+    }
     const broaden=firstRound&&this.time>=72, alreadyDispatched=this.metrics.dispatched.has(v.id);
     const oldest=choices.slice(0,broaden?choices.length:3).map(([inlet,items])=>
       [inlet,items.find(order=>order.eligibleTypes.includes(v.type))]);
-    if(alreadyDispatched)for(const [inlet,order] of oldest)yield this.cargoBatch(v,inlet,order);
-    const firsts=new Set(oldest.map(([,order])=>order.id));
+    if(alreadyDispatched)for(const [inlet,order] of oldest){
+      if(!faultSeeded.has(order.id))yield this.cargoBatch(v,inlet,order);
+    }
+    const firsts=new Set([...faultSeeded,...oldest.map(([,order])=>order.id)]);
     const short=[];
+    const eta=this.etaTracker;
+    const emptySpeed=profile(v).emptyMps;
     for(const [inlet,items] of choices){
       const pickup=this.portMap.get(inlet).at, seen=new Set();
       let toPickup;
@@ -611,7 +915,15 @@ class World{
         if(firsts.has(order.id))continue;
         const dropOff=this.portMap.get(order.deliveryPortId).at;
         toPickup??=M.distance(v.at,pickup);
-        const span=toPickup+M.distance(pickup,dropOff)+(this.nearbyDispatch?0:M.distance(dropOff,v.home));
+        let span=toPickup+M.distance(pickup,dropOff)+(this.nearbyDispatch?0:M.distance(dropOff,v.home));
+        if(eta){
+          const estPickArr=this.time+toPickup/emptySpeed;
+          const pickWait=eta.estimateWait(inlet,estPickArr,v.id);
+          const loadedSpeed=D.movementSpeed(v.type,[order]);
+          const estDropArr=estPickArr+pickWait+(order.pickupS||0)+M.distance(pickup,dropOff)/loadedSpeed;
+          const dropWait=eta.estimateWait(order.deliveryPortId,estDropArr,v.id);
+          span+=(pickWait+dropWait)*emptySpeed;
+        }
         const priority=Math.min(30,(this.time-order.releaseAtS)/7);
         short.push({order,inlet,rank:span-priority});
       }
@@ -622,7 +934,56 @@ class World{
       yield this.cargoBatch(v,inlet,order);
       if(++alternatives===(firstRound?6:2))break;
     }
-    if(!alreadyDispatched)for(const [inlet,order] of oldest)yield this.cargoBatch(v,inlet,order);
+    if(!alreadyDispatched)for(const [inlet,order] of oldest){
+      if(!faultSeeded.has(order.id))yield this.cargoBatch(v,inlet,order);
+    }
+  }
+  buildDeliveryOnboard(v,cargoOrders,reservedOrders=[],avoidHomes=false){
+    const t=new M.Trip(v.type,v.at,v.heading);
+    let remaining=[...cargoOrders];
+    while(t.valid&&remaining.length){
+      const out=remaining[0].deliveryPortId;
+      const batch=remaining.filter(o=>o.deliveryPortId===out);
+      this.visit(t,v,this.portMap.get(out),batch,false,remaining,avoidHomes);
+      remaining=remaining.filter(o=>o.deliveryPortId!==out);
+    }
+    if(t.valid&&reservedOrders.length){
+      const source=this.portMap.get(reservedOrders[0].pickupPortId);
+      this.visit(t,v,source,reservedOrders,true,[],avoidHomes);
+      let rem=[...reservedOrders];
+      while(t.valid&&rem.length){
+        const out=rem[0].deliveryPortId;
+        const batch=rem.filter(o=>o.deliveryPortId===out);
+        this.visit(t,v,this.portMap.get(out),batch,false,rem,avoidHomes);
+        rem=rem.filter(o=>o.deliveryPortId!==out);
+      }
+    }
+    if(!this.nearbyDispatch)this.drive(t,v.home,v,"returning",[],avoidHomes);
+    return t;
+  }
+  dispatchOnboard(v){
+    const cargoOrders=[...v.cargo];
+    const reservedOrders=this.orders.filter(o=>o.carrier===v.id&&o.status==="reserved"&&!cargoOrders.includes(o));
+    if(!cargoOrders.length&&!reservedOrders.length)return false;
+    const base=this.buildDeliveryOnboard(v,cargoOrders,reservedOrders,false);
+    if(!base.valid)return false;
+    const baseEnergy=this.predictEnergy(base);
+    if(baseEnergy>v.energy-RESERVE){
+      this.charge(v);
+      return false;
+    }
+    const allOrders=[...cargoOrders,...reservedOrders];
+    const plan=this.planDeliveryEnd(v,base,baseEnergy,false,undefined,allOrders);
+    if(!plan)return false;
+    const {trip,booking}=plan;
+    const route="返修续送 → "+[...new Set(allOrders.map(o=>o.deliveryPortId))].join(" / ");
+    const label=trip.deliveryEnd?.bayId?route+" · 接单点 "+trip.deliveryEnd.bayId:route;
+    trip.deliveryMission=true;
+    this.commitBooking(v,trip,label,booking);
+    v.orderIds=allOrders.map(o=>o.id);
+    v.prefixOrders=null;
+    this.note(v,"续送车上包裹",allOrders.length+" 件 · "+label);
+    return true;
   }
   buildDelivery(v,orders,avoidHomes=false){
     const t=new M.Trip(v.type,v.at,v.heading);
@@ -729,13 +1090,13 @@ class World{
     trip.move(at,p.dockReverseMps,"chargeDrive",{resources:[dock.id]});
   }
   buildCharge(v,dock,avoidHomes=false){
-    const t=new M.Trip(v.type,v.at,v.heading), p=profile(v);
-    this.approachCharger(t,v,dock,[],avoidHomes);
+    const t=new M.Trip(v.type,v.at,v.heading), p=profile(v), cargo=v.cargo.length?v.cargo:[];
+    this.approachCharger(t,v,dock,cargo,avoidHomes);
     if(!t.valid)return t;
     const seconds=(93-v.energy)/CHARGE_RATE+3;
     t.stop(seconds,"charging",[dock.id],{kind:"charge",dock:dock.id});
     t.move(dock.approach,p.dockReverseMps,"chargeDrive",{reverse:true,resources:[dock.id]});
-    this.drive(t,v.home,v,"returning",[],avoidHomes);
+    this.drive(t,v.home,v,"returning",cargo,avoidHomes);
     return t;
   }
   predictEnergy(trip,energy=0){
@@ -1108,9 +1469,67 @@ class World{
     const booking=this.findBooking(v,trip,options);
     return booking?this.commitBooking(v,trip,label,booking):null;
   }
-  charge(v){
+  planBatchCharging(vehicles,budgetMs=8){
+    if(this.scenario.calendarExactCharge===false||!Array.isArray(vehicles)||vehicles.length<2)return new Map();
+    const now=this.time;
+    const waitLimit=this.scenario.bookingHorizonS??210;
+    const prioritized=vehicles.slice().sort((a,b)=>a.energy-b.energy||a.id.localeCompare(b.id)).slice(0,6);
+    const requests=[];
+    for(const v of prioritized){
+      if(!profile(v))continue;
+      const speed=D.movementSpeed(v.type,v.cargo);
+      const arrivalByDock=new Map();
+      const candidateDocks=[];
+      let bestMinArr=Infinity;
+      for(const dock of D.charges){
+        const face=M.V[dock.heading];
+        const target=dock.port.map((x,i)=>x-face[i]*D.nominal[v.type].length/2);
+        const minEnergy=Math.max(0,M.distance(v.at,target)-M.EPS)*METER_ENERGY;
+        if(minEnergy>v.energy-2+M.EPS)continue;
+        const rawDist=M.staticRouteDistance(v.type,v.at,dock.approach);
+        const dist=Number.isFinite(rawDist)?rawDist:M.distance(v.at,dock.approach);
+        const estTravelEnergy=dist*METER_ENERGY+(dist/speed)*SERVICE_ENERGY;
+        if(estTravelEnergy>v.energy-2+M.EPS)continue;
+        const arr=now+dist/speed+2;
+        arrivalByDock.set(dock.id,arr);
+        candidateDocks.push(dock);
+        if(arr<bestMinArr)bestMinArr=arr;
+      }
+      if(!candidateDocks.length)continue;
+      const estEnergyAtDock=Math.max(2,v.energy-(bestMinArr-now)*speed*METER_ENERGY);
+      const duration=Math.max(3,(93-estEnergyAtDock)/CHARGE_RATE+3);
+      const exitTail=4;
+      const maxEnergyWait=Math.max(0,(estEnergyAtDock-2)/IDLE_ENERGY);
+      const latestClear=now+Math.min(waitLimit,maxEnergyWait)+(bestMinArr-now)+duration+exitTail;
+      requests.push({vehicle:v,arrivalByDock,duration,exitTail,latestClear,docks:candidateDocks});
+    }
+    if(requests.length<2)return new Map();
+    return calendarExactSchedule(requests,this,budgetMs).assignments;
+  }
+  charge(v,preferredDock=null){
     return withWorldClock(this,()=>{
-    const choices=[...D.charges].sort((a,b)=>M.distance(v.at,a.approach)-M.distance(v.at,b.approach));
+    let choices;
+    if(this.scenario.calendarExactCharge!==false){
+      const speed=D.movementSpeed(v.type,v.cargo);
+      const dockScore=new Map();
+      for(const dock of D.charges){
+        const rawDist=M.staticRouteDistance(v.type,v.at,dock.approach);
+        const travelS=(Number.isFinite(rawDist)?rawDist:M.distance(v.at,dock.approach))/speed;
+        const liveWait=portLiveTailWait(this,dock.id,this.time+travelS,v.id);
+        dockScore.set(dock.id,travelS+liveWait);
+      }
+      choices=[...D.charges].sort((a,b)=>(dockScore.get(a.id)-dockScore.get(b.id))||a.id.localeCompare(b.id));
+      if(preferredDock){
+        const prefId=typeof preferredDock==="string"?preferredDock:preferredDock.id;
+        const idx=choices.findIndex(d=>d.id===prefId);
+        if(idx>0){
+          const [pref]=choices.splice(idx,1);
+          choices.unshift(pref);
+        }
+      }
+    }else{
+      choices=[...D.charges].sort((a,b)=>M.distance(v.at,a.approach)-M.distance(v.at,b.approach));
+    }
     let best=null;
     for(const dock of choices){
       // A necessary energy bound only: straight-line travel to the same
@@ -1186,7 +1605,28 @@ class World{
       }).sort((i,j)=>priority(this.robots[i])-priority(this.robots[j]));
     const pickupEtaCandidates=this.scenario.experimentalSinglePendingPickupEta===true
       ?rankSinglePendingPickupEta(candidates,this,priority,D.transportProfiles,D.cargoFits,M.distance):candidates;
-    const ordered=pickupEtaCandidates;
+    let ordered=pickupEtaCandidates;
+    let batchChargePlan=null;
+    if(this.scenario.calendarExactCharge!==false){
+      const lowIndices=[];
+      for(let k=0;k<ordered.length&&lowIndices.length<14;k++){
+        if(this.robots[ordered[k]].energy<=27)lowIndices.push(ordered[k]);
+        else break;
+      }
+      if(lowIndices.length>=2){
+        const lowVehicles=lowIndices.map(i=>this.robots[i]);
+        batchChargePlan=this.planBatchCharging(lowVehicles);
+        if(batchChargePlan.size){
+          const sortedLow=lowIndices.slice().sort((i,j)=>{
+            const va=this.robots[i], vb=this.robots[j];
+            const sa=batchChargePlan.get(va.id)?.start??Infinity;
+            const sb=batchChargePlan.get(vb.id)?.start??Infinity;
+            return sa-sb||va.energy-vb.energy||va.id.localeCompare(vb.id);
+          });
+          ordered=[...sortedLow,...ordered.slice(lowIndices.length)];
+        }
+      }
+    }
     const pair=this.scenario.directTwoOrderSwap;
     const pairEnabled=Number.isFinite(pair?.finalOutLimitS)&&pair.finalOutLimitS>0&&
       Number.isFinite(pair.minSlackS)&&pair.minSlackS>=0&&Number.isFinite(pair.budgetMs)&&pair.budgetMs>0;
@@ -1198,14 +1638,28 @@ class World{
       const index=ordered[indexInQueue];
       if(attempts>=14)break;
       const v=this.robots[index];
+      const hasOnboard=this.scenario.faultSisr!==false&&v.cargo.length>0;
       const choices=[...this.pending.entries()].filter(([,items])=>items.some(o=>o.eligibleTypes.includes(v.type)));
-      if(!choices.length&&v.energy>27)continue;
+      if(!hasOnboard&&!choices.length&&v.energy>27)continue;
       attempts++;
       this.nextRobot=(index+1)%count;
       v.nextPlan=this.time+3;
-      if(v.energy<=27){this.charge(v);continue}
+      if(hasOnboard){this.dispatchOnboard(v);continue;}
+      if(v.energy<=27){this.charge(v,batchChargePlan?.get(v.id)?.dock??null);continue}
+      const speed=profile(v).emptyMps;
+      const eta=this.etaTracker;
+      const sisr=this.scenario.faultSisr!==false;
       choices.sort((a,b)=>{
-        const rank=([port,items])=>M.distance(v.at,this.portMap.get(port).at)-Math.min(25,(this.time-items[0].releaseAtS)/6);
+        if(sisr){
+          const fa=a[1].some(o=>o._faultReleased&&o.eligibleTypes.includes(v.type));
+          const fb=b[1].some(o=>o._faultReleased&&o.eligibleTypes.includes(v.type));
+          if(fa!==fb)return fa?-1:1;
+        }
+        const rank=([port,items])=>{
+          const dist=M.distance(v.at,this.portMap.get(port).at);
+          const waitM=eta?eta.estimateWait(port,this.time+dist/speed,v.id)*speed:0;
+          return dist+waitM-Math.min(25,(this.time-items[0].releaseAtS)/6);
+        };
         return rank(a)-rank(b);
       });
       const otherIndex=ordered[indexInQueue+1], second=this.robots[otherIndex];
@@ -1408,6 +1862,9 @@ class World{
     // Native own writable fields only, in one synchronous segment: no setters, callbacks,
     // per-car commit, async boundaries or independent mutation of third-party reservations.
     for(const [target,key,value] of writes)target[key]=value;
+    if(this.etaTracker&&this.etaTracker.world===this){
+      for(let i=0;i<cars.length;i++)this.etaTracker.recordBooking(cars[i],rows[i].trip,s.time);
+    }
     record?.();
     return true;
   }
@@ -1581,11 +2038,64 @@ class World{
   }
   beginFault(){
     const config=this.scenario.fault,v=this.byId.get(config.robotId);
+    const sisr=this.scenario.faultSisr!==false;
+    if(sisr&&v.plan){
+      if(this.time>=v.plan.start-M.EPS){
+        const live=this.pose(v);
+        v.at=[live.at[0],live.at[1]];
+        v.heading=live.heading;
+      }
+      if(v.plan.pathRecords)this.bookings.trimTail(v.plan.pathRecords,this.time);
+      if(v.plan.prevHold)this.bookings.trimTail(v.plan.prevHold,this.time);
+      if(v.hold)this.bookings.trimTail(v.hold,this.time);
+      v.hold=this.stationary(v,v.at,v.heading,this.time);
+      v.plan=null;
+      v.destination=null;
+    }
     v.phase="fault";
     if(v.queuedPlan){
       this.bookings.trimTail(v.queuedPlan.pathRecords,this.time);
       this.bookings.trimTail(v.queuedPlan.hold,this.time);
       v.queuedPlan=null;
+    }
+    if(sisr){
+      const candidates=[];
+      const seen=new Set();
+      for(const o of (v.prefixOrders??[])){
+        if(o&&!seen.has(o)){seen.add(o);candidates.push(o);}
+      }
+      for(const o of this.orders){
+        if(o.carrier===v.id&&!seen.has(o)){seen.add(o);candidates.push(o);}
+      }
+      const released=[];
+      for(const o of candidates){
+        if(o.status==="reserved"&&!v.cargo.includes(o)&&o.firstPickupStartS==null){
+          o.status="waiting";
+          o.carrier=null;
+          o._faultReleased=true;
+          if(o.parcel){
+            o.parcel.status="waiting";
+            o.parcel.carrier=null;
+          }
+          const queue=this.pending.get(o.pickupPortId);
+          if(queue&&!queue.includes(o)){
+            let pos=queue.length;
+            while(pos>0&&queue[pos-1].releaseAtS>o.releaseAtS)pos--;
+            queue.splice(pos,0,o);
+          }
+          released.push(o);
+        }
+      }
+      if(released.length){
+        const releasedSet=new Set(released);
+        const releasedIds=new Set(released.map(o=>o.id));
+        if(Array.isArray(v.prefixOrders)){
+          const kept=v.prefixOrders.filter(o=>!releasedSet.has(o));
+          v.prefixOrders=kept.length?kept:null;
+        }
+        v.orderIds=v.orderIds.filter(id=>!releasedIds.has(id));
+        this.metrics.faultReleasedOrders=(this.metrics.faultReleasedOrders||0)+released.length;
+      }
     }
     this.fault={config,v,phase:"waiting",next:this.time};
     this.note(v,"故障停机","保留现场占用，等待小拖车");
@@ -1630,10 +2140,13 @@ class World{
     }
     f.next=this.time+4.5;
   }
-  complete(v,done,eventAt=this.time){
+  complete(v,done,eventAt=this.time,eventStartAt=null){
     if(!done)return;
     if(done.kind==="pickup"){
       const o=done.order;
+      const actualStartS=eventStartAt??o.firstPickupStartS??(eventAt-(o.pickupS||0));
+      if(this.etaTracker&&this.etaTracker.world===this)this.etaTracker.observeComplete(v,done,actualStartS);
+      if(o._faultReleased)delete o._faultReleased;
       o.status="onboard";v.cargo.push(o);
       const ledger=this.burstFirstLoadLedger;
       if(ledger&&o.leg!==2){
@@ -1659,6 +2172,8 @@ class World{
     if(done.kind==="delivery"){
       const o=done.order;
       if(o.status!=="onboard"||o.deliveryPortId!==done.port)throw new Error("订单交付状态异常 "+o.id);
+      const actualStartS=eventStartAt??(eventAt-(o.dropoffS||0));
+      if(this.etaTracker&&this.etaTracker.world===this)this.etaTracker.observeComplete(v,done,actualStartS);
       v.cargo=v.cargo.filter(item=>item!==o);
       if(o.leg===1){
         this.relay.deposit(o,v);
@@ -1676,6 +2191,8 @@ class World{
       return;
     }
     if(done.kind==="charge"){
+      const actualStartS=eventStartAt??eventAt;
+      if(this.etaTracker&&this.etaTracker.world===this)this.etaTracker.observeComplete(v,done,actualStartS);
       v.energy=Math.max(v.energy,92);v.chargeCount++;this.metrics.charges++;
       this.note(v,"充电完成",done.dock);
       return;
@@ -1721,7 +2238,7 @@ class World{
       if(e.car){
         const damaged=this.byId.get(e.car.id);damaged.at=e.car.to;damaged.heading=e.heading;
       }
-      this.complete(v,e.done,plan.start+e.t1);
+      this.complete(v,e.done,plan.start+e.t1,plan.start+e.t0);
     }
     if(plan.index<limit){
       const upcomingService=events[plan.index];
@@ -1802,8 +2319,40 @@ class World{
       for(const v of this.vehicles)this.updateVehicle(v);
       if(this.time>=atFault-M.EPS)this.beginFault();
       if(this.time>=atRepair-M.EPS){
-        this.fault.phase="done";this.fault.v.phase="idle";this.metrics.repairs++;
-        this.note(this.fault.v,"维修完成","已归还调度车队");
+        const repaired=this.fault.v;
+        this.fault.phase="done";this.metrics.repairs++;
+        if(this.scenario.faultSisr!==false){
+          const kept=[];
+          const seen=new Set();
+          for(const o of repaired.cargo){
+            if(!seen.has(o)){seen.add(o);kept.push(o);}
+          }
+          for(const o of (repaired.prefixOrders??[])){
+            if(o&&o.status!=="delivered"&&o.carrier===repaired.id&&!seen.has(o)){
+              seen.add(o);kept.push(o);
+            }
+          }
+          for(const o of this.orders){
+            if(o.carrier===repaired.id&&o.status==="reserved"&&!seen.has(o)){
+              seen.add(o);kept.push(o);
+            }
+          }
+          if(kept.length>0){
+            repaired.prefixOrders=kept.slice();
+            repaired.orderIds=kept.map(o=>o.id);
+            repaired.destination=repaired.orderIds.join(" / ");
+            repaired.phase=this.coordinationVariant==="combined"?"awaitingPrefix":"idle";
+          }else{
+            repaired.prefixOrders=null;
+            repaired.orderIds=[];
+            repaired.destination=null;
+            repaired.phase="idle";
+          }
+          repaired.nextPlan=this.time;
+        }else{
+          repaired.phase="idle";
+        }
+        this.note(repaired,"维修完成","已归还调度车队");
       }
       if(this.time>=this.nextSchedule-M.EPS){
         this.schedule();this.nextSchedule+=WAIT_TICK;
@@ -1873,7 +2422,7 @@ class World{
       dispatchedRobots:this.metrics.dispatched.size,activeRobots:this.robots.filter(v=>v.distanceEvents>0).length,servedRobots:this.robots.filter(v=>v.delivered>0).length,checkout:this.metrics.checkout.size,charges:this.metrics.charges,repairs:this.metrics.repairs};
   }
 }
-globalThis.WarehouseSimulation={World,LABELS};
+globalThis.WarehouseSimulation={World,LABELS,PortEtaTracker,calendarExactSchedule};
 (function(){
  const modules={"public":function(require,module){
 "use strict";

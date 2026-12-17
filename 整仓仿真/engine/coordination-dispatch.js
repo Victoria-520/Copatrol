@@ -16,7 +16,10 @@ function estimate(world,v,orders){
       const id=pickup?order.pickupPortId:order.deliveryPortId;
       const approach=M.portApproach(world.portMap.get(id));
       seconds+=M.distance(at,approach)/D.movementSpeed(v.type,cargo);
-      if(id!==lastPort)seconds+=3;
+      if(id!==lastPort){
+        seconds+=3;
+        if(world.etaTracker)seconds+=world.etaTracker.estimateWait(id,world.time+seconds,v.id);
+      }
       lastPort=id;
       if(pickup){
         pickups.set(order,seconds);
