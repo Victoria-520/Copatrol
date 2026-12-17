@@ -94,41 +94,64 @@ const terrainSpeed=(p,heading)=>D.terrains.reduce((v,t)=>p[0]>=t.x&&p[0]<t.x+t.w
 function boxesClear(boxes,extra=[]){
   return boxes.every(b=>inWarehouse(b)&&!obstacles.some(o=>intersects(o,b))&&!extra.some(o=>intersects(o,b)));
 }
-class Heap{
-  constructor(){this.data=[]}
-  push(value){
-    const items=this.data;
-    let index=items.length;
-    items.push(value);
-    while(index>0){
-      const parent=(index-1)>>1;
-      if(!Heap.before(value,items[parent]))break;
-      items[index]=items[parent];index=parent;
-    }
-    items[index]=value;
+class DStarHeap{
+  constructor(cap=4096){
+    this.cap=cap;
+    this.size=0;
+    this.k0=new Float64Array(cap);
+    this.k1=new Uint32Array(cap);
+    this.pose=new Uint32Array(cap);
+    this.ticket=new Uint32Array(cap);
   }
-  pop(){
-    const items=this.data, first=items[0], last=items.pop();
-    if(items.length){
-      let index=0;
-      while(index*2+1<items.length){
-        let child=index*2+1;
-        if(child+1<items.length&&Heap.before(items[child+1],items[child]))child++;
-        if(!Heap.before(items[child],last))break;
-        items[index]=items[child];index=child;
-      }
-      items[index]=last;
-    }
-    return first;
+  clear(){this.size=0;}
+  grow(){
+    const nextCap=this.cap<<1;
+    const nk0=new Float64Array(nextCap);nk0.set(this.k0);this.k0=nk0;
+    const nk1=new Uint32Array(nextCap);nk1.set(this.k1);this.k1=nk1;
+    const np=new Uint32Array(nextCap);np.set(this.pose);this.pose=np;
+    const nt=new Uint32Array(nextCap);nt.set(this.ticket);this.ticket=nt;
+    this.cap=nextCap;
   }
-  static before(a,b){return a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1])}
+  push(k0,k1,pose,ticket){
+    if(this.size===this.cap)this.grow();
+    const hk0=this.k0, hk1=this.k1, hp=this.pose, ht=this.ticket;
+    let i=this.size++;
+    while(i>0){
+      const p=(i-1)>>1;
+      const pk0=hk0[p];
+      if(pk0<k0||(pk0===k0&&hk1[p]<=k1))break;
+      hk0[i]=pk0;hk1[i]=hk1[p];hp[i]=hp[p];ht[i]=ht[p];
+      i=p;
+    }
+    hk0[i]=k0;hk1[i]=k1;hp[i]=pose;ht[i]=ticket;
+  }
+  popDrop(){
+    const n=--this.size;
+    if(n<=0)return;
+    const hk0=this.k0, hk1=this.k1, hp=this.pose, ht=this.ticket;
+    const lk0=hk0[n], lk1=hk1[n], lp=hp[n], lt=ht[n];
+    let i=0;
+    while(true){
+      let c=(i<<1)+1;
+      if(c>=n)break;
+      const r=c+1;
+      if(r<n&&(hk0[r]<hk0[c]||(hk0[r]===hk0[c]&&hk1[r]<hk1[c])))c=r;
+      if(lk0<hk0[c]||(lk0===hk0[c]&&lk1<=hk1[c]))break;
+      hk0[i]=hk0[c];hk1[i]=hk1[c];hp[i]=hp[c];ht[i]=ht[c];
+      i=c;
+    }
+    hk0[i]=lk0;hk1[i]=lk1;hp[i]=lp;ht[i]=lt;
+  }
 }
 const STEP=.25, COLS=241, ROWS=153, COUNT=COLS*ROWS;
-const POSES=4*COUNT, VIRTUAL_START=POSES, MICROS=1e6;
-const xy=id=>[(id%COLS)*STEP,Math.floor(id/COLS)*STEP];
+const POSES=4*COUNT, VIRTUAL_START=POSES, MICROS=1e6, INF_U32=0xffffffff;
+const cellX=new Float32Array(COUNT), cellY=new Float32Array(COUNT);
+const xy=id=>[cellX[id],cellY[id]];
 const neighbors=new Int32Array(POSES);
 for(let id=0;id<COUNT;id++){
-  const column=id%COLS, row=Math.floor(id/COLS);
+  const column=id%COLS, row=(id-column)/COLS;
+  cellX[id]=column*STEP;
+  cellY[id]=row*STEP;
   neighbors[id*4]=row>0?id-COLS:-1;
   neighbors[id*4+1]=column<COLS-1?id+1:-1;
   neighbors[id*4+2]=row<ROWS-1?id+COLS:-1;
@@ -140,28 +163,46 @@ for(let index=0;index<legalNeighbors.length;index++){
   const to=legalNeighbors[index];
   if(to>=0&&!D.movementAllowed(xy(index>>2),xy(to)))legalNeighbors[index]=-1;
 }
-const turnCount=(from,to)=>Math.min(Math.abs(from-to),4-Math.abs(from-to));
+const turnCount=(from,to)=>from===to?0:(from^to)===2?2:1;
 const manhattan=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
 const freeFlowFactor=D.terrains.reduce((factor,terrain)=>
   factor*Math.max(1,terrain.speedFactor??1,...Object.values(terrain.speedFactorByDirection??{})),1);
 const masks=new Map();
-// The longest shortest hop count is below COUNT; keep the original cache byte budget.
-const LowerFieldArray=COUNT<=0xffff?Uint16Array:Uint32Array;
-const UNREACHABLE_HOPS=COUNT;
-const lowerFields=new Map(), MAX_LOWER_FIELDS=36*Uint32Array.BYTES_PER_ELEMENT/LowerFieldArray.BYTES_PER_ELEMENT;
-let stepCosts=null;
+const lowerFields=new Map(), MAX_LOWER_FIELDS=64;
+let stepCosts=null, revLegalNeighbors=null, revLowerCosts=null;
 function gridCosts(){
   if(stepCosts)return stepCosts;
   if(review04Frame?.local.stepCosts)return review04Frame.local.stepCosts;
   const calculated=new Float64Array(POSES);
+  const revNext=new Int32Array(POSES).fill(-1);
+  const revCost=new Float64Array(POSES);
   for(let id=0;id<COUNT;id++){
     if(review04Frame)review04Check(false,true);
+    const base4=id*4;
     for(let dir=0;dir<4;dir++){
-      const adjacent=neighbors[id*4+dir];
-      if(adjacent>=0)calculated[id*4+dir]=STEP/terrainSpeed(interpolate(xy(id),xy(adjacent),.5),DIRECTIONS[dir]);
+      const adjacent=neighbors[base4+dir];
+      if(adjacent>=0){
+        const w=STEP/terrainSpeed(interpolate(xy(id),xy(adjacent),.5),DIRECTIONS[dir]);
+        calculated[base4+dir]=w;
+        if(legalNeighbors[base4+dir]===adjacent){
+          const rIdx=adjacent*4+dir;
+          revNext[rIdx]=id;
+          // Floor-quantize to 2^-15 so sums <= 512 are bit-exact in Float32Array
+          // while remaining <= exact edge weight w (strictly admissible & consistent).
+          revCost[rIdx]=Math.floor(w*32768)/32768;
+        }
+      }
     }
   }
-  if(review04Frame)review04Frame.local.stepCosts=calculated;else stepCosts=calculated;
+  if(review04Frame){
+    review04Frame.local.stepCosts=calculated;
+    review04Frame.local.revLegalNeighbors=revNext;
+    review04Frame.local.revLowerCosts=revCost;
+  }else{
+    stepCosts=calculated;
+    revLegalNeighbors=revNext;
+    revLowerCosts=revCost;
+  }
   return calculated;
 }
 function mask(type){
@@ -173,25 +214,24 @@ function mask(type){
   out.set(type,cached);return cached;
 }
 function available(type,extra){
-  const base=mask(type), allowed=base.slice(), blocked=new Set(), r=radius(type);
+  const base=mask(type), blocked=new Set(), r=radius(type);
   for(const b of extra){
     for(let x=Math.max(0,Math.ceil((b[0]-r)/STEP));x<=Math.min(COLS-1,Math.floor((b[2]+r)/STEP));x++)
       for(let y=Math.max(0,Math.ceil((b[1]-r)/STEP));y<=Math.min(ROWS-1,Math.floor((b[3]+r)/STEP));y++){
         if(review04Frame)review04Check();
         const cell=x+y*COLS;
         if(base[cell])blocked.add(cell);
-        allowed[cell]=0;
       }
   }
-  return {allowed,blocked};
+  return {base,blocked};
 }
-function anchors(point,type,allowed,extra,directionMode){
+function anchors(point,type,base,extra,directionMode,blocked=null){
   const x0=Math.round(point[0]/STEP), y0=Math.round(point[1]/STEP), r=radius(type);
   const found=[];
   for(let x=Math.max(0,x0-2);x<=Math.min(COLS-1,x0+2);x++){
     for(let y=Math.max(0,y0-2);y<=Math.min(ROWS-1,y0+2);y++){
       const id=x+y*COLS, to=xy(id);
-      if(!allowed[id])continue;
+      if(!base[id]||(blocked&&blocked.has(id)))continue;
       const bends=[[to[0],point[1]]];
       if(to[0]!==point[0]&&to[1]!==point[1])bends.push([point[0],to[1]]);
       for(const mid of bends){
@@ -229,54 +269,99 @@ function proveStaticInbound(type,from,to,deadlineMs){
   }
   return false;
 }
+const lfDist=new Float64Array(COUNT);
+let lfHeapCap=8192, lfHeapCost=new Float64Array(lfHeapCap), lfHeapCell=new Int32Array(lfHeapCap);
 function lowerField(type,target){
   const key=[type,...target].join(":");
   const baseFields=activeCaches()?.lowerFields??lowerFields;
-  if(baseFields.has(key))return baseFields.get(key);
+  if(baseFields.has(key)){
+    const hit=baseFields.get(key);
+    if(!review04Frame){baseFields.delete(key);baseFields.set(key,hit);}
+    return hit;
+  }
   const out=review04Frame?.lowerFields??baseFields;
   if(out.has(key))return out.get(key);
-  const base=mask(type), field=new LowerFieldArray(COUNT).fill(UNREACHABLE_HOPS), queue=new LowerFieldArray(COUNT);
-  let head=0, tail=0;
-  for(const {id} of anchors(target,type,base,[])){
-    if(field[id]!==UNREACHABLE_HOPS)continue;
-    field[id]=0;
-    queue[tail++]=id;
+  const base=mask(type);
+  gridCosts();
+  const revNext=review04Frame?.local.revLegalNeighbors??revLegalNeighbors;
+  const revCost=review04Frame?.local.revLowerCosts??revLowerCosts;
+  lfDist.fill(Infinity);
+  let heapSize=0;
+  const push=(cost,cell)=>{
+    if(heapSize===lfHeapCap){
+      lfHeapCap<<=1;
+      const nc=new Float64Array(lfHeapCap);nc.set(lfHeapCost);lfHeapCost=nc;
+      const ni=new Int32Array(lfHeapCap);ni.set(lfHeapCell);lfHeapCell=ni;
+    }
+    let i=heapSize++;
+    while(i>0){
+      const p=(i-1)>>1;
+      if(lfHeapCost[p]<=cost)break;
+      lfHeapCost[i]=lfHeapCost[p];lfHeapCell[i]=lfHeapCell[p];
+      i=p;
+    }
+    lfHeapCost[i]=cost;lfHeapCell[i]=cell;
+  };
+  for(const {id} of anchors(target,type,base,[],"in")){
+    if(lfDist[id]===0)continue;
+    lfDist[id]=0;
+    push(0,id);
   }
-  // A static geometric hop count gives an admissible obstacle-aware lower bound
-  // even when temporary occupancy changes the available route.
-  while(head<tail){
+  // Reverse weighted Dijkstra over directed legalNeighbors yields exact
+  // unit-speed static travel time d_dir(cell -> target) respecting ramps and slow zones.
+  while(heapSize>0){
     if(review04Frame)review04Check();
-    const cell=queue[head++], d=field[cell]+1;
+    const d=lfHeapCost[0], cell=lfHeapCell[0];
+    const lastCost=lfHeapCost[--heapSize], lastCell=lfHeapCell[heapSize];
+    if(heapSize>0){
+      let i=0;
+      while(true){
+        let child=(i<<1)+1;
+        if(child>=heapSize)break;
+        if(child+1<heapSize&&lfHeapCost[child+1]<lfHeapCost[child])child++;
+        if(lastCost<=lfHeapCost[child])break;
+        lfHeapCost[i]=lfHeapCost[child];lfHeapCell[i]=lfHeapCell[child];
+        i=child;
+      }
+      lfHeapCost[i]=lastCost;lfHeapCell[i]=lastCell;
+    }
+    if(d!==lfDist[cell])continue;
+    const base4=cell<<2;
     for(let dir=0;dir<4;dir++){
-      const next=neighbors[cell*4+dir];
-      if(next>=0&&base[next]&&field[next]===UNREACHABLE_HOPS){
-        field[next]=d;
-        queue[tail++]=next;
+      const prev=revNext[base4+dir];
+      if(prev>=0&&base[prev]){
+        const nd=d+revCost[base4+dir];
+        if(nd<lfDist[prev]){
+          lfDist[prev]=nd;
+          push(nd,prev);
+        }
       }
     }
   }
+  const field=new Float32Array(lfDist);
   if(out.size>=MAX_LOWER_FIELDS)out.delete(out.keys().next().value);
   out.set(key,field);
   return field;
 }
-function startRange(startEdges,field){
-  let low=Infinity, high=-Infinity;
+function startLow(startEdges,field){
+  let low=Infinity;
   for(const pose of startEdges.keys()){
     const value=field[pose>>2];
-    if(value!==UNREACHABLE_HOPS){low=Math.min(low,value);high=Math.max(high,value)}
+    if(value<low)low=value;
   }
-  return [low,high];
+  return low;
 }
-// Static grid distance for ranking intermediate parking poses. Executable
-// paths are still constructed with turns, terrain and live reservations.
+// Static directed weighted grid distance (unit-speed travel time) for ranking
+// intermediate parking poses. Executable paths still include turns and live reservations.
 function staticRouteDistance(type,from,to){
   if(same(from,to))return 0;
   const field=lowerField(type,to);
   let best=Infinity;
-  for(const {id,path} of anchors(from,type,mask(type),[])){
-    if(field[id]===UNREACHABLE_HOPS)continue;
-    const length=field[id]*STEP+manhattan(from,path.at(-1));
-    best=Math.min(best,length);
+  for(const {id,path} of anchors(from,type,mask(type),[],"out")){
+    const value=field[id];
+    if(!Number.isFinite(value))continue;
+    const length=value+manhattan(from,path.at(-1));
+    if(length<best)best=length;
   }
   return best;
 }
@@ -308,22 +393,27 @@ function keepBest(edges,pose,edge){
 // The virtual start connects the continuous vehicle position to legal grid poses.
 // Destination connectors are edges from the grid poses to a fixed virtual goal.
 class DStarLite{
-  constructor(from,heading,speed,turn90S,allowed,blocked,goalEdges,startEdges,field,seedDijkstra,retired){
+  constructor(from,heading,speed,turn90S,base,blocked,goalEdges,startEdges,field,seedDijkstra,retired){
     this.from=from;
+    this.fromX=from[0];
+    this.fromY=from[1];
     this.heading=heading;
     this.speedScale=MICROS/speed;
     this.turnScale=MICROS*turn90S;
     this.lowerScale=MICROS/(speed*freeFlowFactor);
     this.field=field;
-    this.range=startRange(startEdges,field);
+    this.low=startLow(startEdges,field);
     this.km=0;
-    this.allowed=allowed;
+    this.base=base;
+    this.allowed=retired?.allowed?(retired.allowed.set(base),retired.allowed):base.slice();
+    for(const cell of blocked)this.allowed[cell]=0;
     this.blocked=blocked;
     this.goalEdges=goalEdges;
     this.startEdges=startEdges;
-    this.g=(retired?.g??new Float64Array(POSES+1)).fill(Infinity);
-    this.rhs=(retired?.rhs??new Float64Array(POSES+1)).fill(Infinity);
-    this.open=new Heap();
+    this.g=(retired?.g??new Uint32Array(POSES+1)).fill(INF_U32);
+    this.rhs=(retired?.rhs??new Uint32Array(POSES+1)).fill(INF_U32);
+    if(retired?.open){retired.open.clear();this.open=retired.open;}
+    else this.open=new DStarHeap(4096);
     this.tickets=retired?retired.tickets.fill(0):new Uint32Array(POSES+1);
     this.serial=0;
     this.lastMoveTicket=0;
@@ -332,7 +422,8 @@ class DStarLite{
     else for(const pose of goalEdges.keys())this.update(pose);
   }
   edgeCost(cell,heading,dir){
-    return Math.ceil(this.weights[cell*4+dir]*this.speedScale+turnCount(heading,dir)*this.turnScale);
+    const turns=heading===dir?0:(heading^dir)===2?2:1;
+    return Math.ceil(this.weights[cell*4+dir]*this.speedScale+turns*this.turnScale);
   }
   previousCell(pose){
     const cell=pose>>2, arrivalHeading=pose&3;
@@ -341,69 +432,103 @@ class DStarLite{
       this.allowed[previous]&&this.allowed[cell]?previous:-1;
   }
   seed(){
-    const queue=new Heap();
+    let cap=8192, size=0;
+    let hCost=new Uint32Array(cap), hPose=new Uint32Array(cap);
+    const push=(cost,pose)=>{
+      if(size===cap){
+        cap<<=1;
+        const nc=new Uint32Array(cap);nc.set(hCost);hCost=nc;
+        const np=new Uint32Array(cap);np.set(hPose);hPose=np;
+      }
+      let i=size++;
+      while(i>0){
+        const p=(i-1)>>1;
+        if(hCost[p]<=cost)break;
+        hCost[i]=hCost[p];hPose[i]=hPose[p];
+        i=p;
+      }
+      hCost[i]=cost;hPose[i]=pose;
+    };
     for(const [pose,edge] of this.goalEdges){
-      this.g[pose]=edge.cost;
-      queue.push([edge.cost,0,pose]);
+      if(edge.cost<this.g[pose]){
+        this.g[pose]=edge.cost;
+        push(edge.cost,pose);
+      }
     }
     // Reverse exploration uses the cost of the original predecessor-to-pose edge.
-    while(queue.data.length){
+    while(size>0){
       if(review04Frame)review04Check();
-      const [cost,,pose]=queue.pop();
+      const cost=hCost[0], pose=hPose[0];
+      const lc=hCost[--size], lp=hPose[size];
+      if(size>0){
+        let i=0;
+        while(true){
+          let c=(i<<1)+1;
+          if(c>=size)break;
+          if(c+1<size&&hCost[c+1]<hCost[c])c++;
+          if(lc<=hCost[c])break;
+          hCost[i]=hCost[c];hPose[i]=hPose[c];
+          i=c;
+        }
+        hCost[i]=lc;hPose[i]=lp;
+      }
       budgetTick(1);
-      if(cost!==this.g[pose])continue;
+      if(cost===INF_U32||cost!==this.g[pose])continue;
       const cell=this.previousCell(pose);
       if(cell<0)continue;
-      const dir=pose&3;
+      const dir=pose&3, base4=cell<<2;
       for(let heading=0;heading<4;heading++){
-        const previous=cell*4+heading, candidate=cost+this.edgeCost(cell,heading,dir);
+        const previous=base4+heading, candidate=cost+this.edgeCost(cell,heading,dir);
         if(candidate<this.g[previous]){
           this.g[previous]=candidate;
-          queue.push([candidate,0,previous]);
+          push(candidate,previous);
         }
       }
     }
     this.rhs.set(this.g);
   }
-  key(pose){
-    const best=Math.min(this.g[pose],this.rhs[pose]);
-    let h=0;
-    if(pose!==VIRTUAL_START){
-      const cell=pose>>2, targetDistance=this.field[cell], [low,high]=this.range;
-      const projected=targetDistance!==UNREACHABLE_HOPS&&Number.isFinite(low)?STEP*Math.max(0,low-targetDistance,targetDistance-high):0;
-      const headCost=this.heading>=0?turnCount(this.heading,pose&3)*this.turnScale:0;
-      h=Math.floor(Math.max(projected,manhattan(this.from,xy(cell)))*this.lowerScale+headCost);
-    }
-    return [best+h+this.km,best,pose,0];
+  computeH(pose){
+    if(pose===VIRTUAL_START)return 0;
+    const cell=pose>>2, targetDistance=this.field[cell];
+    // Directed triangle inequality: d_dir(start -> u) >= max(0, d_dir(start) - d_dir(u)).
+    // revLowerCosts is 2^-15 floor-quantized, so Float32 values are exact and consistent.
+    const directed=this.low!==Infinity&&targetDistance<this.low?(this.low-targetDistance)*this.speedScale:0;
+    const dx=this.fromX-cellX[cell], dy=this.fromY-cellY[cell];
+    const manh=((dx<0?-dx:dx)+(dy<0?-dy:dy))*this.lowerScale;
+    const headCost=this.heading>=0?turnCount(this.heading,pose&3)*this.turnScale:0;
+    return Math.floor((directed>manh?directed:manh)+headCost);
   }
-  push(pose,key=this.key(pose)){
+  push(pose){
+    const gp=this.g[pose], rp=this.rhs[pose], best=gp<rp?gp:rp;
+    const k0=best===INF_U32?Infinity:best+this.computeH(pose)+this.km;
     const ticket=++this.serial;
     this.tickets[pose]=ticket;
-    key[3]=ticket;
-    this.open.push(key);
-  }
-  top(){
-    while(this.open.data.length){
-      if(review04Frame)review04Check();
-      const first=this.open.data[0];
-      if(this.tickets[first[2]]===first[3])return first;
-      this.open.pop();
-    }
-    return [Infinity,Infinity];
+    this.open.push(k0,best,pose,ticket);
   }
   update(pose){
-    let best=Infinity;
+    let best=INF_U32;
     if(pose===VIRTUAL_START){
-      for(const [at,edge] of this.startEdges)best=Math.min(best,edge.cost+this.g[at]);
+      for(const [at,edge] of this.startEdges){
+        const gv=this.g[at];
+        if(gv!==INF_U32){
+          const c=edge.cost+gv;
+          if(c<best)best=c;
+        }
+      }
     }else{
       const cell=pose>>2, heading=pose&3;
       if(this.allowed[cell]){
-        best=this.goalEdges.get(pose)?.cost??Infinity;
+        const gc=this.goalEdges.get(pose)?.cost;
+        if(gc!==undefined&&gc<best)best=gc;
+        const base4=cell<<2;
         for(let dir=0;dir<4;dir++){
-          const next=legalNeighbors[cell*4+dir];
+          const next=legalNeighbors[base4+dir];
           if(next>=0&&this.allowed[next]){
-            const cost=this.edgeCost(cell,heading,dir)+this.g[next*4+dir];
-            if(cost<best)best=cost;
+            const gv=this.g[(next<<2)+dir];
+            if(gv!==INF_U32){
+              const cost=this.edgeCost(cell,heading,dir)+gv;
+              if(cost<best)best=cost;
+            }
           }
         }
       }
@@ -417,53 +542,83 @@ class DStarLite{
     if(this.g[pose]!==best)this.push(pose);
     else this.tickets[pose]=0;
   }
-  moveStart(from,heading,allowed,blocked,goalEdges,startEdges){
-    const range=startRange(startEdges,this.field);
-    const shift=Math.max(Math.abs(range[0]-this.range[0]),Math.abs(range[1]-this.range[1]));
+  moveStart(from,heading,blocked,goalEdges,startEdges){
+    const low=startLow(startEdges,this.field);
+    const dirShift=this.low!==Infinity&&low<this.low?(this.low-low)*this.speedScale:0;
+    const manShift=manhattan(from,this.from)*this.lowerScale;
     const headShift=this.heading===heading?0:this.heading>=0&&heading>=0?turnCount(this.heading,heading):2;
-    this.km+=Math.ceil(Math.max(manhattan(from,this.from),Number.isFinite(shift)?STEP*shift:0)*this.lowerScale+headShift*this.turnScale);
+    const rawShift=(dirShift>manShift?dirShift:manShift)+headShift*this.turnScale;
+    if(rawShift>0)this.km+=Math.ceil(rawShift)+1;
     this.from=from;
+    this.fromX=from[0];
+    this.fromY=from[1];
     this.heading=heading;
-    this.range=range;
+    this.low=low;
     this.lastMoveTicket=this.serial;
     const changed=new Set();
-    for(const cell of this.blocked)if(!blocked.has(cell))changed.add(cell);
-    for(const cell of blocked)if(!this.blocked.has(cell))changed.add(cell);
+    for(const cell of this.blocked){
+      if(!blocked.has(cell)){
+        this.allowed[cell]=this.base[cell];
+        changed.add(cell);
+      }
+    }
+    for(const cell of blocked){
+      if(!this.blocked.has(cell)){
+        this.allowed[cell]=0;
+        changed.add(cell);
+      }
+    }
     const affected=new Set(changed);
     for(const cell of changed){
+      const base4=cell<<2;
       for(let dir=0;dir<4;dir++){
-        const neighbor=neighbors[cell*4+dir];
+        const neighbor=neighbors[base4+dir];
         if(neighbor>=0)affected.add(neighbor);
       }
     }
     const oldGoalEdges=this.goalEdges;
     this.goalEdges=goalEdges;
     this.startEdges=startEdges;
-    this.allowed=allowed;
     this.blocked=blocked;
-    for(const cell of affected){if(review04Frame)review04Check();for(let heading=0;heading<4;heading++)this.update(cell*4+heading);}
+    for(const cell of affected){if(review04Frame)review04Check();const base4=cell<<2;for(let h=0;h<4;h++)this.update(base4+h);}
     for(const [pose,edge] of oldGoalEdges)if(edge.cost!==goalEdges.get(pose)?.cost)this.update(pose);
     for(const [pose,edge] of goalEdges)if(edge.cost!==oldGoalEdges.get(pose)?.cost)this.update(pose);
     this.update(VIRTUAL_START);
   }
   repair(){
+    const open=this.open, tickets=this.tickets;
     while(true){
       if(review04Frame)review04Check();
-      const top=this.top();
+      while(open.size>0&&tickets[open.pose[0]]!==open.ticket[0]){
+        if(review04Frame)review04Check();
+        open.popDrop();
+      }
+      const hasTop=open.size>0;
+      const topK0=hasTop?open.k0[0]:Infinity;
+      const topK1=hasTop?open.k1[0]:INF_U32;
+      const gv=this.g[VIRTUAL_START], rv=this.rhs[VIRTUAL_START];
       // A grid pose may attach to the virtual start at zero cost. Repair
       // ties before extracting a path through that pose.
-      if(this.g[VIRTUAL_START]===this.rhs[VIRTUAL_START]&&
-        (top[0]===Infinity||Heap.before(this.key(VIRTUAL_START),top)))break;
-      const pose=top[2];
-      if(pose===undefined)throw new Error("Inconsistent D* Lite queue");
-      this.open.pop();
+      if(gv===rv){
+        if(!hasTop)break;
+        if(gv!==INF_U32){
+          const sk0=gv+this.km;
+          if(sk0<topK0||(sk0===topK0&&gv<topK1))break;
+        }
+      }
+      if(!hasTop)throw new Error("Inconsistent D* Lite queue");
+      const pose=open.pose[0], topTicket=open.ticket[0];
+      open.popDrop();
       budgetTick(1);
-      this.tickets[pose]=0;
+      tickets[pose]=0;
       // Fresh queue entries already use the updated start and heuristic.
-      if(top[3]<=this.lastMoveTicket){
-        const key=this.key(pose);
-        if(Heap.before(top,key)){
-          this.push(pose,key);
+      if(topTicket<=this.lastMoveTicket){
+        const gp=this.g[pose], rp=this.rhs[pose], best=gp<rp?gp:rp;
+        const k0=best===INF_U32?Infinity:best+this.computeH(pose)+this.km;
+        if(topK0<k0||(topK0===k0&&topK1<best)){
+          const ticket=++this.serial;
+          tickets[pose]=ticket;
+          open.push(k0,best,pose,ticket);
           continue;
         }
       }
@@ -471,18 +626,18 @@ class DStarLite{
       if(decreased){
         this.g[pose]=this.rhs[pose];
       }else{
-        this.g[pose]=Infinity;
+        this.g[pose]=INF_U32;
         this.update(pose);
       }
       if(pose===VIRTUAL_START)continue;
       const previous=this.previousCell(pose);
       if(previous>=0){
-        const first=previous*4, dir=pose&3;
+        const first=previous<<2, dir=pose&3, gp=this.g[pose];
         for(let heading=0;heading<4;heading++){
           const predecessor=first+heading;
           if(decreased){
             // Only this successor improved, so the other successor costs need no recomputation.
-            const candidate=this.edgeCost(previous,heading,dir)+this.g[pose];
+            const candidate=this.edgeCost(previous,heading,dir)+gp;
             const best=this.rhs[predecessor];
             this.updateRhs(predecessor,candidate<best?candidate:best);
           }else this.update(predecessor);
@@ -490,18 +645,40 @@ class DStarLite{
       }
       if(this.startEdges.has(pose))this.update(VIRTUAL_START);
     }
-    if(this.open.data.length>POSES){
-      const old=this.open.data;
-      this.open=new Heap();
-      for(const entry of old){if(review04Frame)review04Check();if(this.tickets[entry[2]]===entry[3])this.open.push(entry);}
+    if(open.size>POSES){
+      const n=open.size, hk0=open.k0, hk1=open.k1, hp=open.pose, ht=open.ticket;
+      let keep=0;
+      for(let i=0;i<n;i++){
+        if(review04Frame)review04Check();
+        if(tickets[hp[i]]===ht[i]){
+          if(keep!==i){hk0[keep]=hk0[i];hk1[keep]=hk1[i];hp[keep]=hp[i];ht[keep]=ht[i];}
+          keep++;
+        }
+      }
+      open.size=keep;
+      for(let start=(keep>>1)-1;start>=0;start--){
+        let i=start;
+        const sk0=hk0[i], sk1=hk1[i], sp=hp[i], st=ht[i];
+        while(true){
+          let c=(i<<1)+1;
+          if(c>=keep)break;
+          const r=c+1;
+          if(r<keep&&(hk0[r]<hk0[c]||(hk0[r]===hk0[c]&&hk1[r]<hk1[c])))c=r;
+          if(sk0<hk0[c]||(sk0===hk0[c]&&sk1<=hk1[c]))break;
+          hk0[i]=hk0[c];hk1[i]=hk1[c];hp[i]=hp[c];ht[i]=ht[c];
+          i=c;
+        }
+        hk0[i]=sk0;hk1[i]=sk1;hp[i]=sp;ht[i]=st;
+      }
     }
   }
   route(){
     let remaining=this.g[VIRTUAL_START];
-    if(remaining===Infinity)return null;
+    if(remaining===INF_U32)return null;
     let pose=-1, start;
     for(const [at,edge] of this.startEdges){
-      if(edge.cost+this.g[at]===remaining){pose=at;start=edge;break}
+      const gv=this.g[at];
+      if(gv!==INF_U32&&edge.cost+gv===remaining){pose=at;start=edge;break}
     }
     if(!start)throw new Error("Missing D* Lite start edge");
     const path=start.path.slice();
@@ -515,8 +692,8 @@ class DStarLite{
       for(let dir=0;dir<4;dir++){
         const next=legalNeighbors[cell*4+dir];
         if(next<0||!this.allowed[next])continue;
-        const target=next*4+dir;
-        if(this.edgeCost(cell,heading,dir)+this.g[target]===remaining){
+        const target=next*4+dir, gv=this.g[target];
+        if(gv!==INF_U32&&this.edgeCost(cell,heading,dir)+gv===remaining){
           nextPose=target;
           break;
         }
@@ -528,7 +705,7 @@ class DStarLite{
     }
   }
 }
-const spatialContexts=new Map(), MAX_SPATIAL_CONTEXTS=24;
+const spatialContexts=new Map(), MAX_SPATIAL_CONTEXTS=64;
 function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportContext){
   if(review04Frame)review04Check(true);
   budgetTick(10);
@@ -540,8 +717,8 @@ function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportCo
   const turn90S=options.turn90S??(profile?.turn90S??tow.uncoupledTurn90S);
   if(!Number.isFinite(speed)||speed<=0||!Number.isFinite(turn90S)||turn90S<0)throw new RangeError("Invalid spatial motion costs");
   const heading=DIRECTIONS.indexOf(options.heading), goalHeading=DIRECTIONS.indexOf(options.goalHeading);
-  const {allowed,blocked}=available(type,extra);
-  const starts=anchors(from,type,allowed,extra,"out"), goals=anchors(to,type,allowed,extra,"in");
+  const {base,blocked}=available(type,extra);
+  const starts=anchors(from,type,base,extra,"out",blocked), goals=anchors(to,type,base,extra,"in",blocked);
   if(!starts.length||!goals.length)return null;
   const startEdges=new Map(), goalEdges=new Map();
   for(const {id,path} of starts){
@@ -554,7 +731,7 @@ function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportCo
     for(let dir=0;dir<4;dir++)keepBest(goalEdges,id*4+dir,connector(reverse,dir,speed,turn90S,goalHeading));
   }
   const field=lowerField(type,to);
-  if(startRange(startEdges,field)[0]===Infinity)return null;
+  if(startLow(startEdges,field)===Infinity)return null;
   const contextKey=[type,...to,speed,turn90S,goalHeading,variant].join(":");
   const contextCache=review04Frame?contexts:(options.contextCache??contexts);
   let context=contextCache.get(contextKey);
@@ -567,10 +744,10 @@ function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportCo
       retired=contextCache.get(oldest);
       contextCache.delete(oldest);
     }
-    context=new DStarLite(from,heading,speed,turn90S,allowed,blocked,goalEdges,startEdges,field,variant==="dijkstra_dstar",retired);
+    context=new DStarLite(from,heading,speed,turn90S,base,blocked,goalEdges,startEdges,field,variant==="dijkstra_dstar",retired);
   }
   contextCache.set(contextKey,context);
-  context.moveStart(from,heading,allowed,blocked,goalEdges,startEdges);
+  context.moveStart(from,heading,blocked,goalEdges,startEdges);
   context.repair();
   return context.route();
 }

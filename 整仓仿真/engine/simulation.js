@@ -412,25 +412,112 @@ class World{
   path(trip,to,excluded,{speed,turn90S,goalHeading,avoidFutureParking=false,candidateBoxes=[]}){
     if(this.coordinationPathExclusions)excluded=[...excluded,...this.coordinationPathExclusions];
     const parked=this.bookings.parkedBoxes(this.time+trip.seconds,excluded,avoidFutureParking);
-    const extra=[...parked,...candidateBoxes];
-    // Parked footprints are fixed geometry even when their release times change.
-    const obstacleKeys=parked.map(box=>{
-      let key=this.footprintKeys.get(box);
-      if(key===undefined){
-        key=box.join(",");
-        this.footprintKeys.set(box,key);
+    const extra=candidateBoxes.length?[...parked,...candidateBoxes]:parked;
+    const key=[trip.type,trip.heading,speed,turn90S,goalHeading,trip.point[0],trip.point[1],to[0],to[1]].join("|");
+    const cached=this.pathMemo.get(key);
+    if(cached!==undefined){
+      let valid=true;
+      // 1. Closure check: any parked/candidate obstacle intersecting the inflated swept path invalidates.
+      if(cached.sweptBbox){
+        const bb=cached.sweptBbox, segs=cached.sweptBoxes;
+        const bb0=bb[0], bb1=bb[1], bb2=bb[2], bb3=bb[3];
+        for(let i=0;i<extra.length;i++){
+          const b=extra[i];
+          if(b[0]<bb2&&b[2]>bb0&&b[1]<bb3&&b[3]>bb1){
+            for(let s=0;s<segs.length;s++){
+              const sb=segs[s];
+              if(b[0]<sb[2]&&b[2]>sb[0]&&b[1]<sb[3]&&b[3]>sb[1]){valid=false;break;}
+            }
+            if(!valid)break;
+          }
+        }
       }
-      return key;
-    });
-    for(const box of candidateBoxes)obstacleKeys.push(box.join(","));
-    const obstacleKey=obstacleKeys.sort().join("/");
-    const key=[trip.type,trip.heading,speed,turn90S,goalHeading,trip.point,to,obstacleKey].join("|");
-    if(this.pathMemo.has(key))return this.pathMemo.get(key);
+      // 2. Reopening check (AGENTS.md:46): if this cached result was blocked or detoured,
+      // verify every obstacle in its dependency corridor snapshot is still present.
+      if(valid&&cached.blockingSnapshot){
+        const snap=cached.blockingSnapshot;
+        for(let i=0;i<snap.length;i++){
+          const sb=snap[i];
+          let present=false;
+          for(let j=0;j<extra.length;j++){
+            const b=extra[j];
+            if(b===sb||(b[0]===sb[0]&&b[1]===sb[1]&&b[2]===sb[2]&&b[3]===sb[3])){present=true;break;}
+          }
+          if(!present){valid=false;break;}
+        }
+      }
+      if(valid){
+        if(this.pathMemo instanceof Map){
+          this.pathMemo.delete(key);
+          this.pathMemo.set(key,cached);
+        }
+        return cached.path;
+      }
+    }
     const path=M.findPath(trip.point,to,trip.type,extra,this.spatialVariant,{
       heading:trip.heading,speed,turn90S,goalHeading,contextCache:this.directPairPathContexts
     });
-    if(this.pathMemo.size>=850)this.pathMemo.delete(this.pathMemo.keys().next().value);
-    this.pathMemo.set(key,path);
+    let entry;
+    if(!path){
+      entry={path:null,sweptBbox:null,sweptBoxes:null,blockingSnapshot:extra.length?extra.slice():null};
+    }else if(path.length<=1){
+      entry={path,sweptBbox:null,sweptBoxes:null,blockingSnapshot:null};
+    }else{
+      const r=M.radius(trip.type)+0.02;
+      const sweptBoxes=[];
+      let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+      let weightedSpan=0;
+      for(let i=1;i<path.length;i++){
+        const a=path[i-1], b=path[i];
+        const x0=(a[0]<b[0]?a[0]:b[0])-r, y0=(a[1]<b[1]?a[1]:b[1])-r;
+        const x1=(a[0]>b[0]?a[0]:b[0])+r, y1=(a[1]>b[1]?a[1]:b[1])+r;
+        sweptBoxes.push([x0,y0,x1,y1]);
+        if(x0<minX)minX=x0; if(y0<minY)minY=y0;
+        if(x1>maxX)maxX=x1; if(y1>maxY)maxY=y1;
+        const span=M.distance(a,b);
+        if(span>=M.EPS){
+          const dir=M.direction(a,b), steps=Math.ceil(span/.55), stepLen=span/steps;
+          for(let j=0;j<steps;j++)weightedSpan+=stepLen/M.terrainSpeed(M.interpolate(a,b,(j+.5)/steps),dir);
+        }
+      }
+      const sweptBbox=[minX,minY,maxX,maxY];
+      let blockingSnapshot=null;
+      if(extra.length){
+        const graze=0.30;
+        const g0=minX-graze, g1=minY-graze, g2=maxX+graze, g3=maxY+graze;
+        const isCorridorDetour=weightedSpan>M.staticRouteDistance(trip.type,trip.point,to)+1.60;
+        let d0=0, d1=0, d2=0, d3=0;
+        if(isCorridorDetour){
+          const margin=3.0;
+          d0=(trip.point[0]<to[0]?trip.point[0]:to[0])-margin;
+          d1=(trip.point[1]<to[1]?trip.point[1]:to[1])-margin;
+          d2=(trip.point[0]>to[0]?trip.point[0]:to[0])+margin;
+          d3=(trip.point[1]>to[1]?trip.point[1]:to[1])+margin;
+        }
+        const snap=[];
+        for(let i=0;i<extra.length;i++){
+          const b=extra[i];
+          if(isCorridorDetour&&b[0]<d2&&b[2]>d0&&b[1]<d3&&b[3]>d1){
+            snap.push(b);
+            continue;
+          }
+          if(b[0]<g2&&b[2]>g0&&b[1]<g3&&b[3]>g1){
+            for(let s=0;s<sweptBoxes.length;s++){
+              const sb=sweptBoxes[s];
+              if(b[0]<sb[2]+graze&&b[2]>sb[0]-graze&&b[1]<sb[3]+graze&&b[3]>sb[1]-graze){
+                snap.push(b);
+                break;
+              }
+            }
+          }
+        }
+        if(snap.length)blockingSnapshot=snap;
+      }
+      entry={path,sweptBbox,sweptBoxes,blockingSnapshot};
+    }
+    if(this.pathMemo instanceof Map&&this.pathMemo.has(key))this.pathMemo.delete(key);
+    if(this.pathMemo.size>=2048)this.pathMemo.delete(this.pathMemo.keys().next().value);
+    this.pathMemo.set(key,entry);
     return path;
   }
   drive(trip,to,v,stage,cargo=[],avoidFutureParking=false,goalHeading){
