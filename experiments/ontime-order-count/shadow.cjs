@@ -74,13 +74,61 @@ function* permutations(ids) {
     for (const tail of permutations(ids.filter(other => id !== other))) yield [id, ...tail];
   }
 }
-function score(ids, ends, due) {
+function score(ids, ends, due, countPenalty) {
   const rows = ids.map((id, i) => ({ id, predictedOutAtS: ends[i], dueAtS: due.get(id),
     lateS: Math.max(0, ends[i] - due.get(id)) }));
   const lateIds = rows.filter(r => r.lateS > 0).map(r => r.id);
   return { rows, lateIds, lateCount: lateIds.length, maxLateS: Math.max(...rows.map(r => r.lateS)),
     totalLateS: rows.reduce((a, r) => a + r.lateS, 0),
-    penalty: rows.reduce((a, r) => a + penalty(r.lateS), 0) };
+    penalty: rows.reduce((a, r) => a + countPenalty(r.lateS), 0) };
+}
+// Costs are nonnegative; inside this deliberately conservative region all candidate sums
+// (even three terms at 8 * lateS + 10) remain finite. Keep the exact old scoring order
+// outside the region so numeric overflow still stops rejected alternatives in the same place.
+const PROVED_FINITE_LATE_S = Number.MAX_VALUE / 64;
+function makePairTable(ends, due) {
+  const table = new Map();
+  for (const [id, dueAtS] of due) {
+    const cells = ends.map(predictedOutAtS => {
+      const lateS = Math.max(0, predictedOutAtS - dueAtS);
+      return { row: { id, predictedOutAtS, dueAtS, lateS },
+        hasCushion: dueAtS - predictedOutAtS >= RESCUE_MARGIN_S, penalty: undefined };
+    });
+    if (cells.some(c => c.row.lateS > PROVED_FINITE_LATE_S)) return null;
+    table.set(id, cells);
+  }
+  return table;
+}
+function scorePairs(cells, countPenalty) {
+  let totalLateS = 0, totalPenalty = 0, maxLateS = 0;
+  const rows = [], lateIds = [];
+  for (const cell of cells) {
+    const { row } = cell;
+    // Lazy per-slot/order work: rejected permutations do not need these charges.
+    if (cell.penalty === undefined) cell.penalty = countPenalty(row.lateS);
+    totalPenalty += cell.penalty;
+    totalLateS += row.lateS;
+    maxLateS = Math.max(maxLateS, row.lateS);
+    rows.push(row);
+    if (row.lateS > 0) lateIds.push(row.id);
+  }
+  return { rows, lateIds, lateCount: lateIds.length, maxLateS, totalLateS, penalty: totalPenalty };
+}
+function pairRejection(cells, stock, stockLateIds) {
+  let lateCount = 0, newLate = false, insufficientCushion = false, maxTail = false;
+  for (const { row: { id, lateS }, hasCushion } of cells) {
+    if (lateS > 0) {
+      lateCount++;
+      newLate ||= !stockLateIds.has(id);
+      maxTail ||= lateS > stock.maxLateS;
+    } else if (stockLateIds.has(id) && !hasCushion) insufficientCushion = true;
+  }
+  // Preserve exact baseline rejection precedence, even when multiple conditions fail.
+  if (lateCount >= stock.lateCount) return 'nonImproving';
+  if (newLate) return 'newLate';
+  if (insufficientCushion) return 'insufficientCushion';
+  if (maxTail) return 'maxTail';
+  return null;
 }
 function rankedBetter(a, b) {
   for (const k of ['lateCount', 'penalty', 'maxLateS', 'totalLateS']) {
@@ -92,8 +140,10 @@ function decide(snapshot, options = {}) {
   const { enabled = false, deadlineMode, checkpoint, maxPermutations = MAX_PERMUTATIONS } = options;
   const originalA = Array.isArray(snapshot?.stockOrderIds) ? snapshot.stockOrderIds.slice() : null;
   let examined = 0;
+  const work = { usedPairTable: false, penaltyEvaluations: 0, fullCandidateScores: 0, prunedCandidates: 0 };
+  const countPenalty = lateS => { work.penaltyEvaluations++; return penalty(lateS); };
   const keep = reason => ({ status: 'keep-stock', reason, comparedStockOrderIds: originalA,
-    suggestedOrderIds: originalA, examined });
+    suggestedOrderIds: originalA, examined, work });
   if (!enabled) return keep('off');
   if (!scopeOK(snapshot) || !shapeOK(snapshot)) return keep('ineligible-or-incomplete-boundary');
   if (typeof checkpoint !== 'function' || !Number.isInteger(maxPermutations) ||
@@ -115,7 +165,11 @@ function decide(snapshot, options = {}) {
   const due = new Map(snapshot.orders.map(o => [o.id, deadlineFor(o, deadlineMode)]));
   if ([...due.values()].some(x => x === null)) return keep('missing-or-invalid-deadline');
   const ends = snapshot.slots.map(x => x.endS);
-  const stock = score(originalA, ends, due);
+  const table = makePairTable(ends, due);
+  work.usedPairTable = table !== null;
+  const pairsFor = ids => ids.map((id, index) => table.get(id)[index]);
+  const stock = table ? scorePairs(pairsFor(originalA), countPenalty) :
+    score(originalA, ends, due, countPenalty);
   if (!finite(stock.penalty) || !finite(stock.totalLateS)) return keep('invalid-score');
   const stockLateIds = new Set(stock.lateIds);
   let best = null;
@@ -131,13 +185,24 @@ function decide(snapshot, options = {}) {
     const ids = iterator.next().value;
     examined += 1; // Includes A if it occurs in the enumeration.
     if (eq(ids, originalA)) continue;
-    const metrics = score(ids, ends, due);
-    if (!finite(metrics.penalty) || !finite(metrics.totalLateS)) return keep('invalid-score');
-    if (metrics.lateCount >= stock.lateCount) { rejected.nonImproving++; continue; }
-    if (metrics.lateIds.some(id => !stockLateIds.has(id))) { rejected.newLate++; continue; }
-    if (metrics.rows.some(r => stockLateIds.has(r.id) && r.lateS === 0 &&
-        r.dueAtS - r.predictedOutAtS < RESCUE_MARGIN_S)) { rejected.insufficientCushion++; continue; }
-    if (metrics.maxLateS > stock.maxLateS) { rejected.maxTail++; continue; }
+    let metrics;
+    if (table) {
+      const cells = pairsFor(ids);
+      const reason = pairRejection(cells, stock, stockLateIds);
+      if (reason) { rejected[reason]++; work.prunedCandidates++; continue; }
+      work.fullCandidateScores++;
+      metrics = scorePairs(cells, countPenalty);
+    } else {
+      // Numeric edge cases retain the baseline pipeline and order of checks.
+      work.fullCandidateScores++;
+      metrics = score(ids, ends, due, countPenalty);
+      if (!finite(metrics.penalty) || !finite(metrics.totalLateS)) return keep('invalid-score');
+      if (metrics.lateCount >= stock.lateCount) { rejected.nonImproving++; continue; }
+      if (metrics.lateIds.some(id => !stockLateIds.has(id))) { rejected.newLate++; continue; }
+      if (metrics.rows.some(r => stockLateIds.has(r.id) && r.lateS === 0 &&
+          r.dueAtS - r.predictedOutAtS < RESCUE_MARGIN_S)) { rejected.insufficientCushion++; continue; }
+      if (metrics.maxLateS > stock.maxLateS) { rejected.maxTail++; continue; }
+    }
     if (!best || rankedBetter(metrics, best.metrics)) best = { ids, metrics };
   }
   failure = guard();
@@ -145,7 +210,7 @@ function decide(snapshot, options = {}) {
   if (!best) return { ...keep('no-admissible-reduction'), deadlineMode, predictedStock: stock, rejected };
   return { status: 'would-switch', reason: 'strictly-fewer-predicted-late', deadlineMode, examined,
     comparedStockOrderIds: originalA, suggestedOrderIds: best.ids, predictedStock: stock,
-    predictedAlternative: best.metrics, rejected };
+    predictedAlternative: best.metrics, rejected, work };
 }
 
 // Actual log audit only. Treat the input as the frozen original-order cohort, not leg IDs.
