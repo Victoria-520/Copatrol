@@ -1181,6 +1181,9 @@ class World{
       !!q.burst&&this.burstPhase===2&&this.time>=q.burst.to&&
       (q.burstFirstLoadExit!==true||!!this.burstFirstLoadLedger?.remaining?.size);
   }
+  chooseOld5Prepared(v,original,planned,limit){
+    return chooseOld5Prepared(this,v,original,planned,limit);
+  }
   chooseBurstFirstLoad600(original,quotes,budget){
     if(!original||!quotes?.length)return original;
     // The selected plan cannot compete with itself. Preserve the same audit
@@ -1284,7 +1287,7 @@ class World{
     }
     if(!best){if(needsEnergy)this.charge(v);return}
     if(pair&&this.#tryPublishDirectTwoOrder(v,pair.second,best,{...pair,firstRound,deadlineMs:budgetNow(this)+pair.budgetMs}))return true;
-    if(planned)best=chooseOld5Prepared(this,v,best,planned,this.scenario.old5OutLimitS??300);
+    if(planned)best=this.chooseOld5Prepared(v,best,planned,this.scenario.old5OutLimitS??300);
     if(prepared?.length&&rescue.checkMs<1)best=this.chooseBurstFirstLoad600(best,prepared,rescue);
     if(this.burstQueueRecoveryAtS!==undefined)this.preferBurstBacklog(v,best.trip,best.booking);
     this.#publishNativeDelivery(v,best);

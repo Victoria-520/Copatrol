@@ -28,6 +28,7 @@ function runWarehouseWorker(isNative=false){
     }
     return {id,history:car.history,logs:world.logs,route,start:plan?.start??null};
   }
+  self.__getWorld=()=>world;
   self.onmessage=event=>{
     const {type,config,until,selected}=event.data;
     try{

@@ -18,11 +18,12 @@ async function entry(r,worker){
    V.runInContext(f?read(r,'web/'+f):b,page);
  }
  V.runInContext('createWarehouseWorker(false)',page);
- const self={postMessage(){}};const raw=await blob.text(),seam='  self.onmessage=event=>{';
- A.equal(raw.split(seam).length,2);
+ const self={postMessage(){}};const raw=await blob.text();
  const c=V.createContext({self,performance:{now:()=>0}});
- V.runInContext(raw.replace(seam,'  self.w=()=>world;\n'+seam),c);
+ V.runInContext(raw,c);
  c.self.onmessage({data:{type:'init',selected:'Q0',config:{name:'real worker',durationS:500,orderRecords:[],coordinationVariant:'combined',prefixHorizonS:40}}});
+ A.equal(typeof c.self.__getWorld,'function');
+ A(c.self.__getWorld() instanceof c.WarehouseSimulation.World);
  return c;
 }
 const fixture=`((worker,peer)=>{
