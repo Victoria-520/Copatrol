@@ -138,7 +138,7 @@ class RollingSearch{
     }
     return forecasts;
   }
-  prepareGuidance(problem,paths,trafficScore,stopped){
+  prepareGuidance(problem,paths,trafficScore,stopped,guideDeadlineMs){
     const {guidanceS,maxGuidanceDepth,guidanceWeight,warmWeight}=this.options;
     const stopS=problem.nowS+guidanceS, warm=this.warmPaths(problem,paths,stopS), forecasts=new Map(warm);
     if(!problem.guidanceCandidates)return {warm,forecasts};
@@ -147,7 +147,7 @@ class RollingSearch{
       let state=path.state,startS=path.readyAtS;
       for(let depth=0;depth<maxGuidanceDepth&&startS<stopS&&!stopped();depth++){
         let chosen=null,best=Infinity;
-        for(const action of problem.guidanceCandidates(path.agent,state,startS,{endS:stopS})??[]){
+        for(const action of problem.guidanceCandidates(path.agent,state,startS,{endS:stopS,deadlineMs:guideDeadlineMs})??[]){
           if(stopped())break;
           if(!validAction(action,startS,stopS))continue;
           const estimated=(action.guide??action.durationS)+trafficScore(action,startS)+
@@ -321,7 +321,7 @@ class RollingSearch{
       this.traffic.pressure(action.trafficKeys,timeS)+.5*this.searchPressure.pressure(action.trafficKeys,nowS)):()=>0;
     const guideDeadlineMs=startedAt+Math.max(0,deadlineMs-startedAt)*.15;
     const {warm,forecasts}=localGuidance?this.prepareGuidance(problem,root,trafficScore,
-      ()=>stopped()||now()>=guideDeadlineMs):{warm:new Map(),forecasts:new Map()};
+      ()=>stopped()||now()>=guideDeadlineMs,guideDeadlineMs):{warm:new Map(),forecasts:new Map()};
     stats.warmPaths=warm.size;
     stats.forecastPaths=forecasts.size;
     const view=(paths,timeS)=>({paths,nowS,endS,timeS,deadlineMs,stopped});

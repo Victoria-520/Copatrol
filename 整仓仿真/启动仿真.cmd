@@ -2,7 +2,7 @@
 setlocal
 set "COPATROL_SIM_PAGE=%~dp0web\index.html"
 set "COPATROL_SIM_SCENE=%~1"
-if not defined COPATROL_SIM_SCENE set "COPATROL_SIM_SCENE=checkout"
+if not defined COPATROL_SIM_SCENE set "COPATROL_SIM_SCENE=normal"
 set "COPATROL_SIM_SPATIAL=%~2"
 set "COPATROL_SIM_COMMIT=%~3"
 set "COPATROL_SIM_COORD=%~4"

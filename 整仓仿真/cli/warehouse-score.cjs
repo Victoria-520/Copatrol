@@ -129,12 +129,51 @@ function pairTimeline(left, right, untilS, afterS, recordedCutoffS, epsilon) {
   return {throughputLeadReversals, complianceLeadReversals, oneMoreTimeout};
 }
 
+const ALGORITHM_CONFIG_KEYS = new Set([
+  "coordinationVariant",
+  "prefixHorizonS",
+  "coordinationBudgetMs",
+  "coordinationLocalGuidance",
+  "coordinationTraffic",
+  "coordinationCertifiedHomes",
+  "coordinationJointTree",
+  "coordinationCommitAnchors",
+  "coordinationAnchorGroupOverrides",
+  "coordinationBatchPriority",
+  "coordinationOnlineDispatch",
+  "coordinationJointParkingRepair",
+  "coordinationRelay",
+  "directTwoOrderSwap",
+  "coordinationStableStraight",
+  "coordinationKnownBlockerMemo",
+  "experimentalSinglePendingPickupEta",
+  "legalChargeHold",
+  "experimentalUrgentSlot",
+  "coordinationSafeTakeSend",
+  "old5SecondPenQuote",
+  "lateRecovery04",
+  "eta2b",
+  "eta2bPreTailReject",
+  "budgetMode",
+  "burstQueuePriority",
+  "energyDefer15A",
+  "etaSameOutRespectFixedStop",
+  "coordinationFutureParkingRecovery",
+  "commitWindowS"
+]);
+
+function observationConfig(config) {
+  const compatible = {};
+  for (const [key, value] of Object.entries(config ?? {})) {
+    if (ALGORITHM_CONFIG_KEYS.has(key) || key.startsWith("coordination") || key.startsWith("experimental")) continue;
+    compatible[key] = value;
+  }
+  return compatible;
+}
+
 function compareRuns(runs) {
   assert(runs.length >= 2, "Provide at least two benchmark results");
   const [first] = runs;
-  const observationConfig = ({
-    coordinationVariant, prefixHorizonS, coordinationBudgetMs, coordinationLocalGuidance, coordinationTraffic, coordinationCertifiedHomes, coordinationJointTree, coordinationCommitAnchors, coordinationAnchorGroupOverrides, coordinationBatchPriority, coordinationOnlineDispatch, coordinationJointParkingRepair, coordinationRelay, ...compatible
-  }) => compatible;
   const identifiers = new Set();
   for (const run of runs) {
     assert.equal(run.schemaVersion, first.schemaVersion, "Benchmark schema differs");
@@ -198,4 +237,4 @@ function compareRuns(runs) {
   };
 }
 
-module.exports = {compareRuns, distribution, observationWindows, pickupOutcome, scoreOrders};
+module.exports = {compareRuns, distribution, observationConfig, observationWindows, pickupOutcome, scoreOrders};

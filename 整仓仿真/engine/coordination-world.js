@@ -593,7 +593,7 @@ class Controller{
   selectAgents(ready,blockerIds=[],roundDeadline=Infinity){
     const ordinary=this.world.scenario.experimentalUrgentSlot===true?[]:null;
     const world=this.world;
-    const waiting=[...world.pending.values()].flat().sort((a,b)=>a.releaseAtS-b.releaseAtS);
+    const waiting=[...world.pending.values()].flat().filter(o=>!(o.releaseAtS>world.time+M.EPS)).sort((a,b)=>a.releaseAtS-b.releaseAtS);
     const edit=this.metrics.onlineDispatch?WarehouseCoordinationDispatch.propose(world,ready,waiting,this.onlineRetryAt,
       performance.now()+this.budgetMs*.1):null;
     if(edit){
@@ -767,7 +767,7 @@ class Controller{
     }
     const available=ready.filter(v=>!v.plan);
     if(!available.length||(!available.some(v=>v.prefixOrders||v.coordinationHomebound)&&
-      ![...world.pending.values()].some(queue=>queue.length)))return;
+      ![...world.pending.values()].some(queue=>queue.some(o=>!(o.releaseAtS>now+M.EPS)))))return;
     if(!this.holds)this.holds=WarehouseCoordinationParking.init(world);
     const started=performance.now(), deadlineMs=started+this.budgetMs;
     const blockers=this.probeBlockers(available,started+this.budgetMs*.17);
@@ -830,7 +830,7 @@ class Controller{
       }
       result=this.search.plan({nowS:now,horizonS:this.lookaheadS,deadlineMs:searchDeadline,agents,
         candidates:(agent,state,time)=>options(agent,state,time,searchDeadline),
-        guidanceCandidates:(agent,state,time)=>agent.locked?[]:options(agent,state,time,performance.now()),
+        guidanceCandidates:(agent,state,time,meta)=>agent.locked?[]:options(agent,state,time,meta?.deadlineMs??searchDeadline),
         wait:(agent,state,time,durationS)=>({id:"wait",kind:"wait",state,durationS,progress:0}),
         stateKey,
         reuseAction:(agent,state,time,old)=>{
@@ -1213,5 +1213,6 @@ class Controller{
   }
 }
 globalThis.WarehouseCoordinationWorld={Controller};
+if(typeof module==="object"&&module.exports)module.exports=globalThis.WarehouseCoordinationWorld;
 }
 initWarehouseCoordinationWorld();

@@ -42,7 +42,7 @@ const [scenarioArg,secondsArg,policyArg,rateArg,seedArg,spatialVariant="dstar_li
 const orderRecords=ordersFile===undefined?null:readOrders(ordersFile);
 const requested=scenarioArg||"normal", policy=policyArg||"nearby";
 if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
-  console.error("Use: node cli/run-scenario.cjs <normal|checkout|double11|rescue|charge|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar] [--metrics|--audit] [--orders-csv=file] [--drain=seconds] [--coordination=baseline|combined] [--prefix-horizon=seconds] [--coordination-budget-ms=milliseconds] [--no-lllg] [--no-ltm]");
+  console.error("Use: node cli/run-scenario.cjs <normal|double11|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar] [--metrics|--audit] [--orders-csv=file] [--drain=seconds] [--coordination=baseline|combined] [--prefix-horizon=seconds] [--coordination-budget-ms=milliseconds] [--no-lllg] [--no-ltm]");
   process.exitCode=1;
 }else{
   const seconds=secondsArg===undefined?null:Number(secondsArg);

@@ -43,22 +43,22 @@ t('pickup END exactly at ebb clears frozen reservation; later OUT still delivers
  A.equal(w.metrics.delivered,1);A.equal(o.deliveredAtS,341);A.equal(v.cargo.length,0);
 });
 t('UI states that 90s is start timing and renders reported limit, not completion',()=>{
- const vs=fs.readFileSync(P.join(web,'view.js'),'utf8');
- const labels={}, methods=vs.slice(vs.indexOf('function renderQueueStatus('),vs.indexOf('function refreshControls('));
- const c=vm.createContext({text:(k,v)=>{labels[k]=v},shownArrivalRate:20});
- vm.runInContext(methods,c);
+ const {renderQueueStatus}=require(P.join(web,'view.js'));
+ const elements={queueBreakdown:{textContent:''},handoffBreakdown:{textContent:''}};
  const w=make([mk('start-before-end-after',0)]);
  const o=w.orders[0];o.firstPickupStartS=89;
  w.pending.set('IN01',[]);o.status='reserved';o.carrier=w.robots[0].id;
  w.time=97;w.complete(w.robots[0],{kind:'pickup',order:o},97);
  const firstPickup=w.pickupSummary();
  A.equal(firstPickup.violations,0);A.equal(w.burstFirstLoadLedger.firstComplete.get(o.id).completedAt,97);
- c.stats={...w.summary(),firstPickup};
- vm.runInContext('renderQueueStatus(stats,20)',c);
- A.match(labels.queueBreakdown,/首次取货未在 90 秒内开始 0 件/);
- c.stats.firstPickup={limitS:87,violations:1};
- vm.runInContext('renderQueueStatus(stats,20)',c);
- A.match(labels.queueBreakdown,/首次取货未在 87 秒内开始 1 件/);
+ const stats={...w.summary(),firstPickup};
+ const rendered=renderQueueStatus(stats,elements);
+ A.match(rendered.queueBreakdown,/首次取货未在 90 秒内开始 0 件/);
+ A.equal(elements.queueBreakdown.textContent,rendered.queueBreakdown);
+ stats.firstPickup={limitS:87,violations:1};
+ const renderedCustom=renderQueueStatus({stats},elements);
+ A.match(renderedCustom.queueBreakdown,/首次取货未在 87 秒内开始 1 件/);
+ A.equal(elements.queueBreakdown.textContent,renderedCustom.queueBreakdown);
 });
 
 t('unordered tied pre-ebb intake is stably frozen exactly once, not stamped-at-ebb or newer intake',()=>{

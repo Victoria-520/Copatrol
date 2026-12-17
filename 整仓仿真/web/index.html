@@ -54,7 +54,6 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 .algorithm-field[hidden]{display:none}
 .algorithm-field select{width:100%}.algorithm-field small{color:var(--muted);font-weight:normal}
 .ltm-option{display:inline-flex;align-items:center;gap:7px}.ltm-option input{accent-color:var(--teal)}
-#ltmHelp{margin:4px 0 16px}
 .prefix-trial{margin:12px 0}.prefix-trial summary{cursor:pointer;font-weight:650}
 #prefixReport{max-height:240px;overflow:auto;font-size:12px}
 .algorithm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;padding-top:14px;border-top:1px solid var(--line)}
@@ -111,13 +110,6 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
       <label class="algorithm-field">运行模式
         <select id="selectCoordination"></select><small id="coordinationHelp"></small>
       </label>
-      <label class="algorithm-field" for="selectScoringPriority">计分优先级
-        <select id="selectScoringPriority" aria-describedby="scoringPriorityHelp">
-          <option value="penalty" selected>罚分优先</option>
-          <option value="on-time" disabled>准时率优先（暂未开放）</option>
-        </select>
-        <small id="scoringPriorityHelp">当前仅用于同站换序，其他调度不变。准时率优先暂不能仿真。</small>
-      </label>
       <label class="algorithm-field" id="legacyField">
         <span><input id="selectLegacy" type="checkbox"> 运行旧版滚动联调</span>
         <small>仅供历史对照；不支持修订版实验开关。</small>
@@ -145,31 +137,17 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
         <span><input type="checkbox" id="enableBatchPriority" aria-describedby="batchPriorityHelp"> 开启限时合单</span>
         <small id="batchPriorityHelp">同入口、同出口的兼容货件优先尝试派车。单件等待到点也会优先。</small>
       </label>
+      <label class="algorithm-field" id="enableLtmField" hidden>
+        <span class="ltm-option"><input id="enableLtm" type="checkbox" aria-describedby="ltmHelp"> 启用 LTM 交通引导</span>
+        <small id="ltmHelp">仅联合调度生效：根据近期实际通行记录对候选路线排序，不替代预约检查。</small>
+      </label>
       </div>
-    <label class="ltm-option"><input id="enableLtm" type="checkbox" aria-describedby="ltmHelp"> 启用 LTM 交通引导</label>
-    <p id="ltmHelp" class="subtle"></p>
       <p id="jointComposition" class="subtle" hidden>联合实现借鉴 RHCR、RT-LaCAM* 和 LSRP-SWAP，结合 LLLG 局部引导和 LTM 通行记录。</p>
       <label class="algorithm-field" id="windowField" hidden>
         <span id="windowTitle">联合提交窗口</span>
         <select id="selectCommit"></select><small id="commitHelp"></small>
       </label>
 
-      <details class="prefix-trial">
-        <summary>独立试验</summary>
-        <p class="subtle">这些设置和试验不计入整仓结果。</p>
-        <div class="algorithm-fields">
-      <label class="algorithm-field">冷启动构造
-        <select id="selectConstructor"></select><small>仅保存选择，不会运行</small>
-      </label>
-      <label class="algorithm-field">在线调度
-        <select id="selectDispatch"></select><small>仅保存选择，不会运行</small>
-      </label>
-      <label class="algorithm-field">故障订单接管
-        <select id="selectFaultRepair"></select><small>仅保存选择，不会运行</small>
-      </label>
-        </div>
-      <button id="openRealtimeTrial" type="button">打开实时 LaCAM* 独立试验</button>
-      <p class="subtle">此试验需另有完整 CoPatrol 项目目录，不随本整仓包提供。</p>
     <details class="prefix-trial">
       <summary>短前缀试验（合成场景）</summary>
       <p class="subtle">使用自己的订单和场景，不改变整仓配置。</p>
@@ -185,7 +163,6 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
         <summary>完整试验结果</summary><pre id="prefixReport"></pre>
       </details>
     </details>
-      </details>
     </details>
     <div class="algorithm-actions">
 
@@ -260,10 +237,9 @@ const legacyWarehouseSimulation = initWarehouseSimulation;
   const descriptions={
     rev1:"新版直连、只有一单待取时，在同优先级的合格空车间按直线距离 ÷ 空车速度排序。不预算转弯或等待；真实路径仍按原规则检查。",
     rev2:"新版直连、两车两单都未锁单时，比较是否换派。两条路线须同时安全可约，预计少一单超时且另一单仍有余量，才一起提交。",
-    rev3:"仅联合调度。已有停车占用堵住充电驶入口的证据时，尝试一个更早的合法停靠点，不放宽预约或充电检查。",
+    old5Pen:"新版直连模式默认启用。复用两单候选评估时的完整报价，仅在对应报价可用时尝试，不放宽预约或安全检查。",
     rev4:"仅联合调度。同一辆车有待送和待取的货时，若先送能保住时限且不拖晚取货的单，会再尝试先送；不合格就走原顺序。",
     rev5:"仅联合调度。名额有限时，可用一个尚未锁定、时间宽裕的普通名额换进一张仍赶得上的紧单；不增加总名额。",
-    rev6:"仅联合调度。两种走法原本同分且安全时，优先保持直行；需要转弯或让行时不阻止。",
     rev7:"仅联合调度。车、任务和预约都没变时，复用同一路线的已知冲突结果；仍可找别的路，条件变了就重查。",
     rev11:"仅直连爆单场景。恢复供包后，只尝试调整同一辆车、同一出口的相邻卸货次序；新单仍有时间余量才优先卸旧单。",
     selectCoordination:"直连是默认整仓模式。选联合会手动切到联合整仓模式，不是让系统在两者之间自动切换。",

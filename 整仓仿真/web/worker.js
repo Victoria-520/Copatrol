@@ -44,8 +44,8 @@ function runWarehouseWorker(configure04=null){
         const parcels=world.orders.map(({id,classId,dimensionsM,weightKg,volumeM3})=>
           ({id,classId,dimensionsM,weightKg,volumeM3}));
         self.postMessage({type:"ready",spatialVariant:world.spatialVariant,
-          revisedKeys:["experimentalSinglePendingPickupEta","directTwoOrderSwap","old5SecondPenQuote","legalChargeHold",
-            "coordinationSafeTakeSend","experimentalUrgentSlot","coordinationStableStraight",
+          revisedKeys:["experimentalSinglePendingPickupEta","directTwoOrderSwap","old5SecondPenQuote",
+            "coordinationSafeTakeSend","experimentalUrgentSlot",
             "coordinationKnownBlockerMemo","burstQueuePriority"].filter(key=>Boolean(world.scenario[key])),
           coordinationVariant:world.coordinationVariant??"baseline",prefixHorizonS:world.coordination?.horizonS??null,
           coordinationLocalGuidance:world.coordinationMetrics?.localGuidance??null,
@@ -76,21 +76,36 @@ function createWarehouseWorker(useLegacy=false){
   // Keep file:// launches offline by using the same modules in a local blob rather than fetching them.
   const motion=useLegacy?legacyWarehouseMotion:initWarehouseMotion;
   const simulation=useLegacy?legacyWarehouseSimulation:initWarehouseSimulation;
-  const dependencies=useLegacy?[]:[initWarehouseCoordination,initWarehouseCoordinationParking,
-    initWarehouseCoordinationScore,initWarehouseCoordinationDispatch,initWarehouseRelay,initWarehouseCoordinationWorld];
-  const parking=useLegacy?"":"globalThis.initPrefixParking="+initPrefixParking.toString()+";\n";
-  const program=parking+[initWarehouseData,motion,...dependencies,simulation]
-    .map(module=>"("+module.toString()+")();").join("\n")+"\n"+(
-      useLegacy?"("+runWarehouseWorker.toString()+")();":
-      "("+runWarehouseWorker.toString()+")("+function configure04(active,stockMotion,stockSearch,stockWorld,stockSimulation){
-        return config=>{
-          if(config.coordinationVariant==="combined"&&config.lateRecovery04!==false)active();
-          else {stockMotion();stockSearch();stockWorld();}
-          stockSimulation();
-        };
-      }.toString()+"("+[initWarehouse04,motion,initWarehouseCoordination,initWarehouseCoordinationWorld,simulation]
-        .map(f=>"("+f.toString()+")").join(",")+"));"
-    );
+  let program;
+  if(useLegacy){
+    program=[initWarehouseData,motion,simulation]
+      .map(module=>"("+module.toString()+")();").join("\n")+"\n("+runWarehouseWorker.toString()+")();";
+  }else{
+    const configure04=function configure04(active,stockMotion,stockSearch,stockWorld,stockSimulation){
+      return config=>{
+        if(config.coordinationVariant==="combined"&&config.lateRecovery04!==false)active();
+        else {stockMotion();stockSearch();stockWorld();}
+        stockSimulation();
+      };
+    };
+    program=[
+      "globalThis.initPrefixParking="+initPrefixParking.toString()+";",
+      "("+initWarehouseData.toString()+")();",
+      "const stockMotion=("+motion.toString()+");",
+      "stockMotion();",
+      "const stockSearch=("+initWarehouseCoordination.toString()+");",
+      "stockSearch();",
+      "("+initWarehouseCoordinationParking.toString()+")();",
+      "("+initWarehouseCoordinationScore.toString()+")();",
+      "("+initWarehouseCoordinationDispatch.toString()+")();",
+      "("+initWarehouseRelay.toString()+")();",
+      "const stockWorld=("+initWarehouseCoordinationWorld.toString()+");",
+      "stockWorld();",
+      "const stockSimulation=("+simulation.toString()+");",
+      "stockSimulation();",
+      "("+runWarehouseWorker.toString()+")("+configure04.toString()+"(("+initWarehouse04.toString()+"),stockMotion,stockSearch,stockWorld,stockSimulation));"
+    ].join("\n");
+  }
   const href=URL.createObjectURL(new Blob([program],{type:"text/javascript"}));
   try{return new Worker(href)}finally{URL.revokeObjectURL(href)}
 }

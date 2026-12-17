@@ -20,7 +20,7 @@ const usage = [
   "  [--no-anchor-group-override, requires --commit-tree-anchors]",
   "  [--direct-two-order-swap --direct-two-order-out-limit=S --direct-two-order-slack=S --direct-two-order-budget-ms=MS] (baseline only)",
   "  [--online-dispatch] [--relay] [--parking-repair, requires --commit-tree-anchors]",
-  "  [--direct-pickup-eta] (baseline only)",
+  "  [--direct-pickup-eta] [--no-old5] (baseline only)",
   "  [--stable-straight] (combined only)",
   "  [--known-blocker-memo] (combined only)",
   "  [--legal-charge-hold] (combined only)",
@@ -157,6 +157,7 @@ function simulate(config, orders, auditEnabled) {
     ...(config.coordinationKnownBlockerMemo===true ? {coordinationKnownBlockerMemo:true} : {}),
     ...(config.experimentalSinglePendingPickupEta===true ? {experimentalSinglePendingPickupEta:true} : {}),
     ...(config.legalChargeHold===true ? {legalChargeHold:true} : {}),
+    ...(config.old5SecondPenQuote===false ? {old5SecondPenQuote:false} : {}),
     experimentalUrgentSlot: config.experimentalUrgentSlot===true,
     coordinationJointParkingRepair: config.coordinationJointParkingRepair,
     coordinationRelay: config.coordinationRelay,
@@ -241,6 +242,7 @@ function main() {
       "stable-straight": {type: "boolean"},
       "known-blocker-memo": {type: "boolean"},
       "direct-pickup-eta": {type: "boolean"},
+      "no-old5": {type: "boolean"},
       "legal-charge-hold": {type: "boolean"},
       "experimental-urgent-slot": {type: "boolean"},
       "parking-repair": {type: "boolean"},
@@ -261,6 +263,7 @@ function main() {
   let result;
   if (values.compare) {
     assert(!values["safe-take-send"], "--safe-take-send requires a combined run");
+    assert(!values["no-old5"], "--no-old5 requires a baseline run");
     const runs = positionals.map(file => JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")));
     result = compareRuns(runs);
   } else {
@@ -322,6 +325,7 @@ function main() {
     assert(combined || !values["stable-straight"], "--stable-straight requires combined");
     assert(combined || !values["known-blocker-memo"], "--known-blocker-memo requires combined");
     assert(!combined || !values["direct-pickup-eta"], "--direct-pickup-eta requires baseline");
+    assert(!combined || !values["no-old5"], "--no-old5 requires baseline");
     assert(combined || !values["legal-charge-hold"], "--legal-charge-hold requires combined");
     assert(combined || !values["experimental-urgent-slot"], "--experimental-urgent-slot requires combined");
     const coordinationTraffic = combined && !values["no-ltm"];
@@ -336,6 +340,7 @@ function main() {
       ...(values["stable-straight"] ? {coordinationStableStraight: true} : {}),
       ...(values["known-blocker-memo"] ? {coordinationKnownBlockerMemo: true} : {}),
       ...(values["direct-pickup-eta"] ? {experimentalSinglePendingPickupEta: true} : {}),
+      ...(values["no-old5"] ? {old5SecondPenQuote: false} : {}),
       ...(values["legal-charge-hold"] ? {legalChargeHold: true} : {}),
       ...(values["experimental-urgent-slot"] ? {experimentalUrgentSlot: true} : {}),
       coordinationJointParkingRepair: Boolean(values["parking-repair"]),
@@ -354,8 +359,37 @@ function main() {
     const auditEnabled = Boolean(values.audit);
     const run = () => simulate(config, orders, auditEnabled);
     const measured = auditEnabled ? require("./scenario-audit.cjs").auditScenario(run) : captureTiming(run);
-    const defaultLabel = [coordinationVariant, ...(pairEnabled?["direct-two-order-swap"]:[]), ...(values["batch-priority"] ? ["batch-priority"] : []), ...(values["joint-tree"] ? ["joint-tree"] : []), ...(values["commit-tree-anchors"] ? ["commit-tree-anchors"] : []), ...(values["no-anchor-group-override"] ? ["no-anchor-group-override"] : []), ...(values["no-joint-tree"] ? ["no-joint-tree"] : []), ...(values["certified-homes"] ? ["certified-homes"] : []), ...(values["no-lllg"] ? ["no-lllg"] : []),
-      ...(values["no-ltm"] ? ["no-ltm"] : []), ...["online-dispatch","parking-repair","relay","safe-take-send"].filter(key => values[key])].join("-");
+    const defaultLabel = [
+      coordinationVariant,
+      ...(pairEnabled ? [
+        "direct-two-order-swap",
+        "out" + directTwoOrderSwap.finalOutLimitS,
+        "slack" + directTwoOrderSwap.minSlackS,
+        "pairbudget" + directTwoOrderSwap.budgetMs
+      ] : []),
+      ...[
+        "batch-priority",
+        "joint-tree",
+        "commit-tree-anchors",
+        "no-anchor-group-override",
+        "no-joint-tree",
+        "certified-homes",
+        "no-lllg",
+        "no-ltm",
+        "online-dispatch",
+        "parking-repair",
+        "relay",
+        "safe-take-send",
+        "stable-straight",
+        "known-blocker-memo",
+        "direct-pickup-eta",
+        "legal-charge-hold",
+        "experimental-urgent-slot",
+        "no-old5"
+      ].filter(key => values[key]),
+      ...(combined && config.prefixHorizonS !== 30 ? ["ph" + config.prefixHorizonS] : []),
+      ...(combined && config.coordinationBudgetMs !== 200 ? ["budget" + config.coordinationBudgetMs] : [])
+    ].join("-");
     result = {
       schemaVersion: 1, label: values.label ?? defaultLabel, config, ...measured,
       environment: {

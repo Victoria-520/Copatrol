@@ -1,5 +1,120 @@
 (() => {
 "use strict";
+const LTM_STORAGE_KEY="copatrol.algorithmCandidates";
+const revisedOptions=[
+  ["rev1","1 接货 ETA 选车（已验：日常 8 件/分）","normal8","experimentalSinglePendingPickupEta"],
+  ["rev2","2 锁单前两车换派","direct","directTwoOrderSwap"],
+  ["old5Pen","旧 5 第二笔 · 复用完整报价","direct","old5SecondPenQuote"],
+  ["rev4","4 同车先送还是先取","joint","coordinationSafeTakeSend"],
+  ["rev5","5 给可救紧单留一个名额","joint","experimentalUrgentSlot"],
+  ["rev7","7 不重复核算未变的阻塞","joint","coordinationKnownBlockerMemo"],
+  ["rev11","11 爆单恢复后优先卸旧单","burst","burstQueuePriority"]
+];
+function formatQueueBreakdown(stats){
+  if(!stats)return "";
+  return "未送达 "+stats.backlog+" 件 · 待指派 "+stats.pending+" · 已派待取 "+stats.reserved+" · 已装车 "+stats.onboard+
+    "　|　预约待发 "+stats.waitingToDepart+" 台　|　近 60 仿真秒送达 "+stats.deliveredInLastMinute+" 件"+
+    (stats.firstPickup?"　|　首次取货未在 "+stats.firstPickup.limitS+" 秒内开始 "+stats.firstPickup.violations+" 件":"");
+}
+function formatHandoffBreakdown(stats){
+  if(!stats||stats.emptyAfterDeliveryM==null)return "";
+  return "卸货后空驶 "+stats.emptyAfterDeliveryM.toFixed(1)+" 米 · 就近停靠 "+stats.localStops+
+    " 次 · 从接单点再出发 "+stats.departuresFromStaging+" 次 · 返回原位 "+stats.homeStops+" 次";
+}
+function renderQueueStatusHelper(state,el){
+  const stats=state&&Object.hasOwn(state,"stats")?state.stats:state;
+  const queueBreakdown=formatQueueBreakdown(stats);
+  const handoffBreakdown=formatHandoffBreakdown(stats);
+  if(el){
+    if("queueBreakdown" in el||"handoffBreakdown" in el){
+      if(el.queueBreakdown&&el.queueBreakdown.textContent!==queueBreakdown)el.queueBreakdown.textContent=queueBreakdown;
+      if(el.handoffBreakdown&&el.handoffBreakdown.textContent!==handoffBreakdown)el.handoffBreakdown.textContent=handoffBreakdown;
+    }else if(el.textContent!==queueBreakdown){
+      el.textContent=queueBreakdown;
+    }
+  }
+  return {queueBreakdown,handoffBreakdown};
+}
+function checkStartupRevisedGuard(ready,configOrOptions,options=revisedOptions){
+  let data=ready, config=configOrOptions, list=options;
+  if(Array.isArray(configOrOptions)){
+    list=configOrOptions;
+    if(ready&&typeof ready==="object"&&"ready" in ready&&"config" in ready){
+      data=ready.ready;config=ready.config;
+    }else{
+      config=ready?.config??null;
+    }
+  }
+  if(!data||!Array.isArray(data.revisedKeys))return false;
+  if(!config){
+    const known=new Set(list.map(([, , , key])=>key));
+    return data.revisedKeys.every(key=>known.has(key));
+  }
+  const expectedRevised=list.filter(([, , , key])=>Boolean(config[key])).map(([, , , key])=>key);
+  if(data.revisedKeys.length!==expectedRevised.length||
+    expectedRevised.some(key=>!data.revisedKeys.includes(key)))return false;
+  if(config.spatialVariant!==undefined&&data.spatialVariant!==config.spatialVariant)return false;
+  if(config.commitWindowS!==undefined&&data.commitWindowS!==config.commitWindowS)return false;
+  if(config.coordinationVariant!==undefined&&data.coordinationVariant!==config.coordinationVariant)return false;
+  if(config.prefixHorizonS!==undefined&&data.prefixHorizonS!==config.prefixHorizonS)return false;
+  if(config.coordinationVariant==="combined"&&(
+    (config.coordinationLocalGuidance!==undefined&&data.coordinationLocalGuidance!==config.coordinationLocalGuidance)||
+    (config.coordinationTraffic!==undefined&&data.coordinationTraffic!==config.coordinationTraffic)||
+    (config.coordinationBatchPriority!==undefined&&data.coordinationBatchPriority!==config.coordinationBatchPriority)||
+    (config.coordinationJointTree!==undefined&&data.coordinationJointTree!==config.coordinationJointTree)||
+    (config.coordinationCertifiedHomes!==undefined&&data.coordinationCertifiedHomes!==config.coordinationCertifiedHomes)
+  ))return false;
+  return true;
+}
+function readStoredPreferences(storage){
+  try{
+    const raw=storage?.getItem?.(LTM_STORAGE_KEY);
+    if(!raw)return {};
+    const parsed=JSON.parse(raw);
+    return parsed&&typeof parsed==="object"?{...parsed}:{};
+  }catch{
+    return {};
+  }
+}
+function loadLtmPreference(storage,search=""){
+  const stored=readStoredPreferences(storage);
+  const params=search instanceof URLSearchParams?search:new URLSearchParams(search??"");
+  const fromUrl=params.has("ltm");
+  const persisted=typeof stored.combinedLtm==="boolean"?stored.combinedLtm:undefined;
+  const enabled=fromUrl?params.get("ltm")!=="0":persisted!==false;
+  const batchPriority=params.has("batchPriority")?
+    params.get("batchPriority")==="1":stored.enableBatchPriority===true;
+  return {enabled,persisted,fromUrl,batchPriority,stored};
+}
+function saveLtmPreference(storage,prefs={}){
+  const current=prefs.stored&&typeof prefs.stored==="object"?{...prefs.stored}:readStoredPreferences(storage);
+  const next={};
+  if(typeof current.combinedLtm==="boolean")next.combinedLtm=current.combinedLtm;
+  if(typeof current.enableBatchPriority==="boolean")next.enableBatchPriority=current.enableBatchPriority;
+  const mode=prefs.mode;
+  if((mode===undefined||mode==="combined")&&typeof prefs.enabled==="boolean"){
+    next.combinedLtm=prefs.enabled;
+  }
+  if((mode===undefined||mode==="combined")&&typeof prefs.batchPriority==="boolean"){
+    next.enableBatchPriority=prefs.batchPriority;
+  }
+  try{storage?.setItem?.(LTM_STORAGE_KEY,JSON.stringify(next))}catch{}
+  return next;
+}
+const CoPatrolViewHelpers={
+  LTM_STORAGE_KEY,
+  revisedOptions,
+  formatQueueBreakdown,
+  formatHandoffBreakdown,
+  renderQueueStatus:renderQueueStatusHelper,
+  checkStartupRevisedGuard,
+  loadLtmPreference,
+  saveLtmPreference
+};
+globalThis.CoPatrolViewHelpers=CoPatrolViewHelpers;
+if(typeof module!=="undefined"&&module.exports)module.exports=CoPatrolViewHelpers;
+if(typeof document==="undefined"||typeof WarehouseData==="undefined")return;
+
 const D=WarehouseData, {LABELS}=WarehouseSimulation;
 const $=id=>document.getElementById(id);
 const svgNS="http://www.w3.org/2000/svg";
@@ -16,29 +131,10 @@ const spatialVariants=new Map([
 ]);
 const shortCommitWindows=CoPatrolPrefixOptions.warehouseWindows.map(String);
 const combinedCommitWindows=["20","25","30","35","40"];
-const candidateOptions={
-  selectConstructor:[
-    ["sweep_savings","扫描分组＋节约合并"],
-    ["sweep_2opt","扫描法＋2-opt"],
-    ["sweep_oropt","扫描法＋Or-opt"],
-    ["sweep_alternate","扫描法＋2-opt 与 Or-opt 交替"],
-    ["savings_2opt","多 λ 节约法＋2-opt"]
-  ],
-  selectDispatch:[
-    ["roulette_rrt","regret-2＋ALNS（轮盘／记录阈值）"],
-    ["ucb_rrt","regret-2＋ALNS（UCB／记录阈值）"],
-    ["roulette_sa","regret-2＋ALNS（轮盘／模拟退火）"],
-    ["ucb_sa","regret-2＋ALNS（UCB／模拟退火）"]
-  ],
-  selectFaultRepair:[
-    ["fault_local","受影响订单＋regret-2 局部重插"],
-    ["fault_sisr","regret-2＋SISR 式连续片段修复"]
-  ],
-  selectCoordination:[
-    ["baseline","直连（默认）"],
-    ["combined","联合调度"]
-  ]
-};
+const coordinationModes=[
+  ["baseline","直连（默认）"],
+  ["combined","联合调度"]
+];
 const fleet=[...D.fleet,...D.towHomes];
 const fleetIndex=new Map(fleet.map((v,i)=>[v.id,i]));
 const parcelClassNames=new Map(D.parcelClasses.map(({id,name})=>[id,name]));
@@ -46,9 +142,12 @@ const parcelLabels=new Map();
 const outletCapacity=D.outputRates.reduce((sum,rate)=>sum+rate,0);
 const inletTitles=[];
 let shownArrivalRate=null;
-let worker=null, config=null, playing=false, ready=false, requested=false, selectedId="R01";
+let worker=null, config=null, playing=false, ready=false, requested=false, selectedId="R01", rafId=null;
 let timeline=[], displayTime=0, lastFrame=null, lastPanel=-Infinity, stepUntil=null, routeKey="", info=null;
 const markers=new Map(), rows=new Map();
+const queueDetails=$("queueBreakdown")?.closest("details")??null;
+const worldLogDetails=$("worldLog")?.closest("details")??null;
+const fleetDetails=$("robotTable")?.closest("details")??null;
 function svg(tag,parent,attributes,text){
   const node=document.createElementNS(svgNS,tag);
   for(const [key,value] of Object.entries(attributes))node.setAttribute(key,value);
@@ -210,6 +309,9 @@ function render(now=performance.now()){
   const frame=timeline[0], next=timeline[1]||frame;
   const fraction=next===frame?0:(displayTime-frame.time)/(next.time-frame.time);
   const updatePanel=now-lastPanel>=180||!playing;
+  const fleetOpen=updatePanel&&(!fleetDetails||fleetDetails.open);
+  const queueOpen=updatePanel&&(!queueDetails||queueDetails.open);
+  const worldLogOpen=updatePanel&&(!worldLogDetails||worldLogDetails.open);
   const poses=[];
   for(let i=0;i<fleet.length;i++){
     const v=fleet[i], pose=interpolateFrame(frame.cars[i],next.cars[i],fraction);
@@ -226,6 +328,7 @@ function render(now=performance.now()){
     if(!updatePanel)continue;
     const title=v.id+" · "+LABELS[pose.phase];
     if(entry.title.textContent!==title)entry.title.textContent=title;
+    if(!fleetOpen)continue;
     const row=rows.get(v.id), type=D.transportProfiles[v.type];
     row.classList.toggle("active",selected);
     [v.type,LABELS[pose.phase],pose.speed.toFixed(2)+" m/s",type?pose.energy.toFixed(1)+"%":"—",
@@ -257,15 +360,18 @@ function render(now=performance.now()){
   if(updatePanel){
     lastPanel=now;
     text("clock",clock(displayTime));
-    for(const id of ["moving","released","delivered","backlog","pending","activeRobots","servedRobots"])text(id,frame.stats[id]);
+    for(const id of ["released","delivered","backlog","pending"])text(id,frame.stats[id]);
+    if(queueOpen){
+      for(const id of ["moving","activeRobots","servedRobots"])text(id,frame.stats[id]);
+    }
     if(config.burst)text("currentMode",["普通供包","双十一爆单","已恢复普通供包"][frame.burst]);
-    renderQueueStatus(frame.stats,config.inputRate*(frame.burst===1?D.arrivals.double11:1));
+    renderQueueStatus(frame.stats,config.inputRate*(frame.burst===1?D.arrivals.double11:1),queueOpen);
     const history=info?.id===selectedId?info.history.filter(row=>row.time<=displayTime):[];
     renderDetail(fleet[fleetIndex.get(selectedId)],selectedPose,history);
-    renderLogs($("worldLog"),info?.logs.filter(row=>row.time<=displayTime)??[]);
+    if(worldLogOpen)renderLogs($("worldLog"),info?.logs.filter(row=>row.time<=displayTime)??[]);
   }
 }
-function renderQueueStatus(stats,arrivalRate){
+function renderQueueStatus(stats,arrivalRate,updateDetails=true){
   if(shownArrivalRate!==arrivalRate){
     shownArrivalRate=arrivalRate;
     text("portFacts","供包 "+arrivalRate+" 件/分 · 名义卸货上限 "+outletCapacity+" 件/分");
@@ -275,6 +381,7 @@ function renderQueueStatus(stats,arrivalRate){
       title.textContent=D.inputs[index].id+" · 供包 "+D.inletRate(index,arrivalRate).toFixed(2)+" 件/分";
     });
   }
+  if(!updateDetails)return;
   text("queueBreakdown",stats?
     "未送达 "+stats.backlog+" 件 · 待指派 "+stats.pending+" · 已派待取 "+stats.reserved+" · 已装车 "+stats.onboard+
     "　|　预约待发 "+stats.waitingToDepart+" 台　|　近 60 仿真秒送达 "+stats.deliveredInLastMinute+" 件"+
@@ -288,8 +395,17 @@ function refreshControls(){
   $("play").textContent=playing?"暂停":config&&displayTime>=config.durationS?"再运行":"开始";
   $("step").disabled=!ready||playing||stepUntil!==null||displayTime>=config.durationS;
 }
+function stopLoop(){
+  if(rafId!==null){cancelAnimationFrame(rafId);rafId=null}
+}
+function startLoop(){
+  if(rafId===null&&playing&&ready&&(!config||displayTime<config.durationS)){
+    rafId=requestAnimationFrame(runFrame);
+  }
+}
 function setPlaying(value){
-  playing=value;lastFrame=null;refreshControls();
+  playing=Boolean(value);lastFrame=null;refreshControls();
+  if(playing)startLoop();else stopLoop();
 }
 function bufferEnd(){return timeline.at(-1)?.time??0}
 function finishStep(){
@@ -334,6 +450,7 @@ function reset(id,autoplay=false){
     commitWindowS:selectedCoordination==="baseline"&&selectedWindow?Number(selectedWindow):null
   };
   $("bayLayer").style.display=config.nearbyDispatch?"":"none";
+  stopLoop();
   ready=false;requested=false;stepUntil=null;displayTime=0;timeline=[];lastPanel=-Infinity;info=null;
   parcelLabels.clear();
   routeKey="reset";$("route").replaceChildren();$("hook").setAttribute("visibility","hidden");
@@ -356,15 +473,7 @@ function reset(id,autoplay=false){
       if(data.type==="error"){showError(data.message);return}
       if(data.type==="ready"){
         const expectedRevised=revisedOptions.filter(([, , , key])=>Boolean(config[key])).map(([, , , key])=>key);
-        if(data.revisedKeys?.length!==expectedRevised.length||
-          expectedRevised.some(key=>!data.revisedKeys.includes(key))||
-          data.spatialVariant!==config.spatialVariant||data.commitWindowS!==config.commitWindowS||
-          data.coordinationVariant!==config.coordinationVariant||data.prefixHorizonS!==config.prefixHorizonS||
-          (config.coordinationVariant==="combined"&&
-            (data.coordinationLocalGuidance!==config.coordinationLocalGuidance||data.coordinationTraffic!==config.coordinationTraffic||
-              data.coordinationBatchPriority!==config.coordinationBatchPriority||
-              data.coordinationJointTree!==config.coordinationJointTree||
-              data.coordinationCertifiedHomes!==config.coordinationCertifiedHomes))){
+        if(!checkStartupRevisedGuard(data,config,revisedOptions)){
           next.terminate();
           showError("后台配置与当前选择不一致");
           return;
@@ -377,6 +486,7 @@ function reset(id,autoplay=false){
         }
         ready=true;
         refreshControls();
+        if(playing)startLoop();
         const mode=data.coordinationVariant==="combined"?
           "整仓组合 · "+data.prefixHorizonS+" 仿真秒 · LLLG "+(data.coordinationLocalGuidance?"开启":"关闭")+
             " · LTM "+(data.coordinationTraffic?"开启":"关闭")+(data.coordinationBatchPriority?" · 限时合单":"")+(data.coordinationJointTree?" · 联合树续搜":"")+(data.coordinationCertifiedHomes?" · 原车位扩充":""):
@@ -397,17 +507,22 @@ function reset(id,autoplay=false){
   }catch(error){showError(error.message)}
 }
 function runFrame(now){
-  if(playing&&ready&&timeline.length){
+  rafId=null;
+  if(!playing||!ready)return;
+  if(timeline.length){
     const delta=lastFrame===null?0:Math.min(.1,(now-lastFrame)/1000);
     displayTime=Math.min(bufferEnd(),displayTime+delta*Number($("scale").value));
     lastFrame=now;
     if(displayTime>=config.durationS)setPlaying(false);
     requestFrames();render(now);
   }
-  requestAnimationFrame(runFrame);
+  if(playing&&ready&&(!config||displayTime<config.durationS)){
+    rafId=requestAnimationFrame(runFrame);
+  }
 }
 for(const s of scenarios)$("scenario").add(new Option(s.id==="normal"?"持续供包":"双十一 · 定时爆单",s.id));
 for(const [variant,label] of spatialVariants)$("selectSpatial").add(new Option(label,variant));
+for(const [value,label] of coordinationModes)$("selectCoordination").add(new Option(label,value));
 const query=new URLSearchParams(location.search);
 const certifiedHomes=query.get("certifiedHomes")==="1";
 const jointTree=query.get("jointTree")==="1";
@@ -418,29 +533,10 @@ let selectedCoordination=query.get("coordination")==="combined"?"combined":"base
 let selectedWindow=(selectedCoordination==="combined"?combinedCommitWindows:shortCommitWindows).includes(requestedWindow)?
   requestedWindow:selectedCoordination==="combined"?"30":"";
 let enabledLllg=query.get("lllg")!=="0";
-const candidateStorageKey="copatrol.algorithmCandidates";
-let savedCandidates={};
-try{
-  const stored=JSON.parse(localStorage.getItem(candidateStorageKey));
-  if(stored&&typeof stored==="object")savedCandidates=stored;
-}catch{}
-// Keep the combined ranking switch independent of the out-of-process trial.
-let enabledLtm=query.has("ltm")?query.get("ltm")!=="0":savedCandidates.combinedLtm!==false;
-let enabledBatchPriority=query.has("batchPriority")?
-  query.get("batchPriority")==="1":savedCandidates.enableBatchPriority===true;
-for(const [id,entries] of Object.entries(candidateOptions)){
-  for(const [value,label] of entries)$(id).add(new Option(label,value));
-  if(!entries.some(([value])=>value===savedCandidates[id]))savedCandidates[id]=entries[0][0];
-}
-const revisedOptions=[
-  ["rev1","1 接货 ETA 选车（已验：日常 8 件/分）","normal8","experimentalSinglePendingPickupEta"],
-  ["rev2","2 锁单前两车换派","direct","directTwoOrderSwap"],
-  ["old5Pen","旧 5 第二笔 · 复用完整报价","direct","old5SecondPenQuote"],
-  ["rev4","4 同车先送还是先取","joint","coordinationSafeTakeSend"],
-  ["rev5","5 给可救紧单留一个名额","joint","experimentalUrgentSlot"],
-  ["rev7","7 不重复核算未变的阻塞","joint","coordinationKnownBlockerMemo"],
-  ["rev11","11 爆单恢复后优先卸旧单","burst","burstQueuePriority"]
-];
+const initialPrefs=loadLtmPreference(localStorage,query);
+let savedCandidates=initialPrefs.stored;
+let enabledLtm=initialPrefs.enabled;
+let enabledBatchPriority=initialPrefs.batchPriority;
 const revisedSelected=new Set(query.get("old5")==="0"?[]:["old5Pen"]);
 const revisedValues={
   rev2:{finalOutLimitS:300,minSlackS:15,budgetMs:200},
@@ -512,11 +608,13 @@ function updateCoordinationOptions(){
   $("windowField").hidden=!combined&&!legacy;
   $("enableLllgField").hidden=!combined;
   $("enableBatchPriorityField").hidden=!combined;
+  $("enableLtmField").hidden=!combined;
   $("enableBatchPriority").checked=enabledBatchPriority;
-  $("enableLtm").checked=combined?enabledLtm:savedCandidates.enableLtm===true;
+  $("enableLtm").disabled=!combined;
+  $("enableLtm").checked=enabledLtm;
   $("enableLllg").checked=enabledLllg;
   text("coordinationHelp",combined?"只用联合模式，不会自动从直连切换。":legacy?"当前选择旧版对照。":"使用新版直连和场景默认设置。");
-  text("ltmHelp",combined?"使用近期实际通行记录对候选排序，不改独立试验偏好。":"仅用于独立试验，不改联合调度偏好。");
+  text("ltmHelp","仅联合调度生效：根据近期实际通行记录对候选路线排序，不替代预约检查。");
   text("windowTitle",combined?"联合每次最多提交多少秒的路线":"旧版滚动窗口");
   text("commitHelp",combined?"单位为仿真秒。":"仅用于旧版对照。");
   const commit=$("selectCommit"), prior=commit.value;
@@ -531,16 +629,8 @@ function updateCoordinationOptions(){
 $("selectLegacy").addEventListener("change",updateCoordinationOptions);
 $("selectCoordination").addEventListener("change",updateCoordinationOptions);
 $("old5Pen").addEventListener("change",renderAutomaticAlgorithms);
-$("openRealtimeTrial").addEventListener("click",()=>{
-  const url=new URL("../../Copatrol/整仓仿真/trials/realtime-lacam/realtime-lacam.html",location.href);
-  const trialLtm=$("selectCoordination").value==="combined"?
-    savedCandidates.enableLtm===true:$("enableLtm").checked;
-  url.searchParams.set("ltm",trialLtm?"1":"0");
-  window.open(url.href,"_blank","noopener");
-});
 $("openAlgorithmOptions").addEventListener("click",()=>{
   $("selectSpatial").value=selectedSpatial;
-  for(const id of Object.keys(candidateOptions))$(id).value=savedCandidates[id];
   $("selectCoordination").value=selectedCoordination;
   $("selectLegacy").checked=selectedCoordination==="baseline"&&Boolean(selectedWindow);
   for(const [id] of revisedOptions)$(id).checked=revisedSelected.has(id);
@@ -557,13 +647,12 @@ $("algorithmForm").addEventListener("submit",event=>{
   const nextLllg=nextCoordination==="combined"?$("enableLllg").checked:enabledLllg;
   const nextLtm=nextCoordination==="combined"?$("enableLtm").checked:enabledLtm;
   const nextBatchPriority=nextCoordination==="combined"?$("enableBatchPriority").checked:enabledBatchPriority;
-  const trialLtm=nextCoordination==="combined"?savedCandidates.enableLtm===true:$("enableLtm").checked;
-  const combinedPreference=nextCoordination==="combined"?nextLtm:savedCandidates.combinedLtm;
-  savedCandidates=Object.fromEntries(Object.keys(candidateOptions).map(id=>[id,$(id).value]));
-  savedCandidates.enableLtm=trialLtm;
-  if(typeof combinedPreference==="boolean")savedCandidates.combinedLtm=combinedPreference;
-  savedCandidates.enableBatchPriority=nextBatchPriority;
-  try{localStorage.setItem(candidateStorageKey,JSON.stringify(savedCandidates))}catch{}
+  savedCandidates=saveLtmPreference(localStorage,{
+    mode:nextCoordination,
+    enabled:nextLtm,
+    batchPriority:nextBatchPriority,
+    stored:savedCandidates
+  });
   const nextSpatial=$("selectSpatial").value, nextWindow=$("selectCommit").value;
   const beforeRevised=JSON.stringify(revisedConfig(selectedCoordination,selectedWindow,config));
   for(const [id] of revisedOptions){
@@ -602,12 +691,18 @@ $("scale").addEventListener("change",requestFrames);
 $("robot").addEventListener("change",()=>select($("robot").value));
 $("showLabels").addEventListener("change",()=>render());
 $("showRoute").addEventListener("change",()=>render());
+for(const panel of [queueDetails,worldLogDetails,fleetDetails]){
+  panel?.addEventListener("toggle",()=>{
+    if(panel.open){lastPanel=-Infinity;render()}
+  });
+}
 drawGround();drawStagingBays();drawLegend();buildMarkers();
 text("mapFacts",D.inputs.length+" 个投入口 · "+D.outputs.length+" 个投出口 · 10 个充电位 · 4 个维修工位");
 const fromShortcut=location.hash.slice(1);
 reset(fromShortcut,scenarios.some(s=>s.id===fromShortcut));
-requestAnimationFrame(runFrame);
-globalThis.CoPatrolView={get time(){return displayTime},get ready(){return ready},get bufferedThrough(){return bufferEnd()},
+globalThis.__copatrolDebug={isLoopRunning:()=>rafId!==null,isPlaying:()=>playing,isReady:()=>ready};
+globalThis.CoPatrolView={get time(){return displayTime},get ready(){return ready},get playing(){return playing},
+  get loopRunning(){return rafId!==null},get bufferedThrough(){return bufferEnd()},
   get spatialVariant(){return ready?config.spatialVariant:null},
   get coordinationVariant(){return ready?config.coordinationVariant:null},
   get commitWindowS(){return ready?config.commitWindowS:null},get stats(){return timeline.at(-1)?.stats},reset,select,render};
