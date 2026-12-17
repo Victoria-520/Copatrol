@@ -580,25 +580,120 @@ function keys(box){
     for(let y=Math.floor(box[1]);y<=Math.floor(box[3]-EPS);y++)result.push(x+":"+y);
   return result;
 }
+const SEEN_STAMP=Symbol("seenStamp");
+const bucketMeta=new WeakMap();
+let seenStamp=0;
+function compareRecordT0(a,b){return a.t0-b.t0}
+function lowerBoundT0(list,target){
+  let lo=0, hi=list.length;
+  while(lo<hi){
+    const mid=(lo+hi)>>>1;
+    if(list[mid].t0<target)lo=mid+1;
+    else hi=mid;
+  }
+  return lo;
+}
+function upperBoundT0(list,target){
+  let lo=0, hi=list.length;
+  while(lo<hi){
+    const mid=(lo+hi)>>>1;
+    if(list[mid].t0<=target)lo=mid+1;
+    else hi=mid;
+  }
+  return lo;
+}
+function lowerBoundMaxT1(maxT1,target,hi){
+  let lo=0, r=hi;
+  while(lo<r){
+    const mid=(lo+r)>>>1;
+    if(maxT1[mid]<=target)lo=mid+1;
+    else r=mid;
+  }
+  return lo;
+}
+function buildMaxT1(list){
+  const n=list.length, maxT1=new Array(n);
+  let runningMax=-Infinity;
+  for(let i=0;i<n;i++){
+    const t1=list[i].t1;
+    if(t1>runningMax)runningMax=t1;
+    maxT1[i]=runningMax;
+  }
+  return maxT1;
+}
+function ensureIndex(list){
+  let maxT1=bucketMeta.get(list);
+  if(maxT1&&maxT1.length===list.length)return maxT1;
+  let sorted=true;
+  for(let i=1;i<list.length;i++){
+    if(list[i].t0<list[i-1].t0){sorted=false;break;}
+  }
+  if(!sorted)list.sort(compareRecordT0);
+  maxT1=buildMaxT1(list);
+  bucketMeta.set(list,maxT1);
+  return maxT1;
+}
+function insertSorted(list,record){
+  const n=list.length;
+  if(n===0){
+    list.push(record);
+    bucketMeta.set(list,[record.t1]);
+    return;
+  }
+  const maxT1=ensureIndex(list);
+  const t0=record.t0, t1=record.t1;
+  if(list[n-1].t0<=t0){
+    list.push(record);
+    const prevMax=maxT1[n-1];
+    maxT1.push(t1>prevMax?t1:prevMax);
+    return;
+  }
+  const idx=upperBoundT0(list,t0);
+  list.splice(idx,0,record);
+  let runningMax=idx>0?maxT1[idx-1]:-Infinity;
+  if(t1>runningMax)runningMax=t1;
+  maxT1.splice(idx,0,runningMax);
+  for(let i=idx+1;i<maxT1.length;i++){
+    if(runningMax>maxT1[i])maxT1[i]=runningMax;
+    else break;
+  }
+}
 function compareForbiddenStarts(a,b){return a[0]-b[0]||b[1]-a[1]}
 function forbiddenStarts(cells,entries,earliest,last,owner,ignore){
-  const forbidden=[], seen=new Map();
-  let stamp=0;
-  for(const entry of entries){
-    const dedupe=entry.keys.length>1;
-    if(dedupe)stamp++;
-    for(const key of entry.keys){
-      const records=cells.get(key);
-      if(!records)continue;
-      for(const booked of records){
+  const forbidden=[];
+  const ignoreLen=ignore.length;
+  const ignoreOne=ignoreLen===1?ignore[0]:null;
+  const ignoreSet=ignoreLen>1?new Set(ignore):null;
+  let seenFallback=null;
+  for(let ei=0;ei<entries.length;ei++){
+    const entry=entries[ei];
+    const entryKeys=entry.keys;
+    const dedupe=entryKeys.length>1;
+    let stamp=0;
+    if(dedupe)stamp=++seenStamp;
+    const qStart=earliest+entry.t0;
+    const qEnd=last+entry.t1;
+    const qEndFinite=qEnd!==Infinity&&qEnd===qEnd;
+    for(let ki=0;ki<entryKeys.length;ki++){
+      const records=cells.get(entryKeys[ki]);
+      if(!records||!records.length)continue;
+      const maxT1=ensureIndex(records);
+      const hi=qEndFinite?lowerBoundT0(records,qEnd):records.length;
+      if(hi===0)continue;
+      const lo=lowerBoundMaxT1(maxT1,qStart,hi);
+      for(let i=lo;i<hi;i++){
         if(review04Frame)review04Check();
-        if(booked.owner===owner||ignore.includes(booked.owner))continue;
+        const booked=records[i];
+        if(booked.owner===owner)continue;
+        if(ignoreLen&&(ignoreSet?ignoreSet.has(booked.owner):booked.owner===ignoreOne))continue;
         // Offsetting the candidate trip by a start time inside this interval causes a conflict.
         const from=booked.t0-entry.t1+EPS, to=booked.t1-entry.t0-EPS;
         if(from>=last||to<=earliest)continue;
         if(dedupe){
-          if(seen.get(booked)===stamp)continue;
-          seen.set(booked,stamp);
+          if(booked[SEEN_STAMP]===stamp)continue;
+          if(seenFallback&&seenFallback.get(booked)===stamp)continue;
+          try{booked[SEEN_STAMP]=stamp;}
+          catch{(seenFallback??=new Map()).set(booked,stamp);}
         }
         if(entry.box&&booked.box&&!intersects(entry.box,booked.box))continue;
         if(from<earliest&&to>last)return null;
@@ -632,14 +727,17 @@ class Reservations{
   }
   add(entries,start,owner){
     return entries.map(e=>{
-      const record={box:e.box,keys:e.keys,t0:start+e.t0,t1:start+e.t1,owner};
-      for(const key of e.keys){
-        if(!this.cells.has(key))this.cells.set(key,[]);
-        this.cells.get(key).push(record);
+      const record={box:e.box,keys:e.keys,t0:start+e.t0,t1:start+e.t1,owner,[SEEN_STAMP]:0};
+      for(let i=0;i<e.keys.length;i++){
+        const key=e.keys[i];
+        let list=this.cells.get(key);
+        if(!list){list=[];this.cells.set(key,list);}
+        insertSorted(list,record);
       }
       if(record.t1===Infinity&&record.box){
-        if(!this.cells.has(PARKED))this.cells.set(PARKED,[]);
-        this.cells.get(PARKED).push(record);
+        let parked=this.cells.get(PARKED);
+        if(!parked){parked=[];this.cells.set(PARKED,parked);}
+        insertSorted(parked,record);
       }
       return record;
     });
@@ -658,12 +756,23 @@ class Reservations{
   overlappingOwners(entries,start,owner,release=new Set()){
     budgetTick(1);
     const owners=new Set();
-    for(const entry of entries){
-      const from=start+entry.t0,to=start+entry.t1;
-      for(const key of entry.keys){
-        for(const record of this.cells.get(key)??[]){
+    const hasRelease=release.size!==0;
+    for(let ei=0;ei<entries.length;ei++){
+      const entry=entries[ei];
+      const from=start+entry.t0, to=start+entry.t1;
+      const toFinite=to!==Infinity&&to===to;
+      const entryKeys=entry.keys;
+      for(let ki=0;ki<entryKeys.length;ki++){
+        const records=this.cells.get(entryKeys[ki]);
+        if(!records||!records.length)continue;
+        const maxT1=ensureIndex(records);
+        const hi=toFinite?lowerBoundT0(records,to):records.length;
+        if(hi===0)continue;
+        const lo=lowerBoundMaxT1(maxT1,from,hi);
+        for(let i=lo;i<hi;i++){
           if(review04Frame)review04Check();
-          if(record.owner===owner||release.has(record)||to<=record.t0+EPS||from>=record.t1-EPS)continue;
+          const record=records[i];
+          if(record.owner===owner||(hasRelease&&release.has(record))||to<=record.t0+EPS||from>=record.t1-EPS)continue;
           if(entry.box&&record.box&&!intersects(entry.box,record.box))continue;
           owners.add(record.owner);
         }
@@ -708,8 +817,22 @@ class Reservations{
   }
   cleanup(time){
     for(const [key,records] of this.cells){
-      const keep=records.filter(r=>key===PARKED?r.t1===Infinity:r.t1>time+EPS);
-      if(keep.length)this.cells.set(key,keep);else this.cells.delete(key);
+      const keep=[];
+      const isParked=key===PARKED;
+      let prevT0=-Infinity, sorted=true;
+      for(let i=0;i<records.length;i++){
+        const r=records[i];
+        if(isParked?r.t1===Infinity:r.t1>time+EPS){
+          if(r.t0<prevT0)sorted=false;
+          prevT0=r.t0;
+          keep.push(r);
+        }
+      }
+      if(keep.length){
+        if(!sorted)keep.sort(compareRecordT0);
+        this.cells.set(key,keep);
+        bucketMeta.set(keep,buildMaxT1(keep));
+      }else this.cells.delete(key);
     }
   }
 }
