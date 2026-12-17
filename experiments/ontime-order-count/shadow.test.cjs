@@ -212,3 +212,101 @@ test('native A cross-check: evaluate only frozen engine pure selector in a VM, n
   assert(b.result); // Verifies the test distinguishes native reorder from raw installed order.
   assert.equal(decide(b.s, opts(proxy)).status, 'keep-stock');
 });
+
+test('work witness prunes five full candidate scores and computes only stock penalties', () => {
+  const s = fixture([540, 540, 540]);
+  let gates = 0;
+  const r = decide(s, { ...opts(), checkpoint: () => {
+    gates++;
+    return { version, budgetRemaining: true };
+  } });
+  assert.equal(r.reason, 'no-admissible-reduction');
+  assert.equal(r.examined, 6);
+  assert.equal(gates, 8); // Initial, six extractions, final.
+  assert.deepEqual(r.work, { usedPairTable: true, penaltyEvaluations: 3,
+    fullCandidateScores: 0, prunedCandidates: 5 });
+  assert.equal(r.rejected.nonImproving, 5);
+});
+
+test('bounded work with an eligible alternative; an expired final guard still loses it', () => {
+  const s = fixture([390, 502, 380], proxy);
+  const r = decide(s, opts(proxy));
+  assert.equal(r.status, 'would-switch');
+  assert.equal(r.work.fullCandidateScores + r.work.prunedCandidates, 5);
+  assert(r.work.prunedCandidates >= 1);
+  assert(r.work.penaltyEvaluations <= 9); // Each slot/order pair at most once.
+  let checks = 0;
+  const clipped = decide(s, { ...opts(proxy), checkpoint: () => ({
+    version, budgetRemaining: ++checks < 8
+  }) });
+  assert.equal(clipped.reason, 'budget-exhausted');
+  assert.deepEqual(clipped.suggestedOrderIds, ['A', 'B', 'C']);
+  assert.equal(clipped.examined, 6);
+  assert(!('predictedAlternative' in clipped));
+  assert.deepEqual(clipped.work, r.work);
+});
+
+test('unproven arithmetic uses baseline scoring, including an overflow in a rejected candidate', () => {
+  const unit = 2 ** 1020;
+  const s = fixture([0, 2 * unit]);
+  s.nowS = 0;
+  s.fixedStopS = 2 * unit;
+  s.orders.forEach(o => { o.dropoffS = unit; });
+  s.slots.forEach((slot, i) => { slot.startS = i * unit; slot.endS = (i + 1) * unit; });
+  const r = decide(s, opts());
+  assert.equal(r.reason, 'invalid-score');
+  assert.equal(r.examined, 2); // Stock was finite; alternative is scored before the count gate.
+  assert.equal(r.work.usedPairTable, false);
+  assert.equal(r.work.fullCandidateScores, 1);
+  assert.equal(r.work.prunedCandidates, 0);
+});
+
+test('exhaustive small-grid oracle matches all stock orders and result rejection priorities', () => {
+  const perm = n => n === 2 ? [['A', 'B'], ['B', 'A']] :
+    [['A', 'B', 'C'], ['A', 'C', 'B'], ['B', 'A', 'C'], ['B', 'C', 'A'], ['C', 'A', 'B'], ['C', 'B', 'A']];
+  const same = (a, b) => a.join(',') === b.join(',');
+  function oracle(s) {
+    const due = Object.fromEntries(s.orders.map(o => [o.id, o.dueAtS]));
+    const point = t => Math.min(t, 10) + 2 * Math.max(0, Math.min(t, 15) - 10) +
+      3 * Math.max(0, Math.min(t, 60) - 15) + 5 * Math.max(0, Math.min(t, 120) - 60) +
+      8 * Math.max(0, t - 120) + 10 * Math.min(1, Math.max(0, (t - 2) / 3));
+    const cost = sequence => {
+      const lateness = Object.fromEntries(sequence.map((id,i) => [id, s.slots[i].endS - due[id]]));
+      const late = sequence.filter(id => lateness[id] > 0);
+      const positive = sequence.map(id => Math.max(0, lateness[id]));
+      return { sequence, lateness, late, key: [late.length, positive.reduce((a,b)=>a+point(b),0),
+        Math.max(...positive), positive.reduce((a,b)=>a+b,0)] };
+    };
+    const stock = cost(s.stockOrderIds);
+    const rejected = { nonImproving: 0, newLate: 0, insufficientCushion: 0, maxTail: 0 };
+    const eligible = [];
+    for (const sequence of perm(s.slots.length)) {
+      if (same(sequence, stock.sequence)) continue;
+      const alt = cost(sequence);
+      if (alt.late.length >= stock.late.length) rejected.nonImproving++;
+      else if (alt.late.some(id => !stock.late.includes(id))) rejected.newLate++;
+      else if (stock.late.some(id => alt.lateness[id] <= 0 && alt.lateness[id] > -1)) rejected.insufficientCushion++;
+      else if (alt.key[2] > stock.key[2]) rejected.maxTail++;
+      else eligible.push(alt);
+    }
+    eligible.sort((a,b) => {
+      for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return a.key[i] - b.key[i];
+      return 0;
+    });
+    return { rejected, sequence: eligible[0]?.sequence ?? stock.sequence,
+      status: eligible.length ? 'would-switch' : 'keep-stock' };
+  }
+  const grid = [350, 499, 500, 500.5, 501, 510, 511, 520];
+  const combinations = [...grid.flatMap(a => grid.map(b => [a,b])),
+    ...grid.flatMap(a => grid.flatMap(b => grid.map(c => [a,b,c])))];
+  let cases = 0;
+  for (const due of combinations) for (const stock of perm(due.length)) {
+    const s = fixture(due);
+    s.stockOrderIds = stock;
+    const r = decide(s, opts()), expected = oracle(s);
+    assert.deepEqual({ rejected: r.rejected, sequence: r.suggestedOrderIds, status: r.status }, expected,
+      JSON.stringify({ due, stock }));
+    cases++;
+  }
+  assert.equal(cases, 3200);
+});
