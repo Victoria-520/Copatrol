@@ -1,6 +1,7 @@
 function initWarehouseSimulation(){
 "use strict";
 if(typeof module==="object"&&module.exports){
+  if(!globalThis.WarehouseBudgetClock)require("./budget-clock.js");
   require("./coordination.js");
   require("./coordination-parking.js");
   require("./coordination-score.js");
@@ -8,6 +9,14 @@ if(typeof module==="object"&&module.exports){
   require("./coordination-world.js");
 }
 const D=globalThis.WarehouseData, M=globalThis.WarehouseMotion;
+const clockFor=world=>world?.budgetClock??globalThis.WarehouseBudgetClock?.activeClock?.()??null;
+const budgetNow=world=>clockFor(world)?.now()??performance.now();
+const budgetTick=(world,cost=1)=>{clockFor(world)?.tick(cost);};
+const wallNow=world=>clockFor(world)?.wallNow()??globalThis.WarehouseBudgetClock?.wallNow?.()??performance.now();
+const withWorldClock=(world,fn)=>{
+  const B=globalThis.WarehouseBudgetClock;
+  return B&&world?.budgetClock?B.withClock(world.budgetClock,fn):fn();
+};
 const WAIT_TICK=1.5, METER_ENERGY=.085, SERVICE_ENERGY=.015, IDLE_ENERGY=.003, RESERVE=10;
 const CHARGE_RATE=1.1, MAX_CHARGE_BOOKING_ATTEMPTS=6;
 const waitingEnergy=(from,to)=>IDLE_ENERGY*Math.max(0,to-from);
@@ -292,6 +301,9 @@ class World{
         burstFirstLoadExit:scenario.burstFirstLoadExit??true,burstFirstLoadGraceS:scenario.burstFirstLoadGraceS??3};
     }
     this.scenario=scenario;
+    this.budgetClock=globalThis.WarehouseBudgetClock
+      ?globalThis.WarehouseBudgetClock.createBudgetClock(this.scenario)
+      :null;
     this.coordinationVariant=scenario.coordinationVariant??"baseline";
     if(!["baseline","combined"].includes(this.coordinationVariant)){
       throw new Error("不支持的整仓协同算法："+this.coordinationVariant);
@@ -662,13 +674,15 @@ class World{
     return {prefix,cargo};
   }
   canRechargeFrom(v,prefix,cargo,readyAtS,energy,deadlineMs,explain){
+    return withWorldClock(this,()=>{
     const docks=[...D.charges].sort((a,b)=>M.distance(prefix.point,a.approach)-M.distance(prefix.point,b.approach));
     const waitLimit=this.scenario.bookingHorizonS??210;
     // The native argument is route-end energy before departure wait.
     // 15A still receives that original argument and models the wait itself.
     energy-=waitingEnergy(this.time,readyAtS-prefix.seconds);
     for(const dock of docks){
-      if(performance.now()>=deadlineMs){
+      budgetTick(this,5);
+      if(budgetNow(this)>=deadlineMs){
         if(explain)explain.budget=true;
         return false;
       }
@@ -697,7 +711,7 @@ class World{
       if(route.valid){
         const result=planChargeWithWait(route,chargeIndex,readyAtS,energyAtDock,RESERVE,
           adjusted=>({start:this.bookings.earliest(this.tripEntries(adjusted),readyAtS,v.id,waitLimit)}),
-          ()=>performance.now()<deadlineMs,
+          ()=>{budgetTick(this,2);return budgetNow(this)<deadlineMs;},
           waitS=>Math.max(3,(93-energyAtDock+waitingEnergy(0,waitS))/CHARGE_RATE+3)-chargeTime);
         if(result.kind==="booked")return true;
         if(result.kind==="budget"){
@@ -708,15 +722,18 @@ class World{
       }else if(explain)explain.docks.push({kind:"dockGeometry",dock});
     }
     return false;
+    });
   }
   commitDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs,onReject}){
     const prepared=this.prepareDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs,onReject});
     return prepared?this.acceptDeliveryPrefix(v,orders,prepared):null;
   }
   prepareDeliveryPrefix(v,candidate,actionCount,orders,{horizonS,deadlineMs,onReject,exactStart,joint=false,dispatchEdit,chargeExplain}){
+    return withWorldClock(this,()=>{
     const mission=v.prefixOrders, reject=reason=>{onReject?.(reason);return null};
     if(!Number.isFinite(horizonS)||horizonS<=0||!Number.isFinite(deadlineMs))return reject("limits");
-    if(performance.now()>=deadlineMs)return reject("budget");
+    budgetTick(this,5);
+    if(budgetNow(this)>=deadlineMs)return reject("budget");
     if(this.byId.get(v.id)!==v||!profile(v)||v.plan||v.phase!==(mission?"awaitingPrefix":"idle")||
       (this.scenario.fault?.robotId===v.id&&this.fault?.phase!=="done"))return reject("vehicleState");
     if((!orders.length&&!joint)||new Set(orders).size!==orders.length||!D.cargoFits(profile(v),orders))return reject("load");
@@ -732,7 +749,7 @@ class World{
       !this.pending.get(order.pickupPortId)?.includes(order)))return reject("custody");
     const validated=this.deliveryPrefix(v,candidate,actionCount,orders);
     if(!validated)return reject("actions");
-    if(performance.now()>=deadlineMs)return reject("budget");
+    if(budgetNow(this)>=deadlineMs)return reject("budget");
     const {prefix,cargo}=validated, energy=v.energy-this.predictEnergy(prefix);
     if(prefix.seconds>horizonS)return reject("horizon");
     if(energy<RESERVE)return reject("energy");
@@ -745,7 +762,7 @@ class World{
     if(energy-waitingEnergy(this.time,booking.start)<RESERVE)return reject("energy");
     this[Symbol.for("copatrol.15a.validated-native-delivery-boundary.v1")]?.(v,prefix,cargo,booking.start+prefix.seconds,energy,deadlineMs,booking.start);
     const canRecharge=this.canRechargeFrom(v,prefix,cargo,booking.start+prefix.seconds,energy,deadlineMs,chargeExplain);
-    if(performance.now()>=deadlineMs){
+    if(budgetNow(this)>=deadlineMs){
       if(chargeExplain)chargeExplain.budget=true;
       return reject("budget");
     }
@@ -758,6 +775,7 @@ class World{
       return reject("chargeUnconfirmed");
     }
     return {prefix,booking,mission,dispatchEdit};
+    });
   }
   acceptDeliveryPrefix(v,orders,{prefix,booking,mission,dispatchEdit}){
     prefix.deliveryMission=orders.length>0;
@@ -783,10 +801,12 @@ class World{
     return booking.start;
   }
   commitRegretDelivery(offers,limits){
+    return withWorldClock(this,()=>{
     const {deadlineMs}=limits, byOrder=new Map();
     if(!Number.isFinite(deadlineMs))return null;
     for(const offer of offers){
-      if(performance.now()>=deadlineMs)return null;
+      budgetTick(this,2);
+      if(budgetNow(this)>=deadlineMs)return null;
       const {order,vehicle,estimatedDeliveryS}=offer;
       const capacity=profile(vehicle);
       if(order.status!=="waiting"||this.byId.get(vehicle.id)!==vehicle||vehicle.plan||vehicle.phase!=="idle"||
@@ -805,18 +825,21 @@ class World{
     });
     for(const {order,options} of priorities){
       for(const {vehicle,trip,actionCount} of options){
-        if(performance.now()>=deadlineMs)return null;
+        budgetTick(this,5);
+        if(budgetNow(this)>=deadlineMs)return null;
         const start=this.commitDeliveryPrefix(vehicle,trip,actionCount,[order],limits);
         if(start!==null)return {order,vehicle,start};
       }
     }
     return null;
+    });
   }
   reserve(v,trip,label,options={}){
     const booking=this.findBooking(v,trip,options);
     return booking?this.commitBooking(v,trip,label,booking):null;
   }
   charge(v){
+    return withWorldClock(this,()=>{
     const choices=[...D.charges].sort((a,b)=>M.distance(v.at,a.approach)-M.distance(v.at,b.approach));
     let best=null;
     for(const dock of choices){
@@ -848,6 +871,7 @@ class World{
     this.commitBooking(v,best.trip,best.dock.id,best.booking);
     this.note(v,"预约充电",best.dock.id);
     return true;
+    });
   }
   checkout(v){
     const p=profile(v);
@@ -867,6 +891,7 @@ class World{
     }
   }
   schedule(){
+    return withWorldClock(this,()=>{
     this.bookings.cleanup(this.time);
     if(this.scenario.checkoutS&&this.time<this.scenario.checkoutS){
       for(const v of this.robots)if(!v.plan&&!this.metrics.checkout.has(v.id))this.checkout(v);
@@ -925,18 +950,20 @@ class World{
       else if(v.plan?.trip?.deliveryMission)old5Pens++;
     }
     }finally{this.firstLoadRescuePass=null}
+    });
   }
   // Diagnostic entry point never returns a writable staged plan or publishes either arm.
   prepareDirectTwoOrderPreview(first,second,originalChoice,options){
-    return this.#stageDirectTwoOrder(first,second,originalChoice,options);
+    return withWorldClock(this,()=>this.#stageDirectTwoOrder(first,second,originalChoice,options));
   }
   #stageDirectTwoOrder(first,second,originalChoice,{
     finalOutLimitS,minSlackS,deadlineMs,firstRound=false,secondFirstRound=firstRound
   }={},includeTransaction=false){
     const last=reason=>({decision:"keep-original",reason});
+    budgetTick(this,5);
     if(this.coordination||this.coordinationVariant!=="baseline"||this.relay||
       !Number.isFinite(finalOutLimitS)||finalOutLimitS<=0||!Number.isFinite(minSlackS)||minSlackS<0||
-      !Number.isFinite(deadlineMs)||performance.now()>=deadlineMs)return last("scope-or-budget");
+      !Number.isFinite(deadlineMs)||budgetNow(this)>=deadlineMs)return last("scope-or-budget");
     const [a]=originalChoice?.batch??[];
     if(!a||originalChoice.batch.length!==1||!originalChoice.trip||!originalChoice.booking||
       !first||!second||first===second||first.id===second.id)return last("scope");
@@ -960,7 +987,7 @@ class World{
         o.releaseAtS>this.time+M.EPS||!this.pending.get(o.pickupPortId)?.includes(o))){
       return last("order-state");
     }
-    const expires=()=>performance.now()>=deadlineMs;
+    const expires=()=>budgetNow(this)>=deadlineMs;
     const ownsAny=Symbol("prove even same-owner future occupancy");
     const originalState={time:this.time,bookings:this.bookings,pending:this.pending,logs:this.logs,
       dispatched:this.metrics.dispatched,firstHold:first.hold,secondHold:second.hold};
@@ -968,9 +995,11 @@ class World{
     const shadow=()=>{
       const records=new Map();
       const bookings=new M.Reservations();
+      let copied=0;
       // Copy lists and only the two cars' mutable old holds. Untouched records retain identity
       // across keys (including the parking symbol) and all other vehicles' existing hold lists.
       for(const [key,source] of originalState.bookings.cells){
+        if((++copied&31)===0)budgetTick(this,1);
         if(expires())return null;
         bookings.cells.set(key,source.map(r=>{
           if(!mutableHolds.has(r))return r;
@@ -982,7 +1011,7 @@ class World{
       const cars=[first,second].map(v=>({...v,hold:v.hold.map(r=>records.get(r))}));
       if(cars.some(v=>v.hold.some(r=>!r)))return null;
       return {world:Object.assign(Object.create(Object.getPrototypeOf(this)),{
-        bookings,scenario:this.scenario,time:this.time,spatialVariant:this.spatialVariant,
+        bookings,scenario:this.scenario,budgetClock:this.budgetClock,time:this.time,spatialVariant:this.spatialVariant,
         nearbyDispatch:this.nearbyDispatch,portMap:this.portMap,pathMemo:new Map(),footprintKeys:new WeakMap(),
         directPairPathContexts:new Map()
       }),cars};
@@ -1003,6 +1032,7 @@ class World{
       };
     };
     const prepare=(w,v,o,early,supplied)=>{
+      budgetTick(this,5);
       if(expires()||!w.canCarry(o,v)||!D.cargoFits(profile(v),[o]))return null;
       let choice=supplied;
       if(!choice){
@@ -1081,7 +1111,7 @@ class World{
       first.hold===s.firstHold&&second.hold===s.secondHold&&
       cars.every(v=>this.byId.get(v.id)===v&&v.phase==="idle"&&!v.plan&&!v.orderIds.length&&!v.cargo.length)&&
       orders.every(o=>o.status==="waiting"&&o.carrier===null&&this.pending.get(o.pickupPortId)?.includes(o));
-    if(performance.now()>=options.deadlineMs||!fresh())return false;
+    if(budgetNow(this)>=options.deadlineMs||!fresh())return false;
     const pending=new Map(s.pending), dispatched=new Set(s.dispatched), logs=s.logs.slice();
     const writes=[[this,"bookings",bookings],[this,"pending",pending],[this,"logs",logs],
       [this.metrics,"dispatched",dispatched],[this,"nextRobot",options.nextRobot]];
@@ -1100,7 +1130,7 @@ class World{
     }
     if(logs.length>80)logs.length=80;
     const ordinaryWrites=()=>writes.every(([target,key])=>Object.getOwnPropertyDescriptor(target,key)?.writable===true);
-    if(performance.now()>=options.deadlineMs||!ordinaryWrites())return false;
+    if(budgetNow(this)>=options.deadlineMs||!ordinaryWrites())return false;
     const record=this.reviewDirectPairPublication(bookings,rows.map(({trip,booking},i)=>({vehicle:cars[i],trip,booking})));
     if(!fresh()||!ordinaryWrites())return false;
     // Native own writable fields only, in one synchronous segment: no setters, callbacks,
@@ -1159,17 +1189,18 @@ class World{
       if(this.scenario.burstFirstLoadGateAudit===true)this.recordBurstFirstLoadGate("prepared-keep");
       return original;
     }
-    const clock=performance.now(), limit=clock+Math.max(0,1-budget.checkMs);
+    const clock=budgetNow(this), limit=clock+Math.max(0,1-budget.checkMs);
     const grace=this.scenario.burstFirstLoadGraceS===3?3:0;
     const ebb=this.scenario.burst.to;
     // Only complete quotes prepared by this vehicle in the current dispatch.
     // No queue/fleet scans, extra planned routes, or new reservation searches.
     const read=(quote)=>{
+      budgetTick(this,5);
       const events=quote.trip.events;
       if(!Number.isFinite(quote.booking.start)||quote.batch.length>8||events.length>96)return null;
       const facts=new Map(quote.batch.map(o=>[o,{}]));
       for(const e of events){
-        if(performance.now()>=limit)return null;
+        if(budgetNow(this)>=limit)return null;
         const f=facts.get(e.done?.order);
         if(!f)continue;
         const at=quote.booking.start+e.t1;
@@ -1189,7 +1220,8 @@ class World{
       if(!before)return keep();
       let pick=original, bestStrict=0, bestGrace=0;
       for(const quote of quotes){
-        if(performance.now()>=limit)break;
+        budgetTick(this,5);
+        if(budgetNow(this)>=limit)break;
         if(quote===original||quote.batch.length<original.batch.length)continue;
         const after=read(quote);
         // An original order may not be dropped, loaded later, or delivered later.
@@ -1213,9 +1245,10 @@ class World{
       if(pick===original)return keep();
       if(audit)this.recordBurstFirstLoadGate(bestStrict?"prepared-strict-selected":"prepared-buffer-selected");
       return pick;
-    }finally{budget.checkMs+=performance.now()-clock}
+    }finally{budget.checkMs+=budgetNow(this)-clock}
   }
   dispatch(v,choices,firstRound,pair,old5Second=false){
+    return withWorldClock(this,()=>{
     // Shared by all vehicles in one schedule pass: at most eight full quotes
     // retained from original work. The 1 ms check cutoff is cooperative, not
     // a hard wall time guarantee against synchronous process preemption.
@@ -1250,11 +1283,12 @@ class World{
       if(!projectedMisses&&(!firstRound||booking.start<=this.time+12))break;
     }
     if(!best){if(needsEnergy)this.charge(v);return}
-    if(pair&&this.#tryPublishDirectTwoOrder(v,pair.second,best,{...pair,firstRound,deadlineMs:performance.now()+pair.budgetMs}))return true;
+    if(pair&&this.#tryPublishDirectTwoOrder(v,pair.second,best,{...pair,firstRound,deadlineMs:budgetNow(this)+pair.budgetMs}))return true;
     if(planned)best=chooseOld5Prepared(this,v,best,planned,this.scenario.old5OutLimitS??300);
     if(prepared?.length&&rescue.checkMs<1)best=this.chooseBurstFirstLoad600(best,prepared,rescue);
     if(this.burstQueueRecoveryAtS!==undefined)this.preferBurstBacklog(v,best.trip,best.booking);
     this.#publishNativeDelivery(v,best);
+    });
   }
   #publishNativeDelivery(v,{trip,booking,batch}){
     const inlet=batch[0].pickupPortId;
@@ -1438,6 +1472,7 @@ class World{
     }
   }
   advance(until,includeSummary=true){
+    return withWorldClock(this,()=>{
     while(this.time<until-M.EPS||this.nextSchedule<=this.time+M.EPS){
       const ends=this.vehicles.map(v=>v.plan&&this.time<v.plan.start-M.EPS?v.plan.start:
         v.plan?v.plan.start+v.plan.trip.events[v.plan.index].t1:Infinity);
@@ -1485,6 +1520,7 @@ class World{
       if(this.time>=until-M.EPS)break;
     }
     return includeSummary?this.summary():undefined;
+    });
   }
   pose(v){
     const plan=v.plan,e=plan?.trip.events[plan.index];
@@ -2314,7 +2350,7 @@ function resolveDependency({world,v,prefix,cargo,readyAtS,energy,deadlineMs,ctx,
     (Array.isArray(prefix?.events)&&prefix.events.some(chargeEvent)) || chargeEvent(ctx?.boundaryAction))return true;
   if(!proof || proof.world!==world || proof.v!==v || proof.prefix!==prefix || proof.cargo!==cargo ||
     proof.readyAtS!==readyAtS || proof.energy!==energy || proof.deadlineMs!==deadlineMs ||
-    proof.nowS!==world.time || proof.bookings!==world.bookings || performance.now()>=deadlineMs ||
+    proof.nowS!==world.time || proof.bookings!==world.bookings || budgetNow(world)>=deadlineMs ||
     !auditedOrdinary(ctx,prefix))return null;
   // Only a native-validated prefix ending at a legal hold can establish
   // independence to that boundary. The idle wait before actual departure
@@ -2654,7 +2690,7 @@ function install({ World, mode, table, horizonS = 30, diagnose = false, getStati
     }
     stats.prepares++;
     stats.eligibleProbes++;
-    const gateStart = performance.now();
+    const gateStart = wallNow(this);
     let decision = null;
     let error = null;
     try {
@@ -2668,7 +2704,7 @@ function install({ World, mode, table, horizonS = 30, diagnose = false, getStati
         nativeCalls: 1
       };
     }
-    const gateMs = performance.now() - gateStart;
+    const gateMs = wallNow(this) - gateStart;
     stats.gateMs += gateMs;
 
     let nativeResult;
@@ -2685,11 +2721,11 @@ function install({ World, mode, table, horizonS = 30, diagnose = false, getStati
         nativeArgs[6] = localExplain;
         capturedExplain = localExplain;
       }
-      const nativeStart = performance.now();
+      const nativeStart = wallNow(this);
       try {
         nativeResult = originalProbe.apply(this, nativeArgs);
       } finally {
-        nativeMs = performance.now() - nativeStart;
+        nativeMs = wallNow(this) - nativeStart;
         stats.nativeMs += nativeMs;
       }
       stats.nativeCalls++;

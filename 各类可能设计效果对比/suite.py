@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 from statistics import mean
 import subprocess
+import sys
 from time import perf_counter
 
 
@@ -34,8 +35,12 @@ def load_manifest():
 
 def smoke(case):
     folder = ROOT / case["group"] / case["name"]
-    cmd = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
-    result = subprocess.run([cmd, "/d", "/c", "start.cmd"], cwd=folder,
+    if os.name == "nt":
+        cmd = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
+        argv = [cmd, "/d", "/c", "start.cmd"]
+    else:
+        argv = [sys.executable, "run.py"]
+    result = subprocess.run(argv, cwd=folder,
                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, encoding="utf-8", errors="replace", timeout=180)
     if result.returncode or not result.stdout.strip() or result.stderr.strip():
@@ -49,9 +54,13 @@ def call_case(case, mode):
     environment = os.environ.copy()
     environment["PYTHONUTF8"] = "1"
     # Do not use shell string interpolation for the user-supplied case name.
-    cmd = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
+    if os.name == "nt":
+        cmd = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
+        argv = [cmd, "/d", "/c", "start.cmd", "--mode", mode, "--json"]
+    else:
+        argv = [sys.executable, "run.py", "--mode", mode, "--json"]
     started = perf_counter()
-    result = subprocess.run([cmd, "/d", "/c", "start.cmd", "--mode", mode, "--json"],
+    result = subprocess.run(argv,
                             cwd=folder, env=environment, capture_output=True, encoding="utf-8",
                             errors="replace", timeout=180)
     if result.returncode:

@@ -7,7 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const {performance} = require("node:perf_hooks");
 const {parseArgs} = require("node:util");
-const {readOrders, inspect} = require("./scenario-checks.cjs");
+const {readOrders, inspect, verifyOrderState} = require("./scenario-checks.cjs");
 const {compareRuns, distribution, observationWindows, scoreOrders} = require("./warehouse-score.cjs");
 
 const recordedCutoffS = 600;
@@ -15,7 +15,9 @@ const sampleFile = path.join(__dirname, "..", "\u6570\u636e", "CoPatrol_\u65e5\u
 const sampleName = path.basename(sampleFile);
 const usage = [
   "node cli/benchmark-warehouse.cjs <baseline|combined> [--checkpoints=600,650,900]",
-  "  [--curve-step=10] [--prefix-horizon=30] [--coordination-budget-ms=200] [--no-lllg] [--no-ltm] [--certified-homes] [--joint-tree | --no-joint-tree] [--commit-tree-anchors] [--batch-priority] [--safe-take-send]",
+  "  [--curve-step=10] [--prefix-horizon=30] [--coordination-budget-ms=200] [--budget-mode=wall|logical] [--logical-units-per-ms=N]",
+  "  [--no-lllg] [--no-ltm] [--certified-homes] [--joint-tree | --no-joint-tree] [--commit-tree-anchors] [--batch-priority] [--safe-take-send]",
+  "  [--late-recovery-04] [--eta2b] [--no-timing]",
   "  [--arrival-mode=frozen|continuous] [--tail-seed=20261111] [--tail-rate=12] [--audit] [--label=...] [--output=file]",
   "  [--no-anchor-group-override, requires --commit-tree-anchors]",
   "  [--direct-two-order-swap --direct-two-order-out-limit=S --direct-two-order-slack=S --direct-two-order-budget-ms=MS] (baseline only)",
@@ -27,76 +29,6 @@ const usage = [
   "  [--experimental-urgent-slot, combined only]",
   "node cli/benchmark-warehouse.cjs --compare <results.json> <results.json> [...] [--output=file]"
 ].join("\n");
-
-function verifyOrderState(world, expected) {
-  const {released, delivered, pending, onboard, reserved, backlog} = world.summary();
-  assert.equal(expected.released, released, "Released order count differs from the recorded stream");
-  assert.equal(expected.delivered, delivered, "Final unload count differs from executed world state");
-  assert.equal(expected.backlog, backlog, "Backlog differs from executed world state");
-  assert.deepEqual(expected.firstPickup, world.pickupSummary(), "First pickup outcomes differ from executed world state");
-  const pendingOrders = new Set();
-  const cargoOwners = new Map();
-  const releasedParcels = new Set(world.orders.slice(0, world.orderIndex));
-  function parcelFor(job) {
-    const parcel = job.parcel ?? job;
-    assert(releasedParcels.has(parcel), "Unknown physical parcel " + job.id);
-    if (job.parcel) {
-      assert.equal(job.id, parcel.id);
-      assert.equal(job.status, parcel.status);
-      assert.equal(job.carrier, parcel.carrier);
-      assert(job.leg === 1 || job.leg === 2);
-      assert.equal(job.pickupPortId, job.leg === 1 ? parcel.pickupPortId : "H01-O");
-      assert.equal(job.deliveryPortId, job.leg === 1 ? "H01-I" : parcel.deliveryPortId);
-      if (job.leg === 2) assert(parcel.relay.depositedAtS <= world.time && parcel.firstPickupStartS != null);
-    }
-    return parcel;
-  }
-  let reservedOrders = 0;
-  for (const [inlet, queue] of world.pending) {
-    for (const order of queue) {
-      assert.equal(inlet, order.pickupPortId, "Order queued at other inlet " + order.id);
-      assert.equal(order.status, "waiting", "Nonwaiting order in inlet queue " + order.id);
-      const parcel = parcelFor(order);
-      assert(!pendingOrders.has(parcel), "Duplicate order in inlet queue " + order.id);
-      pendingOrders.add(parcel);
-    }
-  }
-  for (const vehicle of world.vehicles) {
-    for (const order of vehicle.cargo) {
-      assert.equal(order.status, "onboard", "Nononboard order in vehicle " + order.id);
-      assert.equal(order.carrier, vehicle.id, "Custody differs from carrier " + order.id);
-      const parcel = parcelFor(order);
-      assert(!cargoOwners.has(parcel), "Duplicate onboard parcel " + order.id);
-      cargoOwners.set(parcel, vehicle.id);
-    }
-  }
-  for (const order of releasedParcels) {
-    assert(["waiting", "reserved", "onboard", "delivered"].includes(order.status), "Invalid order status " + order.id);
-    assert.equal(pendingOrders.has(order), order.status === "waiting", "Pending queue mismatch " + order.id);
-    assert.equal(cargoOwners.has(order), order.status === "onboard", "Cargo mismatch " + order.id);
-    if (order.status === "reserved") {
-      assert(world.byId.get(order.carrier)?.orderIds.includes(order.id), "Lost reserved parcel " + order.id);
-      if (order.relay) {
-        const owners = world.robots.flatMap(v => (v.prefixOrders ?? []).filter(job =>
-          job.status === "reserved" && job.parcel === order).map(job => ({v, job})));
-        assert.equal(owners.length, 1, "Relay reservation must have one owner");
-        assert.equal(owners[0].v.id, order.carrier);
-        parcelFor(owners[0].job);
-      }
-      reservedOrders++;
-    }
-    if (order.status === "delivered") {
-      assert.equal(order.deliveredAtS != null, true, "Missing executed unload " + order.id);
-    }
-    if (order.firstPickupStartS != null) {
-      assert(order.firstPickupStartS >= order.releaseAtS - WarehouseMotion.EPS, "Pickup before arrival " + order.id);
-    }
-  }
-  assert.equal(pendingOrders.size, pending);
-  assert.equal(cargoOwners.size, onboard);
-  assert.equal(reservedOrders, reserved);
-  return {pending, onboard, reserved};
-}
 
 function captureTiming(run) {
   const samples = {};
@@ -158,6 +90,10 @@ function simulate(config, orders, auditEnabled) {
     ...(config.experimentalSinglePendingPickupEta===true ? {experimentalSinglePendingPickupEta:true} : {}),
     ...(config.legalChargeHold===true ? {legalChargeHold:true} : {}),
     ...(config.old5SecondPenQuote===false ? {old5SecondPenQuote:false} : {}),
+    ...(config.lateRecovery04===true ? {lateRecovery04:true} : {}),
+    ...(config.eta2b===true ? {eta2b:true, eta2bPreTailReject:true} : {}),
+    ...(config.budgetMode ? {budgetMode:config.budgetMode} : {}),
+    ...(config.logicalUnitsPerMs != null ? {logicalUnitsPerMs:config.logicalUnitsPerMs} : {}),
     experimentalUrgentSlot: config.experimentalUrgentSlot===true,
     coordinationJointParkingRepair: config.coordinationJointParkingRepair,
     coordinationRelay: config.coordinationRelay,
@@ -232,7 +168,13 @@ function main() {
       compare: {type: "boolean"}, audit: {type: "boolean"}, help: {type: "boolean"}, output: {type: "string"},
       checkpoints: {type: "string", default: "600,650,900"}, label: {type: "string"},
       "curve-step": {type: "string", default: "10"}, "prefix-horizon": {type: "string", default: "30"},
-      "coordination-budget-ms": {type: "string", default: "200"}, "certified-homes": {type: "boolean"}, "batch-priority": {type: "boolean"}, "joint-tree": {type: "boolean"}, "no-joint-tree": {type: "boolean"}, "no-lllg": {type: "boolean"}, "no-ltm": {type: "boolean"},
+      "coordination-budget-ms": {type: "string", default: "200"},
+      "budget-mode": {type: "string"},
+      "logical-units-per-ms": {type: "string"},
+      "late-recovery-04": {type: "boolean"},
+      "eta2b": {type: "boolean"},
+      "no-timing": {type: "boolean"},
+      "certified-homes": {type: "boolean"}, "batch-priority": {type: "boolean"}, "joint-tree": {type: "boolean"}, "no-joint-tree": {type: "boolean"}, "no-lllg": {type: "boolean"}, "no-ltm": {type: "boolean"},
       "commit-tree-anchors": {type: "boolean"},
       "safe-take-send": {type: "boolean"},
       "online-dispatch": {type: "boolean"},
@@ -278,12 +220,19 @@ function main() {
     assert(checkpoints.every((timeS, index) => index === 0 || timeS > checkpoints[index - 1]),
       "Checkpoints must strictly increase");
     require("../engine/warehouse-data.js");
+    require("../engine/budget-clock.js");
     require("../engine/motion.js");
     if (coordinationVariant === "combined") {
       require("../engine/coordination.js");
       require("../engine/coordination-parking.js");
+      require("../engine/coordination-score.js");
+      require("../engine/coordination-dispatch.js");
+      require("../engine/coordination-relay.js");
+      require("../engine/coordination-04.js");
+      require("../engine/coordination-eta2b.js");
       require("../engine/coordination-world.js");
     }
+    require("../engine/static-budget-table.js");
     require("../engine/simulation.js");
     globalThis.CoPatrolScenarios = [];
     require("../\u573a\u666f/\u65e5\u5e38.js");
@@ -328,6 +277,15 @@ function main() {
     assert(!combined || !values["no-old5"], "--no-old5 requires baseline");
     assert(combined || !values["legal-charge-hold"], "--legal-charge-hold requires combined");
     assert(combined || !values["experimental-urgent-slot"], "--experimental-urgent-slot requires combined");
+    assert(combined || !values["late-recovery-04"], "--late-recovery-04 requires combined");
+    assert(combined || !values["eta2b"], "--eta2b requires combined");
+    const budgetMode = values["budget-mode"] ?? null;
+    if (budgetMode !== null) {
+      assert(["wall", "logical"].includes(budgetMode), "Invalid --budget-mode (use wall or logical)");
+    }
+    const logicalUnitsPerMs = values["logical-units-per-ms"] !== undefined
+      ? positive(values["logical-units-per-ms"], "logical-units-per-ms")
+      : null;
     const coordinationTraffic = combined && !values["no-ltm"];
     const config = {
       scenario: "normal", seed, orderSource: sampleName, arrivalMode, recordedCutoffS,
@@ -343,6 +301,10 @@ function main() {
       ...(values["no-old5"] ? {old5SecondPenQuote: false} : {}),
       ...(values["legal-charge-hold"] ? {legalChargeHold: true} : {}),
       ...(values["experimental-urgent-slot"] ? {experimentalUrgentSlot: true} : {}),
+      ...(values["late-recovery-04"] ? {lateRecovery04: true} : {}),
+      ...(values["eta2b"] ? {eta2b: true, eta2bPreTailReject: true} : {}),
+      ...(budgetMode ? {budgetMode} : {}),
+      ...(logicalUnitsPerMs != null ? {logicalUnitsPerMs} : {}),
       coordinationJointParkingRepair: Boolean(values["parking-repair"]),
       coordinationRelay: Boolean(values["relay"]),
       coordinationJointTree: combined && Boolean(values["joint-tree"]),
@@ -357,8 +319,18 @@ function main() {
       safetySampleStepS: 2, epsilon: WarehouseMotion.EPS
     };
     const auditEnabled = Boolean(values.audit);
+    const noTiming = Boolean(values["no-timing"]);
     const run = () => simulate(config, orders, auditEnabled);
-    const measured = auditEnabled ? require("./scenario-audit.cjs").auditScenario(run) : captureTiming(run);
+    let measured;
+    if (auditEnabled) {
+      measured = require("./scenario-audit.cjs").auditScenario(run);
+    } else if (noTiming) {
+      const started = performance.now();
+      const simResult = run();
+      measured = {...simResult, timing: {wallMs: performance.now() - started, uninstrumented: true}};
+    } else {
+      measured = captureTiming(run);
+    }
     const defaultLabel = [
       coordinationVariant,
       ...(pairEnabled ? [
@@ -385,8 +357,11 @@ function main() {
         "direct-pickup-eta",
         "legal-charge-hold",
         "experimental-urgent-slot",
+        "late-recovery-04",
+        "eta2b",
         "no-old5"
       ].filter(key => values[key]),
+      ...(budgetMode === "logical" ? ["logical"] : []),
       ...(combined && config.prefixHorizonS !== 30 ? ["ph" + config.prefixHorizonS] : []),
       ...(combined && config.coordinationBudgetMs !== 200 ? ["budget" + config.coordinationBudgetMs] : [])
     ].join("-");

@@ -1,12 +1,14 @@
 function initWarehouseCoordination(){
 "use strict";
+if(typeof module==="object"&&module.exports&&!globalThis.WarehouseBudgetClock)require("./budget-clock.js");
 
 const EPS=1e-7;
 const hasOverlap=(a0,a1,b0,b1)=>a0<b1-EPS&&b0<a1-EPS;
 const isWait=action=>action.kind==="wait";
 const isYield=action=>action.kind==="yield"||action.kind==="relocation";
 const progress=action=>action.progress??(isWait(action)||isYield(action)?0:1);
-const clock=()=>performance.now();
+const clock=()=>globalThis.WarehouseBudgetClock?.activeClock?.()?.now()??performance.now();
+const defaultTick=(cost=1)=>{globalThis.WarehouseBudgetClock?.activeClock?.()?.tick(cost);};
 
 class TrafficHistory{
   constructor({halfLifeS=30,capacity=4096}={}){
@@ -89,14 +91,14 @@ function scorePaths(paths,problem){
 
 class RollingSearch{
   constructor({swap=true,localGuidance=true,traffic=true,transitionReuse=true,anytime=true,maxEvents=24,maxExpansions=1400,jointTreeLimit=0,jointCommitAnchors=false,
-    jointParkingRepair=false,waitS=.5,guidanceS=15,maxGuidanceDepth=3,trafficWeight=1,guidanceWeight=1,warmWeight=.5,now=clock}={}){
+    jointParkingRepair=false,waitS=.5,guidanceS=15,maxGuidanceDepth=3,trafficWeight=1,guidanceWeight=1,warmWeight=.5,now=clock,tick=defaultTick}={}){
     if(!Number.isInteger(jointTreeLimit)||jointTreeLimit<0||![maxEvents,maxExpansions,maxGuidanceDepth].every(n=>Number.isInteger(n)&&n>=1)||
       ![waitS,guidanceS].every(n=>Number.isFinite(n)&&n>EPS)||
       ![trafficWeight,guidanceWeight,warmWeight].every(n=>Number.isFinite(n)&&n>=0)){
       throw new RangeError("Invalid coordinator search limits");
     }
     this.options={swap,localGuidance,traffic,transitionReuse,anytime,maxEvents,maxExpansions,waitS,guidanceS,
-      maxGuidanceDepth,trafficWeight,guidanceWeight,warmWeight,jointTreeLimit,jointCommitAnchors,jointParkingRepair,now};
+      maxGuidanceDepth,trafficWeight,guidanceWeight,warmWeight,jointTreeLimit,jointCommitAnchors,jointParkingRepair,now,tick};
     this.traffic=new TrafficHistory();
     this.searchPressure=new TrafficHistory({halfLifeS:12});
     this.previous=null;
@@ -139,7 +141,7 @@ class RollingSearch{
     return forecasts;
   }
   prepareGuidance(problem,paths,trafficScore,stopped,guideDeadlineMs){
-    const {guidanceS,maxGuidanceDepth,guidanceWeight,warmWeight}=this.options;
+    const {guidanceS,maxGuidanceDepth,guidanceWeight,warmWeight,tick}=this.options;
     const stopS=problem.nowS+guidanceS, warm=this.warmPaths(problem,paths,stopS), forecasts=new Map(warm);
     if(!problem.guidanceCandidates)return {warm,forecasts};
     for(const path of paths){
@@ -148,6 +150,7 @@ class RollingSearch{
       for(let depth=0;depth<maxGuidanceDepth&&startS<stopS&&!stopped();depth++){
         let chosen=null,best=Infinity;
         for(const action of problem.guidanceCandidates(path.agent,state,startS,{endS:stopS,deadlineMs:guideDeadlineMs})??[]){
+          tick(3);
           if(stopped())break;
           if(!validAction(action,startS,stopS))continue;
           const estimated=(action.guide??action.durationS)+trafficScore(action,startS)+
@@ -261,7 +264,7 @@ class RollingSearch{
       new Set(agents.map(agent=>agent.id)).size!==agents.length){
       throw new RangeError("Invalid coordination problem");
     }
-    const {swap,localGuidance,traffic,transitionReuse,anytime,maxEvents,maxExpansions,waitS,guidanceWeight,warmWeight,now}=this.options;
+    const {swap,localGuidance,traffic,transitionReuse,anytime,maxEvents,maxExpansions,waitS,guidanceWeight,warmWeight,now,tick}=this.options;
     const endS=nowS+horizonS;
     const stats={expansions:0,events:0,generated:0,invalid:0,rejectedPlans:0,improvements:0,
       inheritances:0,yieldMoves:0,warmPaths:0,forecastPaths:0,reusedTransitions:0,revalidatedTransitions:0,
@@ -411,6 +414,7 @@ class RollingSearch{
         };
         actions.forEach(considerIndependent);
         for(const action of problem.candidates(path.agent,path.state,timeS,context)??[]){
+          tick(3);
           if(stopped())break;
           if(validAction(action,timeS,endS)){
             if(actions.includes(action))continue;
@@ -446,6 +450,7 @@ class RollingSearch{
         if(stopped())return;
         if(stats.expansions>=maxExpansions){stats.expansionLimit=true;return}
         stats.expansions++;
+        tick(10);
         if(!action){yield* combinations(paths,remaining,timeS,options,askedToYield,inherited);continue}
         if(!allowed(path,action,timeS,context))continue;
         if(stopped())return;
@@ -500,6 +505,7 @@ class RollingSearch{
         const oldKey=old&&signature([{id,action:old}]);
         const actions=[];
         for(const action of problem.candidates(path.agent,path.state,timeS,view(baseline,timeS))??[]){
+          tick(3);
           if(stopped())return null;
           if(validAction(action,timeS,endS)&&signature([{id,action}])!==oldKey)actions.push(action);
           if(actions.length===3)break;
@@ -516,6 +522,7 @@ class RollingSearch{
         if(action)next[index]=append(path,action,timeS);
         if(!next.some((p,i)=>p!==before[i]&&progress(p.steps.at(-1).action)>0))continue;
         stats.expansions++;
+        tick(10);
         stats.jointParkingRepairAttempts++;
         const context=view(next,timeS);
         const actionsValid=next.every((p,i)=>{

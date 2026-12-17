@@ -1,5 +1,9 @@
 "use strict";
 function initWarehouseEta2b() {
+  if (typeof module === "object" && module.exports && !globalThis.WarehouseBudgetClock) require("./budget-clock.js");
+  const clockFor = world => world?.budgetClock ?? globalThis.WarehouseBudgetClock?.activeClock?.() ?? null;
+  const budgetNow = world => clockFor(world)?.now() ?? performance.now();
+  const budgetTick = (world, cost = 1) => { clockFor(world)?.tick(cost); };
   const KEY = Symbol.for("copatrol.eta2b.closed-pair.v1");
   const Score = globalThis.WarehouseCoordinationScore ||
     (typeof require === "function" ? require("./coordination-score.js") : null);
@@ -91,8 +95,12 @@ function initWarehouseEta2b() {
         !Object.getOwnPropertyDescriptor(Object.prototype, key) && Object.isExtensible(target));
     };
     const finite = Number.isFinite;
-    function stage({world: w, decision, specs, deadlineMs, horizonS, now = () => performance.now(), controller, startedMs, incumbentProof = false}) {
-      const check = () => { if (now() >= deadlineMs || performance.now() >= deadlineMs) throw stop; };
+    function stage({world: w, decision, specs, deadlineMs, horizonS, now = () => budgetNow(w), controller, startedMs, incumbentProof = false}) {
+      let checks = 0;
+      const check = () => {
+        if ((++checks & 31) === 0) budgetTick(w, 1);
+        if (now() >= deadlineMs || budgetNow(w) >= deadlineMs) throw stop;
+      };
       if (!(w instanceof World) || !finite(deadlineMs) || !finite(horizonS) || horizonS <= 0 ||
         !["worse-final-out", "proven-new-opportunity"].includes(decision?.kind) || decision?.status !== "verified" ||
         !Array.isArray(decision.rows) || !Array.isArray(specs) || !specs.length) return fallback("no-complete-approved-pair");
@@ -226,7 +234,7 @@ function initWarehouseEta2b() {
     function publish(world, token) {
       const record = txs.get(token); if (!record) return false; txs.delete(token);
       const {expected: e, writes, bridge} = record, w = world;
-      const timeOk = () => e.now() < e.deadlineMs && performance.now() < e.deadlineMs;
+      const timeOk = () => e.now() < e.deadlineMs && budgetNow(w) < e.deadlineMs;
       const sameArray = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
       if (!timeOk() || w !== e.w || w.time !== e.time || w.bookings !== e.cal || w.metrics !== e.metrics ||
         w.fault !== e.fault || w.fault?.phase !== e.faultPhase || w.metrics.dispatched !== e.dispatched || !sameArray([...e.dispatched], e.dispatchedSet) ||
@@ -268,7 +276,7 @@ function initWarehouseEta2b() {
   const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
   function stageController({world, controller: c, startedMs, owners, prepared, rows, check}, Controller, M) {
-    if (!(c instanceof Controller) || c.world !== world || !Number.isFinite(startedMs) || startedMs > performance.now() ||
+    if (!(c instanceof Controller) || c.world !== world || !Number.isFinite(startedMs) || startedMs > budgetNow(world) ||
       !(c.poses instanceof WeakMap) || !(c.committedActions instanceof WeakMap) || !(c.tripKeys instanceof WeakMap)) return null;
     const search = c.search, metrics = c.metrics, affected = new Set(owners.keys()), writes = [], slots = [], weak = [];
     const put = (o, k, value) => { check(); slots.push([o, k, o[k]]); writes.push([o, k, value]); };
@@ -332,7 +340,7 @@ function initWarehouseEta2b() {
     }
     if (!Array.isArray(c.twoBAudit)) return null;
     const audit = c.twoBAudit, priorAudit = audit.slice();
-    put(c, "twoBAudit", [...priorAudit, {tick: world.time, startedMs, preparedAfterMs: performance.now() - startedMs,
+    put(c, "twoBAudit", [...priorAudit, {tick: world.time, startedMs, preparedAfterMs: budgetNow(world) - startedMs,
       orders: traceRows, plans: [...prepared].map(([vehicle, x]) => ({vehicle, plan: x.plan, trip: x.plan.trip}))}]);
     return {c, world, search, metrics, slots, writes, mapFresh, transitionRefresh, weak, poses: c.poses, committedActions: c.committedActions, tripKeys: c.tripKeys,
       previousPaths: previous?.paths, previousSnapshot: previous?.paths?.slice(), audit, priorAudit};
@@ -367,7 +375,7 @@ function initWarehouseEta2b() {
       stageController: context => stageController(context, Controller, M)});
     function stage({controller, startedMs, deadlineMs, signal, incumbent, alternative, approvedCompare, now, stockToken}) {
       const world = controller?.world, fits = () => Number.isFinite(deadlineMs) &&
-        (now ?? (() => performance.now()))() < deadlineMs && performance.now() < deadlineMs;
+        (now ?? (() => budgetNow(world)))() < deadlineMs && budgetNow(world) < deadlineMs;
       const fallback = reason => ({status: "fallback", reason});
       if (!fits() || world?.coordination !== controller || signal?.status !== "verified" ||
         !["worse-final-out", "proven-new-opportunity"].includes(signal.kind) || !signal.nativeEvidence ||
@@ -479,6 +487,7 @@ function initWarehouseEta2b() {
     if (!input || !output) return null;
     let best = null;
     for (const v of available) {
+      budgetTick(world, 1);
       if (!within()) return null;
       if (v === owner || !free(v) || agents.some(a => a.vehicle === v) || !world.canCarry(order, v)) continue;
       const empty = D.transportProfiles[v.type]?.emptyMps, load = D.movementSpeed(v.type, [order]);
@@ -514,17 +523,18 @@ function initWarehouseEta2b() {
     }, frame);
     return result.completed && within() ? result.value : null;
   }
-  function open({controller, available, agents, started, searchDeadline, deadlineMs, M, D, bridge, scoring, clock = () => performance.now(),
+  function open({controller, available, agents, started, searchDeadline, deadlineMs, M, D, bridge, scoring, clock = () => budgetNow(controller.world),
     readQuote = quote, select = rank, sliceMs = 25}) {
     const w = controller.world, epoch = w.bookings, time = w.time;
-    const within = () => clock() < searchDeadline && performance.now() < searchDeadline && w.time === time && w.bookings === epoch;
-    const fresh = () => clock() < deadlineMs && performance.now() < deadlineMs && w.time === time && w.bookings === epoch;
+    const within = () => clock() < searchDeadline && budgetNow(w) < searchDeadline && w.time === time && w.bookings === epoch;
+    const fresh = () => clock() < deadlineMs && budgetNow(w) < deadlineMs && w.time === time && w.bookings === epoch;
     if (!within()) return null;
     const ownerAgents = new Map(agents.map(a => [a.vehicle, a]));
     const spare = available.filter(v => !ownerAgents.has(v) && free(v));
     if (!spare.length) return null;
     let agent = null, order = null, priority = -Infinity;
     for (const v of available) {
+      budgetTick(w, 1);
       if (!within()) return null;
       const o = v.prefixOrders?.[0], a = ownerAgents.get(v);
       if (!o || !held(v, o) || !a || a.locked || a.yielding || a.dispatchEdit || a.orders.length !== 1 || a.orders[0] !== o) continue;
@@ -552,6 +562,7 @@ function initWarehouseEta2b() {
       const asTrip = assemble(path.steps, M, controller.horizonS);
       if (!asTrip || !within()) return;
       tried = true;
+      budgetTick(w, 5);
       const limit = Math.min(searchDeadline, clock() + Math.min(sliceMs, (searchDeadline - started) * .45));
       const quoteTime = () => within() && clock() < limit;
       const base = {rows: [{vehicle: owner.id, order, out}], specs: [{vehicle: owner, orders: [order], ...asTrip, ordinaryFence: asTrip.trip === first.action.trip}]};

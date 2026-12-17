@@ -82,6 +82,7 @@ function createWarehouseWorker(useLegacy=false){
     ?[initWarehouseData,legacyWarehouseMotion,legacyWarehouseSimulation]
     :[
       initWarehouseData,
+      initWarehouseBudgetClock,
       initWarehouseMotion,
       initWarehouseCoordination,
       initWarehouseCoordinationParking,

@@ -1,10 +1,28 @@
 function initWarehouseMotion(){
 "use strict";
+if(typeof module==="object"&&module.exports&&!globalThis.WarehouseBudgetClock)require("./budget-clock.js");
+const budgetClock=()=>globalThis.WarehouseBudgetClock?.activeClock?.()??null;
+const budgetNow=()=>budgetClock()?.now()??performance.now();
+const budgetTick=(cost=1)=>{budgetClock()?.tick(cost);};
+const logicalCaches=new WeakMap();
+function activeCaches(){
+  const c=budgetClock();
+  if(!c||c.mode!=="logical")return null;
+  let cache=logicalCaches.get(c);
+  if(!cache){
+    cache={spatialContexts:new Map(),lowerFields:new Map()};
+    logicalCaches.set(c,cache);
+  }
+  return cache;
+}
 let review04Frame=null;
 const review04Expiry=Symbol('04 native round expired');
-function review04Check(immediate=false){
+function review04Check(immediate=false,staticInit=false){
   if(!review04Frame)return;
-  if((immediate||(++review04Frame.ticks&63)===0)&&!review04Frame.within())throw review04Expiry;
+  if(immediate||(++review04Frame.ticks&63)===0){
+    if(!staticInit)budgetTick(1);
+    if(!review04Frame.within())throw review04Expiry;
+  }
 }
 // Same absolute native cutoff from Controller. Running a private fork never
 // borrows an extra quote deadline and never shares unfinished D* contexts.
@@ -137,7 +155,7 @@ function gridCosts(){
   if(review04Frame?.local.stepCosts)return review04Frame.local.stepCosts;
   const calculated=new Float64Array(POSES);
   for(let id=0;id<COUNT;id++){
-    if(review04Frame)review04Check();
+    if(review04Frame)review04Check(false,true);
     for(let dir=0;dir<4;dir++){
       const adjacent=neighbors[id*4+dir];
       if(adjacent>=0)calculated[id*4+dir]=STEP/terrainSpeed(interpolate(xy(id),xy(adjacent),.5),DIRECTIONS[dir]);
@@ -151,7 +169,7 @@ function mask(type){
   const out=review04Frame?.masks??masks;
   if(out.has(type))return out.get(type);
   const cached=new Uint8Array(COUNT), r=radius(type);
-  for(let i=0;i<COUNT;i++){if(review04Frame)review04Check();cached[i]=Number(boxesClear([footprint(type,xy(i),"east",r)]));}
+  for(let i=0;i<COUNT;i++){if(review04Frame)review04Check(false,true);cached[i]=Number(boxesClear([footprint(type,xy(i),"east",r)]));}
   out.set(type,cached);return cached;
 }
 function available(type,extra){
@@ -190,19 +208,20 @@ function anchors(point,type,allowed,extra,directionMode){
 // Diagnostic only: prove static inbound connectivity on the planner's exact
 // directed inflated grid. Never returns a route or changes live occupancy.
 function proveStaticInbound(type,from,to,deadlineMs){
-  if(!Number.isFinite(deadlineMs)||performance.now()>=deadlineMs||!masks.has(type)||same(from,to))return false;
+  if(!Number.isFinite(deadlineMs)||budgetNow()>=deadlineMs||!masks.has(type)||same(from,to))return false;
   const allowed=masks.get(type), starts=anchors(from,type,allowed,[],"out"),
     terminals=new Set(anchors(to,type,allowed,[],"in").map(a=>a.id));
-  if(!starts.length||!terminals.size||performance.now()>=deadlineMs)return false;
+  if(!starts.length||!terminals.size||budgetNow()>=deadlineMs)return false;
   const queue=[], seen=new Set();
   for(const {id} of starts){
     if(!seen.has(id)){seen.add(id);queue.push(id);}
   }
   const limit=4096;
   for(let i=0;i<queue.length&&i<limit;i++){
-    if(i%32===0&&performance.now()>=deadlineMs)return false;
+    budgetTick(1);
+    if(i%32===0&&budgetNow()>=deadlineMs)return false;
     const cell=queue[i];
-    if(terminals.has(cell))return performance.now()<deadlineMs;
+    if(terminals.has(cell))return budgetNow()<deadlineMs;
     for(let dir=0;dir<4;dir++){
       const next=legalNeighbors[cell*4+dir];
       if(next>=0&&allowed[next]&&!seen.has(next)){seen.add(next);queue.push(next);}
@@ -212,8 +231,9 @@ function proveStaticInbound(type,from,to,deadlineMs){
 }
 function lowerField(type,target){
   const key=[type,...target].join(":");
-  if(lowerFields.has(key))return lowerFields.get(key);
-  const out=review04Frame?.lowerFields??lowerFields;
+  const baseFields=activeCaches()?.lowerFields??lowerFields;
+  if(baseFields.has(key))return baseFields.get(key);
+  const out=review04Frame?.lowerFields??baseFields;
   if(out.has(key))return out.get(key);
   const base=mask(type), field=new LowerFieldArray(COUNT).fill(UNREACHABLE_HOPS), queue=new LowerFieldArray(COUNT);
   let head=0, tail=0;
@@ -330,6 +350,7 @@ class DStarLite{
     while(queue.data.length){
       if(review04Frame)review04Check();
       const [cost,,pose]=queue.pop();
+      budgetTick(1);
       if(cost!==this.g[pose])continue;
       const cell=this.previousCell(pose);
       if(cell<0)continue;
@@ -436,6 +457,7 @@ class DStarLite{
       const pose=top[2];
       if(pose===undefined)throw new Error("Inconsistent D* Lite queue");
       this.open.pop();
+      budgetTick(1);
       this.tickets[pose]=0;
       // Fresh queue entries already use the updated start and heuristic.
       if(top[3]<=this.lastMoveTicket){
@@ -509,7 +531,8 @@ class DStarLite{
 const spatialContexts=new Map(), MAX_SPATIAL_CONTEXTS=24;
 function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportContext){
   if(review04Frame)review04Check(true);
-  const contexts=review04Frame?.spatialContexts??spatialContexts;
+  budgetTick(10);
+  const contexts=review04Frame?.spatialContexts??activeCaches()?.spatialContexts??spatialContexts;
   if(variant!=="dstar_lite"&&variant!=="dijkstra_dstar")throw new RangeError("Unknown spatial planner: "+variant);
   if(same(from,to))return [from];
   const profile=D.transportProfiles[type], tow=D.towProfiles[type];
@@ -627,11 +650,13 @@ class Reservations{
       .map(record=>record.box);
   }
   earliest(entries,earliest,owner,waitLimit=90,ignore=[]){
+    budgetTick(2);
     const last=earliest+waitLimit;
     const forbidden=forbiddenStarts(this.cells,entries,earliest,last,owner,ignore);
     return forbidden&&earliestUnblocked(forbidden,earliest,last);
   }
   overlappingOwners(entries,start,owner,release=new Set()){
+    budgetTick(1);
     const owners=new Set();
     for(const entry of entries){
       const from=start+entry.t0,to=start+entry.t1;

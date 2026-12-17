@@ -1,5 +1,9 @@
 "use strict";
 function initWarehouse04() {
+  if (typeof module === "object" && module.exports && !globalThis.WarehouseBudgetClock) require("./budget-clock.js");
+  const clockFor = world => world?.budgetClock ?? globalThis.WarehouseBudgetClock?.activeClock?.() ?? null;
+  const budgetNow = world => clockFor(world)?.now() ?? performance.now();
+  const budgetTick = (world, cost = 1) => { clockFor(world)?.tick(cost); };
   const Score = globalThis.WarehouseCoordinationScore ||
     (typeof require === "function" ? require("./coordination-score.js") : null);
   const points = late => (globalThis.WarehouseCoordinationScore || Score).lateDeliveryPenalty(late);
@@ -446,11 +450,12 @@ function initWarehouse04() {
     function afterCommit({committed, deadlineMs}) {
       sweep(controller.world);
       if (!committed?.length || !finite(deadlineMs) || !controller.holds) return;
-      const w = controller.world, now = performance.now(), stop = bounds(now, deadlineMs, maxPrefetchMs);
+      const w = controller.world, now = budgetNow(w), stop = bounds(now, deadlineMs, maxPrefetchMs);
       const books = w.bookings, frameTime = w.time, version = w.fault?.phase ?? "normal";
-      const within = () => performance.now() < stop && controller.world === w && w.time === frameTime && w.bookings === books && (w.fault?.phase ?? "normal") === version;
+      const within = () => budgetNow(w) < stop && controller.world === w && w.time === frameTime && w.bookings === books && (w.fault?.phase ?? "normal") === version;
       if (stop - now < .4 || !within()) return;
       for (let n = 0; n < Math.min(w.robots.length, 8) && within(); n++) {
+        budgetTick(w, 1);
         const f = eligibleCarry(w, w.robots[cursor++ % w.robots.length]);
         if (!f || attempted.has(f.p)) continue;
         attempted.add(f.p); count("in-motion-attempt");
@@ -473,7 +478,7 @@ function initWarehouse04() {
           const late = !work.completed && Object.hasOwn(work, "postReturnValue");
           const act = late ? work.postReturnValue?.value : work.value?.value;
           if (late) {
-            if (!(performance.now() >= stop) || !sameAttempt()) {
+            if (!(budgetNow(w) >= stop) || !sameAttempt()) {
               count("in-motion-late-state-changed"); return;
             }
             if (work.postReturnValue?.done !== false || !boundedProduced(act, f, M)) {
@@ -625,13 +630,14 @@ function initWarehouse04() {
   function verifyComplete({controller, subjects, seed, stockPath, altPath, within, deadlineMs, finalDueFor, compareAbovePickup, guard}) {
     const {alpha, beta, agent, target} = subjects;
     const world = controller.world, now = world.time;
+    budgetTick(world, 2);
     const pathsFor = p => seed.paths.map(path => path.agent === agent ? p : path);
     const paths1 = pathsFor(stockPath), paths2 = pathsFor(altPath);
     const endS = Math.max(seed.endS, ...[...paths1, ...paths2].map(p => p.readyAtS));
     const release = new Set(seed.paths.filter(p => !p.agent.locked).flatMap(p => p.agent.vehicle.hold));
     const byId = new Map(seed.paths.map(p => [p.id, p.agent]));
     const proof = openNativeRound({nowS: now, endS, versionKey: seed.versionKey, searchDeadlineMs: deadlineMs,
-      nowMs: () => performance.now(), sameSnapshot: within, agents: [...byId.values()], alpha, beta, finalDueFor,
+      nowMs: () => budgetNow(world), sameSnapshot: within, agents: [...byId.values()], alpha, beta, finalDueFor,
       pickupLimitS: globalThis.WarehouseData.pickupLimitS,
       nativeWaitingCustody: ({agent: g, order}) =>
         g.orders.includes(order) && g.dispatchEdit?.order === order &&
@@ -712,17 +718,18 @@ function initWarehouse04() {
         seenCandidates.add(x);
         const current = () => w.time === x.nowS && w.bookings === x.books && x.stockResult === result &&
           x.agents.every(a => w.byId.get(a.id) === a.vehicle) && reservedNoPickup(x.subject.agent, x.subject.beta) &&
-          snapshot(w, x.agents, () => performance.now() < deadlineMs) === x.snapshot;
-        const still = () => performance.now() < deadlineMs && current() && performance.now() < deadlineMs;
+          snapshot(w, x.agents, () => budgetNow(w) < deadlineMs) === x.snapshot;
+        const still = () => budgetNow(w) < deadlineMs && current() && budgetNow(w) < deadlineMs;
         if (!still()) { decline(x, "active-fresh-native-round-unavailable"); return null; }
         const stockPath = result.paths.find(p => p.id === x.id), altPath = x.alt.paths.find(p => p.id === x.id);
         const a = controller.firstStep(stockPath), b = controller.firstStep(altPath);
         if (!a || !b || actionProof(a) === actionProof(b)) { decline(x, "active-no-distinct-executable-prefix"); return null; }
-        const shallow = () => w.time === x.nowS && w.bookings === x.books && performance.now() < deadlineMs;
+        const shallow = () => w.time === x.nowS && w.bookings === x.books && budgetNow(w) < deadlineMs;
         const accepted = M.review04WithDeadline(shallow, () => controller[METHOD](x.alt, {world: w, now: x.nowS, byId, released, still: shallow}));
         if (!accepted.completed || !accepted.value || !still()) { decline(x, "active-native-group-revalidation-rejected"); return null; }
         const prepared = [];
         for (const p of x.alt.paths) {
+          budgetTick(w, 2);
           const agent = byId.get(p.id), step = controller.firstStep(p);
           if (!step) continue;
           if (!agent || agent !== p.agent || agent.locked || !shallow()) { decline(x, "active-group-member-unavailable"); return null; }
@@ -792,7 +799,7 @@ function initWarehouse04() {
             const nativePath = stockBest.paths.find(p => p.agent === pair.s.agent && controller.firstStep(p));
             if (!nativePath) return;
             if (stop === null) stop = adapter.optimizationStop(searchDeadline, now());
-            const within = () => beforeNative() && now() < stop && performance.now() < stop;
+            const within = () => beforeNative() && now() < stop && budgetNow(controller.world) < stop;
             if (!within() || refusedNativePaths.has(nativePath)) return;
             if (nativePath !== protectedPath) {
               const step = controller.firstStep(nativePath), g = pair.s.agent;
@@ -886,6 +893,7 @@ function initWarehouse04() {
                 leg.pair.altStarted = true;
               }
               count(leg.arm === 0 ? "stock-continuation-turn" : "alt-continuation-turn");
+              budgetTick(controller.world, 2);
               const next = leg.task.advance(within);
               if (!next.done) pending.push(leg);
               if (!next.candidate || !within()) return;
@@ -925,7 +933,7 @@ function initWarehouse04() {
             const observedRelease = pairs.map(p => ({vehicle: p.s.agent.id, original: releaseForecast(p.out[0][0]),
               alternate: releaseForecast(p.out[1][0])}));
             onReceipt({reason: "same-budget-active-probe", proofs, chosen: !!candidate, observedRelease,
-              originalCutoffReached: performance.now() >= searchDeadline,
+              originalCutoffReached: budgetNow(controller.world) >= searchDeadline,
               originalSearchReportedTimeout: result?.stats?.timedOut === true,
               scope: "late-recovery-same-car-only", publication: "none"});
             pending.length = 0;
