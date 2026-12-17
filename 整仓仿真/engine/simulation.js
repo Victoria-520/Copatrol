@@ -137,7 +137,7 @@ function holdsPortForVisit(actions,serviceIndex,port,approach){
 }
 function makeVehicle(data){
   const at=data.center||pointOf(data);
-  return {...data,home:at,at,heading:data.heading,energy:100,plan:null,hold:[],orderIds:[],cargo:[],
+  return {...data,home:at,at,heading:data.heading,energy:100,plan:null,queuedPlan:null,hold:[],orderIds:[],cargo:[],
     chargeCount:0,destination:null,lastDeliveryPort:null,phase:data.center?"standby":"idle",delivered:0,meters:0,nextPlan:0,history:[],distanceEvents:0};
 }
 const PICKUP_LIMIT_S=D.pickupLimitS;
@@ -285,10 +285,18 @@ function tryEtaSameOutAtService(w,v,plan,event){
 }
 function applyNativeBooking(world,v,trip,label,booking){
     const {start,parking,pathEntries}=booking;
+    if(world._queuedBooking){
+      const hold=world.bookings.add(parking,start,v.id);
+      const pathRecords=world.bookings.add(pathEntries,start,v.id);
+      v.hold=hold;
+      v.queuedPlan={trip,start,until:start+trip.seconds,index:0,committedTo:trip.events.length,label,pathRecords,hold,deliveryPrefix:true};
+      return start;
+    }
     for(const record of v.hold)record.t1=start;
     v.hold=world.bookings.add(parking,start,v.id);
-    world.bookings.add(pathEntries,start,v.id);
-    v.plan={trip,start,until:start+trip.seconds,index:0,label};
+    const pathRecords=world.bookings.add(pathEntries,start,v.id);
+    v.plan={trip,start,until:start+trip.seconds,index:0,committedTo:trip.events.length,label,pathRecords};
+    v.queuedPlan=null;
     v.destination=label;
     return start;
 }
@@ -695,11 +703,13 @@ class World{
   commitBooking(v,trip,label,booking){
     return applyNativeBooking(this,v,trip,label,booking);
   }
-  deliveryPrefix(v,candidate,actionCount,orders){
+  deliveryPrefix(v,candidate,actionCount,orders,startState=null){
     if(!(candidate instanceof M.Trip)||candidate.type!==v.type||
       !Number.isInteger(actionCount)||actionCount<1||actionCount>candidate.events.length)return null;
-    const prefix=new M.Trip(v.type,v.at,v.heading);
-    const cargo=[...v.cargo], remaining=new Set(orders.filter(order=>order.status!=="delivered"));
+    const startAt=startState?.at??v.at, startHeading=startState?.heading??v.heading;
+    const prefix=new M.Trip(v.type,startAt,startHeading);
+    const cargo=[...(startState?.cargo??v.cargo)];
+    const remaining=new Set(startState?.remaining??orders.filter(order=>order.status!=="delivered"));
     const actions=candidate.events.slice(0,actionCount);
     let progresses=false;
     for(const [index,action] of actions.entries()){
@@ -886,6 +896,120 @@ class World{
     v.orderIds=orders.map(order=>order.id);
     this.metrics.dispatched.add(v.id);
     return booking.start;
+  }
+  prepareContinuationAt(v,branch,candidate,actionCount,orders,{horizonS,deadlineMs,exactStart}){
+    return withWorldClock(this,()=>{
+    if(!Number.isFinite(horizonS)||horizonS<=0||!Number.isFinite(deadlineMs)||!Number.isFinite(exactStart))return null;
+    budgetTick(this,5);
+    if(budgetNow(this)>=deadlineMs)return null;
+    if(this.byId.get(v.id)!==v||!profile(v)||!v.plan||!v.plan.deliveryPrefix||v.queuedPlan||
+      !v.prefixOrders?.length||v.phase==="fault"||
+      (this.scenario.fault?.robotId===v.id&&this.fault?.phase!=="done"))return null;
+    const plan=v.plan, events=plan.trip.events, committedTo=plan.committedTo??events.length;
+    const branchIdx=branch?.branchIdx;
+    if(!Number.isInteger(branchIdx)||branchIdx<=plan.index||branchIdx>committedTo)return null;
+    const prevEvent=events[branchIdx-1];
+    if(!prevEvent||prevEvent.t1-prevEvent.t0<=1e-5)return null;
+    const branchTime=plan.start+prevEvent.t1;
+    if(!Number.isFinite(branchTime)||branchTime<this.time+0.5-M.EPS)return null;
+    const isSplice=branchIdx<committedTo;
+    const branchAt=prevEvent.to, branchHeading=prevEvent.heading;
+    if(isSplice){
+      if(Math.abs(exactStart-branchTime)>M.EPS)return null;
+      for(let k=branchIdx;k<committedTo;k++){
+        if(events[k].done||events[k].resources.length)return null;
+      }
+      const bBody=M.footprint(v.type,branchAt,branchHeading);
+      if(M.narrowAreas.some(area=>M.intersects(bBody,area.box)))return null;
+    }else{
+      if(exactStart<branchTime-M.EPS||exactStart>branchTime+8+M.EPS)return null;
+    }
+    const mission=v.prefixOrders;
+    if(!Array.isArray(orders)||orders.length!==mission.length||new Set(orders).size!==orders.length||
+      !D.cargoFits(profile(v),orders)||orders.some(o=>!mission.includes(o)||o.carrier!==v.id))return null;
+    let branchEnergy=v.energy;
+    if(this.time<plan.start)branchEnergy-=waitingEnergy(this.time,plan.start);
+    const branchCargo=[...v.cargo];
+    const branchStatus=new Map(mission.map(o=>[o,o.status==="waiting"?"reserved":o.status]));
+    for(let i=plan.index;i<branchIdx;i++){
+      const e=events[i];
+      if(e.done?.kind==="charge")return null;
+      branchEnergy-=M.distance(e.from,e.to)*METER_ENERGY+(e.t1-e.t0)*SERVICE_ENERGY;
+      if(e.done?.kind==="pickup"){
+        if(!branchCargo.includes(e.done.order))branchCargo.push(e.done.order);
+        branchStatus.set(e.done.order,"onboard");
+      }else if(e.done?.kind==="delivery"){
+        const ci=branchCargo.indexOf(e.done.order);
+        if(ci>=0)branchCargo.splice(ci,1);
+        branchStatus.set(e.done.order,"delivered");
+      }
+    }
+    const branchRemaining=mission.filter(o=>branchStatus.get(o)!=="delivered");
+    if(!branchRemaining.length)return null;
+    const validated=this.deliveryPrefix(v,candidate,actionCount,orders,{
+      at:branchAt,heading:branchHeading,cargo:branchCargo,remaining:branchRemaining
+    });
+    if(!validated||budgetNow(this)>=deadlineMs)return null;
+    const {prefix,cargo}=validated;
+    if(prefix.seconds>horizonS+M.EPS)return null;
+    if(prefix.events.some(e=>e.done?.kind==="pickup"&&e.done.order?.leg===2&&
+      exactStart+e.t0<e.done.order.releaseAtS-M.EPS))return null;
+    const waitS=Math.max(0,exactStart-branchTime);
+    const endEnergyBeforeWait=branchEnergy-this.predictEnergy(prefix);
+    const endEnergy=endEnergyBeforeWait-waitingEnergy(branchTime,exactStart);
+    if(!Number.isFinite(endEnergy)||endEnergy<RESERVE)return null;
+    const pathEntries=this.tripEntries(prefix), parking=this.tripParking(prefix);
+    const released=new Set();
+    if(plan.pathRecords){
+      for(let i=0;i<plan.pathRecords.length;i++){
+        const r=plan.pathRecords[i];
+        if(r.t0>=branchTime-M.EPS)released.add(r);
+      }
+    }
+    if(isSplice||exactStart<=branchTime+M.EPS){
+      for(const r of v.hold)released.add(r);
+    }else{
+      const waitEntries=this.bookings.blocks([M.footprint(v.type,branchAt,branchHeading)],[],0,waitS);
+      if(this.bookings.overlappingOwners(waitEntries,branchTime,v.id,released).size)return null;
+    }
+    if(this.bookings.overlappingOwners([...pathEntries,...parking],exactStart,v.id,released).size)return null;
+    if(budgetNow(this)>=deadlineMs)return null;
+    const staticSafe=typeof this._checkStaticRechargeBudget==="function"&&
+      this._checkStaticRechargeBudget(v,prefix,branchEnergy,endEnergy,waitS);
+    if(!staticSafe){
+      const canRecharge=this.canRechargeFrom(v,prefix,cargo,exactStart+prefix.seconds,endEnergyBeforeWait,deadlineMs);
+      if(!canRecharge||budgetNow(this)>=deadlineMs)return null;
+    }
+    return {plan,branchIdx,branchTime,branchAt,branchHeading,isSplice,prefix,
+      booking:{start:exactStart,pathEntries,parking},released};
+    });
+  }
+  commitInTransitContinuation(v,prepared){
+    if(!prepared||v.plan!==prepared.plan||v.queuedPlan||
+      v.plan.index>=prepared.branchIdx||prepared.branchTime<this.time+M.EPS)return false;
+    const {booking,branchIdx,branchTime,isSplice,prefix,released}=prepared;
+    if(this.bookings.overlappingOwners([...booking.pathEntries,...booking.parking],booking.start,v.id,released).size)return false;
+    if(isSplice){
+      if(v.plan.pathRecords){
+        this.bookings.trimTail(v.plan.pathRecords,branchTime);
+        v.plan.pathRecords=v.plan.pathRecords.filter(r=>r.t0<branchTime-M.EPS);
+      }
+      this.bookings.trimTail(v.hold,branchTime);
+    }else if(booking.start<=branchTime+M.EPS){
+      this.bookings.trimTail(v.hold,branchTime);
+    }else{
+      for(const r of v.hold)r.t1=booking.start;
+    }
+    v.plan.committedTo=branchIdx;
+    v.plan.until=branchTime;
+    prefix.deliveryMission=true;
+    this._queuedBooking=true;
+    try{
+      this.commitBooking(v,prefix,v.destination,booking);
+    }finally{
+      this._queuedBooking=false;
+    }
+    return true;
   }
   commitRegretDelivery(offers,limits){
     return withWorldClock(this,()=>{
@@ -1395,6 +1519,11 @@ class World{
   beginFault(){
     const config=this.scenario.fault,v=this.byId.get(config.robotId);
     v.phase="fault";
+    if(v.queuedPlan){
+      this.bookings.trimTail(v.queuedPlan.pathRecords,this.time);
+      this.bookings.trimTail(v.queuedPlan.hold,this.time);
+      v.queuedPlan=null;
+    }
     this.fault={config,v,phase:"waiting",next:this.time};
     this.note(v,"故障停机","保留现场占用，等待小拖车");
   }
@@ -1512,7 +1641,8 @@ class World{
     const plan=v.plan;
     if(!plan||this.time<plan.start-M.EPS)return;
     const elapsed=this.time-plan.start, events=plan.trip.events;
-    while(plan.index<events.length&&events[plan.index].t1<=elapsed+M.EPS){
+    const limit=plan.committedTo??events.length;
+    while(plan.index<limit&&events[plan.index].t1<=elapsed+M.EPS){
       const e=events[plan.index++];
       this.recordPickupStart(plan,e);
       const meters=M.distance(e.from,e.to);
@@ -1530,28 +1660,41 @@ class World{
       }
       this.complete(v,e.done,plan.start+e.t1);
     }
-    const upcomingService=events[plan.index];
-    if(upcomingService?.done?.kind==="delivery")tryEtaSameOutAtService(this,v,plan,upcomingService);
-    this.recordPickupStart(plan,events[plan.index]);
-    if(plan.index===events.length){
-      if(plan.deliveryPrefix){
-        if(v.prefixOrders.some(order=>order.status!=="delivered")){
-          v.plan=null;v.phase="awaitingPrefix";
-          return;
-        }
-        v.prefixOrders=null;
-      }else if(plan.trip.deliveryMission){
-        const end=plan.trip.deliveryEnd;
-        if(end?.bayId){
-          this.handoffMetrics.localStops++;
-          this.note(v,"抵达接单点",end.bayId+" · 靠近 "+v.lastDeliveryPort);
-        }else this.handoffMetrics.homeStops++;
-        this.handoffMetrics.emptyAfterDeliveryM+=end?.meters??events.filter(e=>e.state==="returning")
-          .reduce((distance,e)=>distance+M.distance(e.from,e.to),0);
-      }
-      v.phase=profile(v)?"idle":"standby";
-      v.plan=null;v.orderIds=[];v.destination=null;
+    if(plan.index<limit){
+      const upcomingService=events[plan.index];
+      if(upcomingService?.done?.kind==="delivery")tryEtaSameOutAtService(this,v,plan,upcomingService);
+      this.recordPickupStart(plan,events[plan.index]);
+      return;
     }
+    if(v.queuedPlan){
+      const next=v.queuedPlan;
+      v.queuedPlan=null;
+      v.plan=next;
+      v.hold=next.hold;
+      v.destination=next.label;
+      if(next.start<=this.time+M.EPS){
+        this.recordPickupStart(next,next.trip.events[0]);
+        return this.updateVehicle(v);
+      }
+      return;
+    }
+    if(plan.deliveryPrefix){
+      if(v.prefixOrders.some(order=>order.status!=="delivered")){
+        v.plan=null;v.phase="awaitingPrefix";
+        return;
+      }
+      v.prefixOrders=null;
+    }else if(plan.trip.deliveryMission){
+      const end=plan.trip.deliveryEnd;
+      if(end?.bayId){
+        this.handoffMetrics.localStops++;
+        this.note(v,"抵达接单点",end.bayId+" · 靠近 "+v.lastDeliveryPort);
+      }else this.handoffMetrics.homeStops++;
+      this.handoffMetrics.emptyAfterDeliveryM+=end?.meters??events.filter(e=>e.state==="returning")
+        .reduce((distance,e)=>distance+M.distance(e.from,e.to),0);
+    }
+    v.phase=profile(v)?"idle":"standby";
+    v.plan=null;v.orderIds=[];v.destination=null;
   }
   releaseOrders(){
     while(this.orderIndex<this.orders.length&&this.orders[this.orderIndex].releaseAtS<=this.time+M.EPS){
@@ -2920,6 +3063,13 @@ module.exports = { install, evaluate, createStats, routeKey, RESERVE, CLEAR };
  // Match exact map/model/type projections in both a browser Worker and Node.
  // Cache that verdict only during the same world tick, as in the tested hook.
  const installed=load('hook').install({World,mode:table?'on':'off',table,getStaticRevision:()=> '15a-joint-v1'});
+ const staticTickLookup=table?load('lookup').createTickLookup(table,()=> '15a-joint-v1'):null;
+ World.prototype._checkStaticRechargeBudget=function(v,prefix,branchEnergy,endEnergy,waitS){
+   if(!staticTickLookup||this.scenario?.energyDefer15A===false||branchEnergy<=27||endEnergy<=27)return false;
+   const lookup=staticTickLookup(this,{type:v.type,endpoint:prefix.point,heading:prefix.heading,
+     expectedWaitS:Math.max(0,waitS),dynamicOccupancy:false,estimated:true});
+   return lookup.status==="static-budget"&&lookup.routeCoverage===1&&endEnergy-lookup.budget-RESERVE>=5+M.EPS;
+ };
  globalThis.WarehouseSimulation.energyDefer15A={
    get stats(){return installed.stats;},
    statsFor:installed.statsFor,

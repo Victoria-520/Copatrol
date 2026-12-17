@@ -1012,6 +1012,42 @@ class Reservations{
       }else this.cells.delete(key);
     }
   }
+  removeRecords(recordSet){
+    if(!recordSet||!recordSet.size)return 0;
+    const touched=new Set();
+    for(const r of recordSet){
+      for(let i=0;i<r.keys.length;i++)touched.add(r.keys[i]);
+      if(r.box)touched.add(PARKED);
+    }
+    let removed=0;
+    for(const key of touched){
+      const list=this.cells.get(key);
+      if(!list)continue;
+      let write=0;
+      for(let i=0;i<list.length;i++){
+        if(!recordSet.has(list[i]))list[write++]=list[i];
+      }
+      if(write===list.length)continue;
+      removed+=list.length-write;
+      if(write===0)this.cells.delete(key);
+      else{
+        list.length=write;
+        bucketMeta.set(list,buildMaxT1(list));
+      }
+    }
+    return removed;
+  }
+  trimTail(records,cutoffT){
+    if(!records||!records.length)return 0;
+    const remove=new Set();
+    for(let i=0;i<records.length;i++){
+      const r=records[i];
+      if(r.t0>=cutoffT-EPS)remove.add(r);
+      else if(r.t1>cutoffT)r.t1=cutoffT;
+    }
+    if(remove.size)this.removeRecords(remove);
+    return remove.size;
+  }
 }
 class Trip{
   constructor(type,at,heading){
