@@ -44,10 +44,10 @@ function validateMapPack(pack){
   }
 
   // Boundary: closed simple rectilinear polygon (>= 4 vertices, axis-aligned edges)
+  let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity, hasBounds=false;
   if(!Array.isArray(pack.boundary)||pack.boundary.length<4){
     errors.push("boundary must be an array of at least 4 [x, y] vertices");
   }else{
-    let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
     for(let i=0;i<pack.boundary.length;i++){
       const a=pack.boundary[i], b=pack.boundary[(i+1)%pack.boundary.length];
       if(!isPoint2(a)){errors.push(`boundary[${i}] must be a finite [x, y] pair`);continue;}
@@ -61,6 +61,8 @@ function validateMapPack(pack){
     }
     if(!(maxX>minX+EPS&&maxY>minY+EPS)){
       errors.push("boundary must enclose positive width and height");
+    }else{
+      hasBounds=true;
     }
   }
 
@@ -214,6 +216,8 @@ function validateMapPack(pack){
         const p=pack[field][i];
         if(!p||typeof p.id!=="string"||!p.id.trim()||!isPoint2(p.at)||!EDGES.has(p.edge)){
           errors.push(`${field}[${i}] invalid port specification`);
+        }else if(hasBounds&&(p.at[0]<minX-EPS||p.at[0]>maxX+EPS||p.at[1]<minY-EPS||p.at[1]>maxY+EPS)){
+          errors.push(`${field}[${i}] port "${p.id}" at [${p.at[0]}, ${p.at[1]}] is outside warehouse boundary`);
         }else if(portIds.has(p.id)){
           errors.push(`Duplicate port id "${p.id}"`);
         }else portIds.add(p.id);
