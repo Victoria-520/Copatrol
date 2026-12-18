@@ -31,6 +31,9 @@ jobs:
       - name: Syntax check
         run: npm run check:syntax
 
+      - name: Verify map packs bundle
+        run: npm run check:map-packs
+
       - name: Verify static budget table
         run: npm run check:static-table
 

@@ -9,10 +9,11 @@
   "scripts": {
     "test": "node -e \"const fs=require('node:fs'),cp=require('node:child_process'),p=require('node:path');const dir=p.join('整仓仿真','tests');const files=fs.readdirSync(dir).filter(f=>f.endsWith('.cjs')).sort().map(f=>p.join(dir,f));const r=cp.spawnSync(process.execPath,['--test','--test-concurrency=4',...files],{stdio:'inherit'});process.exit(r.status??1);\"",
     "check:syntax": "node -e \"const fs=require('node:fs'),cp=require('node:child_process'),p=require('node:path');const specs=[['整仓仿真/engine','.js'],['整仓仿真/web','.js'],['整仓仿真/cli','.cjs'],['整仓仿真/scripts','.cjs']];let n=0;for(const [d,ext] of specs){for(const f of fs.readdirSync(d).filter(x=>x.endsWith(ext)).sort()){const fp=p.join(d,f);const r=cp.spawnSync(process.execPath,['--check',fp],{stdio:'inherit'});if(r.status)process.exit(r.status);n++;}}console.log('Syntax OK:',n,'files');\"",
+    "check:map-packs": "node 整仓仿真/scripts/sync-map-packs.cjs --check",
     "check:static-table": "node 整仓仿真/scripts/build-static-budget.cjs --check",
     "check:python": "python -X utf8 各类可能设计效果对比/suite.py --mode test",
     "serve": "node 整仓仿真/scripts/serve-web.cjs",
     "bench:aa": "node 整仓仿真/cli/experiment-runner.cjs --track=logical --aa --mode=baseline --scenario=normal --duration=60",
-    "ci": "npm run check:syntax && npm run check:static-table && npm test && npm run check:python"
+    "ci": "npm run check:syntax && npm run check:map-packs && npm run check:static-table && npm test && npm run check:python"
   }
 }
