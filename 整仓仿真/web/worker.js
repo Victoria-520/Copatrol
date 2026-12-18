@@ -1,7 +1,29 @@
 "use strict";
 function runWarehouseWorker(isNative=false){
   let world=null;
-  const M=WarehouseMotion;
+  let customMapActive=false;
+  function switchMapIfNeeded(config){
+    if(!isNative)return;
+    const defaultId=globalThis.WarehouseMapPacks?.defaultId??"warehouse-l60x38";
+    const hasCustomPack=Boolean(config?.mapPack&&typeof config.mapPack==="object");
+    const requestedId=hasCustomPack?config.mapPack.id:(config?.mapId??defaultId);
+    const currentId=globalThis.WarehouseData?.mapId??defaultId;
+    if(!hasCustomPack&&!customMapActive&&requestedId===currentId)return;
+    const pack=hasCustomPack?config.mapPack:globalThis.WarehouseMapPacks?.get?.(requestedId);
+    if(!pack)throw new Error("Unknown map pack: "+requestedId);
+    initWarehouseData(pack);
+    initWarehouseMotion();
+    initWarehouseCoordination();
+    initWarehouseCoordinationParking();
+    initWarehouseCoordinationScore();
+    initWarehouseCoordinationDispatch();
+    initWarehouseRelay();
+    initWarehouse04();
+    initWarehouseEta2b();
+    initWarehouseCoordinationWorld();
+    initWarehouseSimulation();
+    customMapActive=hasCustomPack;
+  }
   function sample(){
     const cars=world.vehicles.map(v=>{
       const pose=world.pose(v);
@@ -17,8 +39,9 @@ function runWarehouseWorker(isNative=false){
       faultId:world.fault?.v.id??null};
   }
   function inspect(id){
-    const car=world.byId.get(id);
-    const plan=car.plan;
+    const M=globalThis.WarehouseMotion;
+    const car=world.byId.get(id)??world.vehicles[0];
+    const plan=car?.plan;
     let route=null;
     if(plan){
       const events=plan.trip.events.slice(plan.index,plan.committedTo);
@@ -26,13 +49,14 @@ function runWarehouseWorker(isNative=false){
       const unique=points.filter((p,i)=>!i||!M.same(p,points[i-1]));
       route=unique.filter((p,i)=>i===0||i===unique.length-1||M.direction(unique[i-1],p)!==M.direction(p,unique[i+1]));
     }
-    return {id,history:car.history,logs:world.logs,route,start:plan?.start??null};
+    return {id:car?.id??id,history:car?.history??[],logs:world.logs,route,start:plan?.start??null};
   }
   self.__getWorld=()=>world;
   self.onmessage=event=>{
     const {type,config,until,selected}=event.data;
     try{
       if(type==="init"){
+        switchMapIfNeeded(config);
         const effective={...config};
         if(isNative&&effective.coordinationVariant==="combined"&&effective.lateRecovery04!==false){
           if(effective.lateRecovery04===undefined)effective.lateRecovery04=true;
@@ -48,7 +72,7 @@ function runWarehouseWorker(isNative=false){
         world=new WarehouseSimulation.World(effective);
         const parcels=world.orders.map(({id,classId,dimensionsM,weightKg,volumeM3})=>
           ({id,classId,dimensionsM,weightKg,volumeM3}));
-        self.postMessage({type:"ready",spatialVariant:world.spatialVariant,
+        self.postMessage({type:"ready",mapId:globalThis.WarehouseData?.mapId??"warehouse-l60x38",spatialVariant:world.spatialVariant,
           revisedKeys:["experimentalSinglePendingPickupEta","directTwoOrderSwap","old5SecondPenQuote",
             "coordinationSafeTakeSend","experimentalUrgentSlot",
             "coordinationKnownBlockerMemo","burstQueuePriority"].filter(key=>Boolean(world.scenario[key])),
@@ -80,8 +104,9 @@ function runWarehouseWorker(isNative=false){
 function createWarehouseWorker(useLegacy=false){
   // Keep file:// launches offline by composing the single canonical engine modules into a local Blob.
   const modules=useLegacy
-    ?[initWarehouseData,legacyWarehouseMotion,legacyWarehouseSimulation]
+    ?[initWarehouseMapPacks,initWarehouseData,legacyWarehouseMotion,legacyWarehouseSimulation]
     :[
+      initWarehouseMapPacks,
       initWarehouseData,
       initWarehouseBudgetClock,
       initWarehouseMotion,
@@ -96,7 +121,9 @@ function createWarehouseWorker(useLegacy=false){
       initWarehouseStaticBudgetTable,
       initWarehouseSimulation
     ];
-  const program=modules.map(module=>"("+module.toString()+")();").join("\n")+
+  const program=(useLegacy
+    ?modules.map(module=>"("+module.toString()+")();")
+    :modules.map(module=>module.toString()+"\n"+module.name+"();")).join("\n")+
     "\n("+runWarehouseWorker.toString()+")("+String(!useLegacy)+");";
   const href=URL.createObjectURL(new Blob([program],{type:"text/javascript"}));
   try{return new Worker(href)}finally{URL.revokeObjectURL(href)}

@@ -85,7 +85,74 @@ const radius=type=>Math.hypot(D.nominal[type].length,D.nominal[type].width)/2+.0
 const rectangle=r=>[r.x,r.y,r.x+r.w,r.y+r.h];
 const intersects=(a,b)=>a[0]<b[2]-EPS&&a[2]>b[0]+EPS&&a[1]<b[3]-EPS&&a[3]>b[1]+EPS;
 const union=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
-const inWarehouse=b=>b[0]>=-EPS&&b[1]>=-EPS&&b[2]<=60+EPS&&b[3]<=38+EPS&&(b[2]<=44+EPS||b[1]>=9-EPS);
+function buildBoundaryGeometry(boundary){
+  let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+  const ySet=new Set();
+  const verticalEdges=[];
+  for(let i=0;i<boundary.length;i++){
+    const a=boundary[i], b=boundary[(i+1)%boundary.length];
+    if(a[0]<minX)minX=a[0]; if(a[1]<minY)minY=a[1];
+    if(a[0]>maxX)maxX=a[0]; if(a[1]>maxY)maxY=a[1];
+    ySet.add(a[1]);
+    if(Math.abs(a[0]-b[0])<=EPS&&Math.abs(a[1]-b[1])>EPS){
+      verticalEdges.push({x:a[0],y0:Math.min(a[1],b[1]),y1:Math.max(a[1],b[1])});
+    }
+  }
+  const ys=[...ySet].sort((a,b)=>a-b);
+  const slabs=[];
+  for(let k=0;k<ys.length-1;k++){
+    const sy0=ys[k], sy1=ys[k+1];
+    if(sy1-sy0<=EPS)continue;
+    const ym=(sy0+sy1)/2;
+    const xs=[];
+    for(let i=0;i<verticalEdges.length;i++){
+      const e=verticalEdges[i];
+      if(e.y0<ym&&ym<e.y1)xs.push(e.x);
+    }
+    xs.sort((a,b)=>a-b);
+    const xSpans=[];
+    for(let i=0;i+1<xs.length;i+=2){
+      if(xs[i+1]-xs[i]>EPS)xSpans.push([xs[i],xs[i+1]]);
+    }
+    slabs.push({y0:sy0,y1:sy1,xSpans});
+  }
+  const isSimpleRect=slabs.length===1&&slabs[0].xSpans.length===1&&
+    Math.abs(slabs[0].y0-minY)<=EPS&&Math.abs(slabs[0].y1-maxY)<=EPS&&
+    Math.abs(slabs[0].xSpans[0][0]-minX)<=EPS&&Math.abs(slabs[0].xSpans[0][1]-maxX)<=EPS;
+  return {minX,minY,maxX,maxY,width:maxX-minX,height:maxY-minY,slabs,isSimpleRect};
+}
+const bounds=buildBoundaryGeometry(D.boundary);
+const ORIGIN_X=bounds.minX, ORIGIN_Y=bounds.minY, WIDTH=bounds.width, HEIGHT=bounds.height;
+function inWarehouse(b){
+  const x0=b[0], y0=b[1], x1=b[2], y1=b[3];
+  if(x0<bounds.minX-EPS||y0<bounds.minY-EPS||x1>bounds.maxX+EPS||y1>bounds.maxY+EPS)return false;
+  if(bounds.isSimpleRect)return true;
+  const slabs=bounds.slabs;
+  if(y1-y0<=2*EPS){
+    for(let i=0;i<slabs.length;i++){
+      const s=slabs[i];
+      if(y0>=s.y0-EPS&&y1<=s.y1+EPS){
+        for(let j=0;j<s.xSpans.length;j++){
+          const span=s.xSpans[j];
+          if(x0>=span[0]-EPS&&x1<=span[1]+EPS)return true;
+        }
+      }
+    }
+    return false;
+  }
+  for(let i=0;i<slabs.length;i++){
+    const s=slabs[i];
+    if(y0<s.y1-EPS&&y1>s.y0+EPS){
+      let covered=false;
+      for(let j=0;j<s.xSpans.length;j++){
+        const span=s.xSpans[j];
+        if(x0>=span[0]-EPS&&x1<=span[1]+EPS){covered=true;break;}
+      }
+      if(!covered)return false;
+    }
+  }
+  return true;
+}
 const interpolate=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
 const obstacles=[...D.shelves,...D.barriers].map(rectangle);
 const narrowAreas=D.narrowLanes.map(r=>({id:r.id,box:rectangle(D.roads.find(x=>x.id===r.road))}));
@@ -143,15 +210,15 @@ class DStarHeap{
     hk0[i]=lk0;hk1[i]=lk1;hp[i]=lp;ht[i]=lt;
   }
 }
-const STEP=.25, COLS=241, ROWS=153, COUNT=COLS*ROWS;
+const STEP=.25, COLS=Math.round(WIDTH/STEP)+1, ROWS=Math.round(HEIGHT/STEP)+1, COUNT=COLS*ROWS;
 const POSES=4*COUNT, VIRTUAL_START=POSES, MICROS=1e6, INF_U32=0xffffffff;
 const cellX=new Float32Array(COUNT), cellY=new Float32Array(COUNT);
 const xy=id=>[cellX[id],cellY[id]];
 const neighbors=new Int32Array(POSES);
 for(let id=0;id<COUNT;id++){
   const column=id%COLS, row=(id-column)/COLS;
-  cellX[id]=column*STEP;
-  cellY[id]=row*STEP;
+  cellX[id]=ORIGIN_X+column*STEP;
+  cellY[id]=ORIGIN_Y+row*STEP;
   neighbors[id*4]=row>0?id-COLS:-1;
   neighbors[id*4+1]=column<COLS-1?id+1:-1;
   neighbors[id*4+2]=row<ROWS-1?id+COLS:-1;
@@ -216,8 +283,8 @@ function mask(type){
 function available(type,extra){
   const base=mask(type), blocked=new Set(), r=radius(type);
   for(const b of extra){
-    for(let x=Math.max(0,Math.ceil((b[0]-r)/STEP));x<=Math.min(COLS-1,Math.floor((b[2]+r)/STEP));x++)
-      for(let y=Math.max(0,Math.ceil((b[1]-r)/STEP));y<=Math.min(ROWS-1,Math.floor((b[3]+r)/STEP));y++){
+    for(let x=Math.max(0,Math.ceil((b[0]-r-ORIGIN_X)/STEP));x<=Math.min(COLS-1,Math.floor((b[2]+r-ORIGIN_X)/STEP));x++)
+      for(let y=Math.max(0,Math.ceil((b[1]-r-ORIGIN_Y)/STEP));y<=Math.min(ROWS-1,Math.floor((b[3]+r-ORIGIN_Y)/STEP));y++){
         if(review04Frame)review04Check();
         const cell=x+y*COLS;
         if(base[cell])blocked.add(cell);
@@ -226,7 +293,7 @@ function available(type,extra){
   return {base,blocked};
 }
 function anchors(point,type,base,extra,directionMode,blocked=null){
-  const x0=Math.round(point[0]/STEP), y0=Math.round(point[1]/STEP), r=radius(type);
+  const x0=Math.round((point[0]-ORIGIN_X)/STEP), y0=Math.round((point[1]-ORIGIN_Y)/STEP), r=radius(type);
   const found=[];
   for(let x=Math.max(0,x0-2);x<=Math.min(COLS-1,x0+2);x++){
     for(let y=Math.max(0,y0-2);y<=Math.min(ROWS-1,y0+2);y++){
@@ -1097,8 +1164,10 @@ class Trip{
     this.add(this.point,this.heading,dt,state,[footprint(this.type,this.point,this.heading),...extraBoxes],resources,done);
   }
 }
-globalThis.WarehouseMotion={EPS,V,DIRECTIONS,ANGLES,turningAngle,orientedBody,bodiesOverlap,distance,same,direction,footprint,radius,rectangle,intersects,union,
+globalThis.WarehouseMotion={EPS,V,DIRECTIONS,ANGLES,STEP,ORIGIN_X,ORIGIN_Y,WIDTH,HEIGHT,COLS,ROWS,bounds,
+  turningAngle,orientedBody,bodiesOverlap,distance,same,direction,footprint,radius,rectangle,intersects,union,inWarehouse,
   obstacles,narrowAreas,boxesClear,terrainSpeed,interpolate,findPath,staticRouteDistance,proveStaticInbound,portApproach,Reservations,Trip,review04WithDeadline,review04Check};
+globalThis.initWarehouseMotion=initWarehouseMotion;
 if(typeof module==="object"&&module.exports)module.exports=globalThis.WarehouseMotion;
 }
 initWarehouseMotion();

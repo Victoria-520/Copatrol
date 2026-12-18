@@ -19,13 +19,19 @@ const withWorldClock=(world,fn)=>{
 };
 const WAIT_TICK=1.5, METER_ENERGY=.085, SERVICE_ENERGY=.015, IDLE_ENERGY=.003, RESERVE=10;
 const CHARGE_RATE=1.1, MAX_CHARGE_BOOKING_ATTEMPTS=6;
-const S01_AREA=M.narrowAreas.find(area=>area.id==="S01");
-const S01_BOX=S01_AREA?S01_AREA.box:null;
+const getS01Box=()=>{
+  const areas=globalThis.WarehouseMotion?.narrowAreas??M.narrowAreas;
+  const area=areas.find(a=>a.id==="S01");
+  return area?area.box:null;
+};
 const CORRIDOR_BYPASS_WAIT_S=3.5;
 const CORRIDOR_BYPASS_GAIN_S=1.0;
 const entriesUseS01=entries=>Array.isArray(entries)&&entries.some(e=>!e.box&&e.keys[0]==="@S01");
-const tripUsesS01=trip=>Boolean(S01_BOX&&trip?.events?.some(e=>
-  e.resources?.includes("S01")||e.boxes?.some(b=>M.intersects(b,S01_BOX))));
+const tripUsesS01=trip=>{
+  const s01Box=getS01Box();
+  return Boolean(s01Box&&trip?.events?.some(e=>
+    e.resources?.includes("S01")||e.boxes?.some(b=>M.intersects(b,s01Box))));
+};
 const waitingEnergy=(from,to)=>IDLE_ENERGY*Math.max(0,to-from);
 
 // Rule 1 read-only live queue wait at a port/dock resource from world.bookings.
@@ -345,13 +351,7 @@ const LABELS={
   towed:"正在被拖运",repair:"维修中",standby:"拖车待命",clearRepair:"离开维修工位"
 };
 const PORT_DIR={N:"north",E:"east",S:"south",W:"west"};
-const adjustedBays={
-  R02:[10.9,.88],R03:[13.2,.88],R05:[21.8,.88],R06:[24.2,.88],R07:[26.3,.88],
-  R13:[33.1,3.92],R15:[36.9,3.92],R23:[55.65,13.57],
-  R37:[32.32,28.46],R39:[32.32,31],
-  R28:[16.4,33.74],R29:[19,33.74],R32:[22,33.74],R33:[24.7,33.74],
-  R43:[55.7,33.05],R44:[53.95,33.3],R46:[46.7,32.75],R47:[46.7,34.02]
-};
+const homeStagingOverrides=D.homeStagingOverrides??{};
 const rounded=n=>Math.round(n*10)/10;
 const profile=v=>D.transportProfiles[v.type];
 const pointOf=v=>[v.x,v.y];
@@ -617,8 +617,9 @@ class World{
       throw new Error("不支持的空间寻路算法："+this.spatialVariant);
     }
     this.time=0;this.nextSchedule=0;this.bookings=new M.Reservations();
+    const stagingOverrides=D.homeStagingOverrides??homeStagingOverrides;
     this.robots=D.fleet.map(data=>{
-      const bay=scenario.fault?.robotId===data.id?null:adjustedBays[data.id];
+      const bay=scenario.fault?.robotId===data.id?null:stagingOverrides[data.id];
       return makeVehicle(bay?{...data,x:bay[0],y:bay[1]}:data);
     });
     this.tows=D.towHomes.map(makeVehicle);
@@ -1116,7 +1117,8 @@ class World{
   }
   planDeliveryEnd(v,base,baseEnergy,avoidHomes,searchSeconds,batch=null){
     const planned=this._planDeliveryEndCore(v,base,baseEnergy,avoidHomes,searchSeconds);
-    if(!S01_BOX||this._extraAvoidBoxes||this.scenario.congestionBypass===false)return planned;
+    const s01Box=getS01Box();
+    if(!s01Box||this._extraAvoidBoxes||this.scenario.congestionBypass===false)return planned;
     const origWait=planned?planned.booking.start-this.time:Infinity;
     const usesS01=planned?entriesUseS01(planned.booking.pathEntries):tripUsesS01(base);
     if(!usesS01||origWait<=CORRIDOR_BYPASS_WAIT_S)return planned;
@@ -1127,7 +1129,7 @@ class World{
     const baseUsesS01=tripUsesS01(base);
     const origFinish=planned?planned.booking.start+planned.trip.seconds:Infinity;
     const origFirstUnload=base.events.find(e=>e.done?.kind==="delivery")?.t1;
-    const alt=this.withExtraAvoidBoxes([S01_BOX],()=>{
+    const alt=this.withExtraAvoidBoxes([s01Box],()=>{
       let altBase=base, altEnergy=baseEnergy, altSearch=searchSeconds;
       if(baseUsesS01){
         const orders=batch??base.events.filter(e=>e.done?.kind==="pickup").map(e=>e.done.order);
@@ -2184,8 +2186,19 @@ class World{
     this.note(v,"故障停机","保留现场占用，等待小拖车");
   }
   scheduleTow(){
-    const f=this.fault, damaged=f.v,tow=this.byId.get("T-小"), p=D.towProfiles[tow.type];
-    const dock=D.repairs[f.config.repairIndex||0], stage=[46.7,damaged.at[1]];
+    const f=this.fault, damaged=f.v;
+    const recovery=D.towRecovery??{};
+    const tow=this.byId.get(recovery.towId??"T-小")??this.tows.find(v=>v.type==="towSmall")??this.tows[0];
+    if(!tow||!D.repairs.length){f.next=this.time+4.5;return;}
+    const p=D.towProfiles[tow.type];
+    const dock=D.repairs[f.config.repairIndex||0]??D.repairs[0];
+    const stageX=Number.isFinite(recovery.stageX)?recovery.stageX:(dock.approach?.[0]??damaged.at[0]+2);
+    const stage=[stageX,damaged.at[1]];
+    const couplingRes=recovery.couplingResource!==undefined
+      ?(recovery.couplingResource?[recovery.couplingResource]:[])
+      :(D.narrowLanes.find(l=>l.recovery)?.id?[D.narrowLanes.find(l=>l.recovery).id]:[]);
+    const clearY=Number.isFinite(recovery.clearY)?recovery.clearY:
+      (Number.isFinite(dock.clearY)?dock.clearY:(dock.approach[1]+(dock.heading==="south"?1.68:-1.68)));
     const offset=(D.nominal[damaged.type].length+D.nominal[tow.type].length)/2+D.nominal.couplerGap;
     const attach=[damaged.at[0]+offset,damaged.at[1]], carAt=[dock.port[0],dock.port[1]+D.nominal[damaged.type].length/2];
     const t=new M.Trip(tow.type,tow.at,tow.heading), id=damaged.id, consist={offset,type:damaged.type,id};
@@ -2193,7 +2206,7 @@ class World{
     if(t.valid){
       t.turn("east","towDrive",p.uncoupledTurn90S);
       t.move(attach,p.uncoupledMps,"towDrive",{reverse:true});
-      t.stop(f.config.couplingS,"coupling",["F-SVC"],{kind:"couple",id},[M.footprint(damaged.type,damaged.at,"east")]);
+      t.stop(f.config.couplingS,"coupling",couplingRes,{kind:"couple",id},[M.footprint(damaged.type,damaged.at,"east")]);
       const coupledAt=t.seconds;
       t.move([carAt[0],stage[1]],p.coupledMps,"towing",{consist});
       const fromCar=[t.point[0]-offset,t.point[1]], toCar=[t.point[0],t.point[1]-offset];
@@ -2205,7 +2218,7 @@ class World{
       t.stop(2.5,"towing",[dock.label],{kind:"repair",id,at:carAt,dock:dock.label},
         [M.footprint(damaged.type,carAt,"south")]);
       const repairAt=t.seconds;
-      t.move([carAt[0],31.8],p.uncoupledMps,"clearRepair",{resources:[dock.label]});
+      t.move([carAt[0],clearY],p.uncoupledMps,"clearRepair",{resources:[dock.label]});
       const exitPath=this.path(t,tow.home,[id,tow.id],{
         speed:p.uncoupledMps,turn90S:p.uncoupledTurn90S,
         candidateBoxes:[M.footprint(damaged.type,carAt,"south")]
@@ -3770,6 +3783,7 @@ module.exports = { install, evaluate, createStats, routeKey, RESERVE, CLEAR };
    statsFor:installed.statsFor,
    resetStats:installed.resetStats
  };
+ globalThis.initWarehouseSimulation=initWarehouseSimulation;
  if(typeof module==="object"&&module.exports)module.exports=globalThis.WarehouseSimulation;
 })();
 }

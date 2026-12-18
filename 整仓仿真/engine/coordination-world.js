@@ -14,8 +14,11 @@ const withClockFor=(world,fallback,fn)=>{
   return B&&c?B.withClock(c,fn):fn();
 };
 const MAX_AGENTS=6, MAX_NEW_ORDERS=4;
-const S01_AREA=M.narrowAreas.find(area=>area.id==="S01");
-const S01_BOX=S01_AREA?S01_AREA.box:null;
+const getS01Box=()=>{
+  const areas=globalThis.WarehouseMotion?.narrowAreas??M.narrowAreas;
+  const area=areas.find(a=>a.id==="S01");
+  return area?area.box:null;
+};
 const COMBINED_BYPASS_WAIT_S=4.0;
 // This is a promotion age, never a minimum time to wait for more freight.
 const PRIORITY_WAIT_S=30, PICKUP_MARGIN_S=8;
@@ -502,7 +505,8 @@ class Controller{
       }
       return out;
     };
-    const canBypass=Boolean(S01_BOX&&!world._extraAvoidBoxes&&world.scenario.congestionBypass!==false&&typeof world.withExtraAvoidBoxes==="function");
+    const s01Box=getS01Box();
+    const canBypass=Boolean(s01Box&&!world._extraAvoidBoxes&&world.scenario.congestionBypass!==false&&typeof world.withExtraAvoidBoxes==="function");
     let bypassYielded=false, serviceS01Blocked=false;
     const isS01Congested=action=>{
       if(!canBypass||bypassYielded||budgetNow(world)>=deadline)return false;
@@ -543,7 +547,7 @@ class Controller{
             yielded++;yield action;
             if(isS01Congested(action)){
               serviceS01Blocked=true;
-              const altAction=world.withExtraAvoidBoxes([S01_BOX],()=>{
+              const altAction=world.withExtraAvoidBoxes([s01Box],()=>{
                 const altBase=start();
                 world.visit(altBase,vehicle,target.port,batch,target.pickup,state.cargo,true);
                 if(!fit(altBase))return null;
@@ -591,7 +595,7 @@ class Controller{
       const remaining=target?M.staticRouteDistance(vehicle.type,hold.at,target.approach):0;
       if(target&&remaining>=current-.25)continue;
       if(needTravelBypass){
-        const altAction=world.withExtraAvoidBoxes([S01_BOX],()=>{
+        const altAction=world.withExtraAvoidBoxes([s01Box],()=>{
           const altTrip=start();
           world.drive(altTrip,hold.at,vehicle,stage,state.cargo,true,hold.heading);
           if(!altTrip.valid)return null;
@@ -615,7 +619,7 @@ class Controller{
       if(action){
         yielded++;yield action;
         if(target&&isS01Congested(action)){
-          const altAction=world.withExtraAvoidBoxes([S01_BOX],()=>{
+          const altAction=world.withExtraAvoidBoxes([s01Box],()=>{
             const altTrip=start();
             world.drive(altTrip,hold.at,vehicle,stage,state.cargo,true,hold.heading);
             if(!altTrip.valid)return null;
@@ -1785,6 +1789,7 @@ class Controller{
   }
 }
 globalThis.WarehouseCoordinationWorld={Controller};
+globalThis.initWarehouseCoordinationWorld=initWarehouseCoordinationWorld;
 if(typeof module==="object"&&module.exports)module.exports=globalThis.WarehouseCoordinationWorld;
 }
 initWarehouseCoordinationWorld();

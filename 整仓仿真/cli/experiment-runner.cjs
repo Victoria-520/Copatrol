@@ -18,10 +18,12 @@ const SCHEMA_VERSION = "copatrol-experiment-v1";
 const SIM_ROOT = path.resolve(__dirname, "..");
 const REPO_ROOT = path.resolve(SIM_ROOT, "..");
 const ENGINE_DIR = path.join(SIM_ROOT, "engine");
+const MAPS_DIR = path.join(SIM_ROOT, "maps");
 const SCENARIO_DIR = path.join(SIM_ROOT, "\u573a\u666f");
 const DEFAULT_NORMAL_CSV = path.join(SIM_ROOT, "\u6570\u636e", "CoPatrol_\u65e5\u5e38600\u79d2\u5305\u88f9\u660e\u7ec6.csv");
 
 const ENGINE_LOAD_ORDER = [
+  "map-packs.js",
   "warehouse-data.js",
   "budget-clock.js",
   "motion.js",
@@ -37,7 +39,21 @@ const ENGINE_LOAD_ORDER = [
   "simulation.js"
 ];
 
+const RELOAD_ON_MAP_SWITCH = [
+  "motion.js",
+  "coordination.js",
+  "coordination-parking.js",
+  "coordination-score.js",
+  "coordination-dispatch.js",
+  "coordination-relay.js",
+  "coordination-04.js",
+  "coordination-eta2b.js",
+  "coordination-world.js",
+  "simulation.js"
+];
+
 let engineLoaded = false;
+let activeMapDigest = null;
 
 function loadEngine() {
   if (engineLoaded) return;
@@ -45,6 +61,54 @@ function loadEngine() {
     require(path.join(ENGINE_DIR, file));
   }
   engineLoaded = true;
+  if (globalThis.WarehouseData?.getMapPack) {
+    activeMapDigest = createHash("sha256").update(JSON.stringify(globalThis.WarehouseData.getMapPack())).digest("hex");
+  }
+}
+
+function loadMapPack(mapSpec) {
+  loadEngine();
+  const registry = globalThis.WarehouseMapPacks;
+  if (!mapSpec) {
+    const pack = registry.get();
+    return {pack, source: "builtin", mapPath: null};
+  }
+  if (typeof mapSpec === "object") {
+    return {pack: mapSpec, source: "object", mapPath: null};
+  }
+  const spec = String(mapSpec).trim();
+  if (registry?.has(spec)) {
+    return {pack: registry.get(spec), source: "builtin", mapPath: null};
+  }
+  const candidates = [
+    path.resolve(spec),
+    path.join(MAPS_DIR, spec.endsWith(".json") ? spec : spec + ".json")
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      const pack = JSON.parse(fs.readFileSync(candidate, "utf8"));
+      return {pack, source: "file", mapPath: path.relative(REPO_ROOT, candidate)};
+    }
+  }
+  const available = registry ? registry.list().join(", ") : "none";
+  throw new Error(`Unknown map pack "${spec}" (built-in: ${available}; or pass a JSON file path)`);
+}
+
+function reloadEngineForMap(mapSpec) {
+  loadEngine();
+  const {pack, source, mapPath} = loadMapPack(mapSpec);
+  const digest = createHash("sha256").update(JSON.stringify(pack)).digest("hex");
+  if (activeMapDigest === digest && globalThis.WarehouseData?.mapId === pack.id) {
+    return {mapId: globalThis.WarehouseData.mapId, mapSource: source, mapPath, mapSha256: digest};
+  }
+  globalThis.WarehouseData.loadMap(pack);
+  for (const file of RELOAD_ON_MAP_SWITCH) {
+    const full = path.join(ENGINE_DIR, file);
+    delete require.cache[require.resolve(full)];
+    require(full);
+  }
+  activeMapDigest = digest;
+  return {mapId: globalThis.WarehouseData.mapId, mapSource: source, mapPath, mapSha256: digest};
 }
 
 function loadScenario(scenarioId) {
@@ -74,7 +138,8 @@ function cloneOrders(orders) {
 
 function buildOrders({scenario, ordersCsv, synthetic, seed, durationS, rate}) {
   loadEngine();
-  const useCsv = Boolean(ordersCsv) || (scenario.id === "normal" && !synthetic);
+  const isDefaultMap = (globalThis.WarehouseData?.mapId ?? "warehouse-l60x38") === "warehouse-l60x38";
+  const useCsv = Boolean(ordersCsv) || (scenario.id === "normal" && !synthetic && isDefaultMap);
   if (useCsv) {
     const csvPath = ordersCsv ? path.resolve(ordersCsv) : DEFAULT_NORMAL_CSV;
     const allOrders = readOrders(csvPath);
@@ -761,6 +826,7 @@ const USAGE = [
   "  node 整仓仿真/cli/experiment-runner.cjs [options]",
   "",
   "Workload & Scenario:",
+  "  --map=<id-or-json-path>            Map pack ID (warehouse-l60x38, warehouse-compact) or JSON file",
   "  --scenario=normal|double11         Scenario preset (default: normal)",
   "  --orders-csv=<file>                Order CSV path (default: CoPatrol_日常600秒包裹明细.csv for normal)",
   "  --synthetic                        Force synthetic order stream even for normal",
@@ -804,6 +870,7 @@ function parseCliArgs(argv = process.argv.slice(2)) {
     allowPositionals: false,
     options: {
       help: {type: "boolean"},
+      map: {type: "string"},
       scenario: {type: "string", default: "normal"},
       "orders-csv": {type: "string"},
       synthetic: {type: "boolean"},
@@ -865,6 +932,7 @@ function main(argv = process.argv.slice(2)) {
     throw new Error("Do not combine --track=wall with --audit (observer effect); use --post-audit instead.");
   }
 
+  const mapInfo = reloadEngineForMap(values.map);
   const scenario = loadScenario(values.scenario);
   const seed = values.seed !== undefined ? Number(values.seed) : scenario.seed;
   assert(Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff, `Invalid --seed: ${values.seed}`);
@@ -909,6 +977,10 @@ function main(argv = process.argv.slice(2)) {
     track,
     experimentType: isAa ? "trackA-aa" : (isAbba ? "trackB-abba" : `track-${track}-single`),
     workload: {
+      mapId: mapInfo.mapId,
+      mapSource: mapInfo.mapSource,
+      mapPath: mapInfo.mapPath,
+      mapSha256: mapInfo.mapSha256,
       scenario: scenario.id,
       seed,
       durationS,
@@ -1015,7 +1087,7 @@ function main(argv = process.argv.slice(2)) {
 
   if (outPath) {
     const summaryLines = [
-      `[${report.experimentType}] track=${track} scenario=${scenario.id} seed=${seed} duration=${durationS}s+${drainS}s passed=${report.passed}`
+      `[${report.experimentType}] map=${mapInfo.mapId} track=${track} scenario=${scenario.id} seed=${seed} duration=${durationS}s+${drainS}s passed=${report.passed}`
     ];
     if (report.aa) {
       summaryLines.push(`  AA diff: diffOrders=${report.aa.diffOrders}/${report.aa.totalOrders} (${report.aa.diffPct.toFixed(4)}%), maxDeltaS=${report.aa.maxDeltaS}`);
@@ -1055,6 +1127,8 @@ module.exports = {
   SCHEMA_VERSION,
   ENGINE_LOAD_ORDER,
   loadEngine,
+  loadMapPack,
+  reloadEngineForMap,
   loadScenario,
   cloneOrders,
   buildOrders,

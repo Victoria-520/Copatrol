@@ -1,0 +1,207 @@
+{
+  "schemaVersion": "copatrol-map-v1",
+  "id": "warehouse-compact",
+  "name": "36m×24m 紧凑矩形仓（18车验证仓）",
+  "description": "Compact 36m×24m rectangular warehouse with 4 inputs, 4 outputs, 4 chargers, 2 repairs, 18 heterogeneous S/M/L robots, 1 small tow, 1 slow zone (MID01), 1 narrow lane (S01), and 12 certified perimeter staging bays.",
+  "road": {
+    "wide": "#dad5ee",
+    "medium": "#d5eaf4",
+    "small": "#e2efe1"
+  },
+  "boundary": [
+    [0, 0],
+    [36, 0],
+    [36, 24],
+    [0, 24]
+  ],
+  "roads": [
+    { "id": "W01", "x": 0, "y": 0, "w": 36, "h": 3.6, "level": "wide" },
+    { "id": "W02", "x": 0, "y": 3.6, "w": 3.6, "h": 16.8, "level": "wide" },
+    { "id": "W03", "x": 0, "y": 20.4, "w": 36, "h": 3.6, "level": "wide" },
+    { "id": "W04", "x": 32.4, "y": 3.6, "w": 3.6, "h": 16.8, "level": "wide" },
+    { "id": "W05", "x": 16.2, "y": 3.6, "w": 3.6, "h": 16.8, "level": "wide" },
+    { "id": "MID01", "x": 3.6, "y": 10.5, "w": 12.6, "h": 3.0, "level": "medium" },
+    { "id": "MID02", "x": 19.8, "y": 10.5, "w": 12.6, "h": 3.0, "level": "medium" },
+    { "id": "S01", "x": 25.0, "y": 13.5, "w": 2.0, "h": 6.9, "level": "small" }
+  ],
+  "zones": [
+    { "id": "A", "x": 4.4, "y": 4.6, "w": 11.0, "h": 5.0 },
+    { "id": "B", "x": 20.6, "y": 4.6, "w": 7.4, "h": 5.0 },
+    { "id": "C", "x": 11.2, "y": 14.2, "w": 4.4, "h": 5.2 },
+    { "id": "D", "x": 20.6, "y": 14.2, "w": 4.0, "h": 5.2 }
+  ],
+  "shelves": [
+    { "id": "货架1", "x": 5.4, "y": 5.3, "w": 9.0, "h": 1.3 },
+    { "id": "货架2", "x": 5.4, "y": 7.5, "w": 9.0, "h": 1.3 },
+    { "id": "货架3", "x": 21.2, "y": 5.3, "w": 6.2, "h": 1.3 },
+    { "id": "货架4", "x": 21.2, "y": 7.5, "w": 6.2, "h": 1.3 },
+    { "id": "货架5", "x": 11.6, "y": 15.2, "w": 3.2, "h": 1.2 },
+    { "id": "货架6", "x": 11.6, "y": 17.6, "w": 3.2, "h": 1.2 },
+    { "id": "货架7", "x": 21.2, "y": 15.2, "w": 2.8, "h": 1.2 },
+    { "id": "货架8", "x": 21.2, "y": 17.6, "w": 2.8, "h": 1.2 }
+  ],
+  "barriers": [
+    { "id": "S01-W", "x": 24.91, "y": 13.7, "w": 0.09, "h": 6.5, "kind": "lane-barrier" },
+    { "id": "S01-E", "x": 27.0, "y": 13.7, "w": 0.09, "h": 6.5, "kind": "lane-barrier" }
+  ],
+  "terrains": [
+    { "id": "G-慢速地面", "x": 3.6, "y": 10.5, "w": 12.6, "h": 3.0, "kind": "rough", "speedFactor": 0.7 }
+  ],
+  "nominal": {
+    "S": { "length": 0.5, "width": 0.5 },
+    "M": { "length": 0.75, "width": 0.75 },
+    "L": { "length": 1, "width": 1 },
+    "towLarge": { "length": 2.5, "width": 1.5 },
+    "towSmall": { "length": 0.8, "width": 0.8 },
+    "couplerGap": 0.1
+  },
+  "fleet": [
+    { "zone": "A", "x": 6.2, "y": 4.4, "id": "R01", "type": "S", "heading": "east" },
+    { "zone": "A", "x": 8.6, "y": 4.4, "id": "R02", "type": "M", "heading": "east" },
+    { "zone": "A", "x": 11.0, "y": 4.4, "id": "R03", "type": "L", "heading": "east" },
+    { "zone": "A", "x": 13.4, "y": 4.4, "id": "R04", "type": "S", "heading": "east" },
+    { "zone": "A", "x": 6.2, "y": 9.7, "id": "R05", "type": "M", "heading": "east" },
+    { "zone": "A", "x": 8.6, "y": 9.7, "id": "R06", "type": "L", "heading": "east" },
+    { "zone": "A", "x": 11.0, "y": 9.7, "id": "R07", "type": "S", "heading": "east" },
+    { "zone": "A", "x": 13.4, "y": 9.7, "id": "R08", "type": "M", "heading": "east" },
+    { "zone": "B", "x": 21.8, "y": 4.4, "id": "R09", "type": "L", "heading": "east" },
+    { "zone": "B", "x": 24.2, "y": 4.4, "id": "R10", "type": "S", "heading": "east" },
+    { "zone": "B", "x": 26.6, "y": 4.4, "id": "R11", "type": "M", "heading": "east" },
+    { "zone": "B", "x": 21.8, "y": 9.7, "id": "R12", "type": "L", "heading": "east" },
+    { "zone": "B", "x": 24.2, "y": 9.7, "id": "R13", "type": "S", "heading": "east" },
+    { "zone": "B", "x": 26.6, "y": 9.7, "id": "R14", "type": "M", "heading": "east" },
+    { "zone": "C", "x": 13.2, "y": 14.3, "id": "R15", "type": "L", "heading": "east" },
+    { "zone": "C", "x": 13.2, "y": 19.6, "id": "R16", "type": "S", "heading": "east" },
+    { "zone": "D", "x": 22.6, "y": 14.3, "id": "R17", "type": "M", "heading": "east" },
+    { "zone": "D", "x": 22.6, "y": 19.6, "id": "R18", "type": "L", "heading": "east" }
+  ],
+  "homeStagingOverrides": {},
+  "towRecovery": {
+    "towId": "T-小",
+    "stageX": 28.6,
+    "clearY": 21.4,
+    "couplingResource": null
+  },
+  "charges": [
+    { "id": "C01", "kind": "charge", "x": 4.0, "y": 14.94, "w": 2.2, "h": 1.32, "port": [4.4, 15.6], "target": [4.9, 15.6], "approach": [7.4, 15.6], "heading": "west" },
+    { "id": "C02", "kind": "charge", "x": 4.0, "y": 17.54, "w": 2.2, "h": 1.32, "port": [4.4, 18.2], "target": [4.9, 18.2], "approach": [7.4, 18.2], "heading": "west" },
+    { "id": "C03", "kind": "charge", "x": 8.6, "y": 14.94, "w": 2.2, "h": 1.32, "port": [10.4, 15.6], "target": [9.9, 15.6], "approach": [7.4, 15.6], "heading": "east" },
+    { "id": "C04", "kind": "charge", "x": 8.6, "y": 17.54, "w": 2.2, "h": 1.32, "port": [10.4, 18.2], "target": [9.9, 18.2], "approach": [7.4, 18.2], "heading": "east" }
+  ],
+  "repairs": [
+    { "id": "R01-FIX", "label": "M01", "kind": "repair", "x": 27.62, "y": 14.4, "w": 1.96, "h": 4.2, "port": [28.6, 14.72], "target": [28.6, 15.22], "approach": [28.6, 19.6], "heading": "south", "reverseEntry": true },
+    { "id": "R02-FIX", "label": "M02", "kind": "repair", "x": 29.82, "y": 14.4, "w": 1.96, "h": 4.2, "port": [30.8, 14.72], "target": [30.8, 15.22], "approach": [30.8, 19.6], "heading": "south", "reverseEntry": true }
+  ],
+  "hubDocks": [],
+  "towHomes": [
+    { "id": "T-小", "x": 28.8, "y": 5.2, "w": 2.2, "h": 3.8, "type": "towSmall", "center": [29.9, 7.1], "heading": "north" }
+  ],
+  "inputs": [
+    { "at": [9.0, 0], "edge": "N", "id": "IN01" },
+    { "at": [27.0, 0], "edge": "N", "id": "IN02" },
+    { "at": [0, 7.5], "edge": "W", "id": "IN03" },
+    { "at": [0, 17.0], "edge": "W", "id": "IN04" }
+  ],
+  "outputs": [
+    { "at": [36, 7.5], "edge": "E", "id": "OUT01" },
+    { "at": [36, 17.0], "edge": "E", "id": "OUT02" },
+    { "at": [12.0, 24], "edge": "S", "id": "OUT03" },
+    { "at": [24.0, 24], "edge": "S", "id": "OUT04" }
+  ],
+  "inletWeights": [25, 25, 25, 25],
+  "supplyRates": [6, 8, 10, 14],
+  "defaultInputRate": 8,
+  "outputShares": [28, 26, 24, 22],
+  "outputRates": [12, 12, 11, 11],
+  "arrivals": {
+    "normal": 1,
+    "double11": 2.5
+  },
+  "pickupLimitS": 90,
+  "transportProfiles": {
+    "S": { "name": "S 快速轻载", "emptyMps": 1.45, "fullMps": 0.95, "maxKg": 12, "maxL": 42, "maxItemEdgeM": 0.34, "turn90S": 0.65, "dockReverseMps": 0.27 },
+    "M": { "name": "M 均衡", "emptyMps": 1.2, "fullMps": 0.78, "maxKg": 30, "maxL": 100, "maxItemEdgeM": 0.42, "turn90S": 0.8, "dockReverseMps": 0.23 },
+    "L": { "name": "L 慢速重载", "emptyMps": 0.95, "fullMps": 0.6, "maxKg": 60, "maxL": 185, "maxItemEdgeM": 0.55, "turn90S": 1.05, "dockReverseMps": 0.18 }
+  },
+  "towProfiles": {
+    "towSmall": { "name": "小拖车", "uncoupledMps": 0.55, "coupledMps": 0.36, "uncoupledTurn90S": 1.1, "coupledTurn90S": 1.75 },
+    "towLarge": { "name": "大拖车", "uncoupledMps": 0.45, "coupledMps": 0.28, "uncoupledTurn90S": 1.45, "coupledTurn90S": 2.3 }
+  },
+  "parcelClasses": [
+    { "id": "XS", "name": "小件", "sizeCm": [[18, 22], [14, 17], [10, 14]], "minKg": 0.2, "maxKg": 1.5, "chance": 47, "pickupS": 2 },
+    { "id": "S", "name": "标准件", "sizeCm": [[26, 30], [22, 25], [19, 22]], "minKg": 0.6, "maxKg": 5.5, "chance": 33, "pickupS": 3 },
+    { "id": "M", "name": "中件", "sizeCm": [[32, 39], [29, 32], [27, 29]], "minKg": 2, "maxKg": 10, "chance": 15, "pickupS": 4 },
+    { "id": "L", "name": "大件", "sizeCm": [[46, 54], [40, 46], [36, 40]], "minKg": 4, "maxKg": 22, "chance": 5, "pickupS": 6 }
+  ],
+  "waitZones": [
+    { "id": "Q-C", "x": 4.2, "y": 19.2, "w": 2.0, "h": 1.0, "label": "充电待位" },
+    { "id": "Q-M", "x": 28.6, "y": 19.0, "w": 2.2, "h": 1.2, "label": "维修待位" }
+  ],
+  "stagingBays": [
+    { "id": "Q01", "at": [5.0, 0.75] },
+    { "id": "Q02", "at": [14.0, 0.75] },
+    { "id": "Q03", "at": [22.0, 0.75] },
+    { "id": "Q04", "at": [31.0, 0.75] },
+    { "id": "Q05", "at": [0.75, 4.5] },
+    { "id": "Q06", "at": [0.75, 13.0] },
+    { "id": "Q07", "at": [35.25, 4.5] },
+    { "id": "Q08", "at": [35.25, 13.0] },
+    { "id": "Q09", "at": [6.0, 23.25] },
+    { "id": "Q10", "at": [16.0, 23.25] },
+    { "id": "Q11", "at": [20.0, 23.25] },
+    { "id": "Q12", "at": [30.0, 23.25] }
+  ],
+  "narrowLanes": [
+    {
+      "id": "S01",
+      "road": "S01",
+      "widthM": 2,
+      "gates": { "north": [26.0, 13.5], "south": [26.0, 20.4] },
+      "exitStops": { "north": [26.0, 12.8], "south": [26.0, 21.1] },
+      "directions": ["north", "south"],
+      "maxConcurrentVehicles": 1,
+      "vehicleTypes": ["S", "M", "L"],
+      "release": "entire-footprint-outside"
+    }
+  ],
+  "slots": [],
+  "routeNodes": [
+    ["NW", 2.1, 2.1],
+    ["N0", 18.0, 2.1],
+    ["NE", 33.9, 2.1],
+    ["L0", 2.1, 12.0],
+    ["CH", 7.4, 12.0],
+    ["X0", 18.0, 12.0],
+    ["EJ", 26.0, 12.0],
+    ["E1", 33.9, 12.0],
+    ["SW", 2.1, 21.9],
+    ["CS", 7.4, 21.9],
+    ["S0", 18.0, 21.9],
+    ["ES", 26.0, 21.9],
+    ["SE", 33.9, 21.9],
+    ["S01-N", 26.0, 13.5],
+    ["S01-S", 26.0, 20.4]
+  ],
+  "routeLinks": [
+    { "from": "NW", "to": "N0", "width": 3.6, "candidateOnly": true },
+    { "from": "N0", "to": "NE", "width": 3.6, "candidateOnly": true },
+    { "from": "NW", "to": "L0", "width": 3.6, "candidateOnly": true },
+    { "from": "L0", "to": "SW", "width": 3.6, "candidateOnly": true },
+    { "from": "NE", "to": "E1", "width": 3.6, "candidateOnly": true },
+    { "from": "E1", "to": "SE", "width": 3.6, "candidateOnly": true },
+    { "from": "SW", "to": "CS", "width": 3.6, "candidateOnly": true },
+    { "from": "CS", "to": "S0", "width": 3.6, "candidateOnly": true },
+    { "from": "S0", "to": "ES", "width": 3.6, "candidateOnly": true },
+    { "from": "ES", "to": "SE", "width": 3.6, "candidateOnly": true },
+    { "from": "N0", "to": "X0", "width": 3.6, "candidateOnly": true },
+    { "from": "X0", "to": "S0", "width": 3.6, "candidateOnly": true },
+    { "from": "L0", "to": "CH", "width": 3.0, "candidateOnly": true },
+    { "from": "CH", "to": "X0", "width": 3.0, "candidateOnly": true },
+    { "from": "X0", "to": "EJ", "width": 3.0, "candidateOnly": true },
+    { "from": "EJ", "to": "E1", "width": 3.0, "candidateOnly": true },
+    { "from": "CH", "to": "CS", "width": 3.0, "candidateOnly": true },
+    { "from": "EJ", "to": "S01-N", "width": 2.0, "candidateOnly": true },
+    { "from": "S01-N", "to": "S01-S", "width": 2.0, "candidateOnly": true, "exclusiveResource": "S01" },
+    { "from": "S01-S", "to": "ES", "width": 2.0, "candidateOnly": true }
+  ]
+}

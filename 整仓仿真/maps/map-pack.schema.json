@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://copatrol.local/schemas/copatrol-map-v1.schema.json",
+  "title": "CoPatrol Universal Warehouse Map Pack (copatrol-map-v1)",
+  "description": "Data-driven warehouse geometry, fleet, dock, port, terrain, traffic-lane, and parcel-stream specification for CoPatrol.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "road",
+    "boundary",
+    "roads",
+    "zones",
+    "shelves",
+    "barriers",
+    "terrains",
+    "nominal",
+    "fleet",
+    "charges",
+    "repairs",
+    "hubDocks",
+    "towHomes",
+    "inputs",
+    "outputs",
+    "inletWeights",
+    "supplyRates",
+    "defaultInputRate",
+    "outputShares",
+    "outputRates",
+    "arrivals",
+    "pickupLimitS",
+    "transportProfiles",
+    "towProfiles",
+    "parcelClasses",
+    "waitZones",
+    "stagingBays",
+    "narrowLanes",
+    "slots",
+    "routeNodes",
+    "routeLinks"
+  ],
+  "$defs": {
+    "point2d": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "heading": {
+      "type": "string",
+      "enum": ["north", "east", "south", "west"]
+    },
+    "edge": {
+      "type": "string",
+      "enum": ["N", "E", "S", "W"]
+    },
+    "rect": {
+      "type": "object",
+      "required": ["id", "x", "y", "w", "h"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "type": "number", "exclusiveMinimum": 0 },
+        "h": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "footprintSpec": {
+      "type": "object",
+      "required": ["length", "width"],
+      "additionalProperties": false,
+      "properties": {
+        "length": { "type": "number", "exclusiveMinimum": 0 },
+        "width": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "dock": {
+      "type": "object",
+      "required": ["id", "kind", "x", "y", "w", "h", "port", "target", "approach", "heading"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "kind": { "type": "string", "enum": ["charge", "repair", "hub-in", "hub-out"] },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "type": "number", "exclusiveMinimum": 0 },
+        "h": { "type": "number", "exclusiveMinimum": 0 },
+        "port": { "$ref": "#/$defs/point2d" },
+        "target": { "$ref": "#/$defs/point2d" },
+        "approach": { "$ref": "#/$defs/point2d" },
+        "heading": { "$ref": "#/$defs/heading" },
+        "reverseEntry": { "type": "boolean" },
+        "clearY": { "type": "number" }
+      }
+    },
+    "port": {
+      "type": "object",
+      "required": ["id", "at", "edge"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "at": { "$ref": "#/$defs/point2d" },
+        "edge": { "$ref": "#/$defs/edge" }
+      }
+    }
+  },
+  "properties": {
+    "schemaVersion": { "const": "copatrol-map-v1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "road": {
+      "type": "object",
+      "required": ["wide", "medium", "small"],
+      "properties": {
+        "wide": { "type": "string" },
+        "medium": { "type": "string" },
+        "small": { "type": "string" }
+      }
+    },
+    "boundary": {
+      "type": "array",
+      "description": "Ordered vertices of a simple rectilinear (axis-aligned orthogonal) polygon enclosing the warehouse floor.",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/point2d" }
+    },
+    "roads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "allOf": [{ "$ref": "#/$defs/rect" }],
+        "required": ["level"],
+        "properties": {
+          "level": { "type": "string", "enum": ["wide", "medium", "small"] }
+        }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rect" }
+    },
+    "shelves": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rect" }
+    },
+    "barriers": {
+      "type": "array",
+      "items": {
+        "allOf": [{ "$ref": "#/$defs/rect" }],
+        "properties": {
+          "kind": { "type": "string" }
+        }
+      }
+    },
+    "terrains": {
+      "type": "array",
+      "items": {
+        "allOf": [{ "$ref": "#/$defs/rect" }],
+        "required": ["kind"],
+        "properties": {
+          "kind": { "type": "string" },
+          "speedFactor": { "type": "number", "exclusiveMinimum": 0 },
+          "uphillDirection": { "$ref": "#/$defs/heading" },
+          "forbidWestbound": { "type": "boolean" },
+          "speedFactorByDirection": {
+            "type": "object",
+            "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "nominal": {
+      "type": "object",
+      "required": ["S", "M", "L", "couplerGap"],
+      "properties": {
+        "S": { "$ref": "#/$defs/footprintSpec" },
+        "M": { "$ref": "#/$defs/footprintSpec" },
+        "L": { "$ref": "#/$defs/footprintSpec" },
+        "towLarge": { "$ref": "#/$defs/footprintSpec" },
+        "towSmall": { "$ref": "#/$defs/footprintSpec" },
+        "couplerGap": { "type": "number", "minimum": 0 }
+      }
+    },
+    "fleet": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["zone", "x", "y", "id", "type", "heading"],
+        "additionalProperties": false,
+        "properties": {
+          "zone": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "id": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "minLength": 1 },
+          "heading": { "$ref": "#/$defs/heading" }
+        }
+      }
+    },
+    "homeStagingOverrides": {
+      "type": "object",
+      "description": "Optional map from robot ID to adjusted initial staging pose [x, y] used when that robot is not the faulted robot.",
+      "additionalProperties": { "$ref": "#/$defs/point2d" }
+    },
+    "towRecovery": {
+      "type": "object",
+      "description": "Optional tow-recovery geometry overrides (towId, stageX, clearY, couplingResource).",
+      "properties": {
+        "towId": { "type": "string" },
+        "stageX": { "type": "number" },
+        "clearY": { "type": "number" },
+        "couplingResource": { "type": ["string", "null"] }
+      }
+    },
+    "charges": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dock" }
+    },
+    "repairs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dock" }
+    },
+    "hubDocks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dock" }
+    },
+    "towHomes": {
+      "type": "array",
+      "items": {
+        "allOf": [{ "$ref": "#/$defs/rect" }],
+        "required": ["type", "center", "heading"],
+        "properties": {
+          "type": { "type": "string" },
+          "center": { "$ref": "#/$defs/point2d" },
+          "heading": { "$ref": "#/$defs/heading" }
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/port" }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/port" }
+    },
+    "inletWeights": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "supplyRates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "defaultInputRate": { "type": "number", "exclusiveMinimum": 0 },
+    "outputShares": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "outputRates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "arrivals": {
+      "type": "object",
+      "required": ["normal", "double11"],
+      "properties": {
+        "normal": { "type": "number", "exclusiveMinimum": 0 },
+        "double11": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "pickupLimitS": { "type": "number", "exclusiveMinimum": 0 },
+    "transportProfiles": {
+      "type": "object",
+      "required": ["S", "M", "L"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "emptyMps", "fullMps", "maxKg", "maxL", "maxItemEdgeM", "turn90S", "dockReverseMps"],
+        "properties": {
+          "name": { "type": "string" },
+          "emptyMps": { "type": "number", "exclusiveMinimum": 0 },
+          "fullMps": { "type": "number", "exclusiveMinimum": 0 },
+          "maxKg": { "type": "number", "exclusiveMinimum": 0 },
+          "maxL": { "type": "number", "exclusiveMinimum": 0 },
+          "maxItemEdgeM": { "type": "number", "exclusiveMinimum": 0 },
+          "turn90S": { "type": "number", "minimum": 0 },
+          "dockReverseMps": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "towProfiles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "uncoupledMps", "coupledMps", "uncoupledTurn90S", "coupledTurn90S"],
+        "properties": {
+          "name": { "type": "string" },
+          "uncoupledMps": { "type": "number", "exclusiveMinimum": 0 },
+          "coupledMps": { "type": "number", "exclusiveMinimum": 0 },
+          "uncoupledTurn90S": { "type": "number", "minimum": 0 },
+          "coupledTurn90S": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "parcelClasses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "sizeCm", "minKg", "maxKg", "chance", "pickupS"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "sizeCm": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": { "$ref": "#/$defs/point2d" }
+          },
+          "minKg": { "type": "number", "exclusiveMinimum": 0 },
+          "maxKg": { "type": "number", "exclusiveMinimum": 0 },
+          "chance": { "type": "number", "exclusiveMinimum": 0 },
+          "pickupS": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "waitZones": {
+      "type": "array",
+      "items": {
+        "allOf": [{ "$ref": "#/$defs/rect" }],
+        "properties": { "label": { "type": "string" } }
+      }
+    },
+    "stagingBays": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "at"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "at": { "$ref": "#/$defs/point2d" }
+        }
+      }
+    },
+    "narrowLanes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "road", "widthM", "gates", "directions", "maxConcurrentVehicles", "vehicleTypes", "release"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "road": { "type": "string", "minLength": 1 },
+          "widthM": { "type": "number", "exclusiveMinimum": 0 },
+          "gates": { "type": "object", "additionalProperties": { "$ref": "#/$defs/point2d" } },
+          "exitStops": { "type": "object", "additionalProperties": { "$ref": "#/$defs/point2d" } },
+          "directions": { "type": "array", "items": { "$ref": "#/$defs/heading" } },
+          "maxConcurrentVehicles": { "type": "integer", "minimum": 1 },
+          "vehicleTypes": { "type": "array", "items": { "type": "string" } },
+          "recovery": { "type": "object" },
+          "release": { "type": "string" }
+        }
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rect" }
+    },
+    "routeNodes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "array",
+        "prefixItems": [{ "type": "string", "minLength": 1 }, { "type": "number" }, { "type": "number" }],
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "routeLinks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "width", "candidateOnly"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "width": { "type": "number", "exclusiveMinimum": 0 },
+          "candidateOnly": { "type": "boolean" },
+          "exclusiveResource": { "type": "string" },
+          "via": { "type": "array", "items": { "$ref": "#/$defs/point2d" } }
+        }
+      }
+    }
+  }
+}
