@@ -1,0 +1,23 @@
+{
+  "marker": "【新】",
+  "scope": "31 early variants and 246 existing case keys. Same-version A/A, not five independent seeds and not proof of deployment efficacy.",
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "schema": "copatrol-P3-aa-v1",
+  "rows": 246,
+  "wallOnlyExcluded": [
+    "decision_p95_ms",
+    "elapsed_ms",
+    "first_result_ms",
+    "init_ms",
+    "p95_planning_ms",
+    "search_ms",
+    "total_planning_ms",
+    "wall_ms",
+    "warm_median_ms",
+    "warm_p95_ms"
+  ],
+  "v1Sha256": "f5c9e9e0af134e1e590819e6c46f28ea79bc9ad0f099d245ea11f043e613ec51",
+  "v2Sha256": "93bd82e304184049f5236662cee1764da54a8e515f188fbaa79e7aa2e02a1926",
+  "different": [],
+  "passed": true
+}
