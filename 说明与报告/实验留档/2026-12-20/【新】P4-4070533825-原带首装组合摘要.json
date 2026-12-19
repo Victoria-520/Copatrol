@@ -1,0 +1,125 @@
+{
+  "marker": "【新】",
+  "scope": "Current logical 960s replay on one archived tape. No adoption, not effect estimate.",
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "orderSha256": "423c9017d0bf81cc36355f865b4c36f6a284755de22806c704c789e3d8d9984c",
+  "rawReceiptSha256": {
+    "off": "9d09463a1b8a65673a5cc4b806bb369ae2f57e4da9da0485755e0363e40909c2",
+    "on": "364723fe9558778b0edd8b24b1ca3ae8874f9e183f58590a1300b859d695cfd7"
+  },
+  "identicalPerOrder": true,
+  "conditions": {
+    "off": {
+      "metrics": {
+        "delivered": 214,
+        "released": 294,
+        "counts": {
+          "within600": 213,
+          "after600Through603": 1,
+          "after603": 13
+        },
+        "frozen": 110,
+        "remaining": 10,
+        "complete": null,
+        "gate": {}
+      },
+      "auditMatches": true,
+      "aa": {
+        "runA": "trackA-aa-A1-baseline",
+        "runB": "trackA-aa-A2-baseline",
+        "totalOrders": 294,
+        "diffOrders": 0,
+        "diffPct": 0,
+        "maxDeltaS": 0,
+        "pickupDiffOrders": 0,
+        "maxPickupDeltaS": 0,
+        "presenceMismatchCount": 0,
+        "missingInA": [],
+        "missingInB": [],
+        "identical": true,
+        "samples": [],
+        "exactRecords": true,
+        "passed": true
+      },
+      "independentAudit": {
+        "auditScope": "actions-and-periodic-snapshots",
+        "auditStepS": 2,
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "sampledSnapshots": 481,
+        "violations": [],
+        "actionAudit": {
+          "commits": 189,
+          "towCommits": 0,
+          "entries": 47203,
+          "intervalChecks": 3037973,
+          "pickups": 227,
+          "deliveries": 214
+        },
+        "error": null,
+        "passed": true
+      }
+    },
+    "on": {
+      "metrics": {
+        "delivered": 214,
+        "released": 294,
+        "counts": {
+          "within600": 213,
+          "after600Through603": 1,
+          "after603": 13
+        },
+        "frozen": 110,
+        "remaining": 10,
+        "complete": null,
+        "gate": {
+          "prepared-keep": 106
+        }
+      },
+      "auditMatches": true,
+      "aa": {
+        "runA": "trackA-aa-A1-baseline",
+        "runB": "trackA-aa-A2-baseline",
+        "totalOrders": 294,
+        "diffOrders": 0,
+        "diffPct": 0,
+        "maxDeltaS": 0,
+        "pickupDiffOrders": 0,
+        "maxPickupDeltaS": 0,
+        "presenceMismatchCount": 0,
+        "missingInA": [],
+        "missingInB": [],
+        "identical": true,
+        "samples": [],
+        "exactRecords": true,
+        "passed": true
+      },
+      "independentAudit": {
+        "auditScope": "actions-and-periodic-snapshots",
+        "auditStepS": 2,
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "sampledSnapshots": 481,
+        "violations": [],
+        "actionAudit": {
+          "commits": 189,
+          "towCommits": 0,
+          "entries": 47203,
+          "intervalChecks": 3037973,
+          "pickups": 227,
+          "deliveries": 214
+        },
+        "error": null,
+        "passed": true
+      }
+    }
+  }
+}
