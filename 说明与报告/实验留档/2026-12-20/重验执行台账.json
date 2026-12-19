@@ -6,27 +6,27 @@
   "queues": [
     {
       "id": "P0",
-      "status": "COMPLETE_FOUR_ARMS",
+      "status": "65_FACTORIAL_ARMS_AND_NATIVE_WITNESSES_COMPLETE",
       "scope": "旧阶段1关键退化双十一20261112/20261115，原始各236单，两策略A/A+独立安全审计，30秒/200逻辑ms、660+120秒"
     },
     {
       "id": "P1",
-      "status": "THREE_INITIAL_BASELINES_COMPLETE_MORE_PAIRS_PENDING",
+      "status": "THREE_INITIAL_BASELINES_COMPLETE_OTHER_PAIRS_PENDING",
       "scope": "40秒自然分叉、联合续段/第五席/准入/尾停/FIFO、旧52对夜间与11观察；根据同输入分叉定位"
     },
     {
       "id": "P2",
-      "status": "INPUTS_FOUND_PENDING",
+      "status": "NORMAL_MATRIX_75_OF_145_COMPLETE",
       "scope": "37旧单项，15中期条目含16冻结带，分实际开关拆解04、ETA2A/2B、旧5、09、RT；不把新初态冒充旧初态"
     },
     {
       "id": "P3",
-      "status": "FIRST_PASS_COMPLETE_REPLICATION_QUEUED",
+      "status": "246_HISTORICAL_ROWS_REPLICATED_FIVE_SEED_EXPANSION_QUEUED",
       "scope": "31早期独立机制、246条旧结果，逻辑预算全套 test + bench；计时串行分离"
     },
     {
       "id": "P4",
-      "status": "RUNNING",
+      "status": "GUARD_20_ARMS_COMPLETE_OTHER_DIAGNOSTICS_PENDING",
       "scope": "600首装、3秒缓冲、退潮退出、PeerBusy隔离、10-3净罚；原快照与两个自然带需核，不把prepare-only当历史复验"
     },
     {
@@ -806,6 +806,29 @@
         99
       ],
       "activationCount": null
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-普通8档滚动在途对照",
+      "file": "【新】P2-普通8档滚动在途对照.json",
+      "arms": 5,
+      "seeds": 5,
+      "delivered": [
+        284,
+        269
+      ],
+      "missed300": [
+        753,
+        758
+      ],
+      "diffOrders": [
+        43,
+        80,
+        89,
+        91,
+        88
+      ],
+      "activationCount": null
     }
   ],
   "originalRawRetained": true,
@@ -827,6 +850,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE70_OF145_COMPLETE_ROLLING_IN_TRANSIT_RUNNING"
+    "status": "NORMAL_FEATURE75_OF145_COMPLETE_JOINT_CALENDAR_CHARGE_RUNNING"
   }
 }
