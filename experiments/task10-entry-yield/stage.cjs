@@ -11,7 +11,18 @@ const enabled=mode[0]==="--on", engine=p.resolve(args[0]);
 const fixtureFile=prepareOnly?null:p.resolve(args[1],"cases","positive.json");
 if(fixtureFile&&!fs.existsSync(fixtureFile))throw Error("历史固定例未随包发布；未启动该试验。可用 --prepare-only 检查本机接线。");
 const target=fs.mkdtempSync(p.join(os.tmpdir(),"copatrol-task10-entry-")), dest=p.join(target,"engine");
-fs.cpSync(engine,dest,{recursive:true,errorOnExist:true,force:false});
+// Stage ordinary engine files without fs.cpSync's Windows Node 22 native
+// crash. No source files are modified; reject unexpected special entries.
+function copyEngineDirectory(from,to){
+  fs.mkdirSync(to);
+  for(const entry of fs.readdirSync(from,{withFileTypes:true})){
+    const source=p.join(from,entry.name), targetFile=p.join(to,entry.name);
+    if(entry.isDirectory())copyEngineDirectory(source,targetFile);
+    else if(entry.isFile())fs.copyFileSync(source,targetFile,fs.constants.COPYFILE_EXCL);
+    else throw Error("Unsupported engine entry: "+entry.name);
+  }
+}
+copyEngineDirectory(engine,dest);
 for(const name of ["atomic-yield.js","entry-yield.js","side-cost.js"])fs.copyFileSync(p.join(__dirname,name),p.join(dest,name));
 const file=p.join(dest,"simulation.js");
 let code=fs.readFileSync(file,"utf8").replace(/\r\n/g,"\n");
