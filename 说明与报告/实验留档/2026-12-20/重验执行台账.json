@@ -11,7 +11,7 @@
     },
     {
       "id": "P1",
-      "status": "RUNNING",
+      "status": "THREE_INITIAL_BASELINES_COMPLETE_MORE_PAIRS_PENDING",
       "scope": "40秒自然分叉、联合续段/第五席/准入/尾停/FIFO、旧52对夜间与11观察；根据同输入分叉定位"
     },
     {
@@ -26,7 +26,7 @@
     },
     {
       "id": "P4",
-      "status": "PARTIAL_INPUTS_PENDING",
+      "status": "RUNNING",
       "scope": "600首装、3秒缓冲、退潮退出、PeerBusy隔离、10-3净罚；原快照与两个自然带需核，不把prepare-only当历史复验"
     },
     {
@@ -141,6 +141,38 @@
       "postAuditMatches": true,
       "over300Mature": 0,
       "scope": "fresh current initial world; not exact historical state"
+    },
+    {
+      "marker": "【新】",
+      "key": "P1-194578211-native",
+      "file": "【新】P1-194578211-native.json",
+      "seed": 194578211,
+      "orders": 134,
+      "stop": 480,
+      "delivered": 34,
+      "unfinished": 100,
+      "over300": 5,
+      "mature": 38,
+      "snapshots": 241,
+      "aaDiff": 0,
+      "postAuditMatches": true,
+      "scope": "fresh current initial world; +300 experimental only"
+    },
+    {
+      "marker": "【新】",
+      "key": "P1-845846813-native",
+      "file": "【新】P1-845846813-native.json",
+      "seed": 845846813,
+      "orders": 241,
+      "stop": 1800,
+      "delivered": 45,
+      "unfinished": 196,
+      "over300": 157,
+      "mature": 201,
+      "snapshots": 901,
+      "aaDiff": 0,
+      "postAuditMatches": true,
+      "scope": "fresh current initial world; +300 experimental only"
     }
   ],
   "originalRawRetained": true,
@@ -151,5 +183,17 @@
     "night": 63,
     "memory": 50,
     "midtermMissingIndependentDeclaredHash": 6
+  },
+  "minimumIndependentSeeds": 5,
+  "fiveSeedMatrix": {
+    "seeds": [
+      20261111,
+      20261112,
+      20261113,
+      20261114,
+      20261115
+    ],
+    "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
+    "status": "QUEUED_SERIAL"
   }
 }
