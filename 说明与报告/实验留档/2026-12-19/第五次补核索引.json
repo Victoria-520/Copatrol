@@ -1,0 +1,349 @@
+{
+  "schema": "copatrol-fifth-audit-v1",
+  "rawData": "各类可能设计效果对比/实测结果/全部/runs.json",
+  "sourceCommit": "62dd122195ca0aa32792d1118c812095f06934e1",
+  "originalDataModified": false,
+  "alns": {
+    "iterations": [
+      3840,
+      3840,
+      3840,
+      3840
+    ],
+    "accepted": [
+      3838,
+      3834,
+      3838,
+      3834
+    ],
+    "worse": [
+      0,
+      2,
+      0,
+      2
+    ],
+    "bestUpdates": [
+      25,
+      23,
+      25,
+      23
+    ],
+    "sameNonTimingPairs": 12
+  },
+  "sisr": {
+    "matchedPairs": 6,
+    "strands": 36,
+    "improved": 0
+  },
+  "pairedDeltas": {
+    "etaRolling": [
+      {
+        "scenario": "normal",
+        "seed": 11,
+        "delivered": 1,
+        "backlog_parcel_seconds": 96,
+        "eta_mae_s": -2.6979999999999995
+      },
+      {
+        "scenario": "normal",
+        "seed": 29,
+        "delivered": -1,
+        "backlog_parcel_seconds": 450,
+        "eta_mae_s": -3.3089999999999993
+      },
+      {
+        "scenario": "normal",
+        "seed": 43,
+        "delivered": 1,
+        "backlog_parcel_seconds": -349,
+        "eta_mae_s": -8.486999999999998
+      },
+      {
+        "scenario": "shifted_hotspot",
+        "seed": 11,
+        "delivered": 1,
+        "backlog_parcel_seconds": 34,
+        "eta_mae_s": -3.911999999999999
+      },
+      {
+        "scenario": "shifted_hotspot",
+        "seed": 29,
+        "delivered": 4,
+        "backlog_parcel_seconds": -248,
+        "eta_mae_s": -8.514999999999997
+      },
+      {
+        "scenario": "shifted_hotspot",
+        "seed": 43,
+        "delivered": 0,
+        "backlog_parcel_seconds": 318,
+        "eta_mae_s": -4.3580000000000005
+      }
+    ],
+    "etaBoosted": [
+      {
+        "scenario": "normal",
+        "seed": 11,
+        "delivered": -1,
+        "backlog_parcel_seconds": 418,
+        "eta_mae_s": -3.5859999999999994
+      },
+      {
+        "scenario": "normal",
+        "seed": 29,
+        "delivered": -1,
+        "backlog_parcel_seconds": 877,
+        "eta_mae_s": -3.4570000000000007
+      },
+      {
+        "scenario": "normal",
+        "seed": 43,
+        "delivered": 0,
+        "backlog_parcel_seconds": 540,
+        "eta_mae_s": -8.357
+      },
+      {
+        "scenario": "shifted_hotspot",
+        "seed": 11,
+        "delivered": -1,
+        "backlog_parcel_seconds": 682,
+        "eta_mae_s": 0.6550000000000011
+      },
+      {
+        "scenario": "shifted_hotspot",
+        "seed": 29,
+        "delivered": -5,
+        "backlog_parcel_seconds": 828,
+        "eta_mae_s": -6.596
+      },
+      {
+        "scenario": "shifted_hotspot",
+        "seed": 43,
+        "delivered": -4,
+        "backlog_parcel_seconds": 1075,
+        "eta_mae_s": -7.222999999999999
+      }
+    ],
+    "bounded": [
+      {
+        "scenario": "regular",
+        "seed": 11,
+        "delivered": 5,
+        "backlog_parcel_seconds": -800,
+        "oldest_wait_s": -13,
+        "mean_completed_s": -23.241,
+        "batched_wait_ticks": 26
+      },
+      {
+        "scenario": "regular",
+        "seed": 29,
+        "delivered": 3,
+        "backlog_parcel_seconds": -179,
+        "oldest_wait_s": -1,
+        "mean_completed_s": 4.233000000000004,
+        "batched_wait_ticks": 46
+      },
+      {
+        "scenario": "regular",
+        "seed": 43,
+        "delivered": 4,
+        "backlog_parcel_seconds": -422,
+        "oldest_wait_s": 4,
+        "mean_completed_s": -7.811999999999998,
+        "batched_wait_ticks": 47
+      },
+      {
+        "scenario": "long_circuit",
+        "seed": 11,
+        "delivered": 3,
+        "backlog_parcel_seconds": -453,
+        "oldest_wait_s": -11,
+        "mean_completed_s": -21.143,
+        "batched_wait_ticks": 16
+      },
+      {
+        "scenario": "long_circuit",
+        "seed": 29,
+        "delivered": 1,
+        "backlog_parcel_seconds": 12,
+        "oldest_wait_s": -13,
+        "mean_completed_s": 13.881,
+        "batched_wait_ticks": 27
+      },
+      {
+        "scenario": "long_circuit",
+        "seed": 43,
+        "delivered": 2,
+        "backlog_parcel_seconds": -216,
+        "oldest_wait_s": -3,
+        "mean_completed_s": -2.5829999999999984,
+        "batched_wait_ticks": 24
+      }
+    ],
+    "relay": [
+      {
+        "scenario": "regular",
+        "seed": 11,
+        "delivered": 0,
+        "backlog_parcel_seconds": 0,
+        "mean_completed_s": 0,
+        "hub_handoffs": 0
+      },
+      {
+        "scenario": "regular",
+        "seed": 29,
+        "delivered": 0,
+        "backlog_parcel_seconds": 0,
+        "mean_completed_s": 0,
+        "hub_handoffs": 0
+      },
+      {
+        "scenario": "regular",
+        "seed": 43,
+        "delivered": 0,
+        "backlog_parcel_seconds": 0,
+        "mean_completed_s": 0,
+        "hub_handoffs": 0
+      },
+      {
+        "scenario": "long_circuit",
+        "seed": 11,
+        "delivered": 0,
+        "backlog_parcel_seconds": -20,
+        "mean_completed_s": -3.3329999999999984,
+        "hub_handoffs": 1
+      },
+      {
+        "scenario": "long_circuit",
+        "seed": 29,
+        "delivered": 0,
+        "backlog_parcel_seconds": -24,
+        "mean_completed_s": -4,
+        "hub_handoffs": 1
+      },
+      {
+        "scenario": "long_circuit",
+        "seed": 43,
+        "delivered": 0,
+        "backlog_parcel_seconds": -20,
+        "mean_completed_s": -3.3329999999999984,
+        "hub_handoffs": 1
+      }
+    ],
+    "rebalance": [
+      {
+        "scenario": "persistent_hotspot",
+        "seed": 11,
+        "delivered": -2,
+        "backlog_parcel_seconds": 94,
+        "oldest_queue_s": 4,
+        "repositions": 5,
+        "empty_travel_s": 3
+      },
+      {
+        "scenario": "persistent_hotspot",
+        "seed": 29,
+        "delivered": 3,
+        "backlog_parcel_seconds": -240,
+        "oldest_queue_s": -2,
+        "repositions": 5,
+        "empty_travel_s": -20
+      },
+      {
+        "scenario": "persistent_hotspot",
+        "seed": 43,
+        "delivered": 0,
+        "backlog_parcel_seconds": 0,
+        "oldest_queue_s": 0,
+        "repositions": 0,
+        "empty_travel_s": 0
+      },
+      {
+        "scenario": "moving_hotspot",
+        "seed": 11,
+        "delivered": -3,
+        "backlog_parcel_seconds": 138,
+        "oldest_queue_s": -1,
+        "repositions": 6,
+        "empty_travel_s": 32
+      },
+      {
+        "scenario": "moving_hotspot",
+        "seed": 29,
+        "delivered": 2,
+        "backlog_parcel_seconds": -145,
+        "oldest_queue_s": -4,
+        "repositions": 5,
+        "empty_travel_s": 16
+      },
+      {
+        "scenario": "moving_hotspot",
+        "seed": 43,
+        "delivered": 0,
+        "backlog_parcel_seconds": 0,
+        "oldest_queue_s": 0,
+        "repositions": 0,
+        "empty_travel_s": 0
+      },
+      {
+        "scenario": "overloaded",
+        "seed": 11,
+        "delivered": 0,
+        "backlog_parcel_seconds": 0,
+        "oldest_queue_s": 0,
+        "repositions": 0,
+        "empty_travel_s": 0
+      },
+      {
+        "scenario": "overloaded",
+        "seed": 29,
+        "delivered": 0,
+        "backlog_parcel_seconds": 0,
+        "oldest_queue_s": 0,
+        "repositions": 0,
+        "empty_travel_s": 0
+      },
+      {
+        "scenario": "overloaded",
+        "seed": 43,
+        "delivered": 0,
+        "backlog_parcel_seconds": 0,
+        "oldest_queue_s": 0,
+        "repositions": 0,
+        "empty_travel_s": 0
+      }
+    ],
+    "calendar": [
+      {
+        "scenario": "tight_windows",
+        "seed": 0,
+        "accepted": 1,
+        "pending": -1,
+        "queue_seconds": 3,
+        "nodes": 7,
+        "budget_hit": 0,
+        "wall_ms": 0.006400048732757568
+      },
+      {
+        "scenario": "station_surge",
+        "seed": 11,
+        "accepted": 0,
+        "pending": 0,
+        "queue_seconds": -5,
+        "nodes": 3877,
+        "budget_hit": 0,
+        "wall_ms": 4.4101999956183136
+      },
+      {
+        "scenario": "station_surge",
+        "seed": 29,
+        "accepted": 1,
+        "pending": -1,
+        "queue_seconds": 6,
+        "nodes": 608,
+        "budget_hit": 0,
+        "wall_ms": 0.8196999551728368
+      }
+    ]
+  }
+}
