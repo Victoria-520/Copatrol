@@ -1,0 +1,3401 @@
+{
+  "schema": "copatrol-historical-repeat-seed-audit-v1",
+  "auditBase": "64d0e30d94d7a3c3d03a94f4dfff457424df22fe",
+  "scope": "Five accessible historical evidence ZIPs plus public night ZIP; recursive nested ZIP depth <=2; exact bytes deduplicated. Not exhaustive of unconnected Windows or loose nonstandard receipts. Never reuse retired memory material. Source key is SHA256 of normalized recorded source dictionary, not a guarantee of external runner or observer equality.",
+  "terminalLikeDeduped": 205,
+  "completeWithByOrderAndReachedStop": 175,
+  "uniqueSeedComplete": 118,
+  "repeatedSeedComplete": 55,
+  "pairComparisons": 60,
+  "classificationCounts": {
+    "DIFFERENT_FINGERPRINT_AB_NOT_AA": 48,
+    "INTENTIONAL_ARMS_OR_INVALID_INITIAL_INACTIVE_NOT_VALID_PAIR": 5,
+    "SAME_STOCK_FINGERPRINT_REPEAT_DIAGNOSTIC": 1,
+    "INTENTIONAL_PATCH_SAME_BASE_FINGERPRINT_NOT_AA": 1,
+    "SAME_FINGERPRINT_DISCREPANCY": 2,
+    "SAME_FINGERPRINT_EQUAL_OBSERVED": 3
+  },
+  "comparisons": [
+    {
+      "seed": 94374857,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/028-normal-ab/1-B/result.json",
+        "sha256": "23a5d172440dbe0ec7c8040b516df0b56b2c75660bda3bec8ce5cc50504974f8",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 482,
+          "actualOut": 376,
+          "commits": 382,
+          "miss300": 152,
+          "mature300": 405
+        },
+        "tape": "88ca9a48e7cf81a0295df1e0e98300ad36a13a8970672c06bc451349c431ac31",
+        "init": "480196e8791acf921f80e45c1062d6127314c5eb96fbe62bed187eb305a11cf9",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "f9c870d49554f9912cb43c8e574319ea21da303406448457c4eded29ff7fc8da"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/028-normal-ab/2-A/result.json",
+        "sha256": "d240f212c38e58bac078d453091369f1a2c010bd8275b810c6d765c55061e609",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 482,
+          "actualOut": 376,
+          "commits": 382,
+          "miss300": 152,
+          "mature300": 405
+        },
+        "tape": "88ca9a48e7cf81a0295df1e0e98300ad36a13a8970672c06bc451349c431ac31",
+        "init": "480196e8791acf921f80e45c1062d6127314c5eb96fbe62bed187eb305a11cf9",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "f9c870d49554f9912cb43c8e574319ea21da303406448457c4eded29ff7fc8da"
+      },
+      "commonOrderRows": 482,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 159995408,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/012-joint-normal-ab/1-B/result.json",
+        "sha256": "8e9ea7f2227818a74bb2eef819e612fbfe3d9510a1e6f7d7df7357462d12ab63",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 237,
+          "actualOut": 68,
+          "commits": 777,
+          "miss300": 152,
+          "mature300": 197
+        },
+        "tape": "2bdc529fa203ab4ce8ded8808d0a4b671e8c626b346111e2f5d113b63a4beca6",
+        "init": "80a477f8c2d3a995c908f6fefdfdbe2f04cd98d380b40aaf589d94f4e6615ad2",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "ad5ab88b52876d1b0fc9436be17ed8e361fba087c0043251c1dfbfb62f147421"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/012-joint-normal-ab/2-A/result.json",
+        "sha256": "e397be657dfd710037f2a99f91175452123f3d838ed96c4fa4a8efd119286fff",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 237,
+          "actualOut": 38,
+          "commits": 470,
+          "miss300": 161,
+          "mature300": 197
+        },
+        "tape": "2bdc529fa203ab4ce8ded8808d0a4b671e8c626b346111e2f5d113b63a4beca6",
+        "init": "80a477f8c2d3a995c908f6fefdfdbe2f04cd98d380b40aaf589d94f4e6615ad2",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "7ed4e1da630f4db33f61404174a541e7eb488a23a6131c72112989a744e9d121"
+      },
+      "commonOrderRows": 237,
+      "changedRows": 110,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 194578211,
+      "label": "【possible error】",
+      "classification": "INTENTIONAL_ARMS_OR_INVALID_INITIAL_INACTIVE_NOT_VALID_PAIR",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/burst/A/result.json",
+        "sha256": "08a8cbec79ac5ac6603ced90ece7c9ba018995337d9e1eb663e21a7e2b98713f",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 39,
+          "commits": 413,
+          "miss300": 9,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "90a48e94cf123d317754606a74e91fd2cb5d06f408c453cc121d2e310dcf5002",
+        "byOrderHash": "ec0809d952227a7d1241e404717169a9f2968c8c0991cd7118cf75bbf9325c0d"
+      },
+      "right": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/burst/B/result.json",
+        "sha256": "6af66d9c571d7566fb3f13225b3735bb60a055e5cb4da59c5f477f2476833efd",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 43,
+          "commits": 408,
+          "miss300": 8,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "6051eb048d3ebb4a61de7cc58b4dbd6cf968e0a37a5b47fadd6a832c37775b23",
+        "byOrderHash": "1878cd9bc660a1e3bf7887328bb892b13896f183a619213058a70eef88492cc7"
+      },
+      "commonOrderRows": 134,
+      "changedRows": 72,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 194578211,
+      "label": "【possible error】",
+      "classification": "SAME_STOCK_FINGERPRINT_REPEAT_DIAGNOSTIC",
+      "sameRecordedFingerprint": true,
+      "left": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/burst/A/result.json",
+        "sha256": "08a8cbec79ac5ac6603ced90ece7c9ba018995337d9e1eb663e21a7e2b98713f",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 39,
+          "commits": 413,
+          "miss300": 9,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "90a48e94cf123d317754606a74e91fd2cb5d06f408c453cc121d2e310dcf5002",
+        "byOrderHash": "ec0809d952227a7d1241e404717169a9f2968c8c0991cd7118cf75bbf9325c0d"
+      },
+      "right": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/initial-inactive/A/result.json",
+        "sha256": "e4dc704f60daa467bf0811415d032c4e7bfc7c414c0f9b190e5759510642fbb4",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 37,
+          "commits": 400,
+          "miss300": 8,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "90a48e94cf123d317754606a74e91fd2cb5d06f408c453cc121d2e310dcf5002",
+        "byOrderHash": "c048acdb929fb562726c4523516fbefe3f3d99ec74017c1ead90324a05feec40"
+      },
+      "commonOrderRows": 134,
+      "changedRows": 71,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 194578211,
+      "label": "【possible error】",
+      "classification": "INTENTIONAL_ARMS_OR_INVALID_INITIAL_INACTIVE_NOT_VALID_PAIR",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/burst/A/result.json",
+        "sha256": "08a8cbec79ac5ac6603ced90ece7c9ba018995337d9e1eb663e21a7e2b98713f",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 39,
+          "commits": 413,
+          "miss300": 9,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "90a48e94cf123d317754606a74e91fd2cb5d06f408c453cc121d2e310dcf5002",
+        "byOrderHash": "ec0809d952227a7d1241e404717169a9f2968c8c0991cd7118cf75bbf9325c0d"
+      },
+      "right": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/initial-inactive/B/result.json",
+        "sha256": "3033869d56103fbbd982a7837eb1a3662530feef7f26a0b1468f9eb7bdb61492",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 37,
+          "commits": 372,
+          "miss300": 10,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "93259d1509f0bd9d7d5e37b979bc57b3f85b7020399c8c3eb474a11b0da85abf",
+        "byOrderHash": "78653ff27baf9d76e559f22f43694727e44ef400c3709bbfa6c81d918f4f89a5"
+      },
+      "commonOrderRows": 134,
+      "changedRows": 74,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 194578211,
+      "label": "【possible error】",
+      "classification": "INTENTIONAL_ARMS_OR_INVALID_INITIAL_INACTIVE_NOT_VALID_PAIR",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/burst/B/result.json",
+        "sha256": "6af66d9c571d7566fb3f13225b3735bb60a055e5cb4da59c5f477f2476833efd",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 43,
+          "commits": 408,
+          "miss300": 8,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "6051eb048d3ebb4a61de7cc58b4dbd6cf968e0a37a5b47fadd6a832c37775b23",
+        "byOrderHash": "1878cd9bc660a1e3bf7887328bb892b13896f183a619213058a70eef88492cc7"
+      },
+      "right": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/initial-inactive/A/result.json",
+        "sha256": "e4dc704f60daa467bf0811415d032c4e7bfc7c414c0f9b190e5759510642fbb4",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 37,
+          "commits": 400,
+          "miss300": 8,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "90a48e94cf123d317754606a74e91fd2cb5d06f408c453cc121d2e310dcf5002",
+        "byOrderHash": "c048acdb929fb562726c4523516fbefe3f3d99ec74017c1ead90324a05feec40"
+      },
+      "commonOrderRows": 134,
+      "changedRows": 70,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 194578211,
+      "label": "【possible error】",
+      "classification": "INTENTIONAL_ARMS_OR_INVALID_INITIAL_INACTIVE_NOT_VALID_PAIR",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/burst/B/result.json",
+        "sha256": "6af66d9c571d7566fb3f13225b3735bb60a055e5cb4da59c5f477f2476833efd",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 43,
+          "commits": 408,
+          "miss300": 8,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "6051eb048d3ebb4a61de7cc58b4dbd6cf968e0a37a5b47fadd6a832c37775b23",
+        "byOrderHash": "1878cd9bc660a1e3bf7887328bb892b13896f183a619213058a70eef88492cc7"
+      },
+      "right": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/initial-inactive/B/result.json",
+        "sha256": "3033869d56103fbbd982a7837eb1a3662530feef7f26a0b1468f9eb7bdb61492",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 37,
+          "commits": 372,
+          "miss300": 10,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "93259d1509f0bd9d7d5e37b979bc57b3f85b7020399c8c3eb474a11b0da85abf",
+        "byOrderHash": "78653ff27baf9d76e559f22f43694727e44ef400c3709bbfa6c81d918f4f89a5"
+      },
+      "commonOrderRows": 134,
+      "changedRows": 71,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 194578211,
+      "label": "【possible error】",
+      "classification": "INTENTIONAL_ARMS_OR_INVALID_INITIAL_INACTIVE_NOT_VALID_PAIR",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/initial-inactive/A/result.json",
+        "sha256": "e4dc704f60daa467bf0811415d032c4e7bfc7c414c0f9b190e5759510642fbb4",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 37,
+          "commits": 400,
+          "miss300": 8,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "90a48e94cf123d317754606a74e91fd2cb5d06f408c453cc121d2e310dcf5002",
+        "byOrderHash": "c048acdb929fb562726c4523516fbefe3f3d99ec74017c1ead90324a05feec40"
+      },
+      "right": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/fifth-and-reuse/native/initial-inactive/B/result.json",
+        "sha256": "3033869d56103fbbd982a7837eb1a3662530feef7f26a0b1468f9eb7bdb61492",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 480,
+        "counts": {
+          "released": 134,
+          "actualOut": 37,
+          "commits": 372,
+          "miss300": 10,
+          "mature300": 38
+        },
+        "tape": "93269ac223313a3669bd58ee9aa5c9edb63fa631c4efdc4cb7f74f2f1acfe331",
+        "init": "2e497e8d8d5c457a3a706ea9d1d8c15524429bb6a7b9b2f849b31b5ae1df82ca",
+        "node": "v24.24.0",
+        "source": "93259d1509f0bd9d7d5e37b979bc57b3f85b7020399c8c3eb474a11b0da85abf",
+        "byOrderHash": "78653ff27baf9d76e559f22f43694727e44ef400c3709bbfa6c81d918f4f89a5"
+      },
+      "commonOrderRows": 134,
+      "changedRows": 68,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 257230493,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/052-burst-ab/1-B/result.json",
+        "sha256": "cdee8e0860a9196677d511d9b962e77211a79511a45de4f8b27a4b630801578b",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 483,
+          "actualOut": 394,
+          "commits": 364,
+          "miss300": 195,
+          "mature300": 422
+        },
+        "tape": "a06a58f09b4fdbf4238c4de0592c24fd499c742a8d8f9cf3bb733044e6ccde4f",
+        "init": "dbfd0abfd303ea4101e0cb95876e143864c095bdf6789b027708612a11335fe6",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "84cbf03ffac66cda316df0494867f2be8a6d0621784ebce51df8d310c2dcc26b"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/052-burst-ab/2-A/result.json",
+        "sha256": "c26d6aada03a4d5f6273c42f4e59d1b531dda37f37f1e65ff4b48c57c6b5c35d",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 483,
+          "actualOut": 394,
+          "commits": 364,
+          "miss300": 195,
+          "mature300": 422
+        },
+        "tape": "a06a58f09b4fdbf4238c4de0592c24fd499c742a8d8f9cf3bb733044e6ccde4f",
+        "init": "dbfd0abfd303ea4101e0cb95876e143864c095bdf6789b027708612a11335fe6",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "84cbf03ffac66cda316df0494867f2be8a6d0621784ebce51df8d310c2dcc26b"
+      },
+      "commonOrderRows": 483,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 304063143,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/029-burst-ab/1-A/result.json",
+        "sha256": "8c65fef81a28f4a768ea935a84950ab3486da78b44ed4f16df534e289ec4288b",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 647,
+          "actualOut": 464,
+          "commits": 388,
+          "miss300": 341,
+          "mature300": 569
+        },
+        "tape": "a13a49acc2e9c3a14bec2d40e06358ee042b42f797b6095ee2f14a9d263ba78b",
+        "init": "74ee6aecc3812085e50657124f643649fc5882bd907cf74e560083d983bbe291",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "623a1821b502f17e701e13443ed662e0e614e5d3d09c98f2d811ed4027aca146"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/029-burst-ab/2-B/result.json",
+        "sha256": "2c99d8973503129e364ac49cd20d0ff9c03c76074d1a37c140d91a89f01638c1",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 647,
+          "actualOut": 464,
+          "commits": 388,
+          "miss300": 341,
+          "mature300": 569
+        },
+        "tape": "a13a49acc2e9c3a14bec2d40e06358ee042b42f797b6095ee2f14a9d263ba78b",
+        "init": "74ee6aecc3812085e50657124f643649fc5882bd907cf74e560083d983bbe291",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "623a1821b502f17e701e13443ed662e0e614e5d3d09c98f2d811ed4027aca146"
+      },
+      "commonOrderRows": 647,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 362721262,
+      "label": "【possible error】",
+      "classification": "INTENTIONAL_PATCH_SAME_BASE_FINGERPRINT_NOT_AA",
+      "sameRecordedFingerprint": true,
+      "left": {
+        "archive": "20261218-historical-evidence",
+        "receipt": "out06-certification/native-pair-262/A/result.json",
+        "sha256": "c5a6c56c6527ba4959602cb890f27bf180fd34b2c93f8ac5515625db0d8b853d",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1200,
+        "counts": {
+          "released": 242,
+          "actualOut": 76,
+          "commits": 819,
+          "miss300": 142,
+          "mature300": 179
+        },
+        "tape": "d8b644eeda753dc50b99fd94b8f2340c4f1f2d0f0fb374b69192ffa84d1e8976",
+        "init": "ee55138dfb3dad9ed2972b6a687e06fb53ec87a90394d2981db0bb0df81b587d",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "7d47cc1435d94359c92e1ecfa87d6a7bd445bd0f7377957fc707e9d7b5ee201c"
+      },
+      "right": {
+        "archive": "20261218-historical-evidence",
+        "receipt": "out06-certification/native-pair-262/B/result.json",
+        "sha256": "b8b2d48e909680b7e4979e6fa65f8f97ea430e0e1090ee776b6e924ae4995515",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1200,
+        "counts": {
+          "released": 242,
+          "actualOut": 80,
+          "commits": 875,
+          "miss300": 135,
+          "mature300": 179
+        },
+        "tape": "d8b644eeda753dc50b99fd94b8f2340c4f1f2d0f0fb374b69192ffa84d1e8976",
+        "init": "ee55138dfb3dad9ed2972b6a687e06fb53ec87a90394d2981db0bb0df81b587d",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "de36300c7457e7c6c490e4c11da09d29d1ff66fa888d2ce0bacd4041cb954af6"
+      },
+      "commonOrderRows": 242,
+      "changedRows": 133,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 481618564,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/042-normal-ab/1-A/result.json",
+        "sha256": "e126325a7a30f8c167dc37a642deb44dcffd7fae71f74278ae8dfa07a04f836c",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 491,
+          "actualOut": 384,
+          "commits": 375,
+          "miss300": 147,
+          "mature300": 407
+        },
+        "tape": "d4cc48447782c2fbcc7ce1c3114672a5a56b06db99b094e3d8a3c64b3e93ac2b",
+        "init": "f8858e5e8f8062502b1876e748af3e5b2cee9328f784a36b2b799ba4af617eb9",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "6191a6a1b1a479202456f021ff59a5b3f1eff72e52eb60b8e75de562649a1a7f"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/042-normal-ab/2-B/result.json",
+        "sha256": "1ddbb8eccf22e1cd13e663923752f632335f12882f4e8a1589ef11104ef48830",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 491,
+          "actualOut": 384,
+          "commits": 375,
+          "miss300": 147,
+          "mature300": 407
+        },
+        "tape": "d4cc48447782c2fbcc7ce1c3114672a5a56b06db99b094e3d8a3c64b3e93ac2b",
+        "init": "f8858e5e8f8062502b1876e748af3e5b2cee9328f784a36b2b799ba4af617eb9",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "6191a6a1b1a479202456f021ff59a5b3f1eff72e52eb60b8e75de562649a1a7f"
+      },
+      "commonOrderRows": 491,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 580613695,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/023-normal-ab/1-A/result.json",
+        "sha256": "a5ed145d77e2b190fa8a394935530b9e9d61fbba3aff212d87c37e67a3dde85a",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 361,
+          "actualOut": 301,
+          "commits": 347,
+          "miss300": 46,
+          "mature300": 298
+        },
+        "tape": "73e3dd786829ae4e5b4797f46af88f781c90adaf539fb64826aa3974d3c85721",
+        "init": "c2a2124db339255f574bbb789e0b8119278eb3ca114cc250715c582dc8da17ac",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "e20c23d040b93fa46853ce5d4091c5741d4dc2079c929cfbd21957de9ba8be8d"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/023-normal-ab/2-B/result.json",
+        "sha256": "3282464ffea88c03a5f98e3ffc9efa95e70b4242d07be275941ea4e2b9330507",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 361,
+          "actualOut": 301,
+          "commits": 347,
+          "miss300": 46,
+          "mature300": 298
+        },
+        "tape": "73e3dd786829ae4e5b4797f46af88f781c90adaf539fb64826aa3974d3c85721",
+        "init": "c2a2124db339255f574bbb789e0b8119278eb3ca114cc250715c582dc8da17ac",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "e20c23d040b93fa46853ce5d4091c5741d4dc2079c929cfbd21957de9ba8be8d"
+      },
+      "commonOrderRows": 361,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 607591178,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/027-joint-burst-ab/1-B/result.json",
+        "sha256": "70d929febe2fe9981459e43796427a64b704e59158de57b0ae827b8fd978dd87",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 320,
+          "actualOut": 81,
+          "commits": 1049,
+          "miss300": 243,
+          "mature300": 283
+        },
+        "tape": "53045af190e9cc82a97b7904fe00e74320fc32840798ddf6cff98481d0dca5ac",
+        "init": "92fb5677a45af51457f151effc58a8fab6c1288898b73974bf12fcd25cb92519",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "e7bd6b5e89bb13ef7ebdfbf84d565c6c17ce78d2d0fdd531fe4588bf3523cbd2"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/027-joint-burst-ab/2-A/result.json",
+        "sha256": "1715d1d3d6552d0a5f3397f4785ae43153944836cb54d8d139deda6b82b2f68b",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 320,
+          "actualOut": 68,
+          "commits": 795,
+          "miss300": 247,
+          "mature300": 283
+        },
+        "tape": "53045af190e9cc82a97b7904fe00e74320fc32840798ddf6cff98481d0dca5ac",
+        "init": "92fb5677a45af51457f151effc58a8fab6c1288898b73974bf12fcd25cb92519",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "5305a679d107978c3b52263fd30334f6be40edbc1aa7e0201c2fa2b22135144b"
+      },
+      "commonOrderRows": 320,
+      "changedRows": 150,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 651929344,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/041-joint-burst-ab/1-A/result.json",
+        "sha256": "1ecf54ee965e912c15e2a17c4ccc1afd5ba9904fb0dc806ef84fa3f982b19cbc",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 330,
+          "actualOut": 40,
+          "commits": 492,
+          "miss300": 256,
+          "mature300": 290
+        },
+        "tape": "fa5870548f7f4175054f77951f6ce44fac2f74cf703b0d383aa7ac517ee3e840",
+        "init": "1bfad35a873008623e7a849bff48d1e518d7a42fceb76b425d85e553dbc54ef2",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "c0da7aa1923eca47d1408bec47ae52c0917eb251eaf14e663477b3d7d16b595f"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/041-joint-burst-ab/2-B/result.json",
+        "sha256": "ea6fa03b2a843cd1d79153cbe6b767e9ae1171b154c21d7aeeb23789fbe86b9a",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 330,
+          "actualOut": 91,
+          "commits": 1037,
+          "miss300": 243,
+          "mature300": 290
+        },
+        "tape": "fa5870548f7f4175054f77951f6ce44fac2f74cf703b0d383aa7ac517ee3e840",
+        "init": "1bfad35a873008623e7a849bff48d1e518d7a42fceb76b425d85e553dbc54ef2",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "8056e6cf01971f5baa0184fb58045fc88ccdd65736937456a0a3643ae8507f7f"
+      },
+      "commonOrderRows": 330,
+      "changedRows": 125,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 659604278,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/051-normal-ab/1-A/result.json",
+        "sha256": "b2d2887130e08900c1ebc11e263c199c1bc3538caa7013367926a53d4bbc2a49",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 357,
+          "actualOut": 307,
+          "commits": 337,
+          "miss300": 71,
+          "mature300": 302
+        },
+        "tape": "0c1323c7a4b5f1fd4e1623df1340c37694c4b1ae534935dfa1f8fe34f6048928",
+        "init": "2c43bca25e82af5fcfc57bd8f9ebc240a274b1f2a56f97e9b63046ac1ef2a291",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "3532f3af046f6107708828036c7cf7b012d3bcb92b81123865e3b7a11cc34f61"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/051-normal-ab/2-B/result.json",
+        "sha256": "34479e11c344ea4cb5b6227613af1a0ac435ee1bf6889139839a1784dbd94aaa",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 357,
+          "actualOut": 307,
+          "commits": 337,
+          "miss300": 71,
+          "mature300": 302
+        },
+        "tape": "0c1323c7a4b5f1fd4e1623df1340c37694c4b1ae534935dfa1f8fe34f6048928",
+        "init": "2c43bca25e82af5fcfc57bd8f9ebc240a274b1f2a56f97e9b63046ac1ef2a291",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "3532f3af046f6107708828036c7cf7b012d3bcb92b81123865e3b7a11cc34f61"
+      },
+      "commonOrderRows": 357,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 784643288,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/005-normal-ab/1-A/result.json",
+        "sha256": "d88ece450a1e728c4df348e80c8799591233a12d2093145afff4a87fcdfa492e",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 247,
+          "actualOut": 223,
+          "commits": 254,
+          "miss300": 10,
+          "mature300": 205
+        },
+        "tape": "51bf44b63c52f60b3f2879abd19a6efd1dcadf4a7e7468b813de9f21b9c00757",
+        "init": "d857acd4e23f85edf75b0c59818780da9bfdd58309406492c240633706c9234d",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "5b677ae623b05d82e310555ebdcdfb8eecc4ed9e52d37085e5fecb2fecd5c932"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/005-normal-ab/2-B/result.json",
+        "sha256": "db7e651dab45f7607dbe7fd90833d71002f2896b7baf4a5205d11b62362ec4ef",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 247,
+          "actualOut": 223,
+          "commits": 254,
+          "miss300": 10,
+          "mature300": 205
+        },
+        "tape": "51bf44b63c52f60b3f2879abd19a6efd1dcadf4a7e7468b813de9f21b9c00757",
+        "init": "d857acd4e23f85edf75b0c59818780da9bfdd58309406492c240633706c9234d",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "5b677ae623b05d82e310555ebdcdfb8eecc4ed9e52d37085e5fecb2fecd5c932"
+      },
+      "commonOrderRows": 247,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 845846813,
+      "label": "【possible error】",
+      "classification": "SAME_FINGERPRINT_DISCREPANCY",
+      "sameRecordedFingerprint": true,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/003-joint-normal-aa/1-A/result.json",
+        "sha256": "f8c9635df0af35ae799b3e7c5a13c2eb0fb1cca75a8f01e768fd05ac53a3e03b",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 241,
+          "actualOut": 57,
+          "commits": 564,
+          "miss300": 144,
+          "mature300": 201
+        },
+        "tape": "a422b0c8652ea909423a4afd7c8df50404243c21a2c7efabac83f5db24d78b32",
+        "init": "4076d12b09971f721af0fcce2f5846b9e320d77d311f802912d745a0b1326d61",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "08dea7666b8a8afc067d4d5addec1c1c9ae94d4feaa7ca3df5740300910ae2da"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/003-joint-normal-aa/2-A/result.json",
+        "sha256": "d5c215f5bb9dee27b0eee135c4d7a1bf2f4a8f2530b540cad60aee606efb1827",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 241,
+          "actualOut": 66,
+          "commits": 957,
+          "miss300": 154,
+          "mature300": 201
+        },
+        "tape": "a422b0c8652ea909423a4afd7c8df50404243c21a2c7efabac83f5db24d78b32",
+        "init": "4076d12b09971f721af0fcce2f5846b9e320d77d311f802912d745a0b1326d61",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "54b1979c1e114f314fc6c8faba9ccb22d4dc87c121f14ed2aa36437858e59d58"
+      },
+      "commonOrderRows": 241,
+      "changedRows": 96,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 946425633,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/007-joint-normal-ab/1-B/result.json",
+        "sha256": "aa7dcca70d7e2850a37b0f86d44cf052aec9d8786700b0453ddcf57a48be93e6",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 240,
+        "counts": {
+          "released": 33,
+          "actualOut": 16,
+          "commits": 172,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "bcf34e95c21442b6b6cc54aa75940314e3199983f6b0f704325b4198f126c9cc",
+        "init": "692aec7a5bbb8514c1ffe047e2545eb8d2ebe07367b8c5721e8ac319c4ed08c4",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "2ef29b36f0f8d3d6b2cdddf77e21c3614710797ddbd9f20ae78cdc0cacd6cf1b"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/007-joint-normal-ab/2-A/result.json",
+        "sha256": "30ba7a1845ebbc0d59e0acbf706ca52ce0a42fd4ddc2dfcb4b1a31e6a086c21d",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 240,
+        "counts": {
+          "released": 33,
+          "actualOut": 16,
+          "commits": 171,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "bcf34e95c21442b6b6cc54aa75940314e3199983f6b0f704325b4198f126c9cc",
+        "init": "692aec7a5bbb8514c1ffe047e2545eb8d2ebe07367b8c5721e8ac319c4ed08c4",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "5612b3a13afca0aee2cb99b5b0dba7df08d73f73568acee9c20d703162e7c12c"
+      },
+      "commonOrderRows": 33,
+      "changedRows": 29,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1045735936,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/037-normal-ab/1-B/result.json",
+        "sha256": "5fa17054a7cf8820d22841e723ca65f3558981ec552c8c378ff148fceb4ea48e",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 363,
+          "actualOut": 308,
+          "commits": 338,
+          "miss300": 70,
+          "mature300": 299
+        },
+        "tape": "0f548f3b09b53b1d18c34d22f89e296bf2f9c399317db01a81ff34b5e8c501ef",
+        "init": "14ffd19201fa164e49d6270b58b71daec7164b536fab69d79aa0095d65d0e257",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "31b7d30200d2ff3bc7a32a98a1670614eee449520065de2ff583278317324b08"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/037-normal-ab/2-A/result.json",
+        "sha256": "6d3285b44f67ebe1d27d0d5b23d20fd8c669153d5e0410bee77a2e94d5f7edd0",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 363,
+          "actualOut": 308,
+          "commits": 338,
+          "miss300": 70,
+          "mature300": 299
+        },
+        "tape": "0f548f3b09b53b1d18c34d22f89e296bf2f9c399317db01a81ff34b5e8c501ef",
+        "init": "14ffd19201fa164e49d6270b58b71daec7164b536fab69d79aa0095d65d0e257",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "31b7d30200d2ff3bc7a32a98a1670614eee449520065de2ff583278317324b08"
+      },
+      "commonOrderRows": 363,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1054324375,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/024-burst-ab/1-B/result.json",
+        "sha256": "7e7249410fe64fb66af0ae122a303bf27400a39bdb3503b57b0809c83bcfe2ef",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 491,
+          "actualOut": 384,
+          "commits": 357,
+          "miss300": 200,
+          "mature300": 431
+        },
+        "tape": "4aeefce7abc868a0826f1bd31600e6964a188bcd305d17ab03e92ba081feeeaf",
+        "init": "7e5cb2ace146c9e9dfb056047d15badda1362268dfa7c2a5f5c67c5a2132089c",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "8984db63e0362ad8116912dbc8a00f5b4547e56d287fc48edf9d6a285fea570c"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/024-burst-ab/2-A/result.json",
+        "sha256": "cce344c2296156f8b230a2ff88a2e8c8f0ff196ebf4f188ecccfc69bae92c694",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 491,
+          "actualOut": 384,
+          "commits": 357,
+          "miss300": 200,
+          "mature300": 431
+        },
+        "tape": "4aeefce7abc868a0826f1bd31600e6964a188bcd305d17ab03e92ba081feeeaf",
+        "init": "7e5cb2ace146c9e9dfb056047d15badda1362268dfa7c2a5f5c67c5a2132089c",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "8984db63e0362ad8116912dbc8a00f5b4547e56d287fc48edf9d6a285fea570c"
+      },
+      "commonOrderRows": 491,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1157702796,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/047-normal-ab/1-B/result.json",
+        "sha256": "0c6da00ca5911f4689f8f3fc3a2236899a953b6787b22ed4138b66f84c70576e",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 239,
+          "actualOut": 216,
+          "commits": 238,
+          "miss300": 8,
+          "mature300": 200
+        },
+        "tape": "bd42a82f67c08181316d5b2ac6b44de6953ba78b2319cc411036feb5da11d781",
+        "init": "3c90db2ed76b92e76f9a12ff956ea053be9d696c068c54c354e7b8d4dd5e6e50",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "bc59c01103d66b8cdf2dda3c20969e18257465342fa577aab28e9f9d6b5401a7"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/047-normal-ab/2-A/result.json",
+        "sha256": "60510f2d91c4a51927ee1896e699cb12dce5d2f3db44d7e0de2b468553349c50",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 239,
+          "actualOut": 216,
+          "commits": 238,
+          "miss300": 8,
+          "mature300": 200
+        },
+        "tape": "bd42a82f67c08181316d5b2ac6b44de6953ba78b2319cc411036feb5da11d781",
+        "init": "3c90db2ed76b92e76f9a12ff956ea053be9d696c068c54c354e7b8d4dd5e6e50",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "bc59c01103d66b8cdf2dda3c20969e18257465342fa577aab28e9f9d6b5401a7"
+      },
+      "commonOrderRows": 239,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1210795008,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/026-joint-normal-ab/1-A/result.json",
+        "sha256": "11423572b177c9c45c036943e550bed2003614fea272ff764243fa5b497c82b4",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 242,
+          "actualOut": 29,
+          "commits": 367,
+          "miss300": 176,
+          "mature300": 204
+        },
+        "tape": "269e5bb81955414ec451465b343e4f25f97d9af3685c48800db184565b005012",
+        "init": "6962cb22bc8c69a3eb607e84269fd70907c37508ae04976bcff315df2107ee62",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "243b085354ecf3a91e71ac5f8e7648e2c1b4194b5ea4192e1a83f4ed3ccdc0c7"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/026-joint-normal-ab/2-B/result.json",
+        "sha256": "118deb0e7f2179a16464399ba7d7538667dedc059c255060d2cb82fa7dc72c3d",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 242,
+          "actualOut": 89,
+          "commits": 1078,
+          "miss300": 166,
+          "mature300": 204
+        },
+        "tape": "269e5bb81955414ec451465b343e4f25f97d9af3685c48800db184565b005012",
+        "init": "6962cb22bc8c69a3eb607e84269fd70907c37508ae04976bcff315df2107ee62",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "7af839c915959c6616440307727729004607f61ff4f4c6bdf7d2828e3a3de641"
+      },
+      "commonOrderRows": 242,
+      "changedRows": 118,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1232102154,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/015-burst-ab/1-B/result.json",
+        "sha256": "139ca99f6d6f81c42a40e7cb3f1fe58320d357f3b4be271e12af138491446be1",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 651,
+          "actualOut": 470,
+          "commits": 387,
+          "miss300": 334,
+          "mature300": 569
+        },
+        "tape": "cad8159f920942d3aaed8f6394e1fa94f56e8d07510f7779121c52a291212599",
+        "init": "bdf50f59873cdfd1d7613a498f9e45214380deb150d723598e52b54f277ec4fc",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "6a744083b649ffa73bf7b39b8f714535fe338cf230929faf38364e5284673f3b"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/015-burst-ab/2-A/result.json",
+        "sha256": "4c4c065994b43bddcc6c8816e0b9ba791f5288773284c2d6841db88829ded22c",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 651,
+          "actualOut": 470,
+          "commits": 387,
+          "miss300": 334,
+          "mature300": 569
+        },
+        "tape": "cad8159f920942d3aaed8f6394e1fa94f56e8d07510f7779121c52a291212599",
+        "init": "bdf50f59873cdfd1d7613a498f9e45214380deb150d723598e52b54f277ec4fc",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "6a744083b649ffa73bf7b39b8f714535fe338cf230929faf38364e5284673f3b"
+      },
+      "commonOrderRows": 651,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1316796266,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/049-joint-normal-ab/1-B/result.json",
+        "sha256": "bd2be1e8fd95f656a73b6dc968a49009430cc51e8f82e2cbcc51715e28a33ba9",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 236,
+          "actualOut": 48,
+          "commits": 716,
+          "miss300": 166,
+          "mature300": 201
+        },
+        "tape": "0a2dc559b8efde2763dc15d4427cd3a7b8e6d0a86b4e141af640feb0b5a22e5f",
+        "init": "4e4b89d47e0f177bef926ec7dd04de91645bc366cf62db9f83cc06ec5028f5fc",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "a2599946756c1e324fbdc3b5722c68b6195897a5d942060ffa07db057bcc39ef"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/049-joint-normal-ab/2-A/result.json",
+        "sha256": "414616cf0be9e30caa2fe30c77f8ce4f51a6195c8b5fb80576fa9de5b3339021",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 236,
+          "actualOut": 44,
+          "commits": 664,
+          "miss300": 163,
+          "mature300": 201
+        },
+        "tape": "0a2dc559b8efde2763dc15d4427cd3a7b8e6d0a86b4e141af640feb0b5a22e5f",
+        "init": "4e4b89d47e0f177bef926ec7dd04de91645bc366cf62db9f83cc06ec5028f5fc",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "057419dcfb9bea50df968e5bcd60982d78583cf0758c9ab8171261a0c905da8f"
+      },
+      "commonOrderRows": 236,
+      "changedRows": 79,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1435008003,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/056-normal-ab/1-B/result.json",
+        "sha256": "df103b1128bf642b51e02a6b8dde21f4af916d85bc5380af562533fcdb1bffa7",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 474,
+          "actualOut": 383,
+          "commits": 377,
+          "miss300": 148,
+          "mature300": 394
+        },
+        "tape": "f3a19aa34e1219b39a9fbbd29406e1c312666118876d283b1cee44ccdfddf745",
+        "init": "6811aa7c73fe62ad5ef0e19c77adc590b0b542d4193376c45bc99eac73a0ad5c",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "e0bdfb59352bc96e019c524608375c9a270bfa14ff08a222c4979c6d0d345eb7"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/056-normal-ab/2-A/result.json",
+        "sha256": "f6811a77899aae553053c804ece224fdaa06769896680d99d08d31afbc081e6a",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 474,
+          "actualOut": 383,
+          "commits": 377,
+          "miss300": 148,
+          "mature300": 394
+        },
+        "tape": "f3a19aa34e1219b39a9fbbd29406e1c312666118876d283b1cee44ccdfddf745",
+        "init": "6811aa7c73fe62ad5ef0e19c77adc590b0b542d4193376c45bc99eac73a0ad5c",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "e0bdfb59352bc96e019c524608375c9a270bfa14ff08a222c4979c6d0d345eb7"
+      },
+      "commonOrderRows": 474,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1611163999,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/048-burst-ab/1-A/result.json",
+        "sha256": "3fbaad8ca17c831c40bfc9d715152fde6909ecb41a1eb08d5d21930f7b6638d5",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 326,
+          "actualOut": 292,
+          "commits": 298,
+          "miss300": 86,
+          "mature300": 286
+        },
+        "tape": "a32bb0df4b2ff0f25b1379f3a7acf07b2bb00b7cbbe944f8007b04d75736371a",
+        "init": "b07c7c530d2c9aedfee7991457436f2489e5fc8215e8bedfc784afc7164afc9a",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "45737320991d4b38aae281b69aa88ee31e1c3eb6c15f781b00d9483c609d0d39"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/048-burst-ab/2-B/result.json",
+        "sha256": "e1d14b625518df9f80628bb3f488100697899a576e26ba64822cb4d49a139e94",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 326,
+          "actualOut": 292,
+          "commits": 298,
+          "miss300": 86,
+          "mature300": 286
+        },
+        "tape": "a32bb0df4b2ff0f25b1379f3a7acf07b2bb00b7cbbe944f8007b04d75736371a",
+        "init": "b07c7c530d2c9aedfee7991457436f2489e5fc8215e8bedfc784afc7164afc9a",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "45737320991d4b38aae281b69aa88ee31e1c3eb6c15f781b00d9483c609d0d39"
+      },
+      "commonOrderRows": 326,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1732358394,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/006-burst-ab/1-B/result.json",
+        "sha256": "2c96aa285cf41cbad93c224054abc06e3e2ef33666b822c016b7d172b21e1db1",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 329,
+          "actualOut": 303,
+          "commits": 318,
+          "miss300": 73,
+          "mature300": 290
+        },
+        "tape": "282cdb753d92906f256f88b065af7823e9861f47deb878d5422dfeabd010534a",
+        "init": "99760494880c3886603951f90fbcb91c6d43025e56c196daaf1b50a54c8d22a8",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "6386aa796fbf87d94430251657c997095f01bc14c00a8d9bf2e7d56c586af0b6"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/006-burst-ab/2-A/result.json",
+        "sha256": "a3425acc2f1553bdb10cd1f08e4d9f9446640e8b5ac84a24411eace6abb98cee",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 329,
+          "actualOut": 303,
+          "commits": 318,
+          "miss300": 73,
+          "mature300": 290
+        },
+        "tape": "282cdb753d92906f256f88b065af7823e9861f47deb878d5422dfeabd010534a",
+        "init": "99760494880c3886603951f90fbcb91c6d43025e56c196daaf1b50a54c8d22a8",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "6386aa796fbf87d94430251657c997095f01bc14c00a8d9bf2e7d56c586af0b6"
+      },
+      "commonOrderRows": 329,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1757459321,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/013-joint-burst-ab/1-A/result.json",
+        "sha256": "ff4cae330eccd44ad0fead727a21a65f5c15c062928950eb0695b24311bb369f",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 321,
+          "actualOut": 128,
+          "commits": 1087,
+          "miss300": 223,
+          "mature300": 281
+        },
+        "tape": "9e97c257c6912571202486780b851d00ee1d52c1f35629925112405208afa52f",
+        "init": "a1f62ca23c21f6ba30f0a717bfdce306bf0e4fc4bbcb65c6ccc3108bac1167c8",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "68bb536e091c94b66497d3f254b79a62942460ab00eaab7e3129ed8cdfd4cb52"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/013-joint-burst-ab/2-B/result.json",
+        "sha256": "6215a75ecc7b9696cf720d97c8f96c3beaf3cdf4f4f10471880d5fe923f06613",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 321,
+          "actualOut": 103,
+          "commits": 1111,
+          "miss300": 230,
+          "mature300": 281
+        },
+        "tape": "9e97c257c6912571202486780b851d00ee1d52c1f35629925112405208afa52f",
+        "init": "a1f62ca23c21f6ba30f0a717bfdce306bf0e4fc4bbcb65c6ccc3108bac1167c8",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "08636c25cfafeec52b602124b15aa7ecb930918cb8e32028e8c3845e983e2c36"
+      },
+      "commonOrderRows": 321,
+      "changedRows": 191,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1884823314,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/050-joint-burst-ab/1-A/result.json",
+        "sha256": "b5190e7d4192ea02ee893449128849224ac19afe25d863763d407c91f10a1ae2",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 324,
+          "actualOut": 90,
+          "commits": 1036,
+          "miss300": 251,
+          "mature300": 285
+        },
+        "tape": "42114062c0d8be385bbd9a96166a07cb9c8e5a1aa55b4b994b2e158d68d96a83",
+        "init": "0d6ab6e68ffed9918302121a388fe35af8c5c922deff34925c5d69b5690fcd36",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "a380a05a2a98ecbb59cabaee382c345377cf96cc120c7e91a17a92f599541a12"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/050-joint-burst-ab/2-B/result.json",
+        "sha256": "89b6e33021b587f3d4bad3c4dd4b26fcb53b645fcd89dd4592b07b59a843b8b1",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 324,
+          "actualOut": 103,
+          "commits": 987,
+          "miss300": 235,
+          "mature300": 285
+        },
+        "tape": "42114062c0d8be385bbd9a96166a07cb9c8e5a1aa55b4b994b2e158d68d96a83",
+        "init": "0d6ab6e68ffed9918302121a388fe35af8c5c922deff34925c5d69b5690fcd36",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "8d0b8d54ae153dc771b27637a75243719a991e12442c5ef0cf0d15f20f8c61e8"
+      },
+      "commonOrderRows": 324,
+      "changedRows": 176,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1901749692,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/022-joint-burst-ab/1-A/result.json",
+        "sha256": "1a4c60b82a5848d15d4b96fc0f57f75468012a9e65fdf2dbfd77e90736814523",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 320,
+          "actualOut": 60,
+          "commits": 574,
+          "miss300": 230,
+          "mature300": 282
+        },
+        "tape": "dd8bc70a6cd344adb85fd762e931093b1c11f79f143fd6f29d3ef2aa34777810",
+        "init": "856f83d558336c1de563db22443615b6053e096397d76fc253dfb5b9884d0869",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "1face5d0190faa5ac17f71860630a92ea24f3a5d14c460dc559b6ef104a2691a"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/022-joint-burst-ab/2-B/result.json",
+        "sha256": "5da8d2a73d72b14ce1447d466749787f2256225a0e9a9fbb3b73babaa4c3b92a",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 320,
+          "actualOut": 42,
+          "commits": 445,
+          "miss300": 241,
+          "mature300": 282
+        },
+        "tape": "dd8bc70a6cd344adb85fd762e931093b1c11f79f143fd6f29d3ef2aa34777810",
+        "init": "856f83d558336c1de563db22443615b6053e096397d76fc253dfb5b9884d0869",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "af59ff4112da836e759535e7bb75a67f234ac27fed18b9d8b00a773093b08b54"
+      },
+      "commonOrderRows": 320,
+      "changedRows": 92,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1912238703,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/003-normal-ab/1-A/result.json",
+        "sha256": "7d52ec9123574434457d7f09751251b010f14914aead7928859317a4f9266a0d",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 240,
+        "counts": {
+          "released": 48,
+          "actualOut": 26,
+          "commits": 43,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "9010544223e646c26a7aefc5fea86ca4f28473e045413f0c003357da5eefa81d",
+        "init": "86d9a29773055a38f038788d930d5958db9bf5d277b2789b9e43332690d67a8f",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "950b4284790ef5df67284678dd284da385e7eff45046b90d7d0afff136bb8aaa"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/003-normal-ab/2-B/result.json",
+        "sha256": "7c2cef20646c563c7eb9e1bff8ed415c7803bc12daa3d69c22f542d54c089714",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 240,
+        "counts": {
+          "released": 48,
+          "actualOut": 26,
+          "commits": 43,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "9010544223e646c26a7aefc5fea86ca4f28473e045413f0c003357da5eefa81d",
+        "init": "86d9a29773055a38f038788d930d5958db9bf5d277b2789b9e43332690d67a8f",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "950b4284790ef5df67284678dd284da385e7eff45046b90d7d0afff136bb8aaa"
+      },
+      "commonOrderRows": 48,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 1963044407,
+      "label": "historical_equal_not_general_proof",
+      "classification": "SAME_FINGERPRINT_EQUAL_OBSERVED",
+      "sameRecordedFingerprint": true,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/008-burst-aa/1-A/result.json",
+        "sha256": "bf280d2b89be7c2e6a86af660b68cef97f19db3d96f310085261029dfcb36a73",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 960,
+        "counts": {
+          "released": 321,
+          "actualOut": 182,
+          "commits": 193,
+          "miss300": 91,
+          "mature300": 225
+        },
+        "tape": "b71a6556a04b44a96eb36ab38e285cb3bda6f428ff48adfd59d8c85fb08edcda",
+        "init": "101fcb3575a6353bf2ee9d767b745f1860eb7224459b188e00c7c9343d6df32b",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "467597d85b0b2102267c8e3578551175b009defc734eb021be7328959c8746c3"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/008-burst-aa/2-A/result.json",
+        "sha256": "8189df969271e64ac41a748e851b3bcdc268fb8c4cc7a4777f37e031336d091a",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 960,
+        "counts": {
+          "released": 321,
+          "actualOut": 182,
+          "commits": 193,
+          "miss300": 91,
+          "mature300": 225
+        },
+        "tape": "b71a6556a04b44a96eb36ab38e285cb3bda6f428ff48adfd59d8c85fb08edcda",
+        "init": "101fcb3575a6353bf2ee9d767b745f1860eb7224459b188e00c7c9343d6df32b",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "467597d85b0b2102267c8e3578551175b009defc734eb021be7328959c8746c3"
+      },
+      "commonOrderRows": 321,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 2258988026,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/010-burst-ab/1-A/result.json",
+        "sha256": "623210f1aeb9070b173685283926ee4d295438ea93a8b0b88da2fbc25c212f5f",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 493,
+          "actualOut": 393,
+          "commits": 351,
+          "miss300": 203,
+          "mature300": 430
+        },
+        "tape": "beda5620bc9956e4379306d1bc101036b1cf87dcfcf60c97d5aa233b19348605",
+        "init": "5420cb5ec75bce7c3b24d6d74438a9fccd0c5ef47640756d31403126579c7a62",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "34daaf92b65b4a4fa79e9a28071b247bddb8c4eed6014a168786f7613c860865"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/010-burst-ab/2-B/result.json",
+        "sha256": "acc44627acbc43c014b8bbd94cdb367eb433429225aa63b4a3973b33b9e0e9dc",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 493,
+          "actualOut": 393,
+          "commits": 351,
+          "miss300": 203,
+          "mature300": 430
+        },
+        "tape": "beda5620bc9956e4379306d1bc101036b1cf87dcfcf60c97d5aa233b19348605",
+        "init": "5420cb5ec75bce7c3b24d6d74438a9fccd0c5ef47640756d31403126579c7a62",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "34daaf92b65b4a4fa79e9a28071b247bddb8c4eed6014a168786f7613c860865"
+      },
+      "commonOrderRows": 493,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 2331602626,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/036-joint-burst-ab/1-B/result.json",
+        "sha256": "b81a9c7bc9b7aa6def635075f391be6ddb125b73971da3215d85fc0f98259fef",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 319,
+          "actualOut": 76,
+          "commits": 755,
+          "miss300": 222,
+          "mature300": 280
+        },
+        "tape": "2305a8a15fd9b71dfbdd6906f6852795c44ae8f78de225c8993b3c46156b78a1",
+        "init": "71e959f2bc47488be320435cbbd37989bd55775f9ea24de7cf4439a21f7ecc76",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "898bba1b6edc1c9e18508c708e6a0dac31641f9ff5fe538d3dbae71bb0a413ce"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/036-joint-burst-ab/2-A/result.json",
+        "sha256": "9f1168ba8aef882550253fb050fba7d1e2b6309b538db009ff19e93fc1300f18",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 319,
+          "actualOut": 131,
+          "commits": 1134,
+          "miss300": 228,
+          "mature300": 280
+        },
+        "tape": "2305a8a15fd9b71dfbdd6906f6852795c44ae8f78de225c8993b3c46156b78a1",
+        "init": "71e959f2bc47488be320435cbbd37989bd55775f9ea24de7cf4439a21f7ecc76",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "04c340adb5713047d8c85df9d5627dc4e37c0a4559b75a1f39f7305d8a09c095"
+      },
+      "commonOrderRows": 319,
+      "changedRows": 179,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 2433184854,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/019-normal-ab/1-B/result.json",
+        "sha256": "1f2dc1e6627d18bea6634d69bd22b7e6a7bdf95ade3df634f28ccdb6874d6a2b",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 237,
+          "actualOut": 215,
+          "commits": 238,
+          "miss300": 5,
+          "mature300": 199
+        },
+        "tape": "c87a31e688933f1492a38de4f8cda5c355355f72d6513278b32d5b2fbd639062",
+        "init": "4d65c9eaaad414b8c4107a4869318d0c4ac647dcd62d50ebe973609969443599",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "21c256cdcbcf40f8313d47537e7f260b910c1e178f24f31ed5c721fd3e1a4e7a"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/019-normal-ab/2-A/result.json",
+        "sha256": "dcca090d17df19a311157c692fdced09c9b15cea269403b40683913531d858f0",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 237,
+          "actualOut": 215,
+          "commits": 238,
+          "miss300": 5,
+          "mature300": 199
+        },
+        "tape": "c87a31e688933f1492a38de4f8cda5c355355f72d6513278b32d5b2fbd639062",
+        "init": "4d65c9eaaad414b8c4107a4869318d0c4ac647dcd62d50ebe973609969443599",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "21c256cdcbcf40f8313d47537e7f260b910c1e178f24f31ed5c721fd3e1a4e7a"
+      },
+      "commonOrderRows": 237,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 2462677123,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/033-normal-ab/1-A/result.json",
+        "sha256": "a027ac2f57db0e5a77d73f26e73e5d78d768096c9907f0c4c29f7069b5953edb",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 241,
+          "actualOut": 220,
+          "commits": 246,
+          "miss300": 6,
+          "mature300": 199
+        },
+        "tape": "cd50d161afb3eace651e62ece0ec0d19236f36bdc739b00b337cb457b897731d",
+        "init": "8d586d4a60614c3e9216ca005256675aa46cee251369e42ca7082c240c43b80b",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "33c16004a154b108f25d3192594588ad3e04ce31c559884bde9810099c36aecb"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/033-normal-ab/2-B/result.json",
+        "sha256": "3bdbc26738e7ec007102c4ce11c2fdac3b143810ee66ecfe5e68369eb25a9c3f",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 241,
+          "actualOut": 220,
+          "commits": 246,
+          "miss300": 6,
+          "mature300": 199
+        },
+        "tape": "cd50d161afb3eace651e62ece0ec0d19236f36bdc739b00b337cb457b897731d",
+        "init": "8d586d4a60614c3e9216ca005256675aa46cee251369e42ca7082c240c43b80b",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "33c16004a154b108f25d3192594588ad3e04ce31c559884bde9810099c36aecb"
+      },
+      "commonOrderRows": 241,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 2536235902,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/016-joint-normal-ab/1-A/result.json",
+        "sha256": "61c4862a25c878c733e4ac7c6cafc590aade1b49ec13a90b0cd2f27cd23356a3",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 238,
+          "actualOut": 53,
+          "commits": 588,
+          "miss300": 150,
+          "mature300": 199
+        },
+        "tape": "15fd16b179a57f6aeebad0ec3a87ceddad9bb01c25f5a46f25efe9c9a29d9caa",
+        "init": "68aa9e1c6bbb6c4445687a756a701ce6fc72f49ca15fc211f111e481dd45d496",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "ba1c787ca38062fac1d040431a71e4b3f5cd2d6cbe629dfb87a45fa6903b5a48"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/016-joint-normal-ab/2-B/result.json",
+        "sha256": "6b496468a9210b5d0f33f325c017efe307701fdaab42b50bbe7381e04c10a2b3",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 238,
+          "actualOut": 56,
+          "commits": 648,
+          "miss300": 154,
+          "mature300": 199
+        },
+        "tape": "15fd16b179a57f6aeebad0ec3a87ceddad9bb01c25f5a46f25efe9c9a29d9caa",
+        "init": "68aa9e1c6bbb6c4445687a756a701ce6fc72f49ca15fc211f111e481dd45d496",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "50815471ff1af0f8ee0609770640adbfaff987bd5d2acd9b79dd051a2dd800f1"
+      },
+      "commonOrderRows": 238,
+      "changedRows": 84,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 2569413858,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/054-joint-normal-ab/1-A/result.json",
+        "sha256": "1894f7b2658d8ba4bb229fbb44a5ad4b5691ee965fd58acac0f60490a71a3784",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 244,
+          "actualOut": 69,
+          "commits": 1061,
+          "miss300": 166,
+          "mature300": 205
+        },
+        "tape": "66c381ca9957dcba1cf703eb77ece7687011f8ec7dcbf38b81dc793cf6646fc8",
+        "init": "fb0e0bc3768e9a9097c1ff6932831139b342260947b5af9ca55dbc58eecd5c38",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "08078445b70bec31d18fb27d329cab69fd3d2cd06304191609713e50ff0809b1"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/054-joint-normal-ab/2-B/result.json",
+        "sha256": "8d32e1b73bd59354c7458e09ee0b98b40b6d12e5a8748630fb6a79a7d7d26c9f",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 244,
+          "actualOut": 59,
+          "commits": 753,
+          "miss300": 156,
+          "mature300": 205
+        },
+        "tape": "66c381ca9957dcba1cf703eb77ece7687011f8ec7dcbf38b81dc793cf6646fc8",
+        "init": "fb0e0bc3768e9a9097c1ff6932831139b342260947b5af9ca55dbc58eecd5c38",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "499574f4e2e76e31ec82a2b6fe442174a12b4c5b33c67be5f06a75288f1b5c1b"
+      },
+      "commonOrderRows": 244,
+      "changedRows": 110,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 2687977015,
+      "label": "historical_equal_not_general_proof",
+      "classification": "SAME_FINGERPRINT_EQUAL_OBSERVED",
+      "sameRecordedFingerprint": true,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/002-normal-aa/1-A/result.json",
+        "sha256": "4d78141094590a7ca10d44921e131d42272ccde1350bbbaab0c58ab2f88f3fad",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 240,
+        "counts": {
+          "released": 47,
+          "actualOut": 24,
+          "commits": 42,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "0f4db1972a1994bfdd3e75ee9e09f161208a4217184d2151ec55d439bf83ba85",
+        "init": "a5b82dda7ce75088ebfdda53536892565f2fd8618b16427182138a3f6c056e93",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "f981c3032169a11337e1d0e22e98304257393b4cf2f13a825aaca4c918b75ad5"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/002-normal-aa/2-A/result.json",
+        "sha256": "afca0a06eed14756933ece25ca7c929d1b9c2e6f56ff552812491a1e2c9fed1c",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 240,
+        "counts": {
+          "released": 47,
+          "actualOut": 24,
+          "commits": 42,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "0f4db1972a1994bfdd3e75ee9e09f161208a4217184d2151ec55d439bf83ba85",
+        "init": "a5b82dda7ce75088ebfdda53536892565f2fd8618b16427182138a3f6c056e93",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "f981c3032169a11337e1d0e22e98304257393b4cf2f13a825aaca4c918b75ad5"
+      },
+      "commonOrderRows": 47,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 2748275867,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/017-joint-burst-ab/1-B/result.json",
+        "sha256": "8b90f81ac3c1b867904d5a8c6dfb077f6d177726cef67e3138457a1b9b9cb733",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 327,
+          "actualOut": 39,
+          "commits": 518,
+          "miss300": 257,
+          "mature300": 287
+        },
+        "tape": "7f71fc1affc95b94a48d41068648fb24cce658701c8a73fd65b5b3d6c93ece05",
+        "init": "ff3b538b4c86595ef1a1dcdebf3bcaa591b195b28d3e354ceea5ede6cdb4d441",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "b49f3a5094f0bdb8b83a5d75a190bf8e1394098177d0b09037a021e292f71357"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/017-joint-burst-ab/2-A/result.json",
+        "sha256": "9878f9e1fb90515e6aa4f85fc13967f2680b4cb975417d9d748b39e072a7984d",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 327,
+          "actualOut": 41,
+          "commits": 569,
+          "miss300": 255,
+          "mature300": 287
+        },
+        "tape": "7f71fc1affc95b94a48d41068648fb24cce658701c8a73fd65b5b3d6c93ece05",
+        "init": "ff3b538b4c86595ef1a1dcdebf3bcaa591b195b28d3e354ceea5ede6cdb4d441",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "9d07bcc9e250842a0f5e09d61723cf7df1baee799d402518347be2dde0d711cb"
+      },
+      "commonOrderRows": 327,
+      "changedRows": 87,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 2983490325,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/004-normal-ab/1-B/result.json",
+        "sha256": "af1800276fa82ae06348c6b0d049a9ab30cd5a1625ac8b1a0a884b30abbd592f",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 240,
+        "counts": {
+          "released": 51,
+          "actualOut": 28,
+          "commits": 51,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "d140a1895d8af75c14c115f607246130df3c2a5c93ff451bacf2d395ebe50120",
+        "init": "b03d2e495390b12fb4e6572256baf3d5cb708e5997a6a233f2bad30996b665d4",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "9219aaa66aed42bf3cae4bbcf8dd6001599ce3cfbded72a87de0f18872ba6db5"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/004-normal-ab/2-A/result.json",
+        "sha256": "f9720af921e8795c5faed82a2fa72dc66eb8dc95bbc89d01eaa120e0a45ab126",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 240,
+        "counts": {
+          "released": 51,
+          "actualOut": 28,
+          "commits": 51,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "d140a1895d8af75c14c115f607246130df3c2a5c93ff451bacf2d395ebe50120",
+        "init": "b03d2e495390b12fb4e6572256baf3d5cb708e5997a6a233f2bad30996b665d4",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "9219aaa66aed42bf3cae4bbcf8dd6001599ce3cfbded72a87de0f18872ba6db5"
+      },
+      "commonOrderRows": 51,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3121511820,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/020-burst-ab/1-A/result.json",
+        "sha256": "ce57d2a398946ec70f2988e9f98d8dbc6ae294b77de434af5aa4b11643f43173",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 321,
+          "actualOut": 298,
+          "commits": 297,
+          "miss300": 75,
+          "mature300": 280
+        },
+        "tape": "93d26c2c30f23a0efe406ae3ddfb105bd9f8efad0046747f09609f1205327e7e",
+        "init": "a5b6a4bc186911779408947b8daa1c9ddc9592113e61ce0b3acc6a881381464b",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "e31ee8c4575fa03b2b643ef8c72392f478fd189e7aa7998255d439840545d9d1"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/020-burst-ab/2-B/result.json",
+        "sha256": "57ec751d1fa5a9c56398aeda8a5b0d62d3fdede7d40b58c81e75522a02c71f16",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 321,
+          "actualOut": 298,
+          "commits": 297,
+          "miss300": 75,
+          "mature300": 280
+        },
+        "tape": "93d26c2c30f23a0efe406ae3ddfb105bd9f8efad0046747f09609f1205327e7e",
+        "init": "a5b6a4bc186911779408947b8daa1c9ddc9592113e61ce0b3acc6a881381464b",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "e31ee8c4575fa03b2b643ef8c72392f478fd189e7aa7998255d439840545d9d1"
+      },
+      "commonOrderRows": 321,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3280815525,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/043-burst-ab/1-B/result.json",
+        "sha256": "5ebcdd17f1534e4388ffb5dd2e4648d6697ac670fa18088c9572215081fd3146",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 653,
+          "actualOut": 457,
+          "commits": 382,
+          "miss300": 347,
+          "mature300": 571
+        },
+        "tape": "66eb03e561004ff413cbb55a5755bc473db41c9130f40755def96c6da0ab9525",
+        "init": "9b7ee6875b71118b71cc03b15707073ec68e62678e74fd0f110ef362160c32ab",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "ca9f7cfdc13118ff889482d601c6376823fb4b0d4526d55183b7584521b659b1"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/043-burst-ab/2-A/result.json",
+        "sha256": "e40736939d31cbdb7d1fc0d615b8f77ff9d2647f151d07376a1d99c50f3c3ff6",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 653,
+          "actualOut": 457,
+          "commits": 382,
+          "miss300": 347,
+          "mature300": 571
+        },
+        "tape": "66eb03e561004ff413cbb55a5755bc473db41c9130f40755def96c6da0ab9525",
+        "init": "9b7ee6875b71118b71cc03b15707073ec68e62678e74fd0f110ef362160c32ab",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "ca9f7cfdc13118ff889482d601c6376823fb4b0d4526d55183b7584521b659b1"
+      },
+      "commonOrderRows": 653,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3342679035,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/035-joint-normal-ab/1-A/result.json",
+        "sha256": "c68a71e03ca6b633a24f1b12364f6607c2e9d53bd844fb6c399f3b66b57c78c2",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 244,
+          "actualOut": 101,
+          "commits": 1035,
+          "miss300": 146,
+          "mature300": 202
+        },
+        "tape": "be0edb84d2dece0b93cef70d86aa30c4d70135184aabb96040ca3f0d2a09d4e4",
+        "init": "55a2d4be1857656761c9592277a97bc463be4333ceae5e641d0554b9e42d7e95",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "fb42a05363de6c76df15f8350858856c1a60eabe2be63ce6e06dfdef5529df03"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/035-joint-normal-ab/2-B/result.json",
+        "sha256": "89ff5eccaded32623c7d395d5c5285788a6b5619413422a2873a06b918bfb6ea",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 244,
+          "actualOut": 88,
+          "commits": 1133,
+          "miss300": 147,
+          "mature300": 202
+        },
+        "tape": "be0edb84d2dece0b93cef70d86aa30c4d70135184aabb96040ca3f0d2a09d4e4",
+        "init": "55a2d4be1857656761c9592277a97bc463be4333ceae5e641d0554b9e42d7e95",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "221871dbafa6336e9802e26c046ef1600f76ef076fbbee84e3f6d7e7bd2b3bed"
+      },
+      "commonOrderRows": 244,
+      "changedRows": 156,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3357175904,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/044-joint-normal-ab/1-A/result.json",
+        "sha256": "6d04eb11e140d38d9033111e1a268e54a527d7d53ec4879e873edea1b3a59884",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 240,
+          "actualOut": 86,
+          "commits": 1110,
+          "miss300": 154,
+          "mature300": 203
+        },
+        "tape": "1f01d397e2d503a8018f8aaebbb20ea856036c2ada6c15bbe43ed0891a792762",
+        "init": "64d0066175ba0a5a18a35a6c064b306f99d926dcf476a880511af441092e2aef",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "e9d85ab4e0361fa8afb011f673404814e02da12b3abfb83657279b6ce9977c1a"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/044-joint-normal-ab/2-B/result.json",
+        "sha256": "835d51e6bb7860d2677221e67cc2ce5f9500327328053345d48d5758c70ff613",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 240,
+          "actualOut": 90,
+          "commits": 1146,
+          "miss300": 159,
+          "mature300": 203
+        },
+        "tape": "1f01d397e2d503a8018f8aaebbb20ea856036c2ada6c15bbe43ed0891a792762",
+        "init": "64d0066175ba0a5a18a35a6c064b306f99d926dcf476a880511af441092e2aef",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "a1d3c52377c2d27efd543dc2c4c73a8430ac88f381c2e470b670245ce05c8e84"
+      },
+      "commonOrderRows": 240,
+      "changedRows": 144,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3389607746,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/045-joint-burst-ab/1-B/result.json",
+        "sha256": "50b3ceeedbf1867ca10ae18d67e916b9d020fefccd4324d9196d79b59577c1a2",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 320,
+          "actualOut": 75,
+          "commits": 895,
+          "miss300": 243,
+          "mature300": 284
+        },
+        "tape": "23e38d19d6de47e6b09903c41b2dd59733769ee0c24cbba2dacbc6c74fe98d3e",
+        "init": "cae632cae5023177eece288e9147313340c7c7b702a312be0c75ae7197066b3e",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "ca7b3f44620cb5200d3fa0b52e6dbe8c988fc50e4f51c02497ad8d635123f6da"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/045-joint-burst-ab/2-A/result.json",
+        "sha256": "af43bdb7fc68f38f50bd66b61640e2852faecf9284d72273af8fa398d2b91b32",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 320,
+          "actualOut": 42,
+          "commits": 447,
+          "miss300": 243,
+          "mature300": 284
+        },
+        "tape": "23e38d19d6de47e6b09903c41b2dd59733769ee0c24cbba2dacbc6c74fe98d3e",
+        "init": "cae632cae5023177eece288e9147313340c7c7b702a312be0c75ae7197066b3e",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "fe67e825c578022d4292655e33066dae728e51090d371da8e0e2519e4700f547"
+      },
+      "commonOrderRows": 320,
+      "changedRows": 120,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3417552088,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/021-joint-normal-ab/1-B/result.json",
+        "sha256": "2781db708b1df95533f633de17aa9f04409ba2121649bee9fbc25411cd8a9199",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 235,
+          "actualOut": 53,
+          "commits": 820,
+          "miss300": 152,
+          "mature300": 194
+        },
+        "tape": "c5ad84cb8d3373e178e9b30dabf24e06ead138dd1c095bf7280d049eb88b541c",
+        "init": "ce5c3592447de2d0054f00d7cff83cc482c703749dae1f39201e96a30694b327",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "fd98e261c16d3d09823a6f10893c1aa0dabb1ba163e15d50561212fca8353a13"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/021-joint-normal-ab/2-A/result.json",
+        "sha256": "8ef82e1249caa333854de3bd5c9497f76f7e50bfd8dc8b7702e145fb2e04e147",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 235,
+          "actualOut": 55,
+          "commits": 642,
+          "miss300": 149,
+          "mature300": 194
+        },
+        "tape": "c5ad84cb8d3373e178e9b30dabf24e06ead138dd1c095bf7280d049eb88b541c",
+        "init": "ce5c3592447de2d0054f00d7cff83cc482c703749dae1f39201e96a30694b327",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "fd7084a5fae2a57265b2668e38c199bebeba8f76733fab9827fe6cebc50b5d67"
+      },
+      "commonOrderRows": 235,
+      "changedRows": 104,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3450334676,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/031-joint-burst-ab/1-A/result.json",
+        "sha256": "f658721430b00554b22f419597a7abf1ab68512e1bfda079b75e41fc48d6e439",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 323,
+          "actualOut": 42,
+          "commits": 596,
+          "miss300": 253,
+          "mature300": 285
+        },
+        "tape": "3b1cfbacf0ba65834f221b19423bc743e51a80982f4a824f827c9e8b80190b17",
+        "init": "ab380ed194b707de4e7e7bb796c9b8ead69e41de6c97a582d7b85904e9b285fa",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "e2c5101d7b70ea81f44b8443db5f23ea0305e53700fe5e70463e3ded298f23b7"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/031-joint-burst-ab/2-B/result.json",
+        "sha256": "bae06e592ab95cb68308a0e80425f7bf3968bd322f7b7bb39e03ecef59846cc5",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 323,
+          "actualOut": 50,
+          "commits": 647,
+          "miss300": 242,
+          "mature300": 285
+        },
+        "tape": "3b1cfbacf0ba65834f221b19423bc743e51a80982f4a824f827c9e8b80190b17",
+        "init": "ab380ed194b707de4e7e7bb796c9b8ead69e41de6c97a582d7b85904e9b285fa",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "a01f0a4b81742f67029c17233cd688dde4458dceef8e292fd53925cdcc7e3682"
+      },
+      "commonOrderRows": 323,
+      "changedRows": 110,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3566944590,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/055-joint-burst-ab/1-B/result.json",
+        "sha256": "e2a2c160f1205b65f4f026c128ef440a1cd34321414d4092ef3ee840c63e79de",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 326,
+          "actualOut": 124,
+          "commits": 1206,
+          "miss300": 241,
+          "mature300": 288
+        },
+        "tape": "2621833212f022223feaeb7a8799b3a7520744d2687d654da1ecf7d1790dd63b",
+        "init": "6697487fb8b6f82a93e0e05f1811e6610d4b235485bcc59d9d4e19147f8e5201",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "5f70efd4235042cfcdba62dac8910012804ea1aa38f7be71ec5f3c58b5c2ff54"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/055-joint-burst-ab/2-A/result.json",
+        "sha256": "b219a4860636adf3e1313dc2bb5df7d7784f961ec1369e0fa311f10bea8e7f92",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 326,
+          "actualOut": 85,
+          "commits": 921,
+          "miss300": 253,
+          "mature300": 288
+        },
+        "tape": "2621833212f022223feaeb7a8799b3a7520744d2687d654da1ecf7d1790dd63b",
+        "init": "6697487fb8b6f82a93e0e05f1811e6610d4b235485bcc59d9d4e19147f8e5201",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "62fd049731b556fa845f3c49621cf94f159f675233316e554be02c860c74fdcb"
+      },
+      "commonOrderRows": 326,
+      "changedRows": 192,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3654970570,
+      "label": "【possible error】",
+      "classification": "SAME_FINGERPRINT_DISCREPANCY",
+      "sameRecordedFingerprint": true,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/006-joint-normal-aa/1-A/result.json",
+        "sha256": "35de9fcfc3a6057f796304695b07e8f98789a3b23970918feac26fe8e71d7604",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 240,
+        "counts": {
+          "released": 31,
+          "actualOut": 11,
+          "commits": 149,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "4da7c1a1f964ff33c60bdd9ae1b54590daa2bef4d9f7bf51b37ddc9ecedcb9a1",
+        "init": "a1372a6ca4c168d1dd0b55a91667102b64751fbbf241d01e36e70351219dd2ff",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "4a5a0f2eb690eecb8f3737824e186eb119fb436ed12807d89d6661d1b51d5025"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/006-joint-normal-aa/2-A/result.json",
+        "sha256": "33c19712a4ec5fa02c067799479f0c8ac63b43feaff2e49f6c2890c09eb8031e",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 240,
+        "counts": {
+          "released": 31,
+          "actualOut": 12,
+          "commits": 147,
+          "miss300": 0,
+          "mature300": 0
+        },
+        "tape": "4da7c1a1f964ff33c60bdd9ae1b54590daa2bef4d9f7bf51b37ddc9ecedcb9a1",
+        "init": "a1372a6ca4c168d1dd0b55a91667102b64751fbbf241d01e36e70351219dd2ff",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "91fb349b0a5c35162a32ac78ac1dfd73691d75d918cfcc1303e58511730029eb"
+      },
+      "commonOrderRows": 31,
+      "changedRows": 26,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3701888254,
+      "label": "historical_equal_not_general_proof",
+      "classification": "SAME_FINGERPRINT_EQUAL_OBSERVED",
+      "sameRecordedFingerprint": true,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/002-burst-aa/1-A/result.json",
+        "sha256": "9d14f3588e408d81e315ec6db5884cab155e22e78d4218f64ab1009497e4c559",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 487,
+          "actualOut": 386,
+          "commits": 362,
+          "miss300": 204,
+          "mature300": 428
+        },
+        "tape": "c843476da1feedde0179f2a0c5ccf60018d231fb0a04533cc1aae88f8d42e981",
+        "init": "9f287b358ab7f84769328c8b2664759ac3e3f1a1ec0039a18eec142f662ec48e",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "76bf733d49f97c723c12724edf18660bc15aa40ff93bc593d2af0fc3a45598ca"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/002-burst-aa/2-A/result.json",
+        "sha256": "c2d48f5a691a08a622cf34449688990d6e6b7ef83c1250d9feeed8d0c04f9dcd",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 487,
+          "actualOut": 386,
+          "commits": 362,
+          "miss300": 204,
+          "mature300": 428
+        },
+        "tape": "c843476da1feedde0179f2a0c5ccf60018d231fb0a04533cc1aae88f8d42e981",
+        "init": "9f287b358ab7f84769328c8b2664759ac3e3f1a1ec0039a18eec142f662ec48e",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "76bf733d49f97c723c12724edf18660bc15aa40ff93bc593d2af0fc3a45598ca"
+      },
+      "commonOrderRows": 487,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3769414199,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/009-burst-ab/1-B/result.json",
+        "sha256": "55eb1bca52efa51a7991186087aecda1b75458a4ee3d23bcc54cff5732611712",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 960,
+        "counts": {
+          "released": 318,
+          "actualOut": 182,
+          "commits": 192,
+          "miss300": 87,
+          "mature300": 219
+        },
+        "tape": "b4fef2257a870bf370656cc55b28d073a4cf6c13c313d6bd1de74a38b900390a",
+        "init": "faf031e596fa23aee131285b74b577c207b3dc7627577a18f7ca3dc04b5284ab",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "22fa964b9ca03aaaefff50ed78f18a563d941cf5025d2c673ab7c5df9b577a81"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "recovery-results/009-burst-ab/2-A/result.json",
+        "sha256": "f84254ab23598bb6377b2843abd8a9ccc35ea50af634a09b1da0cbf6c0c40f5b",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 960,
+        "counts": {
+          "released": 318,
+          "actualOut": 182,
+          "commits": 192,
+          "miss300": 87,
+          "mature300": 219
+        },
+        "tape": "b4fef2257a870bf370656cc55b28d073a4cf6c13c313d6bd1de74a38b900390a",
+        "init": "faf031e596fa23aee131285b74b577c207b3dc7627577a18f7ca3dc04b5284ab",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "22fa964b9ca03aaaefff50ed78f18a563d941cf5025d2c673ab7c5df9b577a81"
+      },
+      "commonOrderRows": 318,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3806295342,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/008-joint-burst-ab/1-B/result.json",
+        "sha256": "a20820d45b8106c19428295d9f549bef81efc0c9bb3d8ca5fa74d3223ea1d78b",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 325,
+          "actualOut": 58,
+          "commits": 681,
+          "miss300": 243,
+          "mature300": 288
+        },
+        "tape": "d34ac6df49956a6ede9764c805c3ad54188fa1e4e1ebb96dfdb7b13923b8b434",
+        "init": "ddebde50e9c604ba6e8ed7c27b968fe5e3043e7d14ea9876e004ab1179d30d9a",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "68e6a4d6d1a945b2247908dd91b4650eb5d450964f63a6f132a164b0ecf4b40a"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/008-joint-burst-ab/2-A/result.json",
+        "sha256": "6bbc32425df56c839533257959b77dc7e806b33f260ce1a1e9aca81306e9b50f",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 325,
+          "actualOut": 50,
+          "commits": 688,
+          "miss300": 243,
+          "mature300": 288
+        },
+        "tape": "d34ac6df49956a6ede9764c805c3ad54188fa1e4e1ebb96dfdb7b13923b8b434",
+        "init": "ddebde50e9c604ba6e8ed7c27b968fe5e3043e7d14ea9876e004ab1179d30d9a",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "555063c10879b168259d26fabf9827f71c4c16b3e97f4b85ec0883a95ee378a6"
+      },
+      "commonOrderRows": 325,
+      "changedRows": 103,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3821047291,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/four-slot/burst-3821047291/A/result.json",
+        "sha256": "0b5f6b01f68da5a33a9c8dbf227080374f4c4cd682b81353422985e7e8d75b45",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 960,
+        "counts": {
+          "released": 209,
+          "actualOut": 61,
+          "commits": 613,
+          "miss300": 96,
+          "mature300": 146
+        },
+        "tape": "775406d0f98407938b61830033631058b283f624b40a0bdc18efad3117c35407",
+        "init": "0a4f718253023c795969c902d3631d57a1ffc22515aaa0c9d7252c5d92e62524",
+        "node": "v24.24.0",
+        "source": "b08fa9584ff0b7176b884aa96112c8abd404fcf12538d439e94b6358a2d7dc0d",
+        "byOrderHash": "a7386ce25faf2573ed493fb26200d989ab97aa28866efa8682af89450d5b94c2"
+      },
+      "right": {
+        "archive": "Q2-historical-evidence",
+        "receipt": "evidence/four-slot/burst-3821047291/B/result.json",
+        "sha256": "0fd4a2962cadd3e176b92d3b7a8a0a827ac45ca458081601a8379b456f96bf31",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 960,
+        "counts": {
+          "released": 209,
+          "actualOut": 56,
+          "commits": 620,
+          "miss300": 94,
+          "mature300": 146
+        },
+        "tape": "775406d0f98407938b61830033631058b283f624b40a0bdc18efad3117c35407",
+        "init": "0a4f718253023c795969c902d3631d57a1ffc22515aaa0c9d7252c5d92e62524",
+        "node": "v24.24.0",
+        "source": "0c00df0f82618c0bebd6cdfee766de925d644e1ed94610d53f43529d789b929a",
+        "byOrderHash": "16609c53f552f4d0258a9d0347cc6bc4e2baa9964523ce5e64f480fde40b6a96"
+      },
+      "commonOrderRows": 209,
+      "changedRows": 103,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3844211498,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/030-joint-normal-ab/1-B/result.json",
+        "sha256": "307f5c0d797ba050e2cd135c153cb3959ca9b0533d914e3cb6b6bb22b8968ec3",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 239,
+          "actualOut": 85,
+          "commits": 1071,
+          "miss300": 149,
+          "mature300": 198
+        },
+        "tape": "b99ef66b5013088a18ad2c2725be85054040275831ad6fa66c23dd962dd0e456",
+        "init": "77feb6ec19042d2b8e8406e926229ad6974c7f07441947982ef3c841ff46da1d",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "bd40963f7eb26531c699b82ae39333772976ab17647dc33ba449311bbc1cef9a"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/030-joint-normal-ab/2-A/result.json",
+        "sha256": "e6a1174c76dbff2a73f365fb64d39541f697d54619423f37be02439143e4d80c",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 239,
+          "actualOut": 78,
+          "commits": 924,
+          "miss300": 158,
+          "mature300": 198
+        },
+        "tape": "b99ef66b5013088a18ad2c2725be85054040275831ad6fa66c23dd962dd0e456",
+        "init": "77feb6ec19042d2b8e8406e926229ad6974c7f07441947982ef3c841ff46da1d",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "7c3ededad81d2c312a9aee5b51f9635f06b5a547ea1366d61b12b79036efc8d2"
+      },
+      "commonOrderRows": 239,
+      "changedRows": 132,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3859723979,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/009-normal-ab/1-B/result.json",
+        "sha256": "bf9a16f8dcbeb416be416b9b2d7815f83fcea24499d8302af9742f4aa78be13d",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 357,
+          "actualOut": 306,
+          "commits": 345,
+          "miss300": 62,
+          "mature300": 295
+        },
+        "tape": "8cca51c4d78eeda522a0ba059edaa53066ccefb3ab355da9ca422a2b3903f318",
+        "init": "9c79fc026bbd4d18065adca078e969bd9f2d1b3229605f7292fc0c7dd0816785",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "c4cc1491ee6b923d471fe1239c5e766d14d95011cd040f3ffff2c1573643df25"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/009-normal-ab/2-A/result.json",
+        "sha256": "1342e06e2712872834bef2f3454489f2d358822d3a473864d36437d825fb0598",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 357,
+          "actualOut": 306,
+          "commits": 345,
+          "miss300": 62,
+          "mature300": 295
+        },
+        "tape": "8cca51c4d78eeda522a0ba059edaa53066ccefb3ab355da9ca422a2b3903f318",
+        "init": "9c79fc026bbd4d18065adca078e969bd9f2d1b3229605f7292fc0c7dd0816785",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "c4cc1491ee6b923d471fe1239c5e766d14d95011cd040f3ffff2c1573643df25"
+      },
+      "commonOrderRows": 357,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 3931376935,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/007-joint-normal-ab/1-A/result.json",
+        "sha256": "4dec9a26e79ed684e4d88feacfff29e0819e741608f050b904d276d3f561d603",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 245,
+          "actualOut": 41,
+          "commits": 466,
+          "miss300": 164,
+          "mature300": 201
+        },
+        "tape": "7b83855f63bc3d97b3835542a6682dce57f667543f3d9cbb9672ce2afb651faf",
+        "init": "5f4a09338a5a025dca6bc1188488d8a8951f2e22af5a025eb965b171bbe42b07",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "f7d474e3cbc1564c63bc9f6dca6fe320ce6c5bebfcd7455be5d2c95c55797806"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/007-joint-normal-ab/2-B/result.json",
+        "sha256": "b89f4bd8a05672b679ef4fc6fa59efb419b1c115f6588393ffe38161021f2495",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 245,
+          "actualOut": 97,
+          "commits": 1225,
+          "miss300": 150,
+          "mature300": 201
+        },
+        "tape": "7b83855f63bc3d97b3835542a6682dce57f667543f3d9cbb9672ce2afb651faf",
+        "init": "5f4a09338a5a025dca6bc1188488d8a8951f2e22af5a025eb965b171bbe42b07",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "6465a04764250eedfd94f787fb086837f2214ddb4586ffc43cd7ec2348b2bc10"
+      },
+      "commonOrderRows": 245,
+      "changedRows": 152,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 4170305128,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/040-joint-normal-ab/1-B/result.json",
+        "sha256": "b0f8fbfbe141a635883a377b0c6a7546133ee095d8157f88aaa33308684a2900",
+        "mode": "combined",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 242,
+          "actualOut": 47,
+          "commits": 578,
+          "miss300": 159,
+          "mature300": 202
+        },
+        "tape": "7a57f9fc500e31349660e98ff025ceef885425a510a6d5c0efd01cad5fafa157",
+        "init": "13d36f0426f5be1010044ea6826778ecd7ad61bcfa851fa4a9db1e9aa1da3dd7",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "4d15675d1d96e39d038531053d34032ea60909c475faf3627c56517ff6d5d900"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/040-joint-normal-ab/2-A/result.json",
+        "sha256": "2d013a0bb4b6e1bc148a872bd36f0e636d071b7b111f2a0948b2208ae37b08b7",
+        "mode": "combined",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 242,
+          "actualOut": 89,
+          "commits": 1149,
+          "miss300": 145,
+          "mature300": 202
+        },
+        "tape": "7a57f9fc500e31349660e98ff025ceef885425a510a6d5c0efd01cad5fafa157",
+        "init": "13d36f0426f5be1010044ea6826778ecd7ad61bcfa851fa4a9db1e9aa1da3dd7",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "66dced25f6d9761df9bda692b9a90d076c806de67250be3726a2ff2e2a427b4e"
+      },
+      "commonOrderRows": 242,
+      "changedRows": 125,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    },
+    {
+      "seed": 4238079328,
+      "label": "【possible error】",
+      "classification": "DIFFERENT_FINGERPRINT_AB_NOT_AA",
+      "sameRecordedFingerprint": false,
+      "left": {
+        "archive": "public-night-20261217",
+        "receipt": "results/038-burst-ab/1-A/result.json",
+        "sha256": "0c8af7301e91207509183c410530108cc5e7cbce9e8019826c9fe287727882f2",
+        "mode": "baseline",
+        "arm": "A",
+        "stop": 1800,
+        "counts": {
+          "released": 485,
+          "actualOut": 397,
+          "commits": 371,
+          "miss300": 195,
+          "mature300": 425
+        },
+        "tape": "8463736e6d3cc059b1341747be3c2a90c79d32d2c98974aee7e63d3e5e4f4165",
+        "init": "663fbd4271c10d75125fbb46ce9a92c912888501b431f7cad2d1ba5ae4907313",
+        "node": "v24.24.0",
+        "source": "a98c7b0807d2ec49392f55502ada29815db6d67747026fd1fe4947bdaff1b187",
+        "byOrderHash": "3e2ecf5e4034d822a3b894e5e22b526fa1c12f13bde7ee8d942446db9d384a66"
+      },
+      "right": {
+        "archive": "public-night-20261217",
+        "receipt": "results/038-burst-ab/2-B/result.json",
+        "sha256": "15aca12bcaf151b945cd94682136bb10e3e422541a41271963adc28a59b22656",
+        "mode": "baseline",
+        "arm": "B",
+        "stop": 1800,
+        "counts": {
+          "released": 485,
+          "actualOut": 397,
+          "commits": 371,
+          "miss300": 195,
+          "mature300": 425
+        },
+        "tape": "8463736e6d3cc059b1341747be3c2a90c79d32d2c98974aee7e63d3e5e4f4165",
+        "init": "663fbd4271c10d75125fbb46ce9a92c912888501b431f7cad2d1ba5ae4907313",
+        "node": "v24.24.0",
+        "source": "c2b52258fc858c8bd68c989a4ea6d8af0eda7902c0179b8ccbf8762dd85c96ec",
+        "byOrderHash": "3e2ecf5e4034d822a3b894e5e22b526fa1c12f13bde7ee8d942446db9d384a66"
+      },
+      "commonOrderRows": 485,
+      "changedRows": 0,
+      "onlyLeft": 0,
+      "onlyRight": 0
+    }
+  ],
+  "otherReceiptCandidates": [
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/04-existing-locked-pairs/results/2217796755/C.side.json",
+      "sha256": "cfaef7680d82f20871024f0860724158afa69dae0b2a02ad42016b2e879210f1",
+      "seed": 2217796755,
+      "mode": null,
+      "arm": "C",
+      "stop": null,
+      "counts": {},
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/04-existing-locked-pairs/results/2217796755/T.side.json",
+      "sha256": "2fac53c753774862e08df51375929098d0cbbf1e4064d0b529af1d8793124dc6",
+      "seed": 2217796755,
+      "mode": null,
+      "arm": "T",
+      "stop": null,
+      "counts": {},
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/04-existing-locked-pairs/results-more/3281890175/C.side.json",
+      "sha256": "59aa6cac5de285a029d3b415b31440fd65aff11afdfa6b4025e751504e3e49ef",
+      "seed": 3281890175,
+      "mode": null,
+      "arm": "C",
+      "stop": null,
+      "counts": {},
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/04-existing-locked-pairs/results-more/3281890175/T.side.json",
+      "sha256": "4cce2fe606dabc9e548d3c124b554da04f295b608bc17a8e4355def0bf927366",
+      "seed": 3281890175,
+      "mode": null,
+      "arm": "T",
+      "stop": null,
+      "counts": {},
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/04-existing-locked-pairs/results-more/3412624951/C.side.json",
+      "sha256": "4988b682bcd3c8ff92d4944c9118254d261e943d258b385c76090a1b2b8d2015",
+      "seed": 3412624951,
+      "mode": null,
+      "arm": "C",
+      "stop": null,
+      "counts": {},
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/04-existing-locked-pairs/results-more/3412624951/T.side.json",
+      "sha256": "af375fdd5a34bfd5373e87aa3cd9e78d4d970be1bea33fac4cdf8793dea4f6dc",
+      "seed": 3412624951,
+      "mode": null,
+      "arm": "T",
+      "stop": null,
+      "counts": {},
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-12-results/regret.json",
+      "sha256": "9983e3e420f98a4a8bcaffbb9f3d24699694463010b4daee51b27bcd3361ef08",
+      "seed": 3566824212,
+      "mode": "baseline",
+      "arm": "regret",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-12-results/sameOut.json",
+      "sha256": "9271218508f786169c5452b9b70279a637b8a3010d94b4a7c386dcf7fa82deb2",
+      "seed": 3566824212,
+      "mode": "baseline",
+      "arm": "sameOut",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-20-results/regret.json",
+      "sha256": "f361dba34b751fd9aa1312961cdadf8bb8b86506892fb34f0e6b69734835dead",
+      "seed": 2536105797,
+      "mode": "baseline",
+      "arm": "regret",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-20-results/sameOut.json",
+      "sha256": "1018bc745997b51bebe6fd5846bd45d7be89d6b699278d9fd320fe53b9fbb4be",
+      "seed": 2536105797,
+      "mode": "baseline",
+      "arm": "sameOut",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-20b-results/regret.json",
+      "sha256": "bfbebedd15923e9a3ba343662ccc43cf4b1c319b54efaa7b6d3bcb81383d9622",
+      "seed": 3184440012,
+      "mode": "baseline",
+      "arm": "regret",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-20b-results/sameOut.json",
+      "sha256": "0eb7b523aa03a6345c04e53f91cdcc2b4bfb93194bf1e681483ac7d9ff5451cc",
+      "seed": 3184440012,
+      "mode": "baseline",
+      "arm": "sameOut",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-20c-results/regret.json",
+      "sha256": "42fa3b072a4d59c059ec732f6373cb8d961099cb717163ac9c7cc20dfe02d505",
+      "seed": 2765110310,
+      "mode": "baseline",
+      "arm": "regret",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-20c-results/sameOut.json",
+      "sha256": "9a0c4e093395766da9a1932f3fe0478095a274686663be88006f057e0bcff4d1",
+      "seed": 2765110310,
+      "mode": "baseline",
+      "arm": "sameOut",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-28-results/regret.json",
+      "sha256": "f2995fa5c226f89789a0454c1ee479439996f2224b27cef779c736abe985fc18",
+      "seed": 992851937,
+      "mode": "baseline",
+      "arm": "regret",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-28-results/sameOut.json",
+      "sha256": "f6ea1e52ec106b056d7ff320be0cb5aa3ad00276f7ab0bd92587bcc63c6147aa",
+      "seed": 992851937,
+      "mode": "baseline",
+      "arm": "sameOut",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-28b-results/regret.json",
+      "sha256": "30bb30109c6c7c329ca1d423c135a63b06b6d2617e9610ee33650875807f7aca",
+      "seed": 1915994539,
+      "mode": "baseline",
+      "arm": "regret",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-replica-28b-results/sameOut.json",
+      "sha256": "be5ff5e85f4af98e52d121307a543776498468b7135234012b1a63a3873901c7",
+      "seed": 1915994539,
+      "mode": "baseline",
+      "arm": "sameOut",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-results/regret.json",
+      "sha256": "edb86bd5bec31b613bb953730451c5ebe11847b66f420da1d2cd34cd9a755b2d",
+      "seed": 670306687,
+      "mode": "baseline",
+      "arm": "regret",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/eta-regret-trial/same-out-results/sameOut.json",
+      "sha256": "01eda95f7e7cfae05ab196642274f0f14fa0e083019e6024a48a8e73e64c43a4",
+      "seed": 670306687,
+      "mode": "baseline",
+      "arm": "sameOut",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "cloud-single-change-validation/reviewed-third-04/aligned-combined-active-v4-whole-cost-r2/observe-3167529463/verification.json",
+      "sha256": "f9bb94dae87e922f84cb34be42463e24ce2a57f8c92d1da7babb7365e4e8d545",
+      "seed": 3167529463,
+      "mode": null,
+      "arm": null,
+      "stop": null,
+      "counts": {},
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "dsh-in09/first-native-comparable-20261216/ab-1526467124/arm-A-result.json",
+      "sha256": "da756680be334c0a403d90b7f0341b09f6d3334ef45439c4b0031b46c58af492",
+      "seed": 1526467124,
+      "mode": null,
+      "arm": "A",
+      "stop": null,
+      "counts": null,
+      "summary": {
+        "released": 239,
+        "delivered": 136,
+        "backlog": 103
+      },
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "dsh-in09/first-native-comparable-20261216/ab-1526467124/arm-B-result.json",
+      "sha256": "939819e02a7dfa365b69264fafb99cfd4ca29cfc10d6cf16c892f3d87f8cbb9f",
+      "seed": 1526467124,
+      "mode": null,
+      "arm": "B",
+      "stop": null,
+      "counts": null,
+      "summary": {
+        "released": 239,
+        "delivered": 139,
+        "backlog": 100
+      },
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "dsh-4070533825/run/arm-A.json",
+      "sha256": "2be5a21611f96fb060ea9b0ffd80cf58482e987e472cc6524cb5469e39c63c8c",
+      "seed": 4070533825,
+      "mode": null,
+      "arm": "A",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "all-period-historical-evidence",
+      "receipt": "dsh-4070533825/run/arm-B.json",
+      "sha256": "683beaa33eae1d211ef5693138322aeb18cd726cf114b6c10bdb30046346caa6",
+      "seed": 4070533825,
+      "mode": null,
+      "arm": "B",
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "historical-Windows-verified",
+      "receipt": "dsh-in09/first-native-comparable-20261216/ab-1526467124/arm-A-result.json",
+      "sha256": "508ef0dd62aabea456d3947bf2a729df7be0d0019828ca138b3473ab64c82717",
+      "seed": 1526467124,
+      "mode": null,
+      "arm": "A",
+      "stop": null,
+      "counts": null,
+      "summary": {
+        "released": 239,
+        "delivered": 136,
+        "backlog": 103
+      },
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "historical-Windows-verified",
+      "receipt": "dsh-in09/first-native-comparable-20261216/ab-1526467124/arm-B-result.json",
+      "sha256": "07510468f24e3ee4c2ef82668f1d1889c2940e354d7d450be92fd8846d95cbb8",
+      "seed": 1526467124,
+      "mode": null,
+      "arm": "B",
+      "stop": null,
+      "counts": null,
+      "summary": {
+        "released": 239,
+        "delivered": 139,
+        "backlog": 100
+      },
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "Q2-historical-evidence",
+      "receipt": "evidence/fifth-and-reuse/native/focused-194591903/retry-v2/partial-checkpoint.json",
+      "sha256": "e44e79999e11b46ad632562c1bbaa50f670b167312a6ebad0d95c5036c9e63ec",
+      "seed": 194591903,
+      "mode": null,
+      "arm": null,
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "Q2-historical-evidence",
+      "receipt": "evidence/fifth-and-reuse/native/reuse-4038817847/C/partial-checkpoint.json",
+      "sha256": "aca609b72d6c788fa6ec7f4920da33f2f0ef3cb35ff9c0f5a77481cf9b75b8ab",
+      "seed": 4038817847,
+      "mode": null,
+      "arm": null,
+      "stop": null,
+      "counts": null,
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    },
+    {
+      "archive": "Q2-historical-evidence",
+      "receipt": "evidence/four-slot/same-slate/paired-audit.json",
+      "sha256": "167b5c0969581641e834ee54b1dc86f205f546552b33ff657b38272fab5d577f",
+      "seed": 3190637147,
+      "mode": null,
+      "arm": null,
+      "stop": 232.5,
+      "counts": {
+        "released": 113,
+        "mature300": 0
+      },
+      "summary": null,
+      "label": "UNRESOLVED_OR_NONSTANDARD_NOT_COUNTED_AS_COMPLETE_REPEAT"
+    }
+  ]
+}

@@ -7732,5 +7732,25 @@
     "label": "【possible error】",
     "count": 11,
     "scope": "自然续段、片段与触发率；实际见证保留"
-  }
+  },
+  "repeatAuditUpdate": {
+  "checkedAt": "2026-12-19T22:57:00+08:00",
+  "base": "64d0e30d94d7a3c3d03a94f4dfff457424df22fe",
+  "linkedIndex": "同种子跨批次核查索引.json",
+  "completeReceipts": 175,
+  "uniqueSeeds": 118,
+  "repeatedSeeds": 55,
+  "comparisons": 60,
+  "nonstandardCandidates": 30,
+  "extraReportOnlySeeds": [
+    3875459334,
+    4267314598,
+    1504744528,
+    2291458401,
+    20261111,
+    20261112,
+    89
+  ],
+  "note": "新发现同A指纹跨批次194578211；同底层指纹362721262外部尾停安装是A/B，并非A/A；详细早期模型范围与复验方向见历史研究补充候选.md。"
+}
 }
