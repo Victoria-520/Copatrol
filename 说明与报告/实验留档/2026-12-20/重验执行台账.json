@@ -6,7 +6,7 @@
   "queues": [
     {
       "id": "P0",
-      "status": "RUNNING",
+      "status": "COMPLETE_FOUR_ARMS",
       "scope": "旧阶段1关键退化双十一20261112/20261115，原始各236单，两策略A/A+独立安全审计，30秒/200逻辑ms、660+120秒"
     },
     {
@@ -21,7 +21,7 @@
     },
     {
       "id": "P3",
-      "status": "QUEUED_SERIAL",
+      "status": "RETRY_RUNNING",
       "scope": "31早期独立机制、246条旧结果，逻辑预算全套 test + bench；计时串行分离"
     },
     {
@@ -77,7 +77,67 @@
         "differentOrders": 31
       },
       "scope": "verified reproducibility; current combined vs baseline not single-feature effect"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-double11-20261115-baseline",
+      "file": "【新】P0-double11-20261115-baseline.json",
+      "delivered": 170,
+      "over300": 84,
+      "unfinished": 66,
+      "aaDiff": 0,
+      "postAuditMatches": true,
+      "archiveComparison": {
+        "pre": {
+          "delivered": 170,
+          "over300": 84,
+          "unfinished": 66,
+          "differentOrders": 0,
+          "differentOut": 0
+        },
+        "post": {
+          "delivered": 170,
+          "over300": 84,
+          "unfinished": 66,
+          "differentOrders": 0,
+          "differentOut": 0
+        }
+      }
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-double11-20261115-combined",
+      "file": "【新】P0-double11-20261115-combined.json",
+      "delivered": 24,
+      "over300": 173,
+      "unfinished": 212,
+      "aaDiff": 0,
+      "postAuditMatches": true,
+      "archiveComparison": {
+        "pre": {
+          "delivered": 33,
+          "over300": 164,
+          "unfinished": 203,
+          "differentOrders": 46,
+          "differentOut": 34
+        },
+        "post": {
+          "delivered": 24,
+          "over300": 173,
+          "unfinished": 212,
+          "differentOrders": 0,
+          "differentOut": 0
+        }
+      }
     }
   ],
-  "originalRawRetained": true
+  "originalRawRetained": true,
+  "inputCatalog": {
+    "count": 166,
+    "old37": 37,
+    "midterm": 16,
+    "night": 63,
+    "memory": 50,
+    "midtermMissingIndependentDeclaredHash": 6
+  }
 }
