@@ -173,6 +173,63 @@
       "aaDiff": 0,
       "postAuditMatches": true,
       "scope": "fresh current initial world; +300 experimental only"
+    },
+    {
+      "marker": "【新】",
+      "key": "P4-2423448933",
+      "file": "【新】P4-2423448933-原带首装组合摘要.json",
+      "orders": 300,
+      "stop": 960,
+      "delivered": [
+        223,
+        223
+      ],
+      "firstLoad600": [
+        226,
+        226
+      ],
+      "remaining": [
+        13,
+        13
+      ],
+      "selected": 0,
+      "scope": "NO_HIT"
+    },
+    {
+      "marker": "【新】",
+      "key": "P4-4070533825",
+      "file": "【新】P4-4070533825-原带首装组合摘要.json",
+      "orders": 294,
+      "stop": 960,
+      "delivered": [
+        214,
+        214
+      ],
+      "firstLoad600": [
+        213,
+        213
+      ],
+      "remaining": [
+        10,
+        10
+      ],
+      "selected": 0,
+      "scope": "NO_HIT"
+    },
+    {
+      "marker": "【新】",
+      "key": "P3-246条逻辑重复性",
+      "file": "【新】P3-246条逻辑重复性.json",
+      "rows": 246,
+      "nonWallDifferences": 0,
+      "scope": "repeatability not five independent seeds"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-联合机制拆分阶段摘要",
+      "file": "【新】P0-联合机制拆分阶段摘要.json",
+      "scope": "partial 30s matrix; no efficacy conclusion",
+      "completedArms": 6
     }
   ],
   "originalRawRetained": true,
