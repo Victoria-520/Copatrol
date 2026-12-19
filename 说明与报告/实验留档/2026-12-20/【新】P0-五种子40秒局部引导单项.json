@@ -1,0 +1,410 @@
+{
+  "scope": "native coordinationLocalGuidance; same frozen tapes and 40s; on vs off",
+  "rows": [
+    {
+      "seed": 20261111,
+      "orders": 235,
+      "delivered": [
+        103,
+        63
+      ],
+      "missed300": [
+        144,
+        140
+      ],
+      "diffOrders": 127,
+      "examples": [
+        {
+          "on": {
+            "id": "IN08-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 21.54381411444814,
+            "firstLoadCompleteS": 25.54381411444814,
+            "deliveredAtS": 41.35623694145216,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN08-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 16.267952045482627,
+            "firstLoadCompleteS": 20.267952045482627,
+            "deliveredAtS": 36.080374872486644,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "on": {
+            "id": "IN04-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 24.67854137447405,
+            "firstLoadCompleteS": 28.67854137447405,
+            "deliveredAtS": 298.18687470780736,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN04-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 24.67854137447405,
+            "firstLoadCompleteS": 28.67854137447405,
+            "deliveredAtS": 166.92854137447404,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "on": {
+            "id": "IN01-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 19.935193424792985,
+            "firstLoadCompleteS": 23.935193424792985,
+            "deliveredAtS": 111.28823251724705,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN01-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 24.280438983831644,
+            "firstLoadCompleteS": 28.280438983831644,
+            "deliveredAtS": 150.5085885076961,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+      "receiptSha256": [
+        "608a24d809a8443800d7069866548996387e11dbf29810f8fe9bb6c845d4ef50",
+        "94476f55f5cd9c82a98b3d5eb2b4222e04031d86fa6e9c4d74a5181daed02779"
+      ],
+      "auditPassed": true
+    },
+    {
+      "seed": 20261112,
+      "orders": 236,
+      "delivered": [
+        48,
+        32
+      ],
+      "missed300": [
+        164,
+        171
+      ],
+      "diffOrders": 61,
+      "examples": [
+        {
+          "on": {
+            "id": "IN04-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 42.59977362761744,
+            "firstLoadCompleteS": 44.59977362761744,
+            "deliveredAtS": null,
+            "lastStatus": "onboard"
+          },
+          "off": {
+            "id": "IN04-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 42.52816392635121,
+            "firstLoadCompleteS": 44.52816392635121,
+            "deliveredAtS": null,
+            "lastStatus": "onboard"
+          }
+        },
+        {
+          "on": {
+            "id": "IN08-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 11.945208041140711,
+            "firstLoadCompleteS": 14.945208041140711,
+            "deliveredAtS": 43.77661432745281,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN08-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 11.945208041140711,
+            "firstLoadCompleteS": 14.945208041140711,
+            "deliveredAtS": 43.77661432745282,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "on": {
+            "id": "IN01-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 8.64520804114072,
+            "firstLoadCompleteS": 11.64520804114072,
+            "deliveredAtS": 127.41187470780739,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN01-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 8.64520804114072,
+            "firstLoadCompleteS": 11.64520804114072,
+            "deliveredAtS": 110.86108105701372,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+      "receiptSha256": [
+        "f9d3633b0b45135f72d65b80fa37c619746709e71d138bbfa2c09066c94c366f",
+        "4c0356408fc2dba348dfdfea178ecc313f4f56416458fe7a89f22c0759b53dc7"
+      ],
+      "auditPassed": true
+    },
+    {
+      "seed": 20261113,
+      "orders": 237,
+      "delivered": [
+        64,
+        57
+      ],
+      "missed300": [
+        149,
+        145
+      ],
+      "diffOrders": 99,
+      "examples": [
+        {
+          "on": {
+            "id": "IN09-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 15.628296873068832,
+            "firstLoadCompleteS": 18.628296873068834,
+            "deliveredAtS": 74.48368267658253,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN09-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 15.628296873068832,
+            "firstLoadCompleteS": 18.628296873068834,
+            "deliveredAtS": 82.09195735052242,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "on": {
+            "id": "IN01-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 8.64520804114072,
+            "firstLoadCompleteS": 12.64520804114072,
+            "deliveredAtS": 96.34520804114067,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN01-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 8.64520804114072,
+            "firstLoadCompleteS": 12.64520804114072,
+            "deliveredAtS": 93.22391683234952,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "on": {
+            "id": "IN03-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 31.342089976517112,
+            "firstLoadCompleteS": 33.342089976517116,
+            "deliveredAtS": 94.27188680882621,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN03-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 31.342089976517112,
+            "firstLoadCompleteS": 33.342089976517116,
+            "deliveredAtS": 94.06499025710201,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+      "receiptSha256": [
+        "9e0199d9223a3c143faaf9dfd1a785e884d8cf880acfc81aaeb62c135ada82ea",
+        "68623551cd34d251bf4e1ced7899a741c4198f28fa907be59bd471342df91f8e"
+      ],
+      "auditPassed": true
+    },
+    {
+      "seed": 20261114,
+      "orders": 241,
+      "delivered": [
+        83,
+        56
+      ],
+      "missed300": [
+        143,
+        159
+      ],
+      "diffOrders": 110,
+      "examples": [
+        {
+          "on": {
+            "id": "IN03-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 8.98135257498585,
+            "firstLoadCompleteS": 10.98135257498585,
+            "deliveredAtS": 150.00240520656476,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN03-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 8.98135257498585,
+            "firstLoadCompleteS": 10.98135257498585,
+            "deliveredAtS": 174.05913267890918,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "on": {
+            "id": "IN04-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 14.905883079965399,
+            "firstLoadCompleteS": 16.9058830799654,
+            "deliveredAtS": 82.5419573505224,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN04-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 14.905883079965399,
+            "firstLoadCompleteS": 16.9058830799654,
+            "deliveredAtS": 120.3341046081591,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "on": {
+            "id": "IN05-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 22.026572735137808,
+            "firstLoadCompleteS": 25.026572735137808,
+            "deliveredAtS": 108.65588307996539,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN05-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 22.026572735137808,
+            "firstLoadCompleteS": 25.026572735137808,
+            "deliveredAtS": 159.4661264876733,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+      "receiptSha256": [
+        "9288bedfd1bae7ed0d27d63c603707784a4ab95626d1d4e786e7c645591bdcb0",
+        "9fdd7b954800edd029a0a90d813e0950292277cd2caf1127da2f1f75d704e54f"
+      ],
+      "auditPassed": true
+    },
+    {
+      "seed": 20261115,
+      "orders": 236,
+      "delivered": [
+        38,
+        63
+      ],
+      "missed300": [
+        159,
+        147
+      ],
+      "diffOrders": 78,
+      "examples": [
+        {
+          "on": {
+            "id": "IN04-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 14.674848597206772,
+            "firstLoadCompleteS": 16.674848597206772,
+            "deliveredAtS": 98.1981027392785,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN04-0001",
+            "releaseAtS": 0,
+            "pickupS": 2,
+            "firstPickupStartS": 14.674848597206772,
+            "firstLoadCompleteS": 16.674848597206772,
+            "deliveredAtS": 129.30078437776535,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "on": {
+            "id": "IN07-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 27.116803973943547,
+            "firstLoadCompleteS": 31.116803973943547,
+            "deliveredAtS": 107.0866438084461,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN07-0001",
+            "releaseAtS": 0,
+            "pickupS": 4,
+            "firstPickupStartS": 26.928541374474054,
+            "firstLoadCompleteS": 30.928541374474054,
+            "deliveredAtS": 76.07206887290741,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "on": {
+            "id": "IN09-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 13.628296873068832,
+            "firstLoadCompleteS": 16.628296873068834,
+            "deliveredAtS": 50.044300601929606,
+            "lastStatus": "delivered"
+          },
+          "off": {
+            "id": "IN09-0001",
+            "releaseAtS": 0,
+            "pickupS": 3,
+            "firstPickupStartS": 15.128296873068832,
+            "firstLoadCompleteS": 18.128296873068834,
+            "deliveredAtS": 51.544300601929606,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+      "receiptSha256": [
+        "cfc6fee13359c2889059a783df04487c1a1c7e2a06216e7888fa25ecf7ab7c74",
+        "ff5520167b53013cedac6d25060502567354d25cce0fea578db283ae3f227ec9"
+      ],
+      "auditPassed": true
+    }
+  ]
+}
