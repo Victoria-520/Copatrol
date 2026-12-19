@@ -1,0 +1,1054 @@
+{
+  "schema": "copatrol-second-omission-audit-v1",
+  "base": "2144c0f1f06becb68a920d7b6557f2c11f0ca238",
+  "scope": "只读重算，不改原始数据，不运行仿真。",
+  "checks": {
+    "stage1Rows": 240,
+    "stage1RowInvariantsPerRow": 7,
+    "arithmeticErrors": 0,
+    "comparisonMeansAndSignsErrors": 0,
+    "earlyRows": 246,
+    "earlyApplicableInvariants": 264,
+    "earlyErrors": 0,
+    "spatialCostMismatch": 0,
+    "historical37ArmMetrics": 148,
+    "historicalArithmeticErrors": 0
+  },
+  "sameSeedStage1": {
+    "groups": 80,
+    "armsPerGroup": 4,
+    "directGroups": 40,
+    "directHashDivergence": 0,
+    "jointGroups": 40,
+    "jointPreDivergence": 3,
+    "jointPostDivergence": 4,
+    "nonidentical": [
+      {
+        "id": "normal|20261111|combined+04+eta2b|post",
+        "unique": 2,
+        "delivered": [
+          28,
+          28,
+          28,
+          23
+        ],
+        "over300": [
+          82,
+          82,
+          82,
+          87
+        ],
+        "slots": [
+          [
+            "ABBA",
+            2
+          ],
+          [
+            "ABBA",
+            3
+          ],
+          [
+            "BAAB",
+            1
+          ],
+          [
+            "BAAB",
+            4
+          ]
+        ],
+        "spreadDelivered": 5,
+        "spreadOver300": 5,
+        "label": "【需重做】【possible error】"
+      },
+      {
+        "id": "normal|20261113|combined+04+eta2b|post",
+        "unique": 2,
+        "delivered": [
+          29,
+          29,
+          29,
+          29
+        ],
+        "over300": [
+          85,
+          86,
+          86,
+          86
+        ],
+        "slots": [
+          [
+            "ABBA",
+            2
+          ],
+          [
+            "ABBA",
+            3
+          ],
+          [
+            "BAAB",
+            1
+          ],
+          [
+            "BAAB",
+            4
+          ]
+        ],
+        "spreadDelivered": 0,
+        "spreadOver300": 1,
+        "label": "【需重做】【possible error】"
+      },
+      {
+        "id": "normal|20261115|combined+04+eta2b|pre",
+        "unique": 2,
+        "delivered": [
+          31,
+          31,
+          26,
+          31
+        ],
+        "over300": [
+          78,
+          78,
+          83,
+          78
+        ],
+        "slots": [
+          [
+            "ABBA",
+            2
+          ],
+          [
+            "ABBA",
+            3
+          ],
+          [
+            "BAAB",
+            1
+          ],
+          [
+            "BAAB",
+            4
+          ]
+        ],
+        "spreadDelivered": 5,
+        "spreadOver300": 5,
+        "label": "【需重做】【possible error】"
+      },
+      {
+        "id": "double11|20261113|combined+04+eta2b|pre",
+        "unique": 2,
+        "delivered": [
+          44,
+          44,
+          44,
+          36
+        ],
+        "over300": [
+          157,
+          157,
+          157,
+          166
+        ],
+        "slots": [
+          [
+            "ABBA",
+            2
+          ],
+          [
+            "ABBA",
+            3
+          ],
+          [
+            "BAAB",
+            1
+          ],
+          [
+            "BAAB",
+            4
+          ]
+        ],
+        "spreadDelivered": 8,
+        "spreadOver300": 9,
+        "label": "【需重做】【possible error】"
+      },
+      {
+        "id": "sustained_peak|20261114|combined+04+eta2b|post",
+        "unique": 2,
+        "delivered": [
+          44,
+          44,
+          43,
+          44
+        ],
+        "over300": [
+          241,
+          241,
+          242,
+          241
+        ],
+        "slots": [
+          [
+            "ABBA",
+            2
+          ],
+          [
+            "ABBA",
+            3
+          ],
+          [
+            "BAAB",
+            1
+          ],
+          [
+            "BAAB",
+            4
+          ]
+        ],
+        "spreadDelivered": 1,
+        "spreadOver300": 1,
+        "label": "【需重做】【possible error】"
+      },
+      {
+        "id": "sustained_peak|20261115|combined+04+eta2b|pre",
+        "unique": 2,
+        "delivered": [
+          52,
+          47,
+          52,
+          52
+        ],
+        "over300": [
+          229,
+          229,
+          229,
+          229
+        ],
+        "slots": [
+          [
+            "ABBA",
+            2
+          ],
+          [
+            "ABBA",
+            3
+          ],
+          [
+            "BAAB",
+            1
+          ],
+          [
+            "BAAB",
+            4
+          ]
+        ],
+        "spreadDelivered": 5,
+        "spreadOver300": 0,
+        "label": "【需重做】【possible error】"
+      },
+      {
+        "id": "sustained_peak|20261115|combined+04+eta2b|post",
+        "unique": 2,
+        "delivered": [
+          43,
+          43,
+          50,
+          43
+        ],
+        "over300": [
+          235,
+          235,
+          233,
+          235
+        ],
+        "slots": [
+          [
+            "ABBA",
+            2
+          ],
+          [
+            "ABBA",
+            3
+          ],
+          [
+            "BAAB",
+            1
+          ],
+          [
+            "BAAB",
+            4
+          ]
+        ],
+        "spreadDelivered": 7,
+        "spreadOver300": 2,
+        "label": "【需重做】【possible error】"
+      }
+    ],
+    "supplement": {
+      "recorded": [
+        {
+          "id": "post|baseline",
+          "r": [
+            {
+              "repeat": 1,
+              "slot": 1,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 1,
+              "slot": 4,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 2,
+              "slot": 1,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 2,
+              "slot": 4,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 3,
+              "slot": 1,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 3,
+              "slot": 4,
+              "delivered": 126,
+              "over300": 22
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "post|combined+04+eta2b",
+          "r": [
+            {
+              "repeat": 1,
+              "slot": 2,
+              "delivered": 28,
+              "over300": 82
+            },
+            {
+              "repeat": 1,
+              "slot": 3,
+              "delivered": 28,
+              "over300": 82
+            },
+            {
+              "repeat": 2,
+              "slot": 2,
+              "delivered": 28,
+              "over300": 82
+            },
+            {
+              "repeat": 2,
+              "slot": 3,
+              "delivered": 28,
+              "over300": 82
+            },
+            {
+              "repeat": 3,
+              "slot": 2,
+              "delivered": 28,
+              "over300": 82
+            },
+            {
+              "repeat": 3,
+              "slot": 3,
+              "delivered": 28,
+              "over300": 82
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "pre|baseline",
+          "r": [
+            {
+              "repeat": 1,
+              "slot": 1,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 1,
+              "slot": 4,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 2,
+              "slot": 1,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 2,
+              "slot": 4,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 3,
+              "slot": 1,
+              "delivered": 126,
+              "over300": 22
+            },
+            {
+              "repeat": 3,
+              "slot": 4,
+              "delivered": 126,
+              "over300": 22
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "pre|combined+04+eta2b",
+          "r": [
+            {
+              "repeat": 1,
+              "slot": 2,
+              "delivered": 29,
+              "over300": 80
+            },
+            {
+              "repeat": 1,
+              "slot": 3,
+              "delivered": 29,
+              "over300": 80
+            },
+            {
+              "repeat": 2,
+              "slot": 2,
+              "delivered": 29,
+              "over300": 80
+            },
+            {
+              "repeat": 2,
+              "slot": 3,
+              "delivered": 29,
+              "over300": 80
+            },
+            {
+              "repeat": 3,
+              "slot": 2,
+              "delivered": 29,
+              "over300": 80
+            },
+            {
+              "repeat": 3,
+              "slot": 3,
+              "delivered": 29,
+              "over300": 80
+            }
+          ],
+          "distinctTotals": 1
+        }
+      ],
+      "plain": [
+        {
+          "id": "20261111|baseline",
+          "r": [
+            {
+              "slot": 1,
+              "delivered": 177,
+              "over300": 84
+            },
+            {
+              "slot": 4,
+              "delivered": 177,
+              "over300": 84
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "20261111|combined",
+          "r": [
+            {
+              "slot": 2,
+              "delivered": 30,
+              "over300": 170
+            },
+            {
+              "slot": 3,
+              "delivered": 30,
+              "over300": 170
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "20261112|baseline",
+          "r": [
+            {
+              "slot": 1,
+              "delivered": 167,
+              "over300": 89
+            },
+            {
+              "slot": 4,
+              "delivered": 167,
+              "over300": 89
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "20261112|combined",
+          "r": [
+            {
+              "slot": 2,
+              "delivered": 29,
+              "over300": 174
+            },
+            {
+              "slot": 3,
+              "delivered": 29,
+              "over300": 174
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "20261113|baseline",
+          "r": [
+            {
+              "slot": 1,
+              "delivered": 188,
+              "over300": 81
+            },
+            {
+              "slot": 4,
+              "delivered": 188,
+              "over300": 81
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "20261113|combined",
+          "r": [
+            {
+              "slot": 2,
+              "delivered": 34,
+              "over300": 167
+            },
+            {
+              "slot": 3,
+              "delivered": 34,
+              "over300": 167
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "20261114|baseline",
+          "r": [
+            {
+              "slot": 1,
+              "delivered": 167,
+              "over300": 110
+            },
+            {
+              "slot": 4,
+              "delivered": 167,
+              "over300": 110
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "20261114|combined",
+          "r": [
+            {
+              "slot": 2,
+              "delivered": 25,
+              "over300": 182
+            },
+            {
+              "slot": 3,
+              "delivered": 25,
+              "over300": 182
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "20261115|baseline",
+          "r": [
+            {
+              "slot": 1,
+              "delivered": 170,
+              "over300": 84
+            },
+            {
+              "slot": 4,
+              "delivered": 170,
+              "over300": 84
+            }
+          ],
+          "distinctTotals": 1
+        },
+        {
+          "id": "20261115|combined",
+          "r": [
+            {
+              "slot": 2,
+              "delivered": 48,
+              "over300": 161
+            },
+            {
+              "slot": 3,
+              "delivered": 48,
+              "over300": 161
+            }
+          ],
+          "distinctTotals": 1
+        }
+      ]
+    }
+  },
+  "historicFirstLoad": [
+    {
+      "id": "rev01-1058060526",
+      "orderSeed": 1058060526,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev01-1275999677",
+      "orderSeed": 1275999677,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev01-1374740261",
+      "orderSeed": 1374740261,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev01-1438771130",
+      "orderSeed": 1438771130,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev01-1497933716",
+      "orderSeed": 1497933716,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev01-2347777871",
+      "orderSeed": 2347777871,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev01-2452034434",
+      "orderSeed": 2452034434,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev01-3442131538",
+      "orderSeed": 3442131538,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev01-345780173",
+      "orderSeed": 345780173,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev01-4186368619",
+      "orderSeed": 4186368619,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-1660144325",
+      "orderSeed": 1660144325,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-1701280208",
+      "orderSeed": 1701280208,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-1959793855",
+      "orderSeed": 1959793855,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-2803575912",
+      "orderSeed": 2803575912,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-3410383908",
+      "orderSeed": 3410383908,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-3566723424",
+      "orderSeed": 3566723424,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-3720225155",
+      "orderSeed": 3720225155,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-481574144",
+      "orderSeed": 481574144,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-503775844",
+      "orderSeed": 503775844,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev02-748975927",
+      "orderSeed": 748975927,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev03-1659215893",
+      "orderSeed": 1659215893,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev03-188763632",
+      "orderSeed": 188763632,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev03-2350237199",
+      "orderSeed": 2350237199,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev03-306178484",
+      "orderSeed": 306178484,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev03-3143340239",
+      "orderSeed": 3143340239,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev03-881955562",
+      "orderSeed": 881955562,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev04-3180292608",
+      "orderSeed": 3180292608,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev05-2679124613",
+      "orderSeed": 2679124613,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev05-3339352398",
+      "orderSeed": 3339352398,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev06-1238897831",
+      "orderSeed": 1238897831,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev06-1504744528",
+      "orderSeed": 1504744528,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev06-3067342104",
+      "orderSeed": 3067342104,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev07-1374541491",
+      "orderSeed": 1374541491,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev07-1506620890",
+      "orderSeed": 1506620890,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev07-2278728356",
+      "orderSeed": 2278728356,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev11-2037517707",
+      "orderSeed": 2037517707,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    },
+    {
+      "id": "rev11-2749179918",
+      "orderSeed": 2749179918,
+      "marker": "【需重做】【possible error】",
+      "scope": "IN600 pickup END 未独立证实"
+    }
+  ],
+  "activationUnknown": [
+    {
+      "id": "rev03-1659215893",
+      "orderSeed": 1659215893,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        72,
+        77
+      ]
+    },
+    {
+      "id": "rev03-188763632",
+      "orderSeed": 188763632,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        102,
+        114
+      ]
+    },
+    {
+      "id": "rev03-2350237199",
+      "orderSeed": 2350237199,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        102,
+        122
+      ]
+    },
+    {
+      "id": "rev03-306178484",
+      "orderSeed": 306178484,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        136,
+        59
+      ]
+    },
+    {
+      "id": "rev03-3143340239",
+      "orderSeed": 3143340239,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        151,
+        145
+      ]
+    },
+    {
+      "id": "rev03-881955562",
+      "orderSeed": 881955562,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        159,
+        105
+      ]
+    },
+    {
+      "id": "rev04-3180292608",
+      "orderSeed": 3180292608,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        111,
+        84
+      ]
+    },
+    {
+      "id": "rev05-2679124613",
+      "orderSeed": 2679124613,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        131,
+        99
+      ]
+    },
+    {
+      "id": "rev05-3339352398",
+      "orderSeed": 3339352398,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        80,
+        91
+      ]
+    },
+    {
+      "id": "rev06-1238897831",
+      "orderSeed": 1238897831,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        105,
+        122
+      ]
+    },
+    {
+      "id": "rev06-1504744528",
+      "orderSeed": 1504744528,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        89,
+        118
+      ]
+    },
+    {
+      "id": "rev06-3067342104",
+      "orderSeed": 3067342104,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        107,
+        119
+      ]
+    },
+    {
+      "id": "rev07-1374541491",
+      "orderSeed": 1374541491,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        122,
+        136
+      ]
+    },
+    {
+      "id": "rev07-1506620890",
+      "orderSeed": 1506620890,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        125,
+        146
+      ]
+    },
+    {
+      "id": "rev07-2278728356",
+      "orderSeed": 2278728356,
+      "marker": "【需重做】【possible error】",
+      "editedArmActualAdoption": null,
+      "delivered": [
+        101,
+        100
+      ]
+    }
+  ],
+  "midtermFirstLoad": [
+    {
+      "seed": 3566824212,
+      "marker": "【需重做】【possible error】",
+      "scope": "须查原物理首装END；未断定START"
+    },
+    {
+      "seed": 2536105797,
+      "marker": "【需重做】【possible error】",
+      "scope": "须查原物理首装END；未断定START"
+    },
+    {
+      "seed": 3184440012,
+      "marker": "【需重做】【possible error】",
+      "scope": "须查原物理首装END；未断定START"
+    },
+    {
+      "seed": 2765110310,
+      "marker": "【需重做】【possible error】",
+      "scope": "须查原物理首装END；未断定START"
+    },
+    {
+      "seed": 992851937,
+      "marker": "【需重做】【possible error】",
+      "scope": "须查原物理首装END；未断定START"
+    },
+    {
+      "seed": 1915994539,
+      "marker": "【需重做】【possible error】",
+      "scope": "须查原物理首装END；未断定START"
+    },
+    {
+      "seed": 670306687,
+      "marker": "【需重做】【possible error】",
+      "scope": "须查原物理首装END；未断定START"
+    }
+  ],
+  "stage1Window": {
+    "historicalPhase1PrefixS": 30,
+    "historicalTask11PrefixS": 40,
+    "marker": "【需重做】",
+    "scope": "不同窗口不可拼比较"
+  },
+  "CI": {
+    "runId": 50507428287,
+    "commit": "23460485fea55d3565a54c5ca47b55603dad1157",
+    "marker": "【需重做】",
+    "status": "failure",
+    "failure": "TS2339",
+    "file": "整仓仿真/web/view.js",
+    "lines": [
+      1941,
+      1967,
+      1991
+    ],
+    "scope": "type check; downstream CI not executed"
+  }
+}
