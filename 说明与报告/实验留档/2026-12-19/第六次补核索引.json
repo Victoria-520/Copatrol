@@ -1,0 +1,760 @@
+{
+  "schema": "copatrol-sixth-audit-v1",
+  "originalDataModified": false,
+  "legacy": [
+    {
+      "id": "rev01-1058060526",
+      "topic": "01",
+      "seed": 1058060526,
+      "act": 358,
+      "delivery": 4,
+      "miss": -6,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev01-1275999677",
+      "topic": "01",
+      "seed": 1275999677,
+      "act": 279,
+      "delivery": 5,
+      "miss": -2,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev01-1374740261",
+      "topic": "01",
+      "seed": 1374740261,
+      "act": 294,
+      "delivery": 2,
+      "miss": 0,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev01-1438771130",
+      "topic": "01",
+      "seed": 1438771130,
+      "act": 272,
+      "delivery": 3,
+      "miss": -6,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev01-1497933716",
+      "topic": "01",
+      "seed": 1497933716,
+      "act": 255,
+      "delivery": 0,
+      "miss": -4,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev01-2347777871",
+      "topic": "01",
+      "seed": 2347777871,
+      "act": 325,
+      "delivery": 1,
+      "miss": -1,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev01-2452034434",
+      "topic": "01",
+      "seed": 2452034434,
+      "act": 295,
+      "delivery": 5,
+      "miss": -2,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev01-3442131538",
+      "topic": "01",
+      "seed": 3442131538,
+      "act": 308,
+      "delivery": -3,
+      "miss": 1,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev01-345780173",
+      "topic": "01",
+      "seed": 345780173,
+      "act": 306,
+      "delivery": 4,
+      "miss": -3,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev01-4186368619",
+      "topic": "01",
+      "seed": 4186368619,
+      "act": 334,
+      "delivery": 4,
+      "miss": 4,
+      "config": [
+        "experimentalSinglePendingPickupEta"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-1660144325",
+      "topic": "02",
+      "seed": 1660144325,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-1701280208",
+      "topic": "02",
+      "seed": 1701280208,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-1959793855",
+      "topic": "02",
+      "seed": 1959793855,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-2803575912",
+      "topic": "02",
+      "seed": 2803575912,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-3410383908",
+      "topic": "02",
+      "seed": 3410383908,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-3566723424",
+      "topic": "02",
+      "seed": 3566723424,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-3720225155",
+      "topic": "02",
+      "seed": 3720225155,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-481574144",
+      "topic": "02",
+      "seed": 481574144,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-503775844",
+      "topic": "02",
+      "seed": 503775844,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev02-748975927",
+      "topic": "02",
+      "seed": 748975927,
+      "act": 0,
+      "delivery": 0,
+      "miss": 0,
+      "config": [
+        "directTwoOrderSwap"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev03-1659215893",
+      "topic": "03",
+      "seed": 1659215893,
+      "act": null,
+      "delivery": 5,
+      "miss": -2,
+      "config": [
+        "legalChargeHold"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev03-188763632",
+      "topic": "03",
+      "seed": 188763632,
+      "act": null,
+      "delivery": 12,
+      "miss": -10,
+      "config": [
+        "legalChargeHold"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev03-2350237199",
+      "topic": "03",
+      "seed": 2350237199,
+      "act": null,
+      "delivery": 20,
+      "miss": -22,
+      "config": [
+        "legalChargeHold"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev03-306178484",
+      "topic": "03",
+      "seed": 306178484,
+      "act": null,
+      "delivery": -77,
+      "miss": 41,
+      "config": [
+        "legalChargeHold"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev03-3143340239",
+      "topic": "03",
+      "seed": 3143340239,
+      "act": null,
+      "delivery": -6,
+      "miss": -6,
+      "config": [
+        "legalChargeHold"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev03-881955562",
+      "topic": "03",
+      "seed": 881955562,
+      "act": null,
+      "delivery": -54,
+      "miss": 33,
+      "config": [
+        "legalChargeHold"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev04-3180292608",
+      "topic": "04",
+      "seed": 3180292608,
+      "act": null,
+      "delivery": -27,
+      "miss": 0,
+      "config": [
+        "coordinationSafeTakeSend"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev05-2679124613",
+      "topic": "05",
+      "seed": 2679124613,
+      "act": null,
+      "delivery": -32,
+      "miss": 21,
+      "config": [
+        "experimentalUrgentSlot"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev05-3339352398",
+      "topic": "05",
+      "seed": 3339352398,
+      "act": null,
+      "delivery": 11,
+      "miss": -7,
+      "config": [
+        "experimentalUrgentSlot"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev06-1238897831",
+      "topic": "06",
+      "seed": 1238897831,
+      "act": null,
+      "delivery": 17,
+      "miss": -13,
+      "config": [
+        "coordinationStableStraight"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev06-1504744528",
+      "topic": "06",
+      "seed": 1504744528,
+      "act": null,
+      "delivery": 29,
+      "miss": -29,
+      "config": [
+        "coordinationStableStraight"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev06-3067342104",
+      "topic": "06",
+      "seed": 3067342104,
+      "act": null,
+      "delivery": 12,
+      "miss": -17,
+      "config": [
+        "coordinationStableStraight"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev07-1374541491",
+      "topic": "07",
+      "seed": 1374541491,
+      "act": null,
+      "delivery": 14,
+      "miss": -13,
+      "config": [
+        "coordinationKnownBlockerMemo"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev07-1506620890",
+      "topic": "07",
+      "seed": 1506620890,
+      "act": null,
+      "delivery": 21,
+      "miss": -5,
+      "config": [
+        "coordinationKnownBlockerMemo"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev07-2278728356",
+      "topic": "07",
+      "seed": 2278728356,
+      "act": null,
+      "delivery": -1,
+      "miss": 9,
+      "config": [
+        "coordinationKnownBlockerMemo"
+      ],
+      "mature": 200,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev11-2037517707",
+      "topic": "11",
+      "seed": 2037517707,
+      "act": {
+        "observedRecoveryAtS": 900,
+        "candidatePlans": 127,
+        "sameOutPairs": 3,
+        "mixedOldFirst": 1,
+        "mixedFreshFirst": 0,
+        "swaps": 0
+      },
+      "delivery": 0,
+      "miss": 0,
+      "config": [],
+      "mature": 240,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    },
+    {
+      "id": "rev11-2749179918",
+      "topic": "11",
+      "seed": 2749179918,
+      "act": {
+        "observedRecoveryAtS": 900,
+        "candidatePlans": 130,
+        "sameOutPairs": 8,
+        "mixedOldFirst": 1,
+        "mixedFreshFirst": 0,
+        "swaps": 0
+      },
+      "delivery": 0,
+      "miss": 0,
+      "config": [],
+      "mature": 240,
+      "stop": 1800,
+      "class": "COMPLETE_HISTORICAL_PAIR_MATCHED_RAW"
+    }
+  ],
+  "legacyAggregate": {
+    "11": {
+      "n": 2,
+      "out": 0,
+      "miss": 0,
+      "wins": 0,
+      "ties": 2,
+      "loss": 0,
+      "actNull": 0,
+      "cfg": []
+    },
+    "01": {
+      "n": 10,
+      "out": 25,
+      "miss": -19,
+      "wins": 8,
+      "ties": 0,
+      "loss": 2,
+      "actNull": 0,
+      "cfg": [
+        "experimentalSinglePendingPickupEta"
+      ]
+    },
+    "02": {
+      "n": 10,
+      "out": 0,
+      "miss": 0,
+      "wins": 0,
+      "ties": 10,
+      "loss": 0,
+      "actNull": 0,
+      "cfg": [
+        "directTwoOrderSwap"
+      ]
+    },
+    "03": {
+      "n": 6,
+      "out": -100,
+      "miss": 34,
+      "wins": 4,
+      "ties": 0,
+      "loss": 2,
+      "actNull": 6,
+      "cfg": [
+        "legalChargeHold"
+      ]
+    },
+    "04": {
+      "n": 1,
+      "out": -27,
+      "miss": 0,
+      "wins": 0,
+      "ties": 0,
+      "loss": 1,
+      "actNull": 1,
+      "cfg": [
+        "coordinationSafeTakeSend"
+      ]
+    },
+    "05": {
+      "n": 2,
+      "out": -21,
+      "miss": 14,
+      "wins": 1,
+      "ties": 0,
+      "loss": 1,
+      "actNull": 2,
+      "cfg": [
+        "experimentalUrgentSlot"
+      ]
+    },
+    "06": {
+      "n": 3,
+      "out": 58,
+      "miss": -59,
+      "wins": 3,
+      "ties": 0,
+      "loss": 0,
+      "actNull": 3,
+      "cfg": [
+        "coordinationStableStraight"
+      ]
+    },
+    "07": {
+      "n": 3,
+      "out": 34,
+      "miss": -9,
+      "wins": 2,
+      "ties": 0,
+      "loss": 1,
+      "actNull": 3,
+      "cfg": [
+        "coordinationKnownBlockerMemo"
+      ]
+    }
+  },
+  "initial": [
+    {
+      "key": "sweep_2opt",
+      "del": 191,
+      "area": 5680.5064,
+      "travel": 2137.3273,
+      "checks": 8066,
+      "lowerArea": 0,
+      "equalArea": 6,
+      "lessOut": 0
+    },
+    {
+      "key": "sweep_oropt",
+      "del": 191,
+      "area": 5606.2469,
+      "travel": 2123.7073,
+      "checks": 8510,
+      "lowerArea": 2,
+      "equalArea": 4,
+      "lessOut": 0
+    },
+    {
+      "key": "sweep_alternate",
+      "del": 190,
+      "area": 5567.3241,
+      "travel": 2133.9143000000004,
+      "checks": 9472,
+      "lowerArea": 4,
+      "equalArea": 2,
+      "lessOut": 1
+    },
+    {
+      "key": "savings_2opt",
+      "del": 190,
+      "area": 5589.323,
+      "travel": 2087.1997,
+      "checks": 17496,
+      "lowerArea": 3,
+      "equalArea": 0,
+      "lessOut": 1
+    },
+    {
+      "key": "sweep_savings",
+      "del": 191,
+      "area": 5740.7109,
+      "travel": 2133.0205,
+      "checks": 8362,
+      "lowerArea": 2,
+      "equalArea": 1,
+      "lessOut": 0
+    },
+    {
+      "key": "pair_insert",
+      "del": 190,
+      "area": 5377.7783,
+      "travel": 2093.8312,
+      "checks": 8468,
+      "lowerArea": 6,
+      "equalArea": 0,
+      "lessOut": 1
+    }
+  ],
+  "execution": [
+    {
+      "scenario": "late_approach",
+      "seed": 11,
+      "deltaFinish": -5,
+      "deltaSum": -23,
+      "rev": 1
+    },
+    {
+      "scenario": "late_approach",
+      "seed": 29,
+      "deltaFinish": -5,
+      "deltaSum": -24,
+      "rev": 1
+    },
+    {
+      "scenario": "late_approach",
+      "seed": 43,
+      "deltaFinish": -5,
+      "deltaSum": -20,
+      "rev": 1
+    },
+    {
+      "scenario": "nominal",
+      "seed": 11,
+      "deltaFinish": -4,
+      "deltaSum": -12,
+      "rev": 1
+    },
+    {
+      "scenario": "nominal",
+      "seed": 29,
+      "deltaFinish": -4,
+      "deltaSum": -12,
+      "rev": 1
+    },
+    {
+      "scenario": "nominal",
+      "seed": 43,
+      "deltaFinish": -4,
+      "deltaSum": -12,
+      "rev": 1
+    },
+    {
+      "scenario": "overlapping_dependencies",
+      "seed": 11,
+      "deltaFinish": -10,
+      "deltaSum": -33,
+      "rev": 1
+    },
+    {
+      "scenario": "overlapping_dependencies",
+      "seed": 29,
+      "deltaFinish": -10,
+      "deltaSum": -34,
+      "rev": 1
+    },
+    {
+      "scenario": "overlapping_dependencies",
+      "seed": 43,
+      "deltaFinish": -10,
+      "deltaSum": -30,
+      "rev": 1
+    }
+  ],
+  "executionUniqueTraces": 7,
+  "executionDistinctTopology": 1,
+  "scope": "历史真实时钟决策和旧简化评价，非当前整仓因果"
+}
