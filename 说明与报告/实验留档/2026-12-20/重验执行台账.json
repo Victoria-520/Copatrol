@@ -433,6 +433,28 @@
       ],
       "adoptionCount": null,
       "scope": "five double11 frozen tapes; no observed order effect; not a calculation savings result"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-五种子40秒交通引导单项",
+      "file": "【新】P0-五种子40秒交通引导单项.json",
+      "delivered": [
+        336,
+        320
+      ],
+      "missed300": [
+        759,
+        776
+      ],
+      "crossArmOrderRecordDiff": [
+        0,
+        9,
+        0,
+        77,
+        0
+      ],
+      "adoptionCount": null,
+      "scope": "native coordinationTraffic on/off; not retired route-memory database"
     }
   ],
   "originalRawRetained": true,
@@ -454,6 +476,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "CORE_30_40_OLD5_COMPLETE_NO_LTM_RUNNING"
+    "status": "CORE_30_40_OLD5_TRAFFIC_COMPLETE_LLLG_RUNNING"
   }
 }
