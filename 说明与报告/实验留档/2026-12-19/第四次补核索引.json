@@ -1,0 +1,572 @@
+{
+  "schema": "copatrol-fourth-audit-v1",
+  "sourceCommit": "522d75a9980355285f887d71d7bec078a497e15d",
+  "clockScope": "old logical evidence, wall records only as explicitly labeled",
+  "drain": {
+    "pre/D/normal": {
+      "arms": 5,
+      "zeroDrain": 0,
+      "drainOut": 119,
+      "backlogStop": 236,
+      "backlogEnd": 117,
+      "postCutoffUnfinishedZeroDrain": 0
+    },
+    "pre/A/normal": {
+      "arms": 5,
+      "zeroDrain": 5,
+      "drainOut": 0,
+      "backlogStop": 616,
+      "backlogEnd": 616,
+      "postCutoffUnfinishedZeroDrain": 5
+    },
+    "pre/D/double11": {
+      "arms": 5,
+      "zeroDrain": 0,
+      "drainOut": 152,
+      "backlogStop": 468,
+      "backlogEnd": 316,
+      "postCutoffUnfinishedZeroDrain": 0
+    },
+    "pre/A/double11": {
+      "arms": 5,
+      "zeroDrain": 5,
+      "drainOut": 0,
+      "backlogStop": 1050,
+      "backlogEnd": 1050,
+      "postCutoffUnfinishedZeroDrain": 5
+    },
+    "pre/D/sustained_peak": {
+      "arms": 5,
+      "zeroDrain": 0,
+      "drainOut": 213,
+      "backlogStop": 1004,
+      "backlogEnd": 791,
+      "postCutoffUnfinishedZeroDrain": 0
+    },
+    "pre/A/sustained_peak": {
+      "arms": 5,
+      "zeroDrain": 5,
+      "drainOut": 0,
+      "backlogStop": 1639,
+      "backlogEnd": 1639,
+      "postCutoffUnfinishedZeroDrain": 5
+    },
+    "pre/D/compact": {
+      "arms": 5,
+      "zeroDrain": 0,
+      "drainOut": 73,
+      "backlogStop": 98,
+      "backlogEnd": 25,
+      "postCutoffUnfinishedZeroDrain": 0
+    },
+    "pre/A/compact": {
+      "arms": 5,
+      "zeroDrain": 1,
+      "drainOut": 50,
+      "backlogStop": 134,
+      "backlogEnd": 84,
+      "postCutoffUnfinishedZeroDrain": 1
+    },
+    "post/D/normal": {
+      "arms": 5,
+      "zeroDrain": 0,
+      "drainOut": 119,
+      "backlogStop": 236,
+      "backlogEnd": 117,
+      "postCutoffUnfinishedZeroDrain": 0
+    },
+    "post/A/normal": {
+      "arms": 5,
+      "zeroDrain": 4,
+      "drainOut": 2,
+      "backlogStop": 596,
+      "backlogEnd": 594,
+      "postCutoffUnfinishedZeroDrain": 4
+    },
+    "post/D/double11": {
+      "arms": 5,
+      "zeroDrain": 0,
+      "drainOut": 152,
+      "backlogStop": 468,
+      "backlogEnd": 316,
+      "postCutoffUnfinishedZeroDrain": 0
+    },
+    "post/A/double11": {
+      "arms": 5,
+      "zeroDrain": 5,
+      "drainOut": 0,
+      "backlogStop": 1058,
+      "backlogEnd": 1058,
+      "postCutoffUnfinishedZeroDrain": 5
+    },
+    "post/D/sustained_peak": {
+      "arms": 5,
+      "zeroDrain": 0,
+      "drainOut": 213,
+      "backlogStop": 1004,
+      "backlogEnd": 791,
+      "postCutoffUnfinishedZeroDrain": 0
+    },
+    "post/A/sustained_peak": {
+      "arms": 5,
+      "zeroDrain": 4,
+      "drainOut": 7,
+      "backlogStop": 1605,
+      "backlogEnd": 1598,
+      "postCutoffUnfinishedZeroDrain": 4
+    },
+    "post/D/compact": {
+      "arms": 5,
+      "zeroDrain": 0,
+      "drainOut": 73,
+      "backlogStop": 98,
+      "backlogEnd": 25,
+      "postCutoffUnfinishedZeroDrain": 0
+    },
+    "post/A/compact": {
+      "arms": 5,
+      "zeroDrain": 1,
+      "drainOut": 51,
+      "backlogStop": 114,
+      "backlogEnd": 63,
+      "postCutoffUnfinishedZeroDrain": 1
+    }
+  },
+  "compactTotals": [
+    {
+      "flags": "000",
+      "del": 428,
+      "miss": 19,
+      "win": 0,
+      "loss": 0
+    },
+    {
+      "flags": "001",
+      "del": 467,
+      "miss": 5,
+      "win": 2,
+      "loss": 3
+    },
+    {
+      "flags": "010",
+      "del": 462,
+      "miss": 8,
+      "win": 1,
+      "loss": 4
+    },
+    {
+      "flags": "011",
+      "del": 426,
+      "miss": 33,
+      "win": 2,
+      "loss": 3
+    },
+    {
+      "flags": "100",
+      "del": 458,
+      "miss": 17,
+      "win": 2,
+      "loss": 3
+    },
+    {
+      "flags": "101",
+      "del": 474,
+      "miss": 5,
+      "win": 1,
+      "loss": 3
+    },
+    {
+      "flags": "110",
+      "del": 403,
+      "miss": 45,
+      "win": 0,
+      "loss": 4
+    },
+    {
+      "flags": "111",
+      "del": 407,
+      "miss": 46,
+      "win": 1,
+      "loss": 3
+    }
+  ],
+  "compactLeaveOne": [
+    {
+      "flags": "000",
+      "delDiffAll": 0,
+      "overDiffAll": 0,
+      "delDiffExclude12": 0,
+      "overDiffExclude12": 0
+    },
+    {
+      "flags": "001",
+      "delDiffAll": 39,
+      "overDiffAll": -14,
+      "delDiffExclude12": -1,
+      "overDiffExclude12": 3
+    },
+    {
+      "flags": "010",
+      "delDiffAll": 34,
+      "overDiffAll": -11,
+      "delDiffExclude12": -5,
+      "overDiffExclude12": 6
+    },
+    {
+      "flags": "011",
+      "delDiffAll": -2,
+      "overDiffAll": 14,
+      "delDiffExclude12": -37,
+      "overDiffExclude12": 27
+    },
+    {
+      "flags": "100",
+      "delDiffAll": 30,
+      "overDiffAll": -2,
+      "delDiffExclude12": -10,
+      "overDiffExclude12": 14
+    },
+    {
+      "flags": "101",
+      "delDiffAll": 46,
+      "overDiffAll": -14,
+      "delDiffExclude12": 7,
+      "overDiffExclude12": 4
+    },
+    {
+      "flags": "110",
+      "delDiffAll": -25,
+      "overDiffAll": 26,
+      "delDiffExclude12": -13,
+      "overDiffExclude12": 14
+    },
+    {
+      "flags": "111",
+      "delDiffAll": -21,
+      "overDiffAll": 27,
+      "delDiffExclude12": 3,
+      "overDiffExclude12": 3
+    }
+  ],
+  "singleFlagContext": [
+    {
+      "bit": 0,
+      "from": "000",
+      "to": "100",
+      "delta": [
+        -1,
+        40,
+        2,
+        0,
+        -11
+      ],
+      "over": [
+        0,
+        -16,
+        0,
+        1,
+        13
+      ],
+      "meanDeliveryDelta": 6,
+      "meanOverDelta": -0.4,
+      "win": 2,
+      "loss": 3
+    },
+    {
+      "bit": 0,
+      "from": "001",
+      "to": "101",
+      "delta": [
+        2,
+        -1,
+        3,
+        -1,
+        4
+      ],
+      "over": [
+        1,
+        -1,
+        -1,
+        0,
+        1
+      ],
+      "meanDeliveryDelta": 1.4,
+      "meanOverDelta": 0,
+      "win": 2,
+      "loss": 3
+    },
+    {
+      "bit": 0,
+      "from": "010",
+      "to": "110",
+      "delta": [
+        -2,
+        -51,
+        -1,
+        1,
+        -6
+      ],
+      "over": [
+        -2,
+        29,
+        0,
+        -2,
+        12
+      ],
+      "meanDeliveryDelta": -11.8,
+      "meanOverDelta": 7.4,
+      "win": 2,
+      "loss": 3
+    },
+    {
+      "bit": 0,
+      "from": "011",
+      "to": "111",
+      "delta": [
+        1,
+        -59,
+        41,
+        1,
+        -3
+      ],
+      "over": [
+        0,
+        37,
+        -23,
+        -1,
+        0
+      ],
+      "meanDeliveryDelta": -3.8,
+      "meanOverDelta": 2.6,
+      "win": 3,
+      "loss": 2
+    },
+    {
+      "bit": 1,
+      "from": "000",
+      "to": "010",
+      "delta": [
+        -1,
+        39,
+        2,
+        -1,
+        -5
+      ],
+      "over": [
+        2,
+        -17,
+        1,
+        2,
+        1
+      ],
+      "meanDeliveryDelta": 6.8,
+      "meanOverDelta": -2.2,
+      "win": 1,
+      "loss": 4
+    },
+    {
+      "bit": 1,
+      "from": "001",
+      "to": "011",
+      "delta": [
+        -1,
+        -5,
+        -40,
+        1,
+        4
+      ],
+      "over": [
+        1,
+        4,
+        22,
+        1,
+        0
+      ],
+      "meanDeliveryDelta": -8.2,
+      "meanOverDelta": 5.6,
+      "win": 1,
+      "loss": 4
+    },
+    {
+      "bit": 1,
+      "from": "100",
+      "to": "110",
+      "delta": [
+        -2,
+        -52,
+        -1,
+        0,
+        0
+      ],
+      "over": [
+        0,
+        28,
+        1,
+        -1,
+        0
+      ],
+      "meanDeliveryDelta": -11,
+      "meanOverDelta": 5.6,
+      "win": 1,
+      "loss": 3
+    },
+    {
+      "bit": 1,
+      "from": "101",
+      "to": "111",
+      "delta": [
+        -2,
+        -63,
+        -2,
+        3,
+        -3
+      ],
+      "over": [
+        0,
+        42,
+        0,
+        0,
+        -1
+      ],
+      "meanDeliveryDelta": -13.4,
+      "meanOverDelta": 8.2,
+      "win": 2,
+      "loss": 3
+    },
+    {
+      "bit": 2,
+      "from": "000",
+      "to": "001",
+      "delta": [
+        -1,
+        40,
+        0,
+        1,
+        -1
+      ],
+      "over": [
+        0,
+        -17,
+        3,
+        0,
+        0
+      ],
+      "meanDeliveryDelta": 7.8,
+      "meanOverDelta": -2.8,
+      "win": 2,
+      "loss": 3
+    },
+    {
+      "bit": 2,
+      "from": "010",
+      "to": "011",
+      "delta": [
+        -1,
+        -4,
+        -42,
+        3,
+        8
+      ],
+      "over": [
+        -1,
+        4,
+        24,
+        -1,
+        -1
+      ],
+      "meanDeliveryDelta": -7.2,
+      "meanOverDelta": 5,
+      "win": 3,
+      "loss": 2
+    },
+    {
+      "bit": 2,
+      "from": "100",
+      "to": "101",
+      "delta": [
+        2,
+        -1,
+        1,
+        0,
+        14
+      ],
+      "over": [
+        1,
+        -2,
+        2,
+        -1,
+        -12
+      ],
+      "meanDeliveryDelta": 3.2,
+      "meanOverDelta": -2.4,
+      "win": 3,
+      "loss": 2
+    },
+    {
+      "bit": 2,
+      "from": "110",
+      "to": "111",
+      "delta": [
+        2,
+        -12,
+        0,
+        3,
+        11
+      ],
+      "over": [
+        1,
+        12,
+        1,
+        0,
+        -13
+      ],
+      "meanDeliveryDelta": 0.8,
+      "meanOverDelta": 0.2,
+      "win": 2,
+      "loss": 3
+    }
+  ],
+  "stopChanges": [
+    {
+      "key": "compact",
+      "seed": "20261115",
+      "stop": -1,
+      "end": 0,
+      "out": [
+        91,
+        91
+      ],
+      "over": [
+        0,
+        0
+      ],
+      "cutOut": [
+        81,
+        78
+      ],
+      "cutOver": [
+        0,
+        0
+      ],
+      "drain": [
+        10,
+        13
+      ],
+      "stopT": 600,
+      "endT": 720
+    }
+  ],
+  "ci": {
+    "runs": [
+      50509022666,
+      50509159362
+    ],
+    "success": [
+      "Windows Node24",
+      "Ubuntu Node22",
+      "Ubuntu Node24"
+    ],
+    "failed": "Windows Node22 only task10 scratch prepare-only on, 113/114 js",
+    "rootCause": null
+  }
+}
