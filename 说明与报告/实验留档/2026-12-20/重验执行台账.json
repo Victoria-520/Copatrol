@@ -508,6 +508,16 @@
       ],
       "seedCountPerWindow": 5,
       "scope": "same 10 enabled arms as reference; no native 2B publication; alternative cause not established"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-旧5五种子原生采用见证",
+      "file": "【新】P0-旧5五种子原生采用见证.json",
+      "calls": 112,
+      "multiplePrepared": 13,
+      "preparedQuotes": 148,
+      "selectedAlternative": 0,
+      "committedAlternative": 0
     }
   ],
   "originalRawRetained": true,
@@ -529,6 +539,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "ALL_65_ARMS_COMPLETE_WITNESS_RUNNING"
+    "status": "ALL_65_ARMS_COMPLETE_GUARD_RUNNING_WITNESS_ONE_PENDING"
   }
 }

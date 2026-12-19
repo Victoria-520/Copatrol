@@ -1,0 +1,117 @@
+{
+  "scope": "five enabled baseline reference tapes; counts are native choices and exact matching commits, not computing savings",
+  "sums": {
+    "calls": 112,
+    "multiplePrepared": 13,
+    "preparedQuotes": 148,
+    "selectedAlternative": 0,
+    "committedAlternative": 0
+  },
+  "rows": [
+    {
+      "seed": 20261111,
+      "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+      "referenceSha256": "6370d83e152792e83f4c4456a4486e215eda6a8fa510520af3e94adc0bfaaad9",
+      "runnerSha256": "ba565cdf8cc5b90bea165759dc5fc2b035c5745e148b1b2cdd422c2db3cdd509",
+      "witness": {
+        "old5Enabled": true,
+        "calls": 18,
+        "multiplePrepared": 2,
+        "preparedQuotes": 23,
+        "selectedAlternative": 0,
+        "committedAlternative": 0
+      },
+      "summary": {
+        "delivered": 177,
+        "orders": 235
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "539287747adffaeda6cac657ee3f72edeb0f51e956e4377183bd2e52292ed85f"
+    },
+    {
+      "seed": 20261112,
+      "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+      "referenceSha256": "a01cb1b5d4700a41209fb10442660f4cfa0109e889931d13dfb8e49c0866fddd",
+      "runnerSha256": "ba565cdf8cc5b90bea165759dc5fc2b035c5745e148b1b2cdd422c2db3cdd509",
+      "witness": {
+        "old5Enabled": true,
+        "calls": 23,
+        "multiplePrepared": 2,
+        "preparedQuotes": 31,
+        "selectedAlternative": 0,
+        "committedAlternative": 0
+      },
+      "summary": {
+        "delivered": 167,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "3f6a848349bad13552687897dbe7c789d0807e4d12c17daf920a83c03f9a56d5"
+    },
+    {
+      "seed": 20261113,
+      "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+      "referenceSha256": "11313c0788b2c765a292955ef89ade729ba9e70d23ee4109679fa0c4a7658619",
+      "runnerSha256": "ba565cdf8cc5b90bea165759dc5fc2b035c5745e148b1b2cdd422c2db3cdd509",
+      "witness": {
+        "old5Enabled": true,
+        "calls": 27,
+        "multiplePrepared": 3,
+        "preparedQuotes": 37,
+        "selectedAlternative": 0,
+        "committedAlternative": 0
+      },
+      "summary": {
+        "delivered": 188,
+        "orders": 237
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "d5368fdb0ec1a2251e63480ffdeeb5df7be74c321f16b2df08879186b9993875"
+    },
+    {
+      "seed": 20261114,
+      "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+      "referenceSha256": "ac0f6f396c01378ebc0f2a419d4ce4b53b81c183e3946ba432bdf492dbca9466",
+      "runnerSha256": "ba565cdf8cc5b90bea165759dc5fc2b035c5745e148b1b2cdd422c2db3cdd509",
+      "witness": {
+        "old5Enabled": true,
+        "calls": 23,
+        "multiplePrepared": 3,
+        "preparedQuotes": 31,
+        "selectedAlternative": 0,
+        "committedAlternative": 0
+      },
+      "summary": {
+        "delivered": 167,
+        "orders": 241
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "2499acfdb174263f446338786ece746ee1bb53578905e9e46dddd1f7cf67fc8c"
+    },
+    {
+      "seed": 20261115,
+      "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+      "referenceSha256": "f3081dd8dc57dc7773f9f6d6a21f6a34b567dbb13e7213cb95a51d6f9536ab33",
+      "runnerSha256": "ba565cdf8cc5b90bea165759dc5fc2b035c5745e148b1b2cdd422c2db3cdd509",
+      "witness": {
+        "old5Enabled": true,
+        "calls": 21,
+        "multiplePrepared": 3,
+        "preparedQuotes": 26,
+        "selectedAlternative": 0,
+        "committedAlternative": 0
+      },
+      "summary": {
+        "delivered": 170,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "245c7f2eaeb3f07ff8141ca533f479fc6c86fb2a2a639f6065d14a1daeb9e7db"
+    }
+  ]
+}
