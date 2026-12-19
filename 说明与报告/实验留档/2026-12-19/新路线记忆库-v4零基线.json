@@ -1,0 +1,22 @@
+{
+  "schema": "copatrol-route-memory-restart-v4",
+  "status": "EMPTY_NOT_COLLECTING",
+  "decisionDate": "2026-12-19T22:49:36+08:00",
+  "logicalEngineBaseline": "f0d2736d14ae06832036093571649ea90ba2863b",
+  "routeCount": 0,
+  "witnessCount": 0,
+  "independentWholeWarehouseCount": 0,
+  "excludedOldLibrary": "v3 entire archive retired; no carryover",
+  "trainingEnabled": false,
+  "onlineDispatchEnabled": false,
+  "sourceRequirements": [
+    "explicit logical budget, frozen engine source and map/version, exact order tape hash and seed",
+    "identical sampling stage definitions across modes; pickup and delivery stored separately",
+    "actual designated OUT vs partial actions/failed candidates logged separately",
+    "bound state, vehicle type, cargo rights, energy, current bookings; live recheck",
+    "grouped holdout split by complete tape and map; repeats/A/B/AA not split",
+    "no historical wait/reservation reused; time spent on computing recorded separately"
+  ],
+  "runs": [],
+  "routes": []
+}

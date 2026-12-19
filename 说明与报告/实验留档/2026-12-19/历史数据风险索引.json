@@ -1,4 +1,5 @@
 {
+  "retirementUpdate": {"status":"V3_RETIRED_NOT_FOR_REUSE_OR_TRAINING","effective":"2026-12-19","oldFilesListedBelow":"historical paths only, removed from main","currentLibrary":{"routes":0,"witnesses":0,"independentWholeWarehouseGroups":0},"details":"原始数据集二轮核查与记忆库退役.md"},
   "schema": "copatrol-clock-risk-v1",
   "label": "【possible error】",
   "checkedAt": "2026-12-19T22:28:00+08:00",
