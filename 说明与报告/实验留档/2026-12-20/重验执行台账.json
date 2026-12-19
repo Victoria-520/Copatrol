@@ -11,7 +11,7 @@
     },
     {
       "id": "P1",
-      "status": "INPUTS_FOUND_PENDING",
+      "status": "RUNNING",
       "scope": "40秒自然分叉、联合续段/第五席/准入/尾停/FIFO、旧52对夜间与11观察；根据同输入分叉定位"
     },
     {
@@ -21,7 +21,7 @@
     },
     {
       "id": "P3",
-      "status": "RETRY_RUNNING",
+      "status": "FIRST_PASS_COMPLETE_REPLICATION_QUEUED",
       "scope": "31早期独立机制、246条旧结果，逻辑预算全套 test + bench；计时串行分离"
     },
     {
@@ -129,6 +129,18 @@
           "differentOut": 0
         }
       }
+    },
+    {
+      "marker": "【新】",
+      "key": "P1-3654970570-native",
+      "file": "【新】P1-3654970570-native.json",
+      "orders": 31,
+      "delivered": 14,
+      "unfinished": 17,
+      "aaDiff": 0,
+      "postAuditMatches": true,
+      "over300Mature": 0,
+      "scope": "fresh current initial world; not exact historical state"
     }
   ],
   "originalRawRetained": true,

@@ -1,0 +1,805 @@
+{
+  "schema": "copatrol-redo-native-tape-v1",
+  "status": "complete",
+  "marker": "【新】",
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "sourceManifestSha": "133a395b886fd42ed5f99b9a38950a3063173aef3274e5ed39db1e3b3858d4c8",
+  "sourceBlobCount": 229,
+  "orderSha256": "4da7c1a1f964ff33c60bdd9ae1b54590daa2bef4d9f7bf51b37ddc9ecedcb9a1",
+  "sourceInputSha256": "4df4c6f25ff222d17801588946798269ed0f99a1865356a8c2878e2b42be48a5",
+  "oldInitialHash": "a1372a6ca4c168d1dd0b55a91667102b64751fbbf241d01e36e70351219dd2ff",
+  "currentMap": {
+    "mapId": "warehouse-l60x38",
+    "mapSource": "builtin",
+    "mapPath": null,
+    "mapSha256": "fb8e500fccc590f5a84897955d63d973a8c75ff2abcb038b042594c637e754f1"
+  },
+  "oldMapHash": null,
+  "initialScope": "exact archived order array; fresh current deterministic initial world, no claim old initial equality",
+  "variant": "native",
+  "scenario": {
+    "id": "normal",
+    "name": "日常 · 十口持续供包",
+    "seed": 3654970570,
+    "warmupS": 135,
+    "durationS": 240,
+    "bookingHorizonS": 140,
+    "firstRound": true,
+    "description": "10 个投入口持续供包。每台运输车优先获得首批订单，完成取货和送达。",
+    "inputRate": 8
+  },
+  "armSpec": "combined+04+eta2b",
+  "runs": [
+    {
+      "runId": "trackA-aa-A1-combined+04+eta2b",
+      "status": "completed",
+      "track": "logical",
+      "arm": "A1",
+      "armSpec": "combined+04+eta2b",
+      "config": {
+        "scenario": "normal",
+        "seed": 3654970570,
+        "durationS": 240,
+        "drainS": 0,
+        "totalS": 240,
+        "rate": 8,
+        "budgetMode": "logical",
+        "armSpec": "combined+04+eta2b",
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": true,
+        "coordinationRelay": false,
+        "coordinationTraffic": true,
+        "coordinationLocalGuidance": true,
+        "prefixHorizonS": 40,
+        "coordinationBudgetMs": 200,
+        "logicalUnitsPerMs": 250
+      },
+      "timing": {
+        "initWallMs": 4.519326000000007,
+        "advanceWallMs": 7131.011953,
+        "totalWallMs": 7135.531279,
+        "instrumented": false
+      },
+      "worldSummary": {
+        "time": 240,
+        "released": 31,
+        "delivered": 14,
+        "backlog": 17,
+        "pending": 0,
+        "onboard": 11,
+        "reserved": 6,
+        "localStops": 0,
+        "homeStops": 0,
+        "departuresFromStaging": 10,
+        "emptyAfterDeliveryM": 0,
+        "deliveredInLastMinute": 4,
+        "waitingToDepart": 1,
+        "moving": 9,
+        "peakMoving": 14,
+        "dispatchedRobots": 24,
+        "activeRobots": 24,
+        "servedRobots": 13,
+        "checkout": 0,
+        "charges": 0,
+        "repairs": 0
+      },
+      "windows": {
+        "timeS": 240,
+        "releasedCount": 31,
+        "deliveredCount": 14,
+        "deliveredPerMinute": 3.5,
+        "unfinishedCount": 17,
+        "unfinishedRatio": 0.5483870967741935,
+        "window90": {
+          "limitS": 90,
+          "within90": 27,
+          "lateStarted": 0,
+          "overdueUnstarted": 1,
+          "notDueUnstarted": 3,
+          "violations90": 1,
+          "rate90": 0.8709677419354839
+        },
+        "window300": {
+          "limitS": 300,
+          "within300": 14,
+          "late300": 0,
+          "overdueUnfinished300": 0,
+          "rate300": 0.45161290322580644,
+          "lateDeliveryPenaltyDelivered": 0,
+          "lateDeliveryPenaltyUnfinished": 0,
+          "lateDeliveryPenaltyTotal": 0
+        },
+        "window600": {
+          "limitS": 600,
+          "within600": 25,
+          "grace600To603": 0,
+          "after603": 0,
+          "unfinishedNotLoaded": 6,
+          "overdueNotLoaded600": 0,
+          "overdueNotLoaded603": 0,
+          "finalOutWithin600": 14
+        },
+        "window603": {
+          "limitS": 603,
+          "within600": 25,
+          "grace": 0,
+          "within603": 25,
+          "after603": 0,
+          "overdueNotLoaded603": 0
+        },
+        "latency": {
+          "count": 14,
+          "p50S": 67.65328699989153,
+          "p95S": 94.85406491227444,
+          "maxS": 94.85406491227444,
+          "meanS": 69.66549460859225
+        },
+        "backlog": {
+          "total": 17,
+          "unfinishedCount": 17,
+          "unfinishedRatio": 0.5483870967741935,
+          "maxWaitingAgeS": 220.688805,
+          "waitingAge": {
+            "count": 17,
+            "p50S": 69.862953,
+            "p95S": 220.688805,
+            "maxS": 220.688805
+          },
+          "pendingUnassigned": 0,
+          "assignedUnpicked": 6,
+          "onboard": 11
+        },
+        "hardConstraints": {
+          "collisions": 0,
+          "overload": 0,
+          "lostCargo": 0,
+          "illegalReservations": 0,
+          "energyViolations": 0,
+          "narrowLaneViolations": 0,
+          "totalViolations": 0,
+          "passed": true,
+          "auditScope": "final-snapshot",
+          "audited": true
+        }
+      },
+      "coordination": {
+        "rounds": 104,
+        "timeouts": 21,
+        "committedPlans": 46,
+        "committedPrefixes": 129,
+        "budgetMode": "logical",
+        "logicalUnitsPerMs": 250
+      }
+    },
+    {
+      "runId": "trackA-aa-A2-combined+04+eta2b",
+      "status": "completed",
+      "track": "logical",
+      "arm": "A2",
+      "armSpec": "combined+04+eta2b",
+      "config": {
+        "scenario": "normal",
+        "seed": 3654970570,
+        "durationS": 240,
+        "drainS": 0,
+        "totalS": 240,
+        "rate": 8,
+        "budgetMode": "logical",
+        "armSpec": "combined+04+eta2b",
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": true,
+        "coordinationRelay": false,
+        "coordinationTraffic": true,
+        "coordinationLocalGuidance": true,
+        "prefixHorizonS": 40,
+        "coordinationBudgetMs": 200,
+        "logicalUnitsPerMs": 250
+      },
+      "timing": {
+        "initWallMs": 0.7737639999995736,
+        "advanceWallMs": 5788.262229,
+        "totalWallMs": 5789.0359929999995,
+        "instrumented": false
+      },
+      "worldSummary": {
+        "time": 240,
+        "released": 31,
+        "delivered": 14,
+        "backlog": 17,
+        "pending": 0,
+        "onboard": 11,
+        "reserved": 6,
+        "localStops": 0,
+        "homeStops": 0,
+        "departuresFromStaging": 10,
+        "emptyAfterDeliveryM": 0,
+        "deliveredInLastMinute": 4,
+        "waitingToDepart": 1,
+        "moving": 9,
+        "peakMoving": 14,
+        "dispatchedRobots": 24,
+        "activeRobots": 24,
+        "servedRobots": 13,
+        "checkout": 0,
+        "charges": 0,
+        "repairs": 0
+      },
+      "windows": {
+        "timeS": 240,
+        "releasedCount": 31,
+        "deliveredCount": 14,
+        "deliveredPerMinute": 3.5,
+        "unfinishedCount": 17,
+        "unfinishedRatio": 0.5483870967741935,
+        "window90": {
+          "limitS": 90,
+          "within90": 27,
+          "lateStarted": 0,
+          "overdueUnstarted": 1,
+          "notDueUnstarted": 3,
+          "violations90": 1,
+          "rate90": 0.8709677419354839
+        },
+        "window300": {
+          "limitS": 300,
+          "within300": 14,
+          "late300": 0,
+          "overdueUnfinished300": 0,
+          "rate300": 0.45161290322580644,
+          "lateDeliveryPenaltyDelivered": 0,
+          "lateDeliveryPenaltyUnfinished": 0,
+          "lateDeliveryPenaltyTotal": 0
+        },
+        "window600": {
+          "limitS": 600,
+          "within600": 25,
+          "grace600To603": 0,
+          "after603": 0,
+          "unfinishedNotLoaded": 6,
+          "overdueNotLoaded600": 0,
+          "overdueNotLoaded603": 0,
+          "finalOutWithin600": 14
+        },
+        "window603": {
+          "limitS": 603,
+          "within600": 25,
+          "grace": 0,
+          "within603": 25,
+          "after603": 0,
+          "overdueNotLoaded603": 0
+        },
+        "latency": {
+          "count": 14,
+          "p50S": 67.65328699989153,
+          "p95S": 94.85406491227444,
+          "maxS": 94.85406491227444,
+          "meanS": 69.66549460859225
+        },
+        "backlog": {
+          "total": 17,
+          "unfinishedCount": 17,
+          "unfinishedRatio": 0.5483870967741935,
+          "maxWaitingAgeS": 220.688805,
+          "waitingAge": {
+            "count": 17,
+            "p50S": 69.862953,
+            "p95S": 220.688805,
+            "maxS": 220.688805
+          },
+          "pendingUnassigned": 0,
+          "assignedUnpicked": 6,
+          "onboard": 11
+        },
+        "hardConstraints": {
+          "collisions": 0,
+          "overload": 0,
+          "lostCargo": 0,
+          "illegalReservations": 0,
+          "energyViolations": 0,
+          "narrowLaneViolations": 0,
+          "totalViolations": 0,
+          "passed": true,
+          "auditScope": "final-snapshot",
+          "audited": true
+        }
+      },
+      "coordination": {
+        "rounds": 104,
+        "timeouts": 21,
+        "committedPlans": 46,
+        "committedPrefixes": 129,
+        "budgetMode": "logical",
+        "logicalUnitsPerMs": 250
+      }
+    }
+  ],
+  "postAudits": [
+    {
+      "runId": "trackA-audit-combined+04+eta2b",
+      "status": "completed",
+      "track": "logical",
+      "arm": "audit",
+      "armSpec": "combined+04+eta2b",
+      "config": {
+        "scenario": "normal",
+        "seed": 3654970570,
+        "durationS": 240,
+        "drainS": 0,
+        "totalS": 240,
+        "rate": 8,
+        "budgetMode": "logical",
+        "armSpec": "combined+04+eta2b",
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": true,
+        "coordinationRelay": false,
+        "coordinationTraffic": true,
+        "coordinationLocalGuidance": true,
+        "prefixHorizonS": 40,
+        "coordinationBudgetMs": 200,
+        "logicalUnitsPerMs": 250
+      },
+      "timing": {
+        "auditWallMs": 8253.062462999998,
+        "instrumented": true
+      },
+      "worldSummary": {
+        "time": 240,
+        "released": 31,
+        "delivered": 14,
+        "backlog": 17,
+        "pending": 0,
+        "onboard": 11,
+        "reserved": 6,
+        "localStops": 0,
+        "homeStops": 0,
+        "departuresFromStaging": 10,
+        "emptyAfterDeliveryM": 0,
+        "deliveredInLastMinute": 4,
+        "waitingToDepart": 1,
+        "moving": 9,
+        "peakMoving": 14,
+        "dispatchedRobots": 24,
+        "activeRobots": 24,
+        "servedRobots": 13,
+        "checkout": 0,
+        "charges": 0,
+        "repairs": 0
+      },
+      "windows": {
+        "timeS": 240,
+        "releasedCount": 31,
+        "deliveredCount": 14,
+        "deliveredPerMinute": 3.5,
+        "unfinishedCount": 17,
+        "unfinishedRatio": 0.5483870967741935,
+        "window90": {
+          "limitS": 90,
+          "within90": 27,
+          "lateStarted": 0,
+          "overdueUnstarted": 1,
+          "notDueUnstarted": 3,
+          "violations90": 1,
+          "rate90": 0.8709677419354839
+        },
+        "window300": {
+          "limitS": 300,
+          "within300": 14,
+          "late300": 0,
+          "overdueUnfinished300": 0,
+          "rate300": 0.45161290322580644,
+          "lateDeliveryPenaltyDelivered": 0,
+          "lateDeliveryPenaltyUnfinished": 0,
+          "lateDeliveryPenaltyTotal": 0
+        },
+        "window600": {
+          "limitS": 600,
+          "within600": 25,
+          "grace600To603": 0,
+          "after603": 0,
+          "unfinishedNotLoaded": 6,
+          "overdueNotLoaded600": 0,
+          "overdueNotLoaded603": 0,
+          "finalOutWithin600": 14
+        },
+        "window603": {
+          "limitS": 603,
+          "within600": 25,
+          "grace": 0,
+          "within603": 25,
+          "after603": 0,
+          "overdueNotLoaded603": 0
+        },
+        "latency": {
+          "count": 14,
+          "p50S": 67.65328699989153,
+          "p95S": 94.85406491227444,
+          "maxS": 94.85406491227444,
+          "meanS": 69.66549460859225
+        },
+        "backlog": {
+          "total": 17,
+          "unfinishedCount": 17,
+          "unfinishedRatio": 0.5483870967741935,
+          "maxWaitingAgeS": 220.688805,
+          "waitingAge": {
+            "count": 17,
+            "p50S": 69.862953,
+            "p95S": 220.688805,
+            "maxS": 220.688805
+          },
+          "pendingUnassigned": 0,
+          "assignedUnpicked": 6,
+          "onboard": 11
+        },
+        "hardConstraints": {
+          "collisions": 0,
+          "overload": 0,
+          "lostCargo": 0,
+          "illegalReservations": 0,
+          "energyViolations": 0,
+          "narrowLaneViolations": 0,
+          "totalViolations": 0,
+          "passed": true,
+          "auditScope": "actions-and-periodic-snapshots",
+          "audited": true
+        }
+      },
+      "audit": {
+        "auditScope": "actions-and-periodic-snapshots",
+        "auditStepS": 2,
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "sampledSnapshots": 121,
+        "violations": [],
+        "actionAudit": {
+          "commits": 129,
+          "towCommits": 0,
+          "entries": 6435,
+          "intervalChecks": 9346,
+          "pickups": 25,
+          "deliveries": 14
+        },
+        "error": null,
+        "passed": true
+      }
+    }
+  ],
+  "aa": {
+    "runA": "trackA-aa-A1-combined+04+eta2b",
+    "runB": "trackA-aa-A2-combined+04+eta2b",
+    "totalOrders": 31,
+    "diffOrders": 0,
+    "diffPct": 0,
+    "maxDeltaS": 0,
+    "pickupDiffOrders": 0,
+    "maxPickupDeltaS": 0,
+    "presenceMismatchCount": 0,
+    "missingInA": [],
+    "missingInB": [],
+    "identical": true,
+    "samples": [],
+    "exactRecords": true,
+    "passed": true
+  },
+  "auditMatches": true,
+  "passed": true,
+  "rawReceiptSha256": "ed6601ca0d1fe540104820c44edea8f11fb2d5cced2fe526e8a5c6a7cbc7feca",
+  "runtime": {
+    "nodeVersion": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "engineSha256": {
+      "budget-clock.js": "5b8c9cf55607eb63bda21961cd81b1c6b3b310eb9f3693f7c0638d469aef22de",
+      "coordination-04.js": "04a2bddbe78bd654b6a44f372925ea6fdfd4bc16e39b3ef86dba58f1f9be8279",
+      "coordination-dispatch.js": "35ca05c0c9a6deb8690b6301a0679778569c30ff669ded7d44ba31687ce972e1",
+      "coordination-eta2b.js": "c8bf8019d989e6c7b31b7ba58f2aa6cede50be6d97cf8e03e0d521eaa3930f85",
+      "coordination-parking.js": "d958e3ccfd51f519771da20bfcaacfaa4bc6b15ce68363a16e17afee0d4040f8",
+      "coordination-relay.js": "a04b7dc684059e6e864ce60136019705ee6594ea7bd6baec6c65d731670a9fb5",
+      "coordination-score.js": "92f24df49759e83d40e496f7eed1d39d3a5504f92c14b3b548b5537a8a3fb5a0",
+      "coordination-world.js": "1f111d16199fa39034212df3f4d9b526b55a792e7419802b634b614f1abafe98",
+      "coordination.js": "8d934e9c9df4ef72458f949bb0a53e93c680ed659da1bc0cbf327cf96cf15b6d",
+      "map-packs.js": "28b9fb42a1e9bb7f43b2bfbf93b4f30202520eaa3b3985eb3463b97901738c50",
+      "motion.js": "cf1012c01efdf5100f84b9d813da34b1d055248e44837238681c907fcc3e9c0d",
+      "simulation.js": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+      "static-budget-table.js": "fefe1517c3e74651424b39a48025fb361c0b8c14a050ef3816c9a656416046b1",
+      "warehouse-data.js": "e92dc86e148c222c297a942bed90299b9913be7992514e0357df92eb9fd44fa8"
+    },
+    "cliSha256": {
+      "benchmark-warehouse.cjs": "d830fb561c36bb06a2647d0f5e2aefd85772d0cc5d5329613e4d8489dab2024d",
+      "experiment-runner.cjs": "7a2eca48dc389365721ade9031f5b36c1bf2c85cfe64186efabbd8644022067d",
+      "run-scenario.cjs": "30fccbe944f248d8bbb1b50dc7386bb07d73f029cbc3f7af5f80516ec396a0f7",
+      "scenario-audit.cjs": "a0337eea8be45504202fadac375dcbf117e058d35840ca005a011c8161ef5516",
+      "scenario-checks.cjs": "016c67284300dc4429b86afff402aef9ed8e0c4389bf3ee8f3e5510957e37761",
+      "warehouse-score.cjs": "ed9d0d403fa495305dbd93313c9fc775d6f6459e0ecf514efd535213040336b6"
+    }
+  },
+  "representativeOrders": [
+    {
+      "id": "IN04-0001",
+      "releaseAtS": 17.350865,
+      "pickupS": 2,
+      "firstPickupStartS": 26.674848597206772,
+      "firstLoadCompleteS": 28.674848597206772,
+      "deliveredAtS": 84.9249308911806,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN02-0001",
+      "releaseAtS": 19.311195,
+      "pickupS": 2,
+      "firstPickupStartS": 29.63924731182796,
+      "firstLoadCompleteS": 31.63924731182796,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN08-0001",
+      "releaseAtS": 22.03001,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "reserved"
+    },
+    {
+      "id": "IN06-0001",
+      "releaseAtS": 34.366712,
+      "pickupS": 3,
+      "firstPickupStartS": 41.859331355827464,
+      "firstLoadCompleteS": 44.859331355827464,
+      "deliveredAtS": 107.09027761342392,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN07-0001",
+      "releaseAtS": 40.318074,
+      "pickupS": 3,
+      "firstPickupStartS": 60.267952045482616,
+      "firstLoadCompleteS": 63.267952045482616,
+      "deliveredAtS": 102.13223163641239,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN03-0001",
+      "releaseAtS": 43.768003,
+      "pickupS": 3,
+      "firstPickupStartS": 58.98135257498585,
+      "firstLoadCompleteS": 61.98135257498585,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN01-0001",
+      "releaseAtS": 53.670766,
+      "pickupS": 4,
+      "firstPickupStartS": 62.64520804114072,
+      "firstLoadCompleteS": 66.64520804114072,
+      "deliveredAtS": 121.32405299989153,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN10-0001",
+      "releaseAtS": 60.46743,
+      "pickupS": 3,
+      "firstPickupStartS": 66.98691756272402,
+      "firstLoadCompleteS": 69.98691756272402,
+      "deliveredAtS": 122.30186009145964,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN02-0002",
+      "releaseAtS": 67.296566,
+      "pickupS": 3,
+      "firstPickupStartS": 78.72854137447405,
+      "firstLoadCompleteS": 81.72854137447405,
+      "deliveredAtS": 141.57206887290738,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN04-0002",
+      "releaseAtS": 70.749951,
+      "pickupS": 6,
+      "firstPickupStartS": 110.61556310130163,
+      "firstLoadCompleteS": 116.61556310130163,
+      "deliveredAtS": 155.51966670278992,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN09-0001",
+      "releaseAtS": 72.502525,
+      "pickupS": 2,
+      "firstPickupStartS": 79.62829687306883,
+      "firstLoadCompleteS": 81.62829687306883,
+      "deliveredAtS": 115.25746674613025,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN08-0002",
+      "releaseAtS": 94.271481,
+      "pickupS": 3,
+      "firstPickupStartS": 103.44520804114072,
+      "firstLoadCompleteS": 106.44520804114072,
+      "deliveredAtS": 183.8054022062407,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN02-0003",
+      "releaseAtS": 106.647049,
+      "pickupS": 3,
+      "firstPickupStartS": 119.20071066617228,
+      "firstLoadCompleteS": 122.20071066617228,
+      "deliveredAtS": 176.9010645276591,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN04-0003",
+      "releaseAtS": 107.437081,
+      "pickupS": 4,
+      "firstPickupStartS": 129.67854137447404,
+      "firstLoadCompleteS": 133.67854137447404,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN06-0002",
+      "releaseAtS": 120.134198,
+      "pickupS": 3,
+      "firstPickupStartS": 131.50354137447405,
+      "firstLoadCompleteS": 134.50354137447405,
+      "deliveredAtS": 160.72912015495868,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN05-0001",
+      "releaseAtS": 125.031615,
+      "pickupS": 2,
+      "firstPickupStartS": 142.73346928686195,
+      "firstLoadCompleteS": 144.73346928686195,
+      "deliveredAtS": 219.88567991227444,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN10-0002",
+      "releaseAtS": 133.91361,
+      "pickupS": 2,
+      "firstPickupStartS": 148.32753814982237,
+      "firstLoadCompleteS": 150.32753814982237,
+      "deliveredAtS": 190.2003058044126,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN03-0002",
+      "releaseAtS": 136.447289,
+      "pickupS": 3,
+      "firstPickupStartS": 147.89520804114073,
+      "firstLoadCompleteS": 150.89520804114073,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN01-0002",
+      "releaseAtS": 143.035145,
+      "pickupS": 2,
+      "firstPickupStartS": 155.00933135582747,
+      "firstLoadCompleteS": 157.00933135582747,
+      "deliveredAtS": 233.4287833605503,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN07-0002",
+      "releaseAtS": 147.5674,
+      "pickupS": 4,
+      "firstPickupStartS": 164.88864170065506,
+      "firstLoadCompleteS": 168.88864170065506,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN04-0004",
+      "releaseAtS": 161.857115,
+      "pickupS": 3,
+      "firstPickupStartS": 172.52484859720678,
+      "firstLoadCompleteS": 175.52484859720678,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN02-0004",
+      "releaseAtS": 163.994781,
+      "pickupS": 2,
+      "firstPickupStartS": 195.24520804114073,
+      "firstLoadCompleteS": 197.24520804114073,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN09-0002",
+      "releaseAtS": 170.137047,
+      "pickupS": 2,
+      "firstPickupStartS": 180.06187470780736,
+      "firstLoadCompleteS": 182.06187470780736,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN08-0003",
+      "releaseAtS": 192.903187,
+      "pickupS": 2,
+      "firstPickupStartS": 202.27349344131937,
+      "firstLoadCompleteS": 204.27349344131937,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN01-0003",
+      "releaseAtS": 206.929734,
+      "pickupS": 2,
+      "firstPickupStartS": 219.76187470780738,
+      "firstLoadCompleteS": 221.76187470780738,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN06-0003",
+      "releaseAtS": 213.765586,
+      "pickupS": 4,
+      "firstPickupStartS": 225.46795204548263,
+      "firstLoadCompleteS": 229.46795204548263,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN04-0005",
+      "releaseAtS": 216.377681,
+      "pickupS": 6,
+      "firstPickupStartS": 234.36029994340691,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "reserved"
+    },
+    {
+      "id": "IN03-0003",
+      "releaseAtS": 219.645291,
+      "pickupS": 3,
+      "firstPickupStartS": 239.4672803329005,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "reserved"
+    },
+    {
+      "id": "IN02-0005",
+      "releaseAtS": 221.0365,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "reserved"
+    },
+    {
+      "id": "IN10-0003",
+      "releaseAtS": 230.992716,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "reserved"
+    },
+    {
+      "id": "IN09-0003",
+      "releaseAtS": 239.498391,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "reserved"
+    }
+  ],
+  "scope": "【新】Current 40s/200 logical ms baseline on exact archived orders. No original full state or map fingerprint. 240s does not mature +300s. Not evidence of feature benefit."
+}
