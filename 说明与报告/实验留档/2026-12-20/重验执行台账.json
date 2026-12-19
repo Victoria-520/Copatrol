@@ -783,6 +783,29 @@
         0
       ],
       "activationCount": null
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-普通8档15A充电预算对照",
+      "file": "【新】P2-普通8档15A充电预算对照.json",
+      "arms": 5,
+      "seeds": 5,
+      "delivered": [
+        284,
+        280
+      ],
+      "missed300": [
+        753,
+        768
+      ],
+      "diffOrders": [
+        80,
+        0,
+        68,
+        77,
+        99
+      ],
+      "activationCount": null
     }
   ],
   "originalRawRetained": true,
@@ -804,6 +827,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE65_OF145_COMPLETE_ENERGY_DEFER_RUNNING"
+    "status": "NORMAL_FEATURE70_OF145_COMPLETE_ROLLING_IN_TRANSIT_RUNNING"
   }
 }
