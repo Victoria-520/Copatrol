@@ -1,11 +1,13 @@
 # CoPatrol 实验结果
 
+> **【需重做】【possible error】按表判读：** 01/02/03/05 和 06 exact 的 147 条须重建逻辑预算决策证据；其余99条只重验性能计时/计时排序（若用于取舍），没有墙钟依赖的模拟结果保留。下方原数字一律不改。
+
 > **【possible error】2026-12-19 时钟风险复核：** 246 条墙钟字段风险，147 条存在时钟参与决策，99 条未发现决策依赖；不可一概判废。 本次只标注，不修改原始数值或正式算法。详见[总审计与重新验核候选](../../../说明与报告/实验留档/2026-12-19/历史数据时钟风险审计.md)与其机读逐项索引。
 
 同组使用相同场景与随机种子。结果取自本机执行，业务时间为合成场景时间，计算时间为本机墙钟时间。
 下表汇总同一场景各随机种子的数值指标；原始 JSON 和 CSV 保留逐次运行数据。不同组的值使用各自口径。
 
-## 01_初始路线
+## 【需重做】【possible error】 01_初始路线
 
 ### steady
 
@@ -124,7 +126,7 @@
 | fault_held_cargo | 0 | 0 | 0 | 0 | 0 | 0 |
 | cold_assigned | 12 | 12 | 12 | 12 | 12 | 12 |
 
-## 02_滚动ALNS
+## 【需重做】【possible error】 02_滚动ALNS
 
 ### steady
 
@@ -243,7 +245,7 @@
 | fault_held_cargo | 0 | 0 | 0 | 0 |
 | cold_assigned | 12 | 12 | 12 | 12 |
 
-## 03_故障任务修复
+## 【需重做】【possible error】 03_故障任务修复
 
 ### fault_steady
 
@@ -362,7 +364,7 @@
 | fault_held_cargo | 0.5 | 0.5 |
 | cold_assigned | 12 | 12 |
 
-## 04_空间寻路
+## 【需重做】【possible error】（仅计时/正式外推） 04_空间寻路
 
 ### static_many_starts
 
@@ -412,7 +414,7 @@
 | repair_expanded | 1.154e+04 | 1.292e+04 |
 | graph_versions | 4 | 4 |
 
-## 05_异步协同与多车体
+## 【需重做】【possible error】 05_异步协同与多车体
 
 ### narrow_yield
 
@@ -542,7 +544,7 @@
 | evacuation_guidance | — | — | 0 | 0 |
 | multi_step_escape_count | — | — | 0 | 0 |
 
-## 06_泊位与充电
+## 【需重做】【possible error】（exact 决策；greedy 仅计时） 06_泊位与充电
 
 ### tight_windows
 
@@ -566,7 +568,7 @@
 | budget_hit | 0 | 0 |
 | wall_ms | 0.0132 | 2.628 |
 
-## 07_软分区与空车
+## 【需重做】【possible error】（仅计时/正式外推） 07_软分区与空车
 
 ### persistent_hotspot
 
@@ -616,7 +618,7 @@
 | flow_calls | 0 | 17.33 |
 | wall_ms | 2.622 | 2.427 |
 
-## 08_执行顺序
+## 【需重做】【possible error】（仅计时/正式外推） 08_执行顺序
 
 ### late_approach
 
@@ -648,7 +650,7 @@
 | reversals | 0 | 1 |
 | wall_ms | 0.0267 | 0.0634 |
 
-## 09_数据与等待估时
+## 【需重做】【possible error】（仅计时/正式外推） 09_数据与等待估时
 
 ### normal
 
@@ -676,7 +678,7 @@
 | decision_p95_ms | 0.0125 | 0.0255 | 0.03047 |
 | wall_ms | 1.447 | 2.37 | 2.727 |
 
-## 10_发车等批
+## 【需重做】【possible error】（仅计时/正式外推） 10_发车等批
 
 ### regular
 
@@ -716,7 +718,7 @@
 | recharges | 0 | 0 |
 | wall_ms | 13.12 | 12.4 |
 
-## 11_直达与中转
+## 【需重做】【possible error】（仅计时/正式外推） 11_直达与中转
 
 ### regular
 
