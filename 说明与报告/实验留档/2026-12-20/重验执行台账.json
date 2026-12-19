@@ -306,6 +306,27 @@
         "combinedMissed": 877
       },
       "scope": "five paired seeds; whole configuration; not single mechanism"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-五种子30秒04单项",
+      "file": "【新】P0-五种子30秒04单项.json",
+      "seeds": [
+        20261111,
+        20261112,
+        20261113,
+        20261114,
+        20261115
+      ],
+      "crossArmOrderRecordDiff": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "adoptionCount": null,
+      "scope": "no observed effect at 30s; applicability/adoption unknown"
     }
   ],
   "originalRawRetained": true,
@@ -327,6 +348,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "BASELINE_AND_COMBINED_30_COMPLETE_04_RUNNING"
+    "status": "BASELINE_COMBINED_04_30_COMPLETE_2B_RUNNING"
   }
 }
