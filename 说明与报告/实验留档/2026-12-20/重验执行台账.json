@@ -626,6 +626,17 @@
         0,
         203
       ]
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-04两窗口原生采用见证",
+      "file": "【新】P0-04两窗口原生采用见证.json",
+      "arms": 20,
+      "uniqueSeeds": 5,
+      "nativeTargetRounds": 3,
+      "inMotionAttempts": 7,
+      "actualSubmissions": 0,
+      "scope": "five tapes × two horizons × 2B off/on; not 20 independent seeds"
     }
   ],
   "originalRawRetained": true,

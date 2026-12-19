@@ -1,0 +1,454 @@
+{
+  "scope": "five tapes × two horizons × 2B off/on; native 04 bindings read only; full per-order matched witness",
+  "rows": [
+    {
+      "seed": 20261111,
+      "spec": "combined+04",
+      "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+      "referenceSha256": "7525c454f54f3469ed0dbc1ce6f24dec86b9d1edbf9571e76e8ac06d847f00d2",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 27,
+        "orders": 235
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "0253c630781457511ebbf2ba694f09136d862b9994ff310e68c7a9701389597b"
+    },
+    {
+      "seed": 20261112,
+      "spec": "combined+04",
+      "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+      "referenceSha256": "b9d9fb393562fe93c7ce33f18d72acf0330de8188d0cc0344403410afa7aa07a",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {
+          "native-target-round": 1,
+          "both-lanes-admitted-on-same-round": 1,
+          "original-not-prepared-within-optional-budget": 1
+        },
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 17,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "79701ab382633a034df27b90f9a2867a307893ec6fb87086ed04d559aa000841"
+    },
+    {
+      "seed": 20261113,
+      "spec": "combined+04",
+      "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+      "referenceSha256": "e5cb1d7b6c9f25efa7afa4419439f49ae1ce04e13673abae1bc53f096fa8ec1c",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {
+          "in-motion-attempt": 1,
+          "in-motion-cutoff": 1
+        },
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 35,
+        "orders": 237
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "663a518870a42da4f34b5db85859960fb7850d12e179c35d518ceb660dd91af9"
+    },
+    {
+      "seed": 20261114,
+      "spec": "combined+04",
+      "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+      "referenceSha256": "df2e7fd0ae28d01a4061c468c2792b0f27871361f0d1a286ac9d12d82e3ef26e",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 25,
+        "orders": 241
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "3b201c970d150fc77322700398f7161f57bcb5eff835451ef2b0e7d6d9afdd96"
+    },
+    {
+      "seed": 20261115,
+      "spec": "combined+04",
+      "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+      "referenceSha256": "37c9ebbaaa29f979bf549dbcaf11c71f6e1930e9f583e1edae2e34f171413d3d",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 24,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "af601b0c9e1f1ba9a24239d293e393ced1fb3f459316ba28ca0be9dc7abe777b"
+    },
+    {
+      "seed": 20261111,
+      "spec": "combined+04+eta2b",
+      "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+      "referenceSha256": "cea54befd7f87a114d137194b3d13d06c62d5bdf8c8dd328fc86090758364c72",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 27,
+        "orders": 235
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "7febc6370dae71059f8ee66da2160f250c551ea4a342e9f6c82a8c1bc9e92835"
+    },
+    {
+      "seed": 20261112,
+      "spec": "combined+04+eta2b",
+      "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+      "referenceSha256": "2af68998a61fc0066d7716c14ef5d7e3248d44bd81ad66e7eca271b139cf5bf2",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {
+          "native-target-round": 1,
+          "both-lanes-admitted-on-same-round": 1,
+          "original-not-prepared-within-optional-budget": 1
+        },
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 16,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "79b2937f15dd57a8812994bebb8e9b4de981dd844d076d09fa6dde14873518ab"
+    },
+    {
+      "seed": 20261113,
+      "spec": "combined+04+eta2b",
+      "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+      "referenceSha256": "c7405ac180d656b1f6c7277e44fa7f0b7deac6cf2c3c23c765b7cc69f4c31f63",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {
+          "in-motion-attempt": 1,
+          "in-motion-cutoff": 1
+        },
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 35,
+        "orders": 237
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "110afbd15293cedd799c55cbc6e94055303b82b3c49b86d3757b59c662c66504"
+    },
+    {
+      "seed": 20261114,
+      "spec": "combined+04+eta2b",
+      "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+      "referenceSha256": "98ee99cb4477c0ab6715583a984d1bae6c472ca2a3161264cbf5f4e036c546c7",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 25,
+        "orders": 241
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "61b4a8048703031a440c0e93cbdc7e57c90016cced231becc158cf1b9fe401c2"
+    },
+    {
+      "seed": 20261115,
+      "spec": "combined+04+eta2b",
+      "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+      "referenceSha256": "0f91d9e9ec74789958ed0ed2d6f35a69292d2cca16abcee37d319ed9c2fab9bb",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 24,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "7d018a10ac353509195ef123bf2250c22a8e253a8bf351b2e9808c633c2fe475"
+    },
+    {
+      "seed": 20261111,
+      "spec": "combined+04+ph40",
+      "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+      "referenceSha256": "5225222ab98062981010f6f811f88f035f025bf1df1eb791d4ce0247e22bf703",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {
+          "in-motion-attempt": 2,
+          "in-motion-cutoff": 2
+        },
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 68,
+        "orders": 235
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "fa665050791e5f8bce2a7806402755051a9396a38f1224e0b3795f9fbbedff70"
+    },
+    {
+      "seed": 20261112,
+      "spec": "combined+04+ph40",
+      "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+      "referenceSha256": "0448e17dba2c72ea24764da68b9cba5bf7e0a5dfbda6fa4a1b6cf8fd6fbb671c",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 48,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "16e36dd8062760d65df68825ac52b4cc4096dfba5abad8d6a526a29eea67354e"
+    },
+    {
+      "seed": 20261113,
+      "spec": "combined+04+ph40",
+      "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+      "referenceSha256": "38decdcaf88b47b9e6a844815b6bf7f9a4d976bb2bbef75ec1f8abb3c02cdb4d",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 64,
+        "orders": 237
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "e981c2f4d0c66904821de3cbad635340e9be4e53139e204ddd05501737b9eeb4"
+    },
+    {
+      "seed": 20261114,
+      "spec": "combined+04+ph40",
+      "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+      "referenceSha256": "3251a707c1fb56d8722b018085bca7a3461e522d963feaefeb79a0626a5e3be9",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {
+          "in-motion-attempt": 1,
+          "in-motion-cutoff": 1
+        },
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 83,
+        "orders": 241
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "29f82bf629dbe09aae5e9a59e722c9383efa473a7428b0fb4d2ce4f08e978842"
+    },
+    {
+      "seed": 20261115,
+      "spec": "combined+04+ph40",
+      "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+      "referenceSha256": "df816175144ca417281fa9fbf6a7094a3db472932bc70a43359322f1e0e5ff5c",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": false,
+        "native2BPublished": null,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 38,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "6ba90976fa84fc98b9d5e3f674d8dc071dbca823239f25428fa4feb2cef8d774"
+    },
+    {
+      "seed": 20261111,
+      "spec": "combined+04+eta2b+ph40",
+      "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+      "referenceSha256": "608a24d809a8443800d7069866548996387e11dbf29810f8fe9bb6c845d4ef50",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {
+          "in-motion-attempt": 1,
+          "in-motion-cutoff": 1,
+          "native-target-round": 1,
+          "both-lanes-admitted-on-same-round": 1,
+          "original-not-prepared-within-optional-budget": 1
+        },
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 103,
+        "orders": 235
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "41eec448def4fb120d2f05c1084de7c9cd31f392711da5ab68c0a990698eeb42"
+    },
+    {
+      "seed": 20261112,
+      "spec": "combined+04+eta2b+ph40",
+      "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+      "referenceSha256": "f9d3633b0b45135f72d65b80fa37c619746709e71d138bbfa2c09066c94c366f",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 48,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "6cf7c73defff0116f907361d507d461fd9d0dd1d28054a80d0c10d89f88d12cc"
+    },
+    {
+      "seed": 20261113,
+      "spec": "combined+04+eta2b+ph40",
+      "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+      "referenceSha256": "9e0199d9223a3c143faaf9dfd1a785e884d8cf880acfc81aaeb62c135ada82ea",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 64,
+        "orders": 237
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "507cc35c0d219731e5afe6c7d74e0c1f09707789abc13c9b1a0ab0f3db31ed03"
+    },
+    {
+      "seed": 20261114,
+      "spec": "combined+04+eta2b+ph40",
+      "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+      "referenceSha256": "9288bedfd1bae7ed0d27d63c603707784a4ab95626d1d4e786e7c645591bdcb0",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {
+          "in-motion-attempt": 1,
+          "in-motion-cutoff": 1
+        },
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 83,
+        "orders": 241
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "424a621e5fb7e6960948218064bb6adb91087c2f721ebb5cde8d45dd3e549876"
+    },
+    {
+      "seed": 20261115,
+      "spec": "combined+04+eta2b+ph40",
+      "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+      "referenceSha256": "cfc6fee13359c2889059a783df04487c1a1c7e2a06216e7888fa25ecf7ab7c74",
+      "runnerSha256": "1c13ca84831d595ad31da5b9de4839c7ea3829eed5a6bcd2f63bd233a6cd3ac8",
+      "witness": {
+        "native04Bound": true,
+        "native04Counts": {},
+        "native2BBound": true,
+        "native2BPublished": 0,
+        "native2BTicks": []
+      },
+      "summary": {
+        "delivered": 38,
+        "orders": 236
+      },
+      "exact": true,
+      "safety": true,
+      "witnessSha256": "d9531e8f5c1e2dc7bc77ab85fc7f04f46920ec6c901a9deebb8dd627edf6c355"
+    }
+  ]
+}
