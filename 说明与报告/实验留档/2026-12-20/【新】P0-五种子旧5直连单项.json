@@ -1,0 +1,100 @@
+{
+  "scope": "same frozen tapes; baseline vs baseline+no-old5; adoption unavailable",
+  "rows": [
+    {
+      "seed": 20261111,
+      "orders": 235,
+      "delivered": [
+        177,
+        177
+      ],
+      "missed300": [
+        84,
+        84
+      ],
+      "diffOrders": 0,
+      "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+      "receiptSha256": [
+        "6370d83e152792e83f4c4456a4486e215eda6a8fa510520af3e94adc0bfaaad9",
+        "ae8fdfa4f63826ba9b3bad00cdb457b5e097f2b699aac655b912d50fdaaa506c"
+      ],
+      "auditPassed": true
+    },
+    {
+      "seed": 20261112,
+      "orders": 236,
+      "delivered": [
+        167,
+        167
+      ],
+      "missed300": [
+        89,
+        89
+      ],
+      "diffOrders": 0,
+      "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+      "receiptSha256": [
+        "a01cb1b5d4700a41209fb10442660f4cfa0109e889931d13dfb8e49c0866fddd",
+        "1728e27d2a8cc527e9781fe76b57d500595975962fdf6e886899a62d0caa5353"
+      ],
+      "auditPassed": true
+    },
+    {
+      "seed": 20261113,
+      "orders": 237,
+      "delivered": [
+        188,
+        188
+      ],
+      "missed300": [
+        81,
+        81
+      ],
+      "diffOrders": 0,
+      "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+      "receiptSha256": [
+        "11313c0788b2c765a292955ef89ade729ba9e70d23ee4109679fa0c4a7658619",
+        "2dae7d197a71cc6bac52661a343b18431107118bb567465f69cf8e7384cd1d46"
+      ],
+      "auditPassed": true
+    },
+    {
+      "seed": 20261114,
+      "orders": 241,
+      "delivered": [
+        167,
+        167
+      ],
+      "missed300": [
+        110,
+        110
+      ],
+      "diffOrders": 0,
+      "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+      "receiptSha256": [
+        "ac0f6f396c01378ebc0f2a419d4ce4b53b81c183e3946ba432bdf492dbca9466",
+        "3d3d2508c7f84577b9c9aeb3a91645bed5227daee1cea607dba22b5815afb84e"
+      ],
+      "auditPassed": true
+    },
+    {
+      "seed": 20261115,
+      "orders": 236,
+      "delivered": [
+        170,
+        170
+      ],
+      "missed300": [
+        84,
+        84
+      ],
+      "diffOrders": 0,
+      "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+      "receiptSha256": [
+        "f3081dd8dc57dc7773f9f6d6a21f6a34b567dbb13e7213cb95a51d6f9536ab33",
+        "31ea309516356c1af931b055434e622ad47ee2eabcbdd754b5d045d45dc9094e"
+      ],
+      "auditPassed": true
+    }
+  ]
+}
