@@ -170,6 +170,7 @@ interface WorkbenchControls {
   "runPrefixTrial": HTMLButtonElement;
   "scale": HTMLSelectElement;
   "scenario": HTMLSelectElement;
+  "selectBudgetMode": HTMLSelectElement;
   "selectCommit": HTMLSelectElement;
   "selectCoordination": HTMLSelectElement;
   "selectLegacy": HTMLInputElement;
