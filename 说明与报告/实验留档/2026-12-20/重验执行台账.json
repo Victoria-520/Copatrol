@@ -497,6 +497,17 @@
         70
       ],
       "scope": "native coordinationRelay off/on; mixed effects across five paired seeds; actual adoption unknown"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-2B两窗口原生发布见证",
+      "file": "【新】P0-2B两窗口原生发布见证.json",
+      "nativePublications": [
+        0,
+        0
+      ],
+      "seedCountPerWindow": 5,
+      "scope": "same 10 enabled arms as reference; no native 2B publication; alternative cause not established"
     }
   ],
   "originalRawRetained": true,
