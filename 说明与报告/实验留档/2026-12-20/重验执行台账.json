@@ -356,6 +356,20 @@
       ],
       "adoptionCount": null,
       "scope": "one seed deterioration; publication mechanism requires witness"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-五种子联合30与40秒窗口对照",
+      "file": "【新】P0-五种子联合30与40秒窗口对照.json",
+      "delivered": [
+        128,
+        301
+      ],
+      "missed300": [
+        877,
+        770
+      ],
+      "scope": "same configuration, physical horizon alone; five seeds"
     }
   ],
   "originalRawRetained": true,
@@ -377,6 +391,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "ALL_30S_CORE_COMPLETE_40S_RUNNING"
+    "status": "CORE_30_AND_COMBINED_40_COMPLETE_04_40_RUNNING"
   }
 }
