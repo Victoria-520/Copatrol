@@ -230,6 +230,33 @@
       "file": "【新】P0-联合机制拆分阶段摘要.json",
       "scope": "partial 30s matrix; no efficacy conclusion",
       "completedArms": 10
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-五种子直连基线",
+      "file": "【新】P0-五种子直连基线.json",
+      "seeds": [
+        20261111,
+        20261112,
+        20261113,
+        20261114,
+        20261115
+      ],
+      "delivered": [
+        177,
+        167,
+        188,
+        167,
+        170
+      ],
+      "missed300": [
+        84,
+        89,
+        81,
+        110,
+        84
+      ],
+      "scope": "5 independent frozen seeds; baseline"
     }
   ],
   "originalRawRetained": true,
@@ -251,6 +278,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "RUNNING_FIRST_BASELINE"
+    "status": "BASELINE_COMPLETE_COMBINED_RUNNING"
   }
 }
