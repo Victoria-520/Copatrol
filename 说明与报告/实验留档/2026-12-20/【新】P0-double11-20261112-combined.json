@@ -1,0 +1,2671 @@
+{
+  "schema": "copatrol-redo-exact-tape-v1",
+  "status": "complete",
+  "marker": "【新】",
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "sourceManifestSha": "133a395b886fd42ed5f99b9a38950a3063173aef3274e5ed39db1e3b3858d4c8",
+  "sourceBlobCount": 229,
+  "oldReceiptSha256": "66c73a9944f1f75de93e22dc7244e18ff801ce348088ae63547300dbd893ba86",
+  "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+  "map": {
+    "mapId": "warehouse-l60x38",
+    "mapSource": "builtin",
+    "mapPath": null,
+    "mapSha256": "fb8e500fccc590f5a84897955d63d973a8c75ff2abcb038b042594c637e754f1"
+  },
+  "workload": {
+    "scenario": {
+      "id": "double11",
+      "name": "双十一 · 定时爆单",
+      "seed": 20261111,
+      "playback": 6,
+      "warmupS": 135,
+      "durationS": 660,
+      "bookingHorizonS": 140,
+      "firstRound": true,
+      "burst": {
+        "from": 85,
+        "to": 340
+      },
+      "description": "开局带待送包裹。第 85 秒进入双十一，第 340 秒恢复普通供包。已有积压继续处理。"
+    },
+    "seed": 20261112,
+    "durationS": 660,
+    "rate": 12,
+    "drainS": 120
+  },
+  "armSpec": "combined+04+eta2b",
+  "aa": {
+    "runA": "trackA-aa-A1-combined+04+eta2b",
+    "runB": "trackA-aa-A2-combined+04+eta2b",
+    "totalOrders": 236,
+    "diffOrders": 0,
+    "diffPct": 0,
+    "maxDeltaS": 0,
+    "pickupDiffOrders": 0,
+    "maxPickupDeltaS": 0,
+    "presenceMismatchCount": 0,
+    "missingInA": [],
+    "missingInB": [],
+    "identical": true,
+    "samples": [],
+    "exactRecords": true,
+    "passed": true
+  },
+  "auditMatches": true,
+  "passed": true,
+  "rawReceiptSha256": "2af68998a61fc0066d7716c14ef5d7e3248d44bd81ad66e7eca271b139cf5bf2",
+  "runtime": {
+    "nodeVersion": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "engineSha256": {
+      "budget-clock.js": "5b8c9cf55607eb63bda21961cd81b1c6b3b310eb9f3693f7c0638d469aef22de",
+      "coordination-04.js": "04a2bddbe78bd654b6a44f372925ea6fdfd4bc16e39b3ef86dba58f1f9be8279",
+      "coordination-dispatch.js": "35ca05c0c9a6deb8690b6301a0679778569c30ff669ded7d44ba31687ce972e1",
+      "coordination-eta2b.js": "c8bf8019d989e6c7b31b7ba58f2aa6cede50be6d97cf8e03e0d521eaa3930f85",
+      "coordination-parking.js": "d958e3ccfd51f519771da20bfcaacfaa4bc6b15ce68363a16e17afee0d4040f8",
+      "coordination-relay.js": "a04b7dc684059e6e864ce60136019705ee6594ea7bd6baec6c65d731670a9fb5",
+      "coordination-score.js": "92f24df49759e83d40e496f7eed1d39d3a5504f92c14b3b548b5537a8a3fb5a0",
+      "coordination-world.js": "1f111d16199fa39034212df3f4d9b526b55a792e7419802b634b614f1abafe98",
+      "coordination.js": "8d934e9c9df4ef72458f949bb0a53e93c680ed659da1bc0cbf327cf96cf15b6d",
+      "map-packs.js": "28b9fb42a1e9bb7f43b2bfbf93b4f30202520eaa3b3985eb3463b97901738c50",
+      "motion.js": "cf1012c01efdf5100f84b9d813da34b1d055248e44837238681c907fcc3e9c0d",
+      "simulation.js": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+      "static-budget-table.js": "fefe1517c3e74651424b39a48025fb361c0b8c14a050ef3816c9a656416046b1",
+      "warehouse-data.js": "e92dc86e148c222c297a942bed90299b9913be7992514e0357df92eb9fd44fa8"
+    },
+    "cliSha256": {
+      "benchmark-warehouse.cjs": "d830fb561c36bb06a2647d0f5e2aefd85772d0cc5d5329613e4d8489dab2024d",
+      "experiment-runner.cjs": "7a2eca48dc389365721ade9031f5b36c1bf2c85cfe64186efabbd8644022067d",
+      "run-scenario.cjs": "30fccbe944f248d8bbb1b50dc7386bb07d73f029cbc3f7af5f80516ec396a0f7",
+      "scenario-audit.cjs": "a0337eea8be45504202fadac375dcbf117e058d35840ca005a011c8161ef5516",
+      "scenario-checks.cjs": "016c67284300dc4429b86afff402aef9ed8e0c4389bf3ee8f3e5510957e37761",
+      "warehouse-score.cjs": "ed9d0d403fa495305dbd93313c9fc775d6f6459e0ecf514efd535213040336b6"
+    }
+  },
+  "runs": [
+    {
+      "runId": "trackA-aa-A1-combined+04+eta2b",
+      "status": "completed",
+      "track": "logical",
+      "arm": "A1",
+      "armSpec": "combined+04+eta2b",
+      "config": {
+        "scenario": "double11",
+        "seed": 20261112,
+        "durationS": 660,
+        "drainS": 120,
+        "totalS": 780,
+        "rate": 12,
+        "budgetMode": "logical",
+        "armSpec": "combined+04+eta2b",
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": true,
+        "coordinationRelay": false,
+        "coordinationTraffic": true,
+        "coordinationLocalGuidance": true,
+        "prefixHorizonS": 30,
+        "coordinationBudgetMs": 200,
+        "logicalUnitsPerMs": 250
+      },
+      "timing": {
+        "initWallMs": 339.178634,
+        "advanceWallMs": 27606.1788,
+        "totalWallMs": 27945.357434,
+        "instrumented": false
+      },
+      "worldSummary": {
+        "time": 780,
+        "released": 236,
+        "delivered": 16,
+        "backlog": 220,
+        "pending": 198,
+        "onboard": 20,
+        "reserved": 2,
+        "localStops": 0,
+        "homeStops": 0,
+        "departuresFromStaging": 32,
+        "emptyAfterDeliveryM": 0,
+        "deliveredInLastMinute": 0,
+        "waitingToDepart": 0,
+        "moving": 0,
+        "peakMoving": 27,
+        "dispatchedRobots": 30,
+        "activeRobots": 34,
+        "servedRobots": 14,
+        "checkout": 0,
+        "charges": 0,
+        "repairs": 0
+      },
+      "windows": {
+        "timeS": 780,
+        "releasedCount": 236,
+        "deliveredCount": 16,
+        "deliveredPerMinute": 1.2307692307692308,
+        "unfinishedCount": 220,
+        "unfinishedRatio": 0.9322033898305084,
+        "window90": {
+          "limitS": 90,
+          "within90": 33,
+          "lateStarted": 3,
+          "overdueUnstarted": 200,
+          "notDueUnstarted": 0,
+          "violations90": 203,
+          "rate90": 0.13983050847457626
+        },
+        "window300": {
+          "limitS": 300,
+          "within300": 16,
+          "late300": 0,
+          "overdueUnfinished300": 187,
+          "rate300": 0.06779661016949153,
+          "lateDeliveryPenaltyDelivered": 0,
+          "lateDeliveryPenaltyUnfinished": 319516.4099235999,
+          "lateDeliveryPenaltyTotal": 319516.4099235999
+        },
+        "window600": {
+          "limitS": 600,
+          "within600": 36,
+          "grace600To603": 0,
+          "after603": 0,
+          "unfinishedNotLoaded": 200,
+          "overdueNotLoaded600": 62,
+          "overdueNotLoaded603": 60,
+          "finalOutWithin600": 16
+        },
+        "window603": {
+          "limitS": 603,
+          "within600": 36,
+          "grace": 0,
+          "within603": 36,
+          "after603": 0,
+          "overdueNotLoaded603": 60
+        },
+        "latency": {
+          "count": 16,
+          "p50S": 89.49491129313154,
+          "p95S": 192.24218672791068,
+          "maxS": 192.24218672791068,
+          "meanS": 106.35527152172875
+        },
+        "backlog": {
+          "total": 220,
+          "unfinishedCount": 220,
+          "unfinishedRatio": 0.9322033898305084,
+          "maxWaitingAgeS": 780,
+          "waitingAge": {
+            "count": 220,
+            "p50S": 537.9226132,
+            "p95S": 780,
+            "maxS": 780
+          },
+          "pendingUnassigned": 198,
+          "assignedUnpicked": 2,
+          "onboard": 20
+        },
+        "hardConstraints": {
+          "collisions": 0,
+          "overload": 0,
+          "lostCargo": 0,
+          "illegalReservations": 0,
+          "energyViolations": 0,
+          "narrowLaneViolations": 0,
+          "totalViolations": 0,
+          "passed": true,
+          "auditScope": "final-snapshot",
+          "audited": true
+        }
+      },
+      "coordination": {
+        "rounds": 521,
+        "timeouts": 140,
+        "committedPlans": 120,
+        "committedPrefixes": 173,
+        "budgetMode": "logical",
+        "logicalUnitsPerMs": 250
+      },
+      "orderRecordsSha256CanonicalPython": "91a900ad12cc78d82376662df225dd34e13505e10a531013b09c698ea83d9286"
+    },
+    {
+      "runId": "trackA-aa-A2-combined+04+eta2b",
+      "status": "completed",
+      "track": "logical",
+      "arm": "A2",
+      "armSpec": "combined+04+eta2b",
+      "config": {
+        "scenario": "double11",
+        "seed": 20261112,
+        "durationS": 660,
+        "drainS": 120,
+        "totalS": 780,
+        "rate": 12,
+        "budgetMode": "logical",
+        "armSpec": "combined+04+eta2b",
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": true,
+        "coordinationRelay": false,
+        "coordinationTraffic": true,
+        "coordinationLocalGuidance": true,
+        "prefixHorizonS": 30,
+        "coordinationBudgetMs": 200,
+        "logicalUnitsPerMs": 250
+      },
+      "timing": {
+        "initWallMs": 195.1508020000001,
+        "advanceWallMs": 25695.274898,
+        "totalWallMs": 25890.4257,
+        "instrumented": false
+      },
+      "worldSummary": {
+        "time": 780,
+        "released": 236,
+        "delivered": 16,
+        "backlog": 220,
+        "pending": 198,
+        "onboard": 20,
+        "reserved": 2,
+        "localStops": 0,
+        "homeStops": 0,
+        "departuresFromStaging": 32,
+        "emptyAfterDeliveryM": 0,
+        "deliveredInLastMinute": 0,
+        "waitingToDepart": 0,
+        "moving": 0,
+        "peakMoving": 27,
+        "dispatchedRobots": 30,
+        "activeRobots": 34,
+        "servedRobots": 14,
+        "checkout": 0,
+        "charges": 0,
+        "repairs": 0
+      },
+      "windows": {
+        "timeS": 780,
+        "releasedCount": 236,
+        "deliveredCount": 16,
+        "deliveredPerMinute": 1.2307692307692308,
+        "unfinishedCount": 220,
+        "unfinishedRatio": 0.9322033898305084,
+        "window90": {
+          "limitS": 90,
+          "within90": 33,
+          "lateStarted": 3,
+          "overdueUnstarted": 200,
+          "notDueUnstarted": 0,
+          "violations90": 203,
+          "rate90": 0.13983050847457626
+        },
+        "window300": {
+          "limitS": 300,
+          "within300": 16,
+          "late300": 0,
+          "overdueUnfinished300": 187,
+          "rate300": 0.06779661016949153,
+          "lateDeliveryPenaltyDelivered": 0,
+          "lateDeliveryPenaltyUnfinished": 319516.4099235999,
+          "lateDeliveryPenaltyTotal": 319516.4099235999
+        },
+        "window600": {
+          "limitS": 600,
+          "within600": 36,
+          "grace600To603": 0,
+          "after603": 0,
+          "unfinishedNotLoaded": 200,
+          "overdueNotLoaded600": 62,
+          "overdueNotLoaded603": 60,
+          "finalOutWithin600": 16
+        },
+        "window603": {
+          "limitS": 603,
+          "within600": 36,
+          "grace": 0,
+          "within603": 36,
+          "after603": 0,
+          "overdueNotLoaded603": 60
+        },
+        "latency": {
+          "count": 16,
+          "p50S": 89.49491129313154,
+          "p95S": 192.24218672791068,
+          "maxS": 192.24218672791068,
+          "meanS": 106.35527152172875
+        },
+        "backlog": {
+          "total": 220,
+          "unfinishedCount": 220,
+          "unfinishedRatio": 0.9322033898305084,
+          "maxWaitingAgeS": 780,
+          "waitingAge": {
+            "count": 220,
+            "p50S": 537.9226132,
+            "p95S": 780,
+            "maxS": 780
+          },
+          "pendingUnassigned": 198,
+          "assignedUnpicked": 2,
+          "onboard": 20
+        },
+        "hardConstraints": {
+          "collisions": 0,
+          "overload": 0,
+          "lostCargo": 0,
+          "illegalReservations": 0,
+          "energyViolations": 0,
+          "narrowLaneViolations": 0,
+          "totalViolations": 0,
+          "passed": true,
+          "auditScope": "final-snapshot",
+          "audited": true
+        }
+      },
+      "coordination": {
+        "rounds": 521,
+        "timeouts": 140,
+        "committedPlans": 120,
+        "committedPrefixes": 173,
+        "budgetMode": "logical",
+        "logicalUnitsPerMs": 250
+      },
+      "orderRecordsSha256CanonicalPython": "91a900ad12cc78d82376662df225dd34e13505e10a531013b09c698ea83d9286"
+    },
+    {
+      "runId": "trackA-audit-combined+04+eta2b",
+      "status": "completed",
+      "track": "logical",
+      "arm": "audit",
+      "armSpec": "combined+04+eta2b",
+      "config": {
+        "scenario": "double11",
+        "seed": 20261112,
+        "durationS": 660,
+        "drainS": 120,
+        "totalS": 780,
+        "rate": 12,
+        "budgetMode": "logical",
+        "armSpec": "combined+04+eta2b",
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": true,
+        "coordinationRelay": false,
+        "coordinationTraffic": true,
+        "coordinationLocalGuidance": true,
+        "prefixHorizonS": 30,
+        "coordinationBudgetMs": 200,
+        "logicalUnitsPerMs": 250
+      },
+      "timing": {
+        "auditWallMs": 42007.661815,
+        "instrumented": true
+      },
+      "worldSummary": {
+        "time": 780,
+        "released": 236,
+        "delivered": 16,
+        "backlog": 220,
+        "pending": 198,
+        "onboard": 20,
+        "reserved": 2,
+        "localStops": 0,
+        "homeStops": 0,
+        "departuresFromStaging": 32,
+        "emptyAfterDeliveryM": 0,
+        "deliveredInLastMinute": 0,
+        "waitingToDepart": 0,
+        "moving": 0,
+        "peakMoving": 27,
+        "dispatchedRobots": 30,
+        "activeRobots": 34,
+        "servedRobots": 14,
+        "checkout": 0,
+        "charges": 0,
+        "repairs": 0
+      },
+      "windows": {
+        "timeS": 780,
+        "releasedCount": 236,
+        "deliveredCount": 16,
+        "deliveredPerMinute": 1.2307692307692308,
+        "unfinishedCount": 220,
+        "unfinishedRatio": 0.9322033898305084,
+        "window90": {
+          "limitS": 90,
+          "within90": 33,
+          "lateStarted": 3,
+          "overdueUnstarted": 200,
+          "notDueUnstarted": 0,
+          "violations90": 203,
+          "rate90": 0.13983050847457626
+        },
+        "window300": {
+          "limitS": 300,
+          "within300": 16,
+          "late300": 0,
+          "overdueUnfinished300": 187,
+          "rate300": 0.06779661016949153,
+          "lateDeliveryPenaltyDelivered": 0,
+          "lateDeliveryPenaltyUnfinished": 319516.4099235999,
+          "lateDeliveryPenaltyTotal": 319516.4099235999
+        },
+        "window600": {
+          "limitS": 600,
+          "within600": 36,
+          "grace600To603": 0,
+          "after603": 0,
+          "unfinishedNotLoaded": 200,
+          "overdueNotLoaded600": 62,
+          "overdueNotLoaded603": 60,
+          "finalOutWithin600": 16
+        },
+        "window603": {
+          "limitS": 603,
+          "within600": 36,
+          "grace": 0,
+          "within603": 36,
+          "after603": 0,
+          "overdueNotLoaded603": 60
+        },
+        "latency": {
+          "count": 16,
+          "p50S": 89.49491129313154,
+          "p95S": 192.24218672791068,
+          "maxS": 192.24218672791068,
+          "meanS": 106.35527152172875
+        },
+        "backlog": {
+          "total": 220,
+          "unfinishedCount": 220,
+          "unfinishedRatio": 0.9322033898305084,
+          "maxWaitingAgeS": 780,
+          "waitingAge": {
+            "count": 220,
+            "p50S": 537.9226132,
+            "p95S": 780,
+            "maxS": 780
+          },
+          "pendingUnassigned": 198,
+          "assignedUnpicked": 2,
+          "onboard": 20
+        },
+        "hardConstraints": {
+          "collisions": 0,
+          "overload": 0,
+          "lostCargo": 0,
+          "illegalReservations": 0,
+          "energyViolations": 0,
+          "narrowLaneViolations": 0,
+          "totalViolations": 0,
+          "passed": true,
+          "auditScope": "actions-and-periodic-snapshots",
+          "audited": true
+        }
+      },
+      "audit": {
+        "auditScope": "actions-and-periodic-snapshots",
+        "auditStepS": 2,
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "sampledSnapshots": 391,
+        "violations": [],
+        "actionAudit": {
+          "commits": 173,
+          "towCommits": 0,
+          "entries": 7490,
+          "intervalChecks": 15748,
+          "pickups": 36,
+          "deliveries": 16
+        },
+        "error": null,
+        "passed": true
+      },
+      "orderRecordsSha256CanonicalPython": "91a900ad12cc78d82376662df225dd34e13505e10a531013b09c698ea83d9286"
+    }
+  ],
+  "representativeOrders": [
+    {
+      "id": "IN04-0001",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 8.674848597206772,
+      "firstLoadCompleteS": 10.674848597206772,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN08-0001",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 11.945208041140711,
+      "firstLoadCompleteS": 14.945208041140711,
+      "deliveredAtS": 46.62661432745283,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN01-0001",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 8.64520804114072,
+      "firstLoadCompleteS": 11.64520804114072,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN10-0001",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 19.811874707807384,
+      "firstLoadCompleteS": 21.811874707807384,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN09-0001",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 9.128296873068832,
+      "firstLoadCompleteS": 11.128296873068832,
+      "deliveredAtS": 47.62016267089514,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN06-0001",
+      "releaseAtS": 0,
+      "pickupS": 4,
+      "firstPickupStartS": 11.753541374474054,
+      "firstLoadCompleteS": 15.753541374474054,
+      "deliveredAtS": 53.98965248558517,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN04-0002",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 24.26795204548263,
+      "firstLoadCompleteS": 26.26795204548263,
+      "deliveredAtS": 136.3501359535286,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN02-0001",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 11.22854137447405,
+      "firstLoadCompleteS": 13.22854137447405,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN03-0001",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 14.148986528241256,
+      "firstLoadCompleteS": 17.148986528241256,
+      "deliveredAtS": 63.04947301572274,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN07-0001",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 17.888641700655043,
+      "firstLoadCompleteS": 19.888641700655043,
+      "deliveredAtS": 89.49491129313154,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN10-0002",
+      "releaseAtS": 0,
+      "pickupS": 4,
+      "firstPickupStartS": 69.57069452862221,
+      "firstLoadCompleteS": 73.57069452862221,
+      "deliveredAtS": 192.24218672791068,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN01-0002",
+      "releaseAtS": 0,
+      "pickupS": 6,
+      "firstPickupStartS": 138.87872099603848,
+      "firstLoadCompleteS": 144.87872099603848,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN04-0003",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 47.65861094675723,
+      "firstLoadCompleteS": 50.65861094675723,
+      "deliveredAtS": 163.61613968238942,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN08-0002",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 14.945208041140711,
+      "firstLoadCompleteS": 16.94520804114071,
+      "deliveredAtS": 52.08115978199828,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN06-0002",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "reserved"
+    },
+    {
+      "id": "IN02-0002",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 59.82513595352861,
+      "firstLoadCompleteS": 62.82513595352861,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN09-0002",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 20.831745148930914,
+      "firstLoadCompleteS": 23.831745148930914,
+      "deliveredAtS": 109.50358422939068,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN05-0001",
+      "releaseAtS": 0,
+      "pickupS": 4,
+      "firstPickupStartS": 21.84520804114072,
+      "firstLoadCompleteS": 25.84520804114072,
+      "deliveredAtS": 76.27951434943702,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN07-0002",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 28.105883079965395,
+      "firstLoadCompleteS": 31.105883079965395,
+      "deliveredAtS": 61.02993278583768,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN04-0004",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 58.5662279075516,
+      "firstLoadCompleteS": 60.5662279075516,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN02-0003",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 13.22854137447405,
+      "firstLoadCompleteS": 15.22854137447405,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN03-0002",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 47.55933135582747,
+      "firstLoadCompleteS": 50.55933135582747,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN10-0003",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 58.65387158571252,
+      "firstLoadCompleteS": 60.65387158571252,
+      "deliveredAtS": 147.30846928686196,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN01-0003",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 11.64520804114072,
+      "firstLoadCompleteS": 14.64520804114072,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN06-0003",
+      "releaseAtS": 0,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "reserved"
+    },
+    {
+      "id": "IN04-0005",
+      "releaseAtS": 0,
+      "pickupS": 2,
+      "firstPickupStartS": 10.674848597206772,
+      "firstLoadCompleteS": 12.674848597206772,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN02-0004",
+      "releaseAtS": 0,
+      "pickupS": 4,
+      "firstPickupStartS": 15.22854137447405,
+      "firstLoadCompleteS": 19.228541374474048,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN10-0004",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 16.811874707807384,
+      "firstLoadCompleteS": 19.811874707807384,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN07-0003",
+      "releaseAtS": 0,
+      "pickupS": 4,
+      "firstPickupStartS": 40.034979480352455,
+      "firstLoadCompleteS": 44.034979480352455,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN08-0003",
+      "releaseAtS": 0,
+      "pickupS": 3,
+      "firstPickupStartS": 51.379063156593745,
+      "firstLoadCompleteS": 54.379063156593745,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN04-0006",
+      "releaseAtS": 3.6481569999999977,
+      "pickupS": 2,
+      "firstPickupStartS": 36.367952045482625,
+      "firstLoadCompleteS": 38.367952045482625,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN09-0003",
+      "releaseAtS": 9.829814999999996,
+      "pickupS": 4,
+      "firstPickupStartS": 48.461874707807375,
+      "firstLoadCompleteS": 52.461874707807375,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN06-0004",
+      "releaseAtS": 10.220574,
+      "pickupS": 4,
+      "firstPickupStartS": 51.57854137447406,
+      "firstLoadCompleteS": 55.57854137447406,
+      "deliveredAtS": 178.51187470780738,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN03-0003",
+      "releaseAtS": 17.488518,
+      "pickupS": 4,
+      "firstPickupStartS": 137.2952080411407,
+      "firstLoadCompleteS": 141.2952080411407,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN02-0005",
+      "releaseAtS": 23.389207999999996,
+      "pickupS": 2,
+      "firstPickupStartS": 72.83519342479299,
+      "firstLoadCompleteS": 74.83519342479299,
+      "deliveredAtS": 161.95062244101013,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN04-0007",
+      "releaseAtS": 24.68113299999999,
+      "pickupS": 3,
+      "firstPickupStartS": 107.40933135582746,
+      "firstLoadCompleteS": 110.40933135582746,
+      "deliveredAtS": 180.320825608701,
+      "lastStatus": "delivered"
+    },
+    {
+      "id": "IN01-0004",
+      "releaseAtS": 26.708150999999987,
+      "pickupS": 2,
+      "firstPickupStartS": 169.4618747078074,
+      "firstLoadCompleteS": 171.4618747078074,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN05-0002",
+      "releaseAtS": 27.834066000000007,
+      "pickupS": 3,
+      "firstPickupStartS": 66.90933135582746,
+      "firstLoadCompleteS": 69.90933135582746,
+      "deliveredAtS": null,
+      "lastStatus": "onboard"
+    },
+    {
+      "id": "IN10-0005",
+      "releaseAtS": 28.007715999999988,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0008",
+      "releaseAtS": 52.98075299999999,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0004",
+      "releaseAtS": 55.992412,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0004",
+      "releaseAtS": 60.233183999999994,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0004",
+      "releaseAtS": 62.73366100000001,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0006",
+      "releaseAtS": 64.869742,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0004",
+      "releaseAtS": 66.14931999999999,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0006",
+      "releaseAtS": 66.62002100000001,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0009",
+      "releaseAtS": 72.121385,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0005",
+      "releaseAtS": 75.091317,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0005",
+      "releaseAtS": 77.705311,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0010",
+      "releaseAtS": 90.44469319999999,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0007",
+      "releaseAtS": 91.0651484,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0005",
+      "releaseAtS": 93.342268,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0007",
+      "releaseAtS": 94.4243532,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0005",
+      "releaseAtS": 95.422488,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0006",
+      "releaseAtS": 95.7796256,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0005",
+      "releaseAtS": 96.83049919999999,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0011",
+      "releaseAtS": 101.82236040000001,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0005",
+      "releaseAtS": 103.15326999999999,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0008",
+      "releaseAtS": 107.4681272,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0006",
+      "releaseAtS": 111.7447032,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0006",
+      "releaseAtS": 112.82403280000001,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0008",
+      "releaseAtS": 113.0200432,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0012",
+      "releaseAtS": 117.245648,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0006",
+      "releaseAtS": 118.4363204,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0009",
+      "releaseAtS": 119.49589399999999,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0007",
+      "releaseAtS": 119.75148759999999,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0006",
+      "releaseAtS": 120.13102919999999,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN05-0003",
+      "releaseAtS": 123.995658,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0006",
+      "releaseAtS": 125.8931876,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0007",
+      "releaseAtS": 128.5857068,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0009",
+      "releaseAtS": 128.6632512,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0013",
+      "releaseAtS": 131.4109312,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0010",
+      "releaseAtS": 132.0744868,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0007",
+      "releaseAtS": 134.33318400000002,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0008",
+      "releaseAtS": 138.8737836,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0014",
+      "releaseAtS": 140.9306192,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0007",
+      "releaseAtS": 141.38005040000002,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0011",
+      "releaseAtS": 143.49901,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0007",
+      "releaseAtS": 146.2239872,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0010",
+      "releaseAtS": 147.037814,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0007",
+      "releaseAtS": 148.4411868,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0008",
+      "releaseAtS": 152.143922,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0012",
+      "releaseAtS": 152.61153240000002,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0009",
+      "releaseAtS": 154.7356776,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0015",
+      "releaseAtS": 155.485568,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN05-0004",
+      "releaseAtS": 156.5422716,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0008",
+      "releaseAtS": 159.68689360000002,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0011",
+      "releaseAtS": 163.0935424,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0013",
+      "releaseAtS": 165.9391368,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0016",
+      "releaseAtS": 168.5760828,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0008",
+      "releaseAtS": 169.97755279999998,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0008",
+      "releaseAtS": 170.1970732,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0008",
+      "releaseAtS": 171.1751712,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0010",
+      "releaseAtS": 172.0689408,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0009",
+      "releaseAtS": 172.5412,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0012",
+      "releaseAtS": 176.4999392,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0009",
+      "releaseAtS": 177.2096684,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0017",
+      "releaseAtS": 178.5141376,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0014",
+      "releaseAtS": 181.6694228,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0009",
+      "releaseAtS": 186.0117496,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0018",
+      "releaseAtS": 187.1226416,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN05-0005",
+      "releaseAtS": 190.89928600000002,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0015",
+      "releaseAtS": 190.9467472,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0011",
+      "releaseAtS": 191.5629352,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0009",
+      "releaseAtS": 191.935062,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0010",
+      "releaseAtS": 198.2796616,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0019",
+      "releaseAtS": 199.7091416,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0009",
+      "releaseAtS": 202.0581712,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0013",
+      "releaseAtS": 202.7665148,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0010",
+      "releaseAtS": 203.24778080000002,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0010",
+      "releaseAtS": 204.0797556,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0016",
+      "releaseAtS": 208.29595680000003,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0020",
+      "releaseAtS": 209.3679868,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0010",
+      "releaseAtS": 215.08668120000002,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0012",
+      "releaseAtS": 218.0093652,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0021",
+      "releaseAtS": 218.12553160000002,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0014",
+      "releaseAtS": 219.259654,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0011",
+      "releaseAtS": 221.8112484,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0010",
+      "releaseAtS": 223.9514556,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0017",
+      "releaseAtS": 226.58618080000002,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0011",
+      "releaseAtS": 228.39339239999998,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0011",
+      "releaseAtS": 230.4582184,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0011",
+      "releaseAtS": 232.59892799999997,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0022",
+      "releaseAtS": 233.8501336,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0012",
+      "releaseAtS": 240.9035328,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0015",
+      "releaseAtS": 240.9251048,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0013",
+      "releaseAtS": 242.07738680000003,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0012",
+      "releaseAtS": 243.0265448,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0018",
+      "releaseAtS": 243.39201240000003,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0011",
+      "releaseAtS": 243.44977239999997,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0023",
+      "releaseAtS": 245.2097868,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0012",
+      "releaseAtS": 246.03361880000003,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN05-0006",
+      "releaseAtS": 247.031724,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0012",
+      "releaseAtS": 255.840076,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0014",
+      "releaseAtS": 257.2720524,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0024",
+      "releaseAtS": 258.0029884,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0019",
+      "releaseAtS": 259.95645279999997,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0016",
+      "releaseAtS": 260.77012920000004,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0013",
+      "releaseAtS": 265.59892840000003,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0013",
+      "releaseAtS": 265.82815919999996,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0012",
+      "releaseAtS": 267.2409956,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0013",
+      "releaseAtS": 269.5072248,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0015",
+      "releaseAtS": 271.3704328,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0013",
+      "releaseAtS": 271.37544560000003,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0025",
+      "releaseAtS": 272.0105976,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0017",
+      "releaseAtS": 274.6159752,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN05-0007",
+      "releaseAtS": 277.654484,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0020",
+      "releaseAtS": 278.3849348,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0026",
+      "releaseAtS": 281.05496400000004,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0014",
+      "releaseAtS": 288.9359664,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0027",
+      "releaseAtS": 289.3029444,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0014",
+      "releaseAtS": 290.0252172,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0014",
+      "releaseAtS": 292.6486804,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0013",
+      "releaseAtS": 294.1697704,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0021",
+      "releaseAtS": 294.25908760000004,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0016",
+      "releaseAtS": 294.79177,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0018",
+      "releaseAtS": 297.2892112,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0014",
+      "releaseAtS": 299.26845360000004,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0028",
+      "releaseAtS": 299.8476104,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0022",
+      "releaseAtS": 309.8126868,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0015",
+      "releaseAtS": 310.20688359999997,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0029",
+      "releaseAtS": 311.0908476,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0015",
+      "releaseAtS": 311.5305716,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0019",
+      "releaseAtS": 319.5280788,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0017",
+      "releaseAtS": 320.5992824,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0015",
+      "releaseAtS": 321.2029136,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN05-0008",
+      "releaseAtS": 322.6071584,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0014",
+      "releaseAtS": 325.3084192,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0030",
+      "releaseAtS": 326.53711039999996,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0015",
+      "releaseAtS": 327.0966696,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0016",
+      "releaseAtS": 327.1937656,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0023",
+      "releaseAtS": 327.4627392,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0016",
+      "releaseAtS": 329.3968032,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0031",
+      "releaseAtS": 337.03339919999996,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0024",
+      "releaseAtS": 343.462001,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0016",
+      "releaseAtS": 346.36246000000006,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0017",
+      "releaseAtS": 347.71306000000004,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0015",
+      "releaseAtS": 348.148729,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0016",
+      "releaseAtS": 348.819891,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0020",
+      "releaseAtS": 353.322051,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0018",
+      "releaseAtS": 356.341398,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0032",
+      "releaseAtS": 367.315838,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0017",
+      "releaseAtS": 374.75200900000004,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0025",
+      "releaseAtS": 381.387331,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0033",
+      "releaseAtS": 393.661784,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0016",
+      "releaseAtS": 398.09661000000006,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0017",
+      "releaseAtS": 400.819118,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0021",
+      "releaseAtS": 403.20728099999997,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN05-0009",
+      "releaseAtS": 403.605853,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0019",
+      "releaseAtS": 413.168086,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0018",
+      "releaseAtS": 413.38736800000004,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0026",
+      "releaseAtS": 422.568857,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0017",
+      "releaseAtS": 424.901123,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0034",
+      "releaseAtS": 431.05583,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0018",
+      "releaseAtS": 450.020172,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0018",
+      "releaseAtS": 451.542544,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0027",
+      "releaseAtS": 464.46391800000004,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0035",
+      "releaseAtS": 468.296558,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0022",
+      "releaseAtS": 468.62984500000005,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0018",
+      "releaseAtS": 468.63853800000004,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0019",
+      "releaseAtS": 469.353655,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0017",
+      "releaseAtS": 472.265707,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0020",
+      "releaseAtS": 478.309489,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0028",
+      "releaseAtS": 497.52951800000005,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0036",
+      "releaseAtS": 502.041956,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0021",
+      "releaseAtS": 515.218893,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0019",
+      "releaseAtS": 521.5436930000001,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0037",
+      "releaseAtS": 522.5124619999999,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0019",
+      "releaseAtS": 522.9533469999999,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0020",
+      "releaseAtS": 524.0843,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0029",
+      "releaseAtS": 527.3271090000001,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0019",
+      "releaseAtS": 528.41616,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0023",
+      "releaseAtS": 533.8282790000001,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0018",
+      "releaseAtS": 535.823652,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0038",
+      "releaseAtS": 547.7827580000001,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN05-0010",
+      "releaseAtS": 550.9559589999999,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0022",
+      "releaseAtS": 559.285977,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0030",
+      "releaseAtS": 559.715827,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0021",
+      "releaseAtS": 563.6397939999999,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0039",
+      "releaseAtS": 568.0527709999999,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0024",
+      "releaseAtS": 568.123227,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0019",
+      "releaseAtS": 580.4795389999999,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0020",
+      "releaseAtS": 581.4838970000001,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN07-0020",
+      "releaseAtS": 588.6594110000001,
+      "pickupS": 6,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN08-0020",
+      "releaseAtS": 589.411198,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0031",
+      "releaseAtS": 590.163333,
+      "pickupS": 4,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0040",
+      "releaseAtS": 596.1903669999999,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0025",
+      "releaseAtS": 601.443661,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN06-0023",
+      "releaseAtS": 610.9633409999999,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN03-0022",
+      "releaseAtS": 616.87445,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN02-0032",
+      "releaseAtS": 617.2371430000001,
+      "pickupS": 3,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0041",
+      "releaseAtS": 619.676326,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN09-0021",
+      "releaseAtS": 636.7273640000001,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN10-0026",
+      "releaseAtS": 644.8029570000001,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN04-0042",
+      "releaseAtS": 645.121578,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    },
+    {
+      "id": "IN01-0020",
+      "releaseAtS": 653.2830019999999,
+      "pickupS": 2,
+      "firstPickupStartS": null,
+      "firstLoadCompleteS": null,
+      "deliveredAtS": null,
+      "lastStatus": "waiting"
+    }
+  ],
+  "archiveComparison": {
+    "pre": {
+      "differentOrders": 31,
+      "differentOut": 25,
+      "delivered": 24,
+      "over300": 179
+    },
+    "post": {
+      "differentOrders": 0,
+      "differentOut": 0,
+      "delivered": 16,
+      "over300": 187
+    }
+  },
+  "scope": "【新】current exact archived tape, A/A plus independent action/snapshot audit. Contrast is the entire combined+04+eta2b configuration vs baseline, not a single feature effect. +300 historical sensitivity only."
+}

@@ -59,6 +59,24 @@
       "aaDiff": 0,
       "postAuditMatches": true,
       "scope": "baseline evidence only; not A/B outcome"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-double11-20261112-combined",
+      "file": "【新】P0-double11-20261112-combined.json",
+      "matchedOld": [
+        "post"
+      ],
+      "delivered": 16,
+      "over300": 187,
+      "aaDiff": 0,
+      "postAuditMatches": true,
+      "historicalPre": {
+        "delivered": 24,
+        "over300": 179,
+        "differentOrders": 31
+      },
+      "scope": "verified reproducibility; current combined vs baseline not single-feature effect"
     }
   ],
   "originalRawRetained": true
