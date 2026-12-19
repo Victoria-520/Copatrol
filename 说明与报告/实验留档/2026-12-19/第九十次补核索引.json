@@ -1,0 +1,331 @@
+{
+  "schema": "copatrol-audit-closure-v1",
+  "originalDataModified": false,
+  "rounds": [
+    {
+      "round": 9,
+      "newFindings": false,
+      "consecutiveNoNew": 1,
+      "checks": {
+        "fixedCases": 5,
+        "mismatch": [],
+        "rankSaved": 32976,
+        "rankSavedPct": 40.89285714285714,
+        "boundaries": 12,
+        "boundaryMismatch": [],
+        "blocker": [
+          {
+            "seed": "1374541491",
+            "delta": 1.7734154638423187,
+            "reported": 1.7734154638423094,
+            "normalized": 3.2312262493584143,
+            "deltaOut": 14,
+            "miss": -13
+          },
+          {
+            "seed": "1506620890",
+            "delta": 2.536382395323449,
+            "reported": 2.5363823953234554,
+            "normalized": 1.5504556415222766,
+            "deltaOut": 21,
+            "miss": -5
+          },
+          {
+            "seed": "2278728356",
+            "delta": -4.2265854012471955,
+            "reported": -4.2265854012471955,
+            "normalized": -3.8887603056607816,
+            "deltaOut": -1,
+            "miss": 9
+          }
+        ],
+        "wall": {
+          "A": [
+            {
+              "ms": 7031.373612,
+              "actual": 2,
+              "ids": [
+                "IN04-0002",
+                "IN09-0001"
+              ]
+            },
+            {
+              "ms": 6809.626492,
+              "actual": 4,
+              "ids": [
+                "IN04-0002",
+                "IN04-0003",
+                "IN08-0001",
+                "IN09-0002"
+              ]
+            }
+          ],
+          "C": [
+            {
+              "ms": 6914.442831,
+              "actual": 2,
+              "ids": [
+                "IN04-0002",
+                "IN08-0001"
+              ]
+            },
+            {
+              "ms": 7105.963558,
+              "actual": 3,
+              "ids": [
+                "IN04-0002",
+                "IN08-0001",
+                "IN09-0001"
+              ]
+            }
+          ]
+        },
+        "reasonCoverage": {
+          "attempts": 362,
+          "dropped": 234,
+          "retained": 128,
+          "firstS": 123,
+          "lastS": 186,
+          "reasonRows": {
+            "no-slot": 128
+          },
+          "waitRows": [],
+          "chargeFallbackRows": 0,
+          "retainedPlusDropped": 362
+        }
+      },
+      "additional": {
+        "entryYield": {
+          "netA": 0,
+          "unknown": null,
+          "recomputed": 94.30199999999999,
+          "reported": 94.302
+        },
+        "G7": {
+          "case": "G7 final ordinary",
+          "out": [
+            105,
+            105
+          ],
+          "wallMs": [
+            53840.96,
+            54949.77
+          ],
+          "verdict": "PASS under preregistered ordinary non-inferiority bound"
+        },
+        "frozen": [
+          {
+            "seed": 2423448933,
+            "orders": 300,
+            "stopS": 960,
+            "out": [
+              219,
+              219
+            ],
+            "oldOverGraceNotLoaded": [
+              16,
+              16
+            ],
+            "applied": 0,
+            "wallMs": [
+              91920,
+              110123
+            ]
+          },
+          {
+            "seed": 4070533825,
+            "orders": 294,
+            "stopS": 960,
+            "out": [
+              199,
+              199
+            ],
+            "oldOverGraceNotLoaded": [
+              20,
+              20
+            ],
+            "applied": 0,
+            "wallMs": [
+              106545.847,
+              110725.9808
+            ]
+          }
+        ],
+        "graceCases": [
+          {
+            "case": "no-demand",
+            "strictMissDelta": -1,
+            "graceMissDelta": 0,
+            "nextOutDeltaS": null,
+            "sideOutDeltaS": null
+          },
+          {
+            "case": "next-by-Q0",
+            "strictMissDelta": -1,
+            "graceMissDelta": 0,
+            "nextOutDeltaS": 17.208620689655163,
+            "sideOutDeltaS": null
+          },
+          {
+            "case": "spare-Q1",
+            "strictMissDelta": -1,
+            "graceMissDelta": 0,
+            "nextOutDeltaS": 0,
+            "sideOutDeltaS": null
+          },
+          {
+            "case": "spare-with-second-job",
+            "strictMissDelta": -1,
+            "graceMissDelta": 0,
+            "nextOutDeltaS": 0,
+            "sideOutDeltaS": 13.768346848081364
+          },
+          {
+            "case": "late-near-Q04",
+            "strictMissDelta": -1,
+            "graceMissDelta": 0,
+            "nextOutDeltaS": -14.75689655172414,
+            "sideOutDeltaS": null
+          }
+        ],
+        "energy": [
+          {
+            "energy": 13.67,
+            "stock": false,
+            "candidate": false
+          },
+          {
+            "energy": 13.68,
+            "stock": false,
+            "candidate": true
+          },
+          {
+            "energy": 13.7,
+            "stock": true,
+            "candidate": true
+          }
+        ]
+      },
+      "weightedGapCheck": [
+        {
+          "h": "120",
+          "reported": 0.28333333333333344,
+          "computed": 0.28333333333333344,
+          "removeReported": 0.21000000000000008,
+          "removeComputed": 0.21000000000000008
+        },
+        {
+          "h": "240",
+          "reported": 0.4137820512820512,
+          "computed": 0.4137820512820512,
+          "removeReported": 0.3566666666666666,
+          "removeComputed": 0.3566666666666666
+        },
+        {
+          "h": "300",
+          "reported": 0.4233974358974359,
+          "computed": 0.4233974358974359,
+          "removeReported": 0.4233333333333333,
+          "removeComputed": 0.4233333333333333
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "newFindings": false,
+      "consecutiveNoNew": 2,
+      "identityChecks": {
+        "earlySource": {
+          "left": 246,
+          "right": 246,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "earlyRedo": {
+          "left": 246,
+          "right": 246,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "legacy": {
+          "left": 37,
+          "right": 37,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "legacySource": {
+          "left": 37,
+          "right": 37,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "mid": {
+          "left": 15,
+          "right": 15,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "burst": {
+          "left": 6,
+          "right": 6,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "night": {
+          "left": 52,
+          "right": 52,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "memory": {
+          "left": 55,
+          "right": 55,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "zip": {
+          "left": 450,
+          "right": 450,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "branch": {
+          "left": 97,
+          "right": 97,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "repeat": {
+          "left": 60,
+          "right": 60,
+          "unmatched": [],
+          "duplicates": 0
+        },
+        "noLabel": [],
+        "logical": 40
+      },
+      "stage1": {
+        "mirrorRows": 320,
+        "mirrorIndexed": 320,
+        "mirrorUniqueSource": 320,
+        "mirrorUniqueIndex": 320,
+        "mirrorMissing": [],
+        "mirrorExtra": [],
+        "logicalSource": 40,
+        "logicalIndexed": 40,
+        "logicalMissing": [],
+        "logicalExtra": []
+      },
+      "blobIntegrity": {
+        "base": "23460485fea55d3565a54c5ca47b55603dad1157",
+        "current": "1c700a32fbcd223e9c4cd19901b9a034ba130c3b",
+        "previousRaw": 57,
+        "modifiedRaw": [],
+        "programCount": 25,
+        "modifiedProgram": []
+      }
+    }
+  ],
+  "status": "STOP_CONSECUTIVE_TWO_NO_NEW",
+  "scope": "public readable evidence and existing indices; private/unavailable records remain pending source verification"
+}
