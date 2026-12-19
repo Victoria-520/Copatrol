@@ -1,0 +1,1 @@
+[{"id":"IN08-0001","releaseAtS":0.318998,"pickupPortId":"IN08","deliveryPortId":"OUT01","classId":"S","dimensionsM":{"length":0.28,"width":0.23,"height":0.21},"weightKg":2.07,"volumeM3":0.013524,"pickupS":3,"dropoffS":4.615384615384615,"eligibleTypes":["S","M","L"]}]

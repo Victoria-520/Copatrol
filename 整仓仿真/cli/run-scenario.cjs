@@ -55,9 +55,9 @@ if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
   assert(["dstar_lite","dijkstra_dstar"].includes(spatialVariant),"Invalid spatial algorithm");
   const results=(requested==="all"?scenarios:scenarios.filter(s=>s.id===requested)).map(s=>{
     const limit=seconds??s.durationS;
-    const config={...s,inputRate,nearbyDispatch:policy==="nearby",durationS:Math.max(s.durationS,limit),
+    const config={...s,budgetMode:"logical",inputRate,nearbyDispatch:policy==="nearby",durationS:Math.max(s.durationS,limit),
       seed:seed??s.seed,spatialVariant,orderCutoffS:limit,orderRecords,coordinationVariant,
-      prefixHorizonS:prefixArg===undefined?undefined:Number(prefixArg),
+      prefixHorizonS:prefixArg===undefined?(coordinationVariant==="combined"?40:undefined):Number(prefixArg),
       coordinationBudgetMs:budgetArg===undefined?undefined:Number(budgetArg),coordinationLocalGuidance,coordinationTraffic};
     if(includeMetrics)return measure(config,limit);
     if(includeAudit)return require("./scenario-audit.cjs").auditScenario(()=>run(config,limit));

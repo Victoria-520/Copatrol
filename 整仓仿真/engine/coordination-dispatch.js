@@ -1,5 +1,6 @@
 function initWarehouseCoordinationDispatch(){
 "use strict";
+if(typeof module==="object"&&module.exports&&!globalThis.WarehouseBudgetClock)require("./budget-clock.js");
 const D=WarehouseData,M=WarehouseMotion;
 const eligible=(world,order,v)=>world.canCarry?world.canCarry(order,v):order.eligibleTypes.includes(v.type);
 const remaining=v=>(v.prefixOrders??[]).filter(o=>o.status!=="delivered");
@@ -35,14 +36,14 @@ function propose(world,ready,waiting,retryAt=new WeakMap(),deadline=Infinity){
   const consider=proposal=>{if(!best||proposal.saving>best.saving)best=proposal};
   const open=ready.filter(v=>v.energy>27&&idle(v)&&!v.coordinationHomebound);
   for(const owner of ready.filter(boundary)){
-    if(performance.now()>=deadline)break;
+    if(globalThis.WarehouseBudgetClock.budgetNow()>=deadline)break;
     const old=remaining(owner);
     if(!old.length)continue;
     const baseline=estimate(world,owner,old);
     for(const order of old){
       if(order.status!=="reserved"||order.firstPickupStartS!=null||world.time<(retryAt.get(order)??0))continue;
       for(const v of open){
-        if(performance.now()>=deadline)return best;
+        if(globalThis.WarehouseBudgetClock.budgetNow()>=deadline)return best;
         if(!eligible(world,order,v))continue;
         const eta=estimate(world,v,[order]).pickups.get(order);
         const saving=baseline.pickups.get(order)-eta;
@@ -51,7 +52,7 @@ function propose(world,ready,waiting,retryAt=new WeakMap(),deadline=Infinity){
     }
     if(old.length>=3||owner.energy<=27)continue;
     for(const order of waiting.slice(0,16)){
-      if(performance.now()>=deadline)return best;
+      if(globalThis.WarehouseBudgetClock.budgetNow()>=deadline)return best;
       if(world.time<(retryAt.get(order)??0)||!eligible(world,order,owner)||
         !D.cargoFits(D.transportProfiles[owner.type],[...old,order]))continue;
       const solo=estimate(world,{...owner,cargo:[]},[order]).seconds;

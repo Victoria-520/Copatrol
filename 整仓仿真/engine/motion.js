@@ -1,5 +1,6 @@
 function initWarehouseMotion(){
 "use strict";
+if(typeof module==="object"&&module.exports&&!globalThis.WarehouseBudgetClock)require("./budget-clock.js");
 const D=globalThis.WarehouseData;
 const EPS=1e-7;
 const V={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
@@ -99,7 +100,14 @@ const masks=new Map();
 // The longest shortest hop count is below COUNT; keep the original cache byte budget.
 const LowerFieldArray=COUNT<=0xffff?Uint16Array:Uint32Array;
 const UNREACHABLE_HOPS=COUNT;
-const lowerFields=new Map(), MAX_LOWER_FIELDS=36*Uint32Array.BYTES_PER_ELEMENT/LowerFieldArray.BYTES_PER_ELEMENT;
+const logicalCaches=new WeakMap();
+function activeCaches(){
+  const clock=globalThis.WarehouseBudgetClock.activeClock();
+  let cache=logicalCaches.get(clock);
+  if(!cache){cache={lowerFields:new Map(),spatialContexts:new Map()};logicalCaches.set(clock,cache);}
+  return cache;
+}
+const MAX_LOWER_FIELDS=36*Uint32Array.BYTES_PER_ELEMENT/LowerFieldArray.BYTES_PER_ELEMENT;
 let stepCosts=null;
 function gridCosts(){
   if(stepCosts)return stepCosts;
@@ -153,19 +161,19 @@ function anchors(point,type,allowed,extra,directionMode){
 // Diagnostic only: prove static inbound connectivity on the planner's exact
 // directed inflated grid. Never returns a route or changes live occupancy.
 function proveStaticInbound(type,from,to,deadlineMs){
-  if(!Number.isFinite(deadlineMs)||performance.now()>=deadlineMs||!masks.has(type)||same(from,to))return false;
+  if(!Number.isFinite(deadlineMs)||globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs||!masks.has(type)||same(from,to))return false;
   const allowed=masks.get(type), starts=anchors(from,type,allowed,[],"out"),
     terminals=new Set(anchors(to,type,allowed,[],"in").map(a=>a.id));
-  if(!starts.length||!terminals.size||performance.now()>=deadlineMs)return false;
+  if(!starts.length||!terminals.size||globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)return false;
   const queue=[], seen=new Set();
   for(const {id} of starts){
     if(!seen.has(id)){seen.add(id);queue.push(id);}
   }
   const limit=4096;
-  for(let i=0;i<queue.length&&i<limit;i++){
-    if(i%32===0&&performance.now()>=deadlineMs)return false;
+  for(let i=0;i<queue.length&&i<limit;i++){globalThis.WarehouseBudgetClock.tick(1);
+    if(i%32===0&&globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)return false;
     const cell=queue[i];
-    if(terminals.has(cell))return performance.now()<deadlineMs;
+    if(terminals.has(cell))return globalThis.WarehouseBudgetClock.budgetNow()<deadlineMs;
     for(let dir=0;dir<4;dir++){
       const next=legalNeighbors[cell*4+dir];
       if(next>=0&&allowed[next]&&!seen.has(next)){seen.add(next);queue.push(next);}
@@ -174,6 +182,7 @@ function proveStaticInbound(type,from,to,deadlineMs){
   return false;
 }
 function lowerField(type,target){
+  const lowerFields=activeCaches().lowerFields;
   const key=[type,...target].join(":");
   if(lowerFields.has(key))return lowerFields.get(key);
   const base=mask(type), field=new LowerFieldArray(COUNT).fill(UNREACHABLE_HOPS), queue=new LowerFieldArray(COUNT);
@@ -287,7 +296,7 @@ class DStarLite{
       queue.push([edge.cost,0,pose]);
     }
     // Reverse exploration uses the cost of the original predecessor-to-pose edge.
-    while(queue.data.length){
+    while(queue.data.length){globalThis.WarehouseBudgetClock.tick(1);
       const [cost,,pose]=queue.pop();
       if(cost!==this.g[pose])continue;
       const cell=this.previousCell(pose);
@@ -393,6 +402,7 @@ class DStarLite{
       const pose=top[2];
       if(pose===undefined)throw new Error("Inconsistent D* Lite queue");
       this.open.pop();
+      globalThis.WarehouseBudgetClock.tick(1);
       this.tickets[pose]=0;
       // Fresh queue entries already use the updated start and heuristic.
       if(top[3]<=this.lastMoveTicket){
@@ -462,8 +472,9 @@ class DStarLite{
     }
   }
 }
-const spatialContexts=new Map(), MAX_SPATIAL_CONTEXTS=24;
+const MAX_SPATIAL_CONTEXTS=24;
 function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportContext){
+  globalThis.WarehouseBudgetClock.tick(10);
   if(variant!=="dstar_lite"&&variant!=="dijkstra_dstar")throw new RangeError("Unknown spatial planner: "+variant);
   if(same(from,to))return [from];
   const profile=D.transportProfiles[type], tow=D.towProfiles[type];
@@ -487,7 +498,7 @@ function findPath(from,to,type,extra=[],variant="dstar_lite",options={},reportCo
   const field=lowerField(type,to);
   if(startRange(startEdges,field)[0]===Infinity)return null;
   const contextKey=[type,...to,speed,turn90S,goalHeading,variant].join(":");
-  const contextCache=options.contextCache??spatialContexts;
+  const contextCache=options.contextCache??activeCaches().spatialContexts;
   let context=contextCache.get(contextKey);
   reportContext?.(context?"findPathRepair":"findPathCold");
   if(context)contextCache.delete(contextKey);
@@ -579,11 +590,13 @@ class Reservations{
       .map(record=>record.box);
   }
   earliest(entries,earliest,owner,waitLimit=90,ignore=[]){
+    globalThis.WarehouseBudgetClock.tick(2);
     const last=earliest+waitLimit;
     const forbidden=forbiddenStarts(this.cells,entries,earliest,last,owner,ignore);
     return forbidden&&earliestUnblocked(forbidden,earliest,last);
   }
   overlappingOwners(entries,start,owner,release=new Set()){
+    globalThis.WarehouseBudgetClock.tick(1);
     const owners=new Set();
     for(const entry of entries){
       const from=start+entry.t0,to=start+entry.t1;

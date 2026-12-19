@@ -1,12 +1,13 @@
 function initWarehouseCoordination(){
 "use strict";
+if(typeof module==="object"&&module.exports&&!globalThis.WarehouseBudgetClock)require("./budget-clock.js");
 
 const EPS=1e-7;
 const hasOverlap=(a0,a1,b0,b1)=>a0<b1-EPS&&b0<a1-EPS;
 const isWait=action=>action.kind==="wait";
 const isYield=action=>action.kind==="yield"||action.kind==="relocation";
 const progress=action=>action.progress??(isWait(action)||isYield(action)?0:1);
-const clock=()=>performance.now();
+const clock=()=>globalThis.WarehouseBudgetClock.budgetNow();
 
 class TrafficHistory{
   constructor({halfLifeS=30,capacity=4096}={}){
@@ -409,7 +410,7 @@ class RollingSearch{
           offer(independent,timeS);
         };
         actions.forEach(considerIndependent);
-        for(const action of problem.candidates(path.agent,path.state,timeS,context)??[]){
+        for(const action of problem.candidates(path.agent,path.state,timeS,context)??[]){globalThis.WarehouseBudgetClock.tick(3);
           if(stopped())break;
           if(validAction(action,timeS,endS)){
             if(actions.includes(action))continue;
@@ -570,7 +571,7 @@ class RollingSearch{
       }
     }
     function frame(paths,afterS,depth,incoming=null,prior=null){
-      while(depth<maxEvents&&!stopped()){
+      while(depth<maxEvents&&!stopped()){globalThis.WarehouseBudgetClock.tick(10);
         // The next event comes from actual action readiness. Held agents can retry at it.
         const timeS=Math.min(...paths.filter(path=>path.readyAtS>afterS+EPS).map(path=>path.readyAtS));
         if(timeS>=endS-EPS)return null;
@@ -608,7 +609,7 @@ class RollingSearch{
     }
     const initial=frame(root,nowS-2*EPS,0,null,oldRoot);
     const frontier=initial?[initial]:[];
-    for(let head=0;head<frontier.length&&!stopped()&&!stats.expansionLimit;head++){
+    for(let head=0;head<frontier.length&&!stopped()&&!stats.expansionLimit;head++){globalThis.WarehouseBudgetClock.tick(10);
       const current=frontier[head], next=current.next??current.iterator.next();
       current.next=null;
       if(next.done)continue;

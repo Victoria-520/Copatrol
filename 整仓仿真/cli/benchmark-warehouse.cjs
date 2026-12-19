@@ -15,7 +15,7 @@ const sampleFile = path.join(__dirname, "..", "\u6570\u636e", "CoPatrol_\u65e5\u
 const sampleName = path.basename(sampleFile);
 const usage = [
   "node cli/benchmark-warehouse.cjs <baseline|combined> [--checkpoints=600,650,900]",
-  "  [--curve-step=10] [--prefix-horizon=30] [--coordination-budget-ms=200] [--no-lllg] [--no-ltm] [--certified-homes] [--joint-tree | --no-joint-tree] [--commit-tree-anchors] [--batch-priority] [--safe-take-send]",
+  "  [--curve-step=10] [--prefix-horizon=40] [--coordination-budget-ms=200] [--no-lllg] [--no-ltm] [--certified-homes] [--joint-tree | --no-joint-tree] [--commit-tree-anchors] [--batch-priority] [--safe-take-send]",
   "  [--arrival-mode=frozen|continuous] [--tail-seed=20261111] [--tail-rate=12] [--audit] [--label=...] [--output=file]",
   "  [--no-anchor-group-override, requires --commit-tree-anchors]",
   "  [--direct-two-order-swap --direct-two-order-out-limit=S --direct-two-order-slack=S --direct-two-order-budget-ms=MS] (baseline only)",
@@ -141,6 +141,7 @@ function simulate(config, orders, auditEnabled) {
   const scenario = globalThis.CoPatrolScenarios[0];
   // Set the duration once so extending observations cannot alter the preceding run.
   const world = new WarehouseSimulation.World({
+    budgetMode:"logical",
     ...scenario, durationS: Infinity,
     orderRecords: orders, orderCutoffS: config.arrivalCutoffS, nearbyDispatch: true,
     spatialVariant: config.spatialVariant, coordinationVariant: config.coordinationVariant,
@@ -230,7 +231,7 @@ function main() {
     options: {
       compare: {type: "boolean"}, audit: {type: "boolean"}, help: {type: "boolean"}, output: {type: "string"},
       checkpoints: {type: "string", default: "600,650,900"}, label: {type: "string"},
-      "curve-step": {type: "string", default: "10"}, "prefix-horizon": {type: "string", default: "30"},
+      "curve-step": {type: "string", default: "10"}, "prefix-horizon": {type: "string", default: "40"},
       "coordination-budget-ms": {type: "string", default: "200"}, "certified-homes": {type: "boolean"}, "batch-priority": {type: "boolean"}, "joint-tree": {type: "boolean"}, "no-joint-tree": {type: "boolean"}, "no-lllg": {type: "boolean"}, "no-ltm": {type: "boolean"},
       "commit-tree-anchors": {type: "boolean"},
       "safe-take-send": {type: "boolean"},

@@ -1,5 +1,6 @@
 function initWarehouseCoordinationWorld(){
 "use strict";
+if(typeof module==="object"&&module.exports&&!globalThis.WarehouseBudgetClock)require("./budget-clock.js");
 if(typeof module==="object"&&module.exports)require("./coordination-dispatch.js");
 const D=WarehouseData, M=WarehouseMotion;
 const MAX_AGENTS=6, MAX_NEW_ORDERS=4;
@@ -32,10 +33,10 @@ function urgentSlotRescue(D,M,c,waiting,ready,agents,ordinary,atDeadline){
   if(!ordinary.length||!Number.isFinite(now)||!Number.isFinite(atDeadline)||
     typeof world.canCarry!=="function"||typeof D.cargoFits!=="function"||
     !(world.pending instanceof Map)||!(world.byId instanceof Map))return false;
-  const started=performance.now();
+  const started=globalThis.WarehouseBudgetClock.budgetNow();
   if(started+12>=atDeadline)return false;
   const end=Math.min(started+2,atDeadline-10);
-  const budget=()=>performance.now()<end;
+  const budget=()=>globalThis.WarehouseBudgetClock.budgetNow()<end;
   const firstDue=o=>Number.isFinite(o.releaseAtS)?o.releaseAtS+600:NaN;
   const isWaiting=o=>o&&o.leg==null&&o.parcel==null&&o.status==="waiting"&&o.carrier===null&&
     o.firstPickupStartS==null&&firstDue(o)>now&&o.releaseAtS<=now&&Number.isFinite(o.pickupS)&&o.pickupS>=0&&
@@ -156,8 +157,8 @@ function preferUnload(D,M,world,state,agent,pickup,delivery){
 
 function certifiedUnload(D,M,controller,agent,state,now,limit,pickup,delivery){
   const world=controller.world, v=agent.vehicle, margin=8;
-  const deadline=Math.min(limit,performance.now()+12);
-  if(performance.now()>=deadline || !M.same(v.at,state.at) || v.heading!==state.heading) return null;
+  const deadline=Math.min(limit,globalThis.WarehouseBudgetClock.budgetNow()+12);
+  if(globalThis.WarehouseBudgetClock.budgetNow()>=deadline || !M.same(v.at,state.at) || v.heading!==state.heading) return null;
   const port=world.portMap.get(delivery.deliveryPortId);
   if(!port)return null;
   const target={port,approach:M.portApproach(port),pickup:false,order:delivery};
@@ -165,14 +166,14 @@ function certifiedUnload(D,M,controller,agent,state,now,limit,pickup,delivery){
   let action;
   try{const first=choices.next();if(first.done)return null;action=first.value;}
   finally{choices.return?.();}
-  if(performance.now()>=deadline||!action?.trip||action.kind!=='service')return null;
+  if(globalThis.WarehouseBudgetClock.budgetNow()>=deadline||!action?.trip||action.kind!=='service')return null;
   const {trip}=action;
   const start=world.bookings.earliest([...action.entries,...action.parking],now,v.id,controller.horizonS-action.durationS);
-  if(!Number.isFinite(start)||performance.now()>=deadline)return null;
+  if(!Number.isFinite(start)||globalThis.WarehouseBudgetClock.budgetNow()>=deadline)return null;
   const prepared=world.prepareDeliveryPrefix(v,trip,trip.events.length,agent.orders,{
     exactStart:start,joint:true,horizonS:controller.horizonS,deadlineMs:deadline
   });
-  if(!prepared||prepared.booking.start!==start||performance.now()>=deadline)return null;
+  if(!prepared||prepared.booking.start!==start||globalThis.WarehouseBudgetClock.budgetNow()>=deadline)return null;
   const prefix=prepared.prefix, unload=prefix.events.find(e=>e.done?.kind==='delivery'&&e.done.order===delivery&&e.done.port===delivery.deliveryPortId);
   if(!unload||start+unload.t1>delivery.releaseAtS+300-margin)return null;
 
@@ -463,7 +464,7 @@ class Controller{
       const nextPortIndex=stageItems.findIndex(order=>(target.pickup?order.pickupPortId:order.deliveryPortId)!==target.port.id);
       const items=nextPortIndex<0?stageItems:stageItems.slice(0,nextPortIndex);
       const work=target.pickup?"pickupS":"dropoffS";
-      for(let count=items.length;count>=1&&yielded<2&&performance.now()<deadline;count--){
+      for(let count=items.length;count>=1&&yielded<2&&globalThis.WarehouseBudgetClock.budgetNow()<deadline;count--){
         const batch=items.slice(0,count);
         if(M.distance(state.at,target.approach)/speed+batch.reduce((sum,item)=>sum+item[work],0)+3>horizon)continue;
         const base=start();
@@ -476,7 +477,7 @@ class Controller{
           targets.sort((a,b)=>M.distance(a.at,vehicle.home)-M.distance(b.at,vehicle.home));
         }
         for(const hold of targets){
-          if(performance.now()>=deadline||yielded===2)break;
+          if(globalThis.WarehouseBudgetClock.budgetNow()>=deadline||yielded===2)break;
           const trip=Object.assign(new M.Trip(vehicle.type,base.point,base.heading),base,{events:[...base.events]});
           world.drive(trip,hold.at,vehicle,target.pickup?"deliveryDrive":"stagingDrive",after,true,hold.heading);
           trip.turn(hold.heading,"stagingDrive",turn90S);
@@ -487,7 +488,7 @@ class Controller{
         }
       }
     }
-    if(serviceOnly||performance.now()>=deadline)return;
+    if(serviceOnly||globalThis.WarehouseBudgetClock.budgetNow()>=deadline)return;
     let ranked;
     if(target){
       const rankingVehicle={...vehicle,at:state.at,heading:state.heading,cargo:state.cargo};
@@ -498,7 +499,7 @@ class Controller{
     const tried=agent.visitedPoses;
     const current=target?M.staticRouteDistance(vehicle.type,state.at,target.approach):0;
     for(const hold of ranked){
-      if(performance.now()>=deadline||yielded>=3)break;
+      if(globalThis.WarehouseBudgetClock.budgetNow()>=deadline||yielded>=3)break;
       const key=keyOf(hold);
       if(visited.has(key)||tried.has(hold.at.join(","))||M.distance(state.at,hold.at)<.4||M.distance(state.at,hold.at)/speed>horizon)continue;
       visited.add(key);
@@ -518,7 +519,7 @@ class Controller{
     // Try it only on the actual boundary, and retain the visited stops for this goal.
     if(time!==world.time||!target||!vehicle.prefixOrders||yielded>=2)return;
     for(const hold of available.slice().sort((a,b)=>M.distance(state.at,a.at)-M.distance(state.at,b.at)).slice(0,20)){
-      if(performance.now()>=deadline||yielded>=3)break;
+      if(globalThis.WarehouseBudgetClock.budgetNow()>=deadline||yielded>=3)break;
       const key=keyOf(hold);
       if(visited.has(key)||tried.has(hold.at.join(","))||M.distance(state.at,hold.at)<.4)continue;
       const trip=start();
@@ -595,7 +596,7 @@ class Controller{
     const world=this.world;
     const waiting=[...world.pending.values()].flat().sort((a,b)=>a.releaseAtS-b.releaseAtS);
     const edit=this.metrics.onlineDispatch?WarehouseCoordinationDispatch.propose(world,ready,waiting,this.onlineRetryAt,
-      performance.now()+this.budgetMs*.1):null;
+      globalThis.WarehouseBudgetClock.budgetNow()+this.budgetMs*.1):null;
     if(edit){
       this.onlineRetryAt.set(edit.order,world.time+9);
       ready=ready.filter(v=>v!==edit.vehicle&&v!==edit.donor);
@@ -755,7 +756,8 @@ class Controller{
     const waiting=startS>now+M.EPS?this.occupied(vehicle.at,vehicle.heading,vehicle,now-startS,0):[];
     return {id:agent.id,start:startS,entries:[...waiting,...action.entries,...action.parking]};
   }
-  schedule(){
+  schedule(){return globalThis.WarehouseBudgetClock.withClock(this.world.budgetClock,()=>this.scheduleLogicalBody());}
+  scheduleLogicalBody(){
     const world=this.world, now=world.time;
     const ready=world.robots.filter(v=>!v.plan&&["idle","awaitingPrefix"].includes(v.phase)&&
       (world.scenario.fault?.robotId!==v.id||world.fault?.phase==="done"));
@@ -769,7 +771,8 @@ class Controller{
     if(!available.length||(!available.some(v=>v.prefixOrders||v.coordinationHomebound)&&
       ![...world.pending.values()].some(queue=>queue.length)))return;
     if(!this.holds)this.holds=WarehouseCoordinationParking.init(world);
-    const started=performance.now(), deadlineMs=started+this.budgetMs;
+    const wallStarted=globalThis.WarehouseBudgetClock.wallNow();
+    const started=globalThis.WarehouseBudgetClock.budgetNow(), deadlineMs=started+this.budgetMs;
     const blockers=this.probeBlockers(available,started+this.budgetMs*.17);
     const versionKey=world.fault?.phase??"normal";
     const agents=this.continueGroup(this.selectAgents(available,blockers,deadlineMs),available,versionKey);
@@ -792,7 +795,7 @@ class Controller{
       // Native route and hold checks already exclude this vehicle.
       // Retrying with only its own ID cannot add a distinct candidate.
       const excludesPeer=excluded.length>1||(excluded.length===1&&excluded[0]!==agent.id);
-      if(safe.length<2&&(excludesPeer||world.coordinationPathExclusions?.length)&&performance.now()<limit){
+      if(safe.length<2&&(excludesPeer||world.coordinationPathExclusions?.length)&&globalThis.WarehouseBudgetClock.budgetNow()<limit){
         world.coordinationPathExclusions=excluded;
         try{
           const distinct=[...this.candidates(agent,state,time,limit,excluded)].filter(action=>
@@ -803,7 +806,7 @@ class Controller{
         }finally{world.coordinationPathExclusions=null;}
       }
       // A single optional probe after preserving the original IN candidates.
-      if(safeTakeSend&&allowTakeSend&&!takeSendTrial&&state===agent.state&&time===now&&limit-performance.now()>=5){
+      if(safeTakeSend&&allowTakeSend&&!takeSendTrial&&state===agent.state&&time===now&&limit-globalThis.WarehouseBudgetClock.budgetNow()>=5){
         const pickup=state.remaining.find(order=>state.status.get(order)==="reserved");
         const delivery=state.remaining.find(order=>state.status.get(order)==="onboard");
         if(preferUnload(D,M,world,state,agent,pickup,delivery)){
@@ -816,7 +819,7 @@ class Controller{
           }
         }
       }
-      if(performance.now()<limit||candidates.length)optionCache.set(key,candidates);
+      if(globalThis.WarehouseBudgetClock.budgetNow()<limit||candidates.length)optionCache.set(key,candidates);
       this.metrics.candidatePrefixes+=candidates.length;
       return candidates;
     };
@@ -825,12 +828,12 @@ class Controller{
     let result;
     try{
       for(const agent of movable){
-        if(performance.now()>=generationDeadline)break;
+        if(globalThis.WarehouseBudgetClock.budgetNow()>=generationDeadline)break;
         options(agent,agent.state,now,generationDeadline);
       }
       result=this.search.plan({nowS:now,horizonS:this.lookaheadS,deadlineMs:searchDeadline,agents,
         candidates:(agent,state,time)=>options(agent,state,time,searchDeadline),
-        guidanceCandidates:(agent,state,time)=>agent.locked?[]:options(agent,state,time,performance.now()),
+        guidanceCandidates:(agent,state,time)=>agent.locked?[]:options(agent,state,time,globalThis.WarehouseBudgetClock.budgetNow()),
         wait:(agent,state,time,durationS)=>({id:"wait",kind:"wait",state,durationS,progress:0}),
         stateKey,
         reuseAction:(agent,state,time,old)=>{
@@ -902,9 +905,9 @@ class Controller{
         }
       });
     }finally{
-      this.metrics.searchMs+=performance.now()-started;
+      this.metrics.searchMs+=globalThis.WarehouseBudgetClock.wallNow()-wallStarted;
     }
-    const validationStarted=performance.now();
+    const validationStarted=globalThis.WarehouseBudgetClock.wallNow();
     if(movable.length<agents.length&&result?.stats.jointRootMatches)this.metrics.jointInFlightRootMatches++;
     if(result?.stats)for(const [key,value] of Object.entries(result.stats)){
       if(key==="jointRetainedNodes")this.metrics.jointTreePeakNodes=Math.max(this.metrics.jointTreePeakNodes,value);
@@ -926,7 +929,7 @@ class Controller{
     const attemptedUnload=Boolean(takeSendTrial?.action&&result?.paths?.some(path=>
       path.id===takeSendTrial.agent.id&&this.firstStep(path)?.action?.trip===takeSendTrial.action.trip));
     let firstCommit=null;
-    const recordCommit=()=>{firstCommit??=performance.now()-started};
+    const recordCommit=()=>{firstCommit??=globalThis.WarehouseBudgetClock.wallNow()-wallStarted};
     let committed=accepted.length?this.commit(accepted,deadlineMs,recordCommit):[];
     if(committed.length){
       const paths=result.paths.filter(path=>committed.some(({agent})=>agent.id===path.id));
@@ -934,19 +937,19 @@ class Controller{
     }
     const missedUnload=attemptedUnload&&!committed.some(({agent})=>agent===takeSendTrial.agent)&&
       !takeSendTrial.agent.vehicle.plan;
-    if(missedUnload&&committed.length&&performance.now()<deadlineMs){
+    if(missedUnload&&committed.length&&globalThis.WarehouseBudgetClock.budgetNow()<deadlineMs){
       // Keep the peer bookings just committed; check the stock alternatives
       // against the actual, current table. Never publish the refused OUT plan.
       const stockOptions=()=>takeSendTrial.stock;
       const recovered=this.safeFallback([takeSendTrial.agent],stockOptions,deadlineMs,onReject,recordCommit);
       if(recovered.length)committed=[...committed,...recovered];
     }
-    if(!committed.length&&performance.now()<deadlineMs){
+    if(!committed.length&&globalThis.WarehouseBudgetClock.budgetNow()<deadlineMs){
       const fallbackOptions=safeTakeSend?(agent,state,time,limit)=>
         takeSendTrial?.action&&agent===takeSendTrial.agent?takeSendTrial.stock:options(agent,state,time,limit,false):options;
       committed=this.safeFallback(movable,fallbackOptions,deadlineMs,onReject,recordCommit);
     }
-    if(!committed.length&&performance.now()<deadlineMs){
+    if(!committed.length&&globalThis.WarehouseBudgetClock.budgetNow()<deadlineMs){
       committed=this.recoverFutureParking(movable,previousForRecovery,versionKey,agent=>optionCache.get([agent.id,keyOf(agent.state),agent.state.remaining.map(order=>agent.state.status.get(order)).join(","),now].join("|")),deadlineMs,recordCommit);
     }
     if(committed.length&&this.metrics.jointTreeLimit)this.metrics.jointCommitGroups++;
@@ -964,19 +967,19 @@ class Controller{
         this.metrics.jointTreePeakNodes=Math.max(this.metrics.jointTreePeakNodes,recorded.nodes);
       }
     }
-    this.metrics.validationMs+=performance.now()-validationStarted;
-    const elapsed=performance.now()-started;
+    this.metrics.validationMs+=globalThis.WarehouseBudgetClock.wallNow()-validationStarted;
+    const elapsed=globalThis.WarehouseBudgetClock.wallNow()-wallStarted;
     this.metrics.roundMs.push(elapsed);
     if(firstCommit!==null)this.metrics.firstCommitMs.push(firstCommit);
-    if(elapsed>=this.budgetMs||result?.stats?.timedOut)this.metrics.timeouts++;
+    if(globalThis.WarehouseBudgetClock.budgetNow()-started>=this.budgetMs||result?.stats?.timedOut)this.metrics.timeouts++;
   }
   // Last-chance recovery for one onboard order; normal search and commits run first.
   recoverFutureParking(agents,previous,versionKey,cachedRoot,deadlineMs,recordCommit){
     const world=this.world, now=world.time, table=world.bookings;
     if(world.scenario.coordinationFutureParkingRecovery===false||world.coordinationPathExclusions?.length||
-      previous?.versionKey!==versionKey||performance.now()>=deadlineMs)return [];
+      previous?.versionKey!==versionKey||globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)return [];
     for(const agent of agents){
-      if(performance.now()>=deadlineMs)return [];
+      if(globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)return [];
       const {vehicle,state,orders}=agent, order=state.remaining[0];
       if(agent.locked||agent.yielding||agent.dispatchEdit||vehicle.plan||
         vehicle.phase!=="awaitingPrefix"||!vehicle.prefixOrders||
@@ -993,11 +996,11 @@ class Controller{
         step.action.trip.events[0].fromHeading===vehicle.heading);
       if(!old)continue;
       const normal=cachedRoot(agent);
-      if(!normal||normal.some(hasOut)||performance.now()>=deadlineMs)continue;
+      if(!normal||normal.some(hasOut)||globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)continue;
       // Require one exact future row that intersects the old service route at its old departure.
       let blocker=null;
       for(const entry of old.action.entries??[]){
-        if(performance.now()>=deadlineMs)return [];
+        if(globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)return [];
         if(!entry.box||!Number.isFinite(entry.t1))continue;
         for(const key of entry.keys){
           for(const row of table.cells.get(key)??[]){
@@ -1025,14 +1028,14 @@ class Controller{
       };
       const fork=Object.assign(Object.create(this),{world:side,tripKeys:new WeakMap(),nextTripKey:this.nextTripKey});
       for(const action of fork.candidates(agent,state,now,deadlineMs,[],target,true)){
-        if(performance.now()>=deadlineMs)return [];
+        if(globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)return [];
         if(!hasOut(action)||now+action.durationS>blocker.t0+M.EPS||
           !action.entries.some(e=>e.box&&M.intersects(e.box,blocker.box)))continue;
         const trip=action.trip, entries=[...action.entries,...action.parking];
         if(table.overlappingOwners(entries,now,vehicle.id).size)continue;
         const prepared=world.prepareDeliveryPrefix(vehicle,trip,trip.events.length,orders,
           {exactStart:now,joint:true,horizonS:this.horizonS,deadlineMs});
-        if(!prepared||performance.now()>=deadlineMs)return [];
+        if(!prepared||globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)return [];
         if(this.metrics.jointTreeLimit)this.nextTripKey=Math.max(this.nextTripKey,fork.nextTripKey);
         const committed=this.commit([{agent,prepared,action}],deadlineMs,recordCommit);
         if(committed.length)this.metrics.futureParkingRecovery=(this.metrics.futureParkingRecovery??0)+1;
@@ -1070,7 +1073,7 @@ class Controller{
   }
   tryLegalChargeHold({agent,action,start,parkingCandidate},deadlineMs,onReject,recordCommit){
     const world=this.world, {vehicle,orders}=agent, {trip}=action;
-    if(performance.now()>=deadlineMs||world.coordinationPathExclusions?.length||!this.holds||
+    if(globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs||world.coordinationPathExclusions?.length||!this.holds||
       orders.some(order=>order.status!=="delivered"&&(!Number.isFinite(order.releaseAtS)||
         world.time+this.horizonS+8>=order.releaseAtS+600||
         (order.status==="reserved"&&world.time+this.horizonS+8>=order.releaseAtS+D.pickupLimitS))))return [];
@@ -1080,7 +1083,7 @@ class Controller{
     let cut=0;
     for(let i=trip.events.length-2;i>=0;i--){
       const e=trip.events[i];
-      if(trip.events[i+1].done||performance.now()>=deadlineMs)break;
+      if(trip.events[i+1].done||globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)break;
       if(e.resources.length||M.same(e.to,trip.point)||M.same(e.to,vehicle.at)||
         agent.visitedPoses.has(e.to.join(",")))continue;
       const hold=this.holds.some(h=>(!h.owner||h.owner===vehicle.id)&&h.heading===e.heading&&
@@ -1093,7 +1096,7 @@ class Controller{
     if(!cut||!M.proveStaticInbound(vehicle.type,from,dock.approach,deadlineMs))return [];
     const checked=world.prepareDeliveryPrefix(vehicle,trip,cut,orders,
       {horizonS:this.horizonS,deadlineMs,onReject});
-    if(!checked||checked.booking.start>start+M.EPS||performance.now()>=deadlineMs)return [];
+    if(!checked||checked.booking.start>start+M.EPS||globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)return [];
     // Rebuild native action identity from the new endpoint. No forecast for
     // the longer action gets written into the reusable search group.
     const shorter=this.action(agent,agent.state,checked.prefix,
@@ -1107,7 +1110,7 @@ class Controller{
     const world=this.world, now=world.time;
     const possible=[];
     for(const agent of agents){
-      if(performance.now()>=deadlineMs)break;
+      if(globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)break;
       for(const action of options(agent,agent.state,now,deadlineMs)){
         const start=world.bookings.earliest([...action.entries,...action.parking],now,
           agent.id,this.horizonS-action.durationS);
@@ -1123,7 +1126,7 @@ class Controller{
     });
     let chargeRetry=null;
     for(const {agent,action,start} of possible){
-      if(performance.now()>=deadlineMs)break;
+      if(globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)break;
       const {trip}=action, {vehicle,orders}=agent;
       const chargeExplain=!chargeRetry&&world.scenario.legalChargeHold===true&&
         !agent.dispatchEdit&&!agent.dispatchPriority&&!agent.locked&&!agent.yielding&&
@@ -1141,7 +1144,7 @@ class Controller{
     }
     // All stock fallback alternatives have already had their usual chances.
     const retryClock=legalChargeRetryClock.get(this);
-    if(chargeRetry&&retryClock!==now&&performance.now()<deadlineMs){
+    if(chargeRetry&&retryClock!==now&&globalThis.WarehouseBudgetClock.budgetNow()<deadlineMs){
       legalChargeRetryClock.set(this,now);
       return this.tryLegalChargeHold(chargeRetry,deadlineMs,onReject,recordCommit);
     }
@@ -1151,7 +1154,7 @@ class Controller{
     const world=this.world, now=world.time;
     // A failed final energy or custody check may invalidate another agent's use of its released hold.
     let accepted=candidates;
-    while(accepted.length&&performance.now()<deadlineMs){
+    while(accepted.length&&globalThis.WarehouseBudgetClock.budgetNow()<deadlineMs){
       const released=new Set(accepted.flatMap(({agent})=>agent.vehicle.hold));
       const routes=accepted.map(({agent,prepared:{booking}})=>{
         const {vehicle}=agent, {start,pathEntries,parking}=booking;
@@ -1165,7 +1168,7 @@ class Controller{
           routes.every((other,otherIndex)=>index===otherIndex||!conflicts(routes[index],other));
       });
       if(feasible.length<accepted.length){accepted=feasible;continue}
-      if(performance.now()>=deadlineMs)break;
+      if(globalThis.WarehouseBudgetClock.budgetNow()>=deadlineMs)break;
       for(const {agent,prepared} of accepted){
         for(const hold of agent.vehicle.hold)hold.t1=prepared.booking.start;
       }

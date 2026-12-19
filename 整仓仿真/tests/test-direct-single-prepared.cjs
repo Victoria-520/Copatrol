@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),A=require('node:assert/strict'),P=require('node:path'),test=require('node:test');
 const root=P.resolve(process.env.DIRECT_THREE_RULES_SOURCE||P.join(__dirname,'..'));
-const names=['warehouse-data','motion','coordination','coordination-parking','coordination-score','coordination-dispatch','coordination-relay','coordination-world','simulation'];
+const names=['warehouse-data','budget-clock','motion','coordination','coordination-parking','coordination-score','coordination-dispatch','coordination-relay','coordination-world','simulation'];
 const originalCall='if(planned)best=chooseOld5Prepared(this,v,best,planned,this.scenario.old5OutLimitS??300);';
 function context(trace=false,constClock=false){
  const t={performance:constClock?{now:()=>0}:performance,A};
