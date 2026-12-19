@@ -383,6 +383,34 @@
         0
       ],
       "adoptionCount": null
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-五种子40秒2B单项",
+      "file": "【新】P0-五种子40秒2B单项.json",
+      "delivered": [
+        301,
+        336
+      ],
+      "missed300": [
+        770,
+        759
+      ],
+      "crossArmOrderRecordDiff": [
+        91,
+        11,
+        0,
+        0,
+        0
+      ],
+      "controlNo04Diff": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "adoptionCount": null
     }
   ],
   "originalRawRetained": true,
@@ -404,6 +432,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "CORE_30_AND_04_40_COMPLETE_2B_40_RUNNING"
+    "status": "CORE_30_AND_40_COMPLETE_OLD5_RUNNING"
   }
 }
