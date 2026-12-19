@@ -1,0 +1,681 @@
+{
+  "schema": "copatrol-eighth-audit-v1",
+  "originalDataModified": false,
+  "seed": 362721262,
+  "record": "out06-362721262-orders.tsv",
+  "scope": "旧真实墙钟，特殊尾停零命中，不归因",
+  "summary": {
+    "rows": 242,
+    "common": 67,
+    "earlier": 32,
+    "later": 35,
+    "same": 0,
+    "delay300": 5,
+    "earlier300": 9,
+    "delay60": 22,
+    "earlier60": 19,
+    "maxDelay": [
+      {
+        "order_id": "IN06-0006",
+        "release_s": "244.15099",
+        "in": "IN06",
+        "assigned_out": "OUT03",
+        "eligible_types": "S,M,L",
+        "A_status": "delivered",
+        "A_carrier": "R01",
+        "A_first_load_s": "356.1265727351378",
+        "A_actual_out_s": "442.0742216379591",
+        "B_status": "delivered",
+        "B_carrier": "R45",
+        "B_first_load_s": "520.838641700655",
+        "B_actual_out_s": "1091.574221637959",
+        "delta": 649.4999999999999
+      },
+      {
+        "order_id": "IN06-0004",
+        "release_s": "168.285696",
+        "in": "IN06",
+        "assigned_out": "OUT06",
+        "eligible_types": "S,M,L",
+        "A_status": "delivered",
+        "A_carrier": "R06",
+        "A_first_load_s": "192.54381411444814",
+        "A_actual_out_s": "263.71737733283896",
+        "B_status": "delivered",
+        "B_carrier": "R26",
+        "B_first_load_s": "428.8452080411407",
+        "B_actual_out_s": "785.3952080411407",
+        "delta": 521.6778307083017
+      },
+      {
+        "order_id": "IN07-0002",
+        "release_s": "122.738476",
+        "in": "IN07",
+        "assigned_out": "OUT03",
+        "eligible_types": "S,M,L",
+        "A_status": "delivered",
+        "A_carrier": "R34",
+        "A_first_load_s": "155.09553825237919",
+        "A_actual_out_s": "381.37594577589016",
+        "B_status": "delivered",
+        "B_carrier": "R27",
+        "B_first_load_s": "158.27854137447406",
+        "B_actual_out_s": "792.3247534956862",
+        "delta": 410.94880771979604
+      },
+      {
+        "order_id": "IN02-0009",
+        "release_s": "271.878659",
+        "in": "IN02",
+        "assigned_out": "OUT07",
+        "eligible_types": "S,M,L",
+        "A_status": "delivered",
+        "A_carrier": "R46",
+        "A_first_load_s": "330.42854137447404",
+        "A_actual_out_s": "381.5952080411407",
+        "B_status": "delivered",
+        "B_carrier": "R13",
+        "B_first_load_s": "732.0118747078074",
+        "B_actual_out_s": "769.0118747078074",
+        "delta": 387.41666666666663
+      }
+    ],
+    "maxAdvance": [
+      {
+        "order_id": "IN09-0002",
+        "release_s": "99.833482",
+        "in": "IN09",
+        "assigned_out": "OUT02",
+        "eligible_types": "S,M,L",
+        "A_status": "delivered",
+        "A_carrier": "R49",
+        "A_first_load_s": "125.06187470780738",
+        "A_actual_out_s": "870.6618747078073",
+        "B_status": "delivered",
+        "B_carrier": "R39",
+        "B_first_load_s": "122.60415894203436",
+        "B_actual_out_s": "192.49381411444813",
+        "delta": -678.1680605933592
+      },
+      {
+        "order_id": "IN02-0003",
+        "release_s": "78.429807",
+        "in": "IN02",
+        "assigned_out": "OUT03",
+        "eligible_types": "M,L",
+        "A_status": "delivered",
+        "A_carrier": "R16",
+        "A_first_load_s": "140.07854137447404",
+        "A_actual_out_s": "1044.949753495686",
+        "B_status": "delivered",
+        "B_carrier": "R13",
+        "B_first_load_s": "124.27854137447406",
+        "B_actual_out_s": "622.1247534956862",
+        "delta": -422.82499999999993
+      },
+      {
+        "order_id": "IN06-0005",
+        "release_s": "204.309927",
+        "in": "IN06",
+        "assigned_out": "OUT03",
+        "eligible_types": "S,M,L",
+        "A_status": "delivered",
+        "A_carrier": "R24",
+        "A_first_load_s": "244.74381411444816",
+        "A_actual_out_s": "691.419049224166",
+        "B_status": "delivered",
+        "B_carrier": "R01",
+        "B_first_load_s": "238.96995741637954",
+        "B_actual_out_s": "290.71042853451087",
+        "delta": -400.7086206896551
+      },
+      {
+        "order_id": "IN01-0009",
+        "release_s": "525.823486",
+        "in": "IN01",
+        "assigned_out": "OUT07",
+        "eligible_types": "S,M,L",
+        "A_status": "delivered",
+        "A_carrier": "R21",
+        "A_first_load_s": "1010.8965410474916",
+        "A_actual_out_s": "1046.4590553540108",
+        "B_status": "delivered",
+        "B_carrier": "R01",
+        "B_first_load_s": "633.1231431418848",
+        "B_actual_out_s": "661.8139290569769",
+        "delta": -384.6451262970339
+      }
+    ],
+    "sum": -458.8080671141421,
+    "carrierChanged": 55,
+    "mature": 179,
+    "rescue": [
+      "IN02-0001",
+      "IN06-0002",
+      "IN09-0002",
+      "IN02-0004",
+      "IN09-0003",
+      "IN06-0005",
+      "IN08-0004",
+      "IN07-0004",
+      "IN04-0010",
+      "IN09-0006",
+      "IN03-0009",
+      "IN09-0008",
+      "IN01-0009",
+      "IN09-0009",
+      "IN08-0010",
+      "IN02-0019",
+      "IN07-0013"
+    ],
+    "harm": [
+      "IN10-0002",
+      "IN07-0002",
+      "IN03-0004",
+      "IN06-0004",
+      "IN06-0006",
+      "IN08-0005",
+      "IN02-0009",
+      "IN04-0021",
+      "IN01-0013",
+      "IN01-0014"
+    ],
+    "stateChanges": {
+      "delivered→delivered": 67,
+      "reserved→reserved": 2,
+      "onboard→delivered": 7,
+      "onboard→onboard": 18,
+      "delivered→onboard": 5,
+      "reserved→waiting": 3,
+      "waiting→waiting": 108,
+      "onboard→waiting": 12,
+      "waiting→delivered": 5,
+      "reserved→delivered": 1,
+      "waiting→onboard": 10,
+      "delivered→waiting": 4
+    }
+  },
+  "extra": {
+    "out06Earlier": 5,
+    "out06Later": 4,
+    "out06Delta": 366.56818647128046,
+    "commonHarm": 7,
+    "commonRescue": 10
+  },
+  "common": [
+    {
+      "id": "IN05-0001",
+      "out": "OUT01",
+      "delta": -140.65833333333336,
+      "loadDelta": 21.933333333333334,
+      "afterLoadDelta": -162.5916666666667
+    },
+    {
+      "id": "IN04-0001",
+      "out": "OUT04",
+      "delta": -6.800000000000011,
+      "loadDelta": 0,
+      "afterLoadDelta": -6.799999999999997
+    },
+    {
+      "id": "IN01-0001",
+      "out": "OUT03",
+      "delta": -6.568965517241381,
+      "loadDelta": 0,
+      "afterLoadDelta": -6.568965517241381
+    },
+    {
+      "id": "IN03-0001",
+      "out": "OUT07",
+      "delta": 57.507894736842104,
+      "loadDelta": 0,
+      "afterLoadDelta": 57.50789473684209
+    },
+    {
+      "id": "IN10-0001",
+      "out": "OUT08",
+      "delta": -5.201724137931038,
+      "loadDelta": 0,
+      "afterLoadDelta": -5.201724137931038
+    },
+    {
+      "id": "IN09-0001",
+      "out": "OUT10",
+      "delta": 3,
+      "loadDelta": 4.5,
+      "afterLoadDelta": -1.5
+    },
+    {
+      "id": "IN08-0001",
+      "out": "OUT08",
+      "delta": 12.375,
+      "loadDelta": 0,
+      "afterLoadDelta": 12.375
+    },
+    {
+      "id": "IN04-0002",
+      "out": "OUT02",
+      "delta": -42.65862068965518,
+      "loadDelta": 7.105427357601002e-15,
+      "afterLoadDelta": -42.65862068965518
+    },
+    {
+      "id": "IN07-0001",
+      "out": "OUT09",
+      "delta": -24.874137931034483,
+      "loadDelta": -16.686206896551738,
+      "afterLoadDelta": -8.187931034482745
+    },
+    {
+      "id": "IN02-0002",
+      "out": "OUT01",
+      "delta": -0.9135486020430506,
+      "loadDelta": -4.768721015836171,
+      "afterLoadDelta": 3.855172413793113
+    },
+    {
+      "id": "IN01-0002",
+      "out": "OUT01",
+      "delta": -39.69310344827585,
+      "loadDelta": -1.2999999999999972,
+      "afterLoadDelta": -38.39310344827585
+    },
+    {
+      "id": "IN04-0003",
+      "out": "OUT05",
+      "delta": 5.2215945790545675,
+      "loadDelta": 10.187686533077539,
+      "afterLoadDelta": -4.966091954022971
+    },
+    {
+      "id": "IN03-0002",
+      "out": "OUT10",
+      "delta": -14.761738754278781,
+      "loadDelta": 10.369870441123567,
+      "afterLoadDelta": -25.131609195402348
+    },
+    {
+      "id": "IN02-0003",
+      "out": "OUT03",
+      "delta": -422.82499999999993,
+      "loadDelta": -15.799999999999983,
+      "afterLoadDelta": -407.0249999999999
+    },
+    {
+      "id": "IN08-0002",
+      "out": "OUT06",
+      "delta": -0.5344827586206975,
+      "loadDelta": -0.5,
+      "afterLoadDelta": -0.034482758620697496
+    },
+    {
+      "id": "IN10-0002",
+      "out": "OUT01",
+      "delta": 340.91777323703735,
+      "loadDelta": 2.582914896932664,
+      "afterLoadDelta": 338.3348583401047
+    },
+    {
+      "id": "IN05-0002",
+      "out": "OUT02",
+      "delta": 27.771307222732673,
+      "loadDelta": 5.497456648020091,
+      "afterLoadDelta": 22.273850574712583
+    },
+    {
+      "id": "IN09-0002",
+      "out": "OUT02",
+      "delta": -678.1680605933592,
+      "loadDelta": -2.457715765773017,
+      "afterLoadDelta": -675.7103448275861
+    },
+    {
+      "id": "IN02-0004",
+      "out": "OUT06",
+      "delta": -163.69622151289946,
+      "loadDelta": 20.564123314686725,
+      "afterLoadDelta": -184.2603448275862
+    },
+    {
+      "id": "IN04-0004",
+      "out": "OUT05",
+      "delta": 43.712068965517204,
+      "loadDelta": 4.627873563218429,
+      "afterLoadDelta": 39.084195402298775
+    },
+    {
+      "id": "IN01-0003",
+      "out": "OUT01",
+      "delta": 101.24650886922132,
+      "loadDelta": -7.946307222732742,
+      "afterLoadDelta": 109.192816091954
+    },
+    {
+      "id": "IN06-0003",
+      "out": "OUT07",
+      "delta": 51.666666666666686,
+      "loadDelta": 14.824999999999989,
+      "afterLoadDelta": 36.8416666666667
+    },
+    {
+      "id": "IN03-0003",
+      "out": "OUT07",
+      "delta": 30.597953102191553,
+      "loadDelta": 49.16255545299873,
+      "afterLoadDelta": -18.564602350807178
+    },
+    {
+      "id": "IN07-0002",
+      "out": "OUT03",
+      "delta": 410.94880771979604,
+      "loadDelta": 3.183003122094874,
+      "afterLoadDelta": 407.7658045977012
+    },
+    {
+      "id": "IN08-0003",
+      "out": "OUT02",
+      "delta": 3,
+      "loadDelta": 3.7310344827586164,
+      "afterLoadDelta": -0.7310344827586164
+    },
+    {
+      "id": "IN02-0005",
+      "out": "OUT08",
+      "delta": 86.89999999999998,
+      "loadDelta": 65.26666666666668,
+      "afterLoadDelta": 21.633333333333297
+    },
+    {
+      "id": "IN04-0005",
+      "out": "OUT04",
+      "delta": 62.13103448275865,
+      "loadDelta": -52.727586206896575,
+      "afterLoadDelta": 114.85862068965523
+    },
+    {
+      "id": "IN10-0003",
+      "out": "OUT06",
+      "delta": 120,
+      "loadDelta": 21.116363042299128,
+      "afterLoadDelta": 98.88363695770087
+    },
+    {
+      "id": "IN03-0004",
+      "out": "OUT10",
+      "delta": 196.03947368421052,
+      "loadDelta": 88.5,
+      "afterLoadDelta": 107.53947368421052
+    },
+    {
+      "id": "IN04-0006",
+      "out": "OUT08",
+      "delta": -240.94473684210521,
+      "loadDelta": -94.08684210526314,
+      "afterLoadDelta": -146.85789473684207
+    },
+    {
+      "id": "IN09-0003",
+      "out": "OUT03",
+      "delta": -329.22413793103453,
+      "loadDelta": 4.296551724137913,
+      "afterLoadDelta": -333.5206896551724
+    },
+    {
+      "id": "IN02-0006",
+      "out": "OUT08",
+      "delta": 64.27495714508342,
+      "loadDelta": 71.14334794968104,
+      "afterLoadDelta": -6.868390804597624
+    },
+    {
+      "id": "IN06-0004",
+      "out": "OUT06",
+      "delta": 521.6778307083017,
+      "loadDelta": 236.30139392669258,
+      "afterLoadDelta": 285.37643678160913
+    },
+    {
+      "id": "IN01-0004",
+      "out": "OUT03",
+      "delta": -55.55570427152014,
+      "loadDelta": 21.529640556066056,
+      "afterLoadDelta": -77.0853448275862
+    },
+    {
+      "id": "IN10-0004",
+      "out": "OUT03",
+      "delta": -69.60000000000002,
+      "loadDelta": 1.2833333333333314,
+      "afterLoadDelta": -70.88333333333333
+    },
+    {
+      "id": "IN03-0005",
+      "out": "OUT10",
+      "delta": -87.32758620689651,
+      "loadDelta": -50.413793103448285,
+      "afterLoadDelta": -36.91379310344823
+    },
+    {
+      "id": "IN07-0003",
+      "out": "OUT02",
+      "delta": 54.29655172413794,
+      "loadDelta": 10.734482758620686,
+      "afterLoadDelta": 43.562068965517255
+    },
+    {
+      "id": "IN06-0005",
+      "out": "OUT03",
+      "delta": -400.7086206896551,
+      "loadDelta": -5.773856698068613,
+      "afterLoadDelta": -394.9347639915865
+    },
+    {
+      "id": "IN08-0004",
+      "out": "OUT05",
+      "delta": -362.01724137931035,
+      "loadDelta": -46.58793103448272,
+      "afterLoadDelta": -315.4293103448276
+    },
+    {
+      "id": "IN09-0004",
+      "out": "OUT07",
+      "delta": 85.73103448275862,
+      "loadDelta": 107.39655172413796,
+      "afterLoadDelta": -21.665517241379348
+    },
+    {
+      "id": "IN05-0003",
+      "out": "OUT06",
+      "delta": 12.465517241379303,
+      "loadDelta": 73.62413793103445,
+      "afterLoadDelta": -61.15862068965515
+    },
+    {
+      "id": "IN10-0005",
+      "out": "OUT05",
+      "delta": -304.6034482758621,
+      "loadDelta": 114.04655172413788,
+      "afterLoadDelta": -418.65
+    },
+    {
+      "id": "IN06-0006",
+      "out": "OUT03",
+      "delta": 649.4999999999999,
+      "loadDelta": 164.71206896551718,
+      "afterLoadDelta": 484.7879310344827
+    },
+    {
+      "id": "IN03-0006",
+      "out": "OUT06",
+      "delta": -16.334482758620652,
+      "loadDelta": 19.551724137931046,
+      "afterLoadDelta": -35.8862068965517
+    },
+    {
+      "id": "IN09-0005",
+      "out": "OUT10",
+      "delta": 198.2396551724138,
+      "loadDelta": 88.16551724137929,
+      "afterLoadDelta": 110.0741379310345
+    },
+    {
+      "id": "IN10-0006",
+      "out": "OUT10",
+      "delta": 74.05689655172421,
+      "loadDelta": 142.9440721171672,
+      "afterLoadDelta": -68.88717556544299
+    },
+    {
+      "id": "IN08-0005",
+      "out": "OUT02",
+      "delta": 95.51547438646264,
+      "loadDelta": 89.98961231749718,
+      "afterLoadDelta": 5.525862068965466
+    },
+    {
+      "id": "IN04-0010",
+      "out": "OUT10",
+      "delta": -289.87159457905454,
+      "loadDelta": -145.11124975146834,
+      "afterLoadDelta": -144.7603448275862
+    },
+    {
+      "id": "IN02-0009",
+      "out": "OUT07",
+      "delta": 387.41666666666663,
+      "loadDelta": 401.5833333333333,
+      "afterLoadDelta": -14.166666666666686
+    },
+    {
+      "id": "IN01-0006",
+      "out": "OUT06",
+      "delta": 97.56038499567421,
+      "loadDelta": 145.9655172413793,
+      "afterLoadDelta": -48.40513224570509
+    },
+    {
+      "id": "IN03-0007",
+      "out": "OUT08",
+      "delta": 77.40453557005276,
+      "loadDelta": 88.16551724137935,
+      "afterLoadDelta": -10.76098167132659
+    },
+    {
+      "id": "IN08-0006",
+      "out": "OUT09",
+      "delta": 54.31896551724128,
+      "loadDelta": 73.9053091076288,
+      "afterLoadDelta": -19.586343590387514
+    },
+    {
+      "id": "IN09-0006",
+      "out": "OUT06",
+      "delta": -158.08702611060062,
+      "loadDelta": -157.23127898416385,
+      "afterLoadDelta": -0.8557471264367678
+    },
+    {
+      "id": "IN07-0005",
+      "out": "OUT08",
+      "delta": 157.6294824758096,
+      "loadDelta": 131.1007899813534,
+      "afterLoadDelta": 26.52869249445621
+    },
+    {
+      "id": "IN06-0008",
+      "out": "OUT09",
+      "delta": 262.30517241379323,
+      "loadDelta": 319.00689655172414,
+      "afterLoadDelta": -56.70172413793091
+    },
+    {
+      "id": "IN04-0013",
+      "out": "OUT07",
+      "delta": 5.8181463031925205,
+      "loadDelta": 17.358103731505025,
+      "afterLoadDelta": -11.539957428312505
+    },
+    {
+      "id": "IN03-0008",
+      "out": "OUT06",
+      "delta": -46.48333333333335,
+      "loadDelta": 19.551724137931046,
+      "afterLoadDelta": -66.0350574712644
+    },
+    {
+      "id": "IN01-0007",
+      "out": "OUT08",
+      "delta": -8.121082689250557,
+      "loadDelta": -46.14610809157307,
+      "afterLoadDelta": 38.02502540232251
+    },
+    {
+      "id": "IN08-0007",
+      "out": "OUT07",
+      "delta": 164.43185369680748,
+      "loadDelta": -15.878203774456779,
+      "afterLoadDelta": 180.31005747126426
+    },
+    {
+      "id": "IN06-0010",
+      "out": "OUT02",
+      "delta": -102.14166666666677,
+      "loadDelta": 141.42768199233728,
+      "afterLoadDelta": -243.56934865900405
+    },
+    {
+      "id": "IN06-0011",
+      "out": "OUT02",
+      "delta": -102.14166666666677,
+      "loadDelta": 141.42768199233728,
+      "afterLoadDelta": -243.56934865900405
+    },
+    {
+      "id": "IN01-0009",
+      "out": "OUT07",
+      "delta": -384.6451262970339,
+      "loadDelta": -377.77339790560677,
+      "afterLoadDelta": -6.871728391427155
+    },
+    {
+      "id": "IN09-0009",
+      "out": "OUT07",
+      "delta": -337.8038862946702,
+      "loadDelta": -303.8965517241379,
+      "afterLoadDelta": -33.90733457053227
+    },
+    {
+      "id": "IN06-0013",
+      "out": "OUT02",
+      "delta": -79,
+      "loadDelta": 141.42768199233728,
+      "afterLoadDelta": -220.42768199233728
+    },
+    {
+      "id": "IN08-0011",
+      "out": "OUT07",
+      "delta": 164.4318536968076,
+      "loadDelta": -15.878203774456779,
+      "afterLoadDelta": 180.31005747126437
+    },
+    {
+      "id": "IN02-0019",
+      "out": "OUT07",
+      "delta": -374.58333333333337,
+      "loadDelta": -309.26666666666677,
+      "afterLoadDelta": -65.3166666666666
+    },
+    {
+      "id": "IN07-0011",
+      "out": "OUT08",
+      "delta": 157.6294824758096,
+      "loadDelta": 131.1007899813534,
+      "afterLoadDelta": 26.52869249445621
+    }
+  ],
+  "continuation": {
+    "round": 8,
+    "newFindings": true,
+    "consecutiveNoNew": 0
+  }
+}
