@@ -476,6 +476,27 @@
         78
       ],
       "scope": "native coordinationLocalGuidance on/off; mixed effects across five paired seeds"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-五种子40秒接力单项",
+      "file": "【新】P0-五种子40秒接力单项.json",
+      "delivered": [
+        336,
+        209
+      ],
+      "missed300": [
+        759,
+        803
+      ],
+      "crossArmOrderRecordDiff": [
+        119,
+        75,
+        82,
+        103,
+        70
+      ],
+      "scope": "native coordinationRelay off/on; mixed effects across five paired seeds; actual adoption unknown"
     }
   ],
   "originalRawRetained": true,
@@ -497,6 +518,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "CORE_30_40_OLD5_TRAFFIC_LOCAL_COMPLETE_RELAY_RUNNING"
+    "status": "ALL_65_ARMS_COMPLETE_WITNESS_RUNNING"
   }
 }
