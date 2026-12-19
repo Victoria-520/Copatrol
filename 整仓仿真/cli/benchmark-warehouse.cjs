@@ -15,7 +15,7 @@ const sampleFile = path.join(__dirname, "..", "\u6570\u636e", "CoPatrol_\u65e5\u
 const sampleName = path.basename(sampleFile);
 const usage = [
   "node cli/benchmark-warehouse.cjs <baseline|combined> [--checkpoints=600,650,900]",
-  "  [--curve-step=10] [--prefix-horizon=30] [--coordination-budget-ms=200] [--budget-mode=wall|logical] [--logical-units-per-ms=N]",
+  "  [--curve-step=10] [--prefix-horizon=30] [--coordination-budget-ms=200] [--budget-mode=logical] [--logical-units-per-ms=N]",
   "  [--no-lllg] [--no-ltm] [--certified-homes] [--joint-tree | --no-joint-tree] [--commit-tree-anchors] [--batch-priority] [--safe-take-send]",
   "  [--late-recovery-04] [--eta2b] [--no-timing]",
   "  [--arrival-mode=frozen|continuous] [--tail-seed=20261111] [--tail-rate=12] [--audit] [--label=...] [--output=file]",
@@ -279,9 +279,9 @@ function main() {
     assert(combined || !values["experimental-urgent-slot"], "--experimental-urgent-slot requires combined");
     assert(combined || !values["late-recovery-04"], "--late-recovery-04 requires combined");
     assert(combined || !values["eta2b"], "--eta2b requires combined");
-    const budgetMode = values["budget-mode"] ?? null;
+    const budgetMode = values["budget-mode"] ?? "logical";
     if (budgetMode !== null) {
-      assert(["wall", "logical"].includes(budgetMode), "Invalid --budget-mode (use wall or logical)");
+      assert(budgetMode==="logical", "Wall budget disabled; use --budget-mode=logical");
     }
     const logicalUnitsPerMs = values["logical-units-per-ms"] !== undefined
       ? positive(values["logical-units-per-ms"], "logical-units-per-ms")

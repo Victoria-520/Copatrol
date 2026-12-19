@@ -356,12 +356,12 @@ function runSingleExperiment({
   auditStepS = 2
 }) {
   loadEngine();
-  assert(track === "logical" || track === "wall", `Invalid track "${track}"`);
+  assert(track === "logical", "Wall experiment disabled (observer effect); use --track=logical");
   if (track === "wall" && audit) {
     throw new Error("Track B (wall) timed runs must never attach audit instrumentation; use --post-audit instead.");
   }
 
-  const budgetMode = track === "logical" ? "logical" : "wall";
+  const budgetMode = "logical";
   const totalS = durationS + drainS;
   const worldConfig = buildWorldConfig({
     scenario, orders, durationS, drainS, seed, rate, budgetMode, armConfig
@@ -623,9 +623,17 @@ function formatRunsCsv(runs) {
   return lines.join("\n") + "\n";
 }
 
-function loadResumeState(outPath) {
+function loadResumeState(outPath, expected) {
   if (!outPath || !fs.existsSync(outPath)) return {runsById: new Map(), postAuditsById: new Map()};
   const data = JSON.parse(fs.readFileSync(outPath, "utf8").replace(/^\uFEFF/, ""));
+  assert.equal(data.track, expected.track, "Resume track differs");
+  assert.equal(data.experimentType, expected.experimentType, "Resume experiment type differs");
+  assert.deepEqual(data.workload, expected.workload, "Resume order/map/seed/stop differs");
+  assert.deepEqual(data.provenance?.engineSha256, expected.provenance.engineSha256, "Resume engine differs");
+  assert.equal(data.provenance?.runnerSha256, expected.provenance.runnerSha256, "Resume runner differs");
+  assert.equal(data.provenance?.nodeVersion, expected.provenance.nodeVersion, "Resume runtime differs");
+  const cleanArgs = argv => (argv ?? []).filter(x=>x!=="--resume");
+  assert.deepEqual(cleanArgs(data.provenance?.argv), cleanArgs(expected.provenance.argv), "Resume experiment options differ");
   const runsById = new Map();
   for (const run of data.runs ?? []) {
     if (run?.runId && run.status === "completed") runsById.set(run.runId, run);
@@ -718,6 +726,7 @@ function runTrackWallABBA({
   resumeState,
   onCheckpoint
 }) {
+  throw new Error("Track B wall experiments disabled; wall clock is measurement only");
   const arms = {A: armAConfig, B: armBConfig};
   const runs = [];
   for (let i = 0; i < sequence.length; i++) {
@@ -843,16 +852,16 @@ const USAGE = [
   "  --relay                            Combined only: enable relay hub",
   "  --ltm / --no-ltm                   Combined only: traffic history (default: on)",
   "  --lllg / --no-lllg                 Combined only: local guidance (default: on)",
-  "  --prefix-horizon=<sec>             Combined prefix horizon (default: 30)",
+  "  --prefix-horizon=<sec>             Combined prefix horizon (default: 40)",
   "  --coordination-budget-ms=<ms>      Combined coordination budget ms (default: 200)",
   "  --logical-units-per-ms=<num>       Logical budget units per ms (Track A)",
   "",
   "Tracks & Experiments:",
-  "  --track=logical|wall               Dual-track mode (Track A logical vs Track B wall)",
+  "  --track=logical                    Logical decision budgets only; wall is report-only",
   "  --aa                               Track A: run A1 & A2 serially, assert 0.0% per-order diff",
   "  --audit                            Track A: run full action + pose/cargo/energy hard-constraint audit",
-  "  --abba                             Track B: run A,B,B,A wall-clock comparison (zero observer effect)",
-  "  --sequence=A,B,B,A                 Track B: custom alternating run sequence",
+  "  --abba                             Disabled in logical-only experiment build",
+  "  --sequence=A,B,B,A                 Disabled in logical-only experiment build",
   "  --arm-a=<spec>                     Arm A spec, e.g. baseline or combined (default: baseline)",
   "  --arm-b=<spec>                     Arm B spec, e.g. combined+04+eta2b (default: combined)",
   "  --post-audit                       Track B: separate un-timed hard-constraint audit after timed runs",
@@ -924,7 +933,8 @@ function main(argv = process.argv.slice(2)) {
   const isAa = Boolean(values.aa);
   assert(!(isAa && isAbba), "Choose either --aa (Track A) or --abba/--sequence (Track B), not both");
 
-  const track = values.track ?? (isAbba ? "wall" : "logical");
+  const track = values.track ?? "logical";
+  assert(!isAbba && track === "logical", "Wall experiment disabled (observer effect); use --track=logical");
   assert(track === "logical" || track === "wall", `Invalid --track "${track}" (expected logical or wall)`);
   if (isAa) assert(track === "logical", "--aa requires --track=logical");
   if (isAbba) assert(track === "wall", "--abba / --sequence requires --track=wall");
@@ -962,15 +972,15 @@ function main(argv = process.argv.slice(2)) {
     relay: Boolean(values.relay),
     ltm: values["no-ltm"] ? false : true,
     lllg: values["no-lllg"] ? false : true,
-    prefixHorizonS: values["prefix-horizon"] !== undefined ? parsePositive(values["prefix-horizon"], "prefix-horizon") : 30,
+    prefixHorizonS: values["prefix-horizon"] !== undefined ? parsePositive(values["prefix-horizon"], "prefix-horizon") : 40,
     coordinationBudgetMs: values["coordination-budget-ms"] !== undefined ? parsePositive(values["coordination-budget-ms"], "coordination-budget-ms") : 200,
     logicalUnitsPerMs: values["logical-units-per-ms"] !== undefined ? parsePositive(values["logical-units-per-ms"], "logical-units-per-ms") : null
   };
 
   const outPath = values.out ? path.resolve(values.out) : null;
   const csvPath = values.csv ? path.resolve(values.csv) : null;
-  const resumeState = values.resume && outPath ? loadResumeState(outPath) : null;
   const provenance = collectProvenance(argv, orderBundle.orderSha256);
+  provenance.runnerSha256 = createHash("sha256").update(fs.readFileSync(__filename)).digest("hex");
 
   const reportBase = {
     schemaVersion: SCHEMA_VERSION,
@@ -994,6 +1004,8 @@ function main(argv = process.argv.slice(2)) {
     },
     provenance
   };
+
+  const resumeState = values.resume && outPath ? loadResumeState(outPath, reportBase) : null;
 
   const persistCheckpoint = (partial) => {
     if (!outPath) return;

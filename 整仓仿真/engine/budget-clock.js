@@ -6,16 +6,17 @@ const clockStack=[];
 
 function createBudgetClock(config={}){
   const cfg=config&&typeof config==="object"?config:{};
-  const mode=cfg.budgetMode==="logical"?"logical":"wall";
+  if(cfg.budgetMode!==undefined&&cfg.budgetMode!=="logical")throw new Error("Only logical decision budgets are enabled; wall clock is measurement only");
+  const mode="logical";
   const rawUnits=Number(cfg.logicalUnitsPerMs);
   const unitsPerMs=Number.isFinite(rawUnits)&&rawUnits>0?rawUnits:DEFAULT_UNITS_PER_MS;
-  const countLogicalWork=mode==="logical"||cfg.countLogicalWork===true;
+  const countLogicalWork=true;
   let units=0;
   return {
     mode,
     unitsPerMs,
     now(){
-      return mode==="logical"?units/unitsPerMs:wallNow();
+      return units/unitsPerMs;
     },
     tick(cost=1){
       if(countLogicalWork&&Number.isFinite(cost)&&cost>0)units+=cost;
@@ -27,10 +28,10 @@ function createBudgetClock(config={}){
   };
 }
 
-const fallbackWallClock=createBudgetClock({budgetMode:"wall"});
+const fallbackLogicalClock=createBudgetClock({budgetMode:"logical"});
 
 function activeClock(){
-  return clockStack.length?clockStack[clockStack.length-1]:fallbackWallClock;
+  return clockStack.length?clockStack[clockStack.length-1]:fallbackLogicalClock;
 }
 
 function withClock(clock,fn){

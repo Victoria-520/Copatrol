@@ -56,7 +56,7 @@ if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
   const results=(requested==="all"?scenarios:scenarios.filter(s=>s.id===requested)).map(s=>{
     const limit=seconds??s.durationS;
     const config={...s,inputRate,nearbyDispatch:policy==="nearby",durationS:Math.max(s.durationS,limit),
-      seed:seed??s.seed,spatialVariant,orderCutoffS:limit,orderRecords,coordinationVariant,
+      seed:seed??s.seed,spatialVariant,orderCutoffS:limit,orderRecords,coordinationVariant,budgetMode:"logical",
       prefixHorizonS:prefixArg===undefined?undefined:Number(prefixArg),
       coordinationBudgetMs:budgetArg===undefined?undefined:Number(budgetArg),coordinationLocalGuidance,coordinationTraffic};
     if(includeMetrics)return measure(config,limit);
