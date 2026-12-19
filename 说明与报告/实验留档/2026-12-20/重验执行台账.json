@@ -637,6 +637,28 @@
       "inMotionAttempts": 7,
       "actualSubmissions": 0,
       "scope": "five tapes × two horizons × 2B off/on; not 20 independent seeds"
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-普通8档多出口合单对照",
+      "file": "【新】P2-普通8档多出口合单对照.json",
+      "arms": 5,
+      "seeds": 5,
+      "delivered": [
+        1087,
+        1080
+      ],
+      "missed300": [
+        40,
+        44
+      ],
+      "diffOrders": [
+        82,
+        0,
+        41,
+        105,
+        0
+      ]
     }
   ],
   "originalRawRetained": true,
@@ -658,6 +680,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE25_OF145_COMPLETE_MULTIOUT_RUNNING"
+    "status": "NORMAL_FEATURE30_OF145_COMPLETE_CALENDAR_CHARGE_RUNNING"
   }
 }
