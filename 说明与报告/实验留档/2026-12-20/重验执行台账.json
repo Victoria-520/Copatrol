@@ -229,7 +229,7 @@
       "key": "P0-联合机制拆分阶段摘要",
       "file": "【新】P0-联合机制拆分阶段摘要.json",
       "scope": "partial 30s matrix; no efficacy conclusion",
-      "completedArms": 6
+      "completedArms": 10
     }
   ],
   "originalRawRetained": true,
@@ -251,6 +251,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "QUEUED_SERIAL"
+    "status": "RUNNING_FIRST_BASELINE"
   }
 }
