@@ -15,6 +15,14 @@ const make=rows=>{
   fault:{robotId:'R45',atS:Infinity}});
  w.schedule=()=>{};w.nextSchedule=Infinity;return w;
 };
+// Keep the initial order ineligible until the controlled service, then
+// bind a legal vehicle and payload exactly as the dispatcher would.
+function reserve(w,v,o){
+ w.pending.set(o.pickupPortId,[]);
+ Object.assign(o,{status:'reserved',carrier:v.id,eligibleTypes:[v.type],volumeM3:.003,weightKg:1,
+  dimensionsM:{length:.2,width:.1,height:.15}});
+ v.orderIds=[o.id];
+}
 const ids=w=>Array.from(w.burstFirstLoadExitStatus().remaining);
 t('pre-ebb release within EPS is included while release stamped exactly ebb is excluded',()=>{
  const w=make([mk('micro-old',340-EPS/2),mk('new',340)]);
@@ -26,10 +34,9 @@ t('pre-ebb release within EPS is included while release stamped exactly ebb is e
 });
 t('pickup END exactly at ebb clears frozen reservation; later OUT still delivers normally',()=>{
  const w=make([mk('old-occupied',0),mk('new',340)]), o=w.orders[0], v=w.robots[0];
- w.pending.set('IN01',[]);
- o.status='reserved';o.carrier=v.id;
+ reserve(w,v,o);
  v.plan={start:0,index:0,until:341,trip:{events:[
-   {from:v.at,to:v.at,heading:v.heading, t0:331,t1:340,done:{kind:'pickup',order:o}},
+   {from:v.at,to:v.at,heading:v.heading, t0:331,t1:340,done:{kind:'pickup',order:o,port:o.pickupPortId}},
    {from:v.at,to:v.at,heading:v.heading, t0:340,t1:341,done:{kind:'delivery',order:o,port:'OUT01'}}
  ]}};
  w.advance(340,false);
@@ -43,22 +50,22 @@ t('pickup END exactly at ebb clears frozen reservation; later OUT still delivers
  A.equal(w.metrics.delivered,1);A.equal(o.deliveredAtS,341);A.equal(v.cargo.length,0);
 });
 t('UI states that 90s is start timing and renders reported limit, not completion',()=>{
- const vs=fs.readFileSync(P.join(web,'view.js'),'utf8');
- const labels={}, methods=vs.slice(vs.indexOf('function renderQueueStatus('),vs.indexOf('function refreshControls('));
- const c=vm.createContext({text:(k,v)=>{labels[k]=v},shownArrivalRate:20});
- vm.runInContext(methods,c);
+ const {renderQueueStatus}=require(P.join(web,'view.js'));
+ const elements={queueBreakdown:{textContent:''},handoffBreakdown:{textContent:''}};
  const w=make([mk('start-before-end-after',0)]);
  const o=w.orders[0];o.firstPickupStartS=89;
- w.pending.set('IN01',[]);o.status='reserved';o.carrier=w.robots[0].id;
- w.time=97;w.complete(w.robots[0],{kind:'pickup',order:o},97);
+ reserve(w,w.robots[0],o);
+ w.time=97;w.complete(w.robots[0],{kind:'pickup',order:o,port:o.pickupPortId},97);
  const firstPickup=w.pickupSummary();
  A.equal(firstPickup.violations,0);A.equal(w.burstFirstLoadLedger.firstComplete.get(o.id).completedAt,97);
- c.stats={...w.summary(),firstPickup};
- vm.runInContext('renderQueueStatus(stats,20)',c);
- A.match(labels.queueBreakdown,/首次取货未在 90 秒内开始 0 件/);
- c.stats.firstPickup={limitS:87,violations:1};
- vm.runInContext('renderQueueStatus(stats,20)',c);
- A.match(labels.queueBreakdown,/首次取货未在 87 秒内开始 1 件/);
+ const stats={...w.summary(),firstPickup};
+ const rendered=renderQueueStatus(stats,elements);
+ A.match(rendered.queueBreakdown,/首次取货未在 90 秒内开始 0 件/);
+ A.equal(elements.queueBreakdown.textContent,rendered.queueBreakdown);
+ stats.firstPickup={limitS:87,violations:1};
+ const renderedCustom=renderQueueStatus({stats},elements);
+ A.match(renderedCustom.queueBreakdown,/首次取货未在 87 秒内开始 1 件/);
+ A.equal(elements.queueBreakdown.textContent,renderedCustom.queueBreakdown);
 });
 
 t('unordered tied pre-ebb intake is stably frozen exactly once, not stamped-at-ebb or newer intake',()=>{

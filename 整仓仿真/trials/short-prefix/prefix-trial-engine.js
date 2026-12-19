@@ -1,6 +1,8 @@
 "use strict";
 function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}){
   const D=WarehouseData, M=WarehouseMotion, Base=WarehouseSimulation.World;
+  const clocks=globalThis.WarehouseBudgetClock;
+  assert(clocks,"短前缀试验需要逻辑预算模块");
   const includeAudit=args.includes("--audit");
   const prefixFlag="--prefix-seconds=";
   const prefixArg=args.find(arg=>arg.startsWith(prefixFlag));
@@ -50,7 +52,7 @@ function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}
     const heading={N:"north",E:"east",S:"south",W:"west"}[port.edge];
     return port.at.map((axis,i)=>axis-1.62*M.V[heading][i]);
   }
-  const cycleMs=[], activeCycleMs=[], selections=[];
+  const cycleMs=[], activeCycleMs=[], logicalCycleUnits=[], selections=[];
   const prefixRejections={assignment:new Map(),continuation:new Map()};
   const recordRejection=stage=>reason=>stage.set(reason,(stage.get(reason)??0)+1);
   let timeouts=0, forecastCycles=0, setupMs=0, waitingSpaceRejections=0, waitingSpaceDeferrals=0;
@@ -163,7 +165,8 @@ function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}
           actionCount:trip.events.length}:null;
       };
       if(base.valid&&base.seconds<horizonS)for(const at of nearby){
-        if(proposed===2||performance.now()>=deadlineMs)break;
+          this.budgetClock.tick(1);
+        if(proposed===2||this.budgetClock.now()>=deadlineMs)break;
         if(base.seconds+M.distance(at,base.point)/D.movementSpeed(v.type,cargoAfter)>horizonS||
           parked.some(box=>M.intersects(M.footprint(v.type,at,"east"),box)))continue;
         const trip=Object.assign(new M.Trip(v.type,base.point,base.heading),base,{events:base.events.slice()});
@@ -180,7 +183,8 @@ function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}
       const stops=this.rankTransit?this.rankTransit(v,port):
         nearby.filter(at=>M.distance(at,port.at)<remaining-1).map(at=>({at}));
       for(const {at} of stops){
-        if(proposed===2||performance.now()>=deadlineMs)break;
+          this.budgetClock.tick(1);
+        if(proposed===2||this.budgetClock.now()>=deadlineMs)break;
         if(M.distance(v.at,at)/speed>horizonS||
           parked.some(box=>M.intersects(M.footprint(v.type,at,"east"),box)))continue;
         const trip=new M.Trip(v.type,v.at,v.heading);
@@ -194,8 +198,13 @@ function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}
       }
     }
     schedule(){
+      if(this.budgetClock?.mode!=="logical")throw Error("短前缀试验仅支持逻辑预算");
+      return clocks.withClock(this.budgetClock,()=>this.scheduleLogical());
+    }
+    scheduleLogical(){
       if(!this.trialVehicles)this.initializeTrial();
-      const start=performance.now(), deadlineMs=start+budgetMs;
+      const start=performance.now(), logicalStart=this.budgetClock.now(), deadlineMs=logicalStart+budgetMs;
+      const startUnits=this.budgetClock.snapshot().units;
       let active=false;
       this.bookings.cleanup(this.time);
       try{
@@ -210,7 +219,7 @@ function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}
           active=true;
           const mission=v.prefixOrders, pickup=mission.some(order=>order.status==="reserved");
           const remaining=mission.filter(order=>order.status===(pickup?"reserved":"onboard"));
-          for(let count=remaining.length;count>0&&!v.plan&&performance.now()<deadlineMs;count--){
+          for(let count=remaining.length;count>0&&!v.plan&&this.budgetClock.now()<deadlineMs;count--){
             const offers=this.serviceCandidates(v,remaining.slice(0,count),pickup,deadlineMs,useForecast,count===1);
             for(const {trip,actionCount} of offers){
               if(this.commitDeliveryPrefix(v,trip,actionCount,mission,continuationLimits)!==null)break;
@@ -237,7 +246,8 @@ function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}
           if(fixture!=="west")options.sort((a,b)=>M.distance(a.at,inlet.at)/D.transportProfiles[a.type].emptyMps-
               M.distance(b.at,inlet.at)/D.transportProfiles[b.type].emptyMps);
           for(const v of options.slice(0,2)){
-            if(performance.now()>=deadlineMs)break;
+          this.budgetClock.tick(1);
+            if(this.budgetClock.now()>=deadlineMs)break;
             active=true;
             const batch=batched?this.cargoBatch(v,order.pickupPortId,order):[order];
             if(batched){
@@ -259,7 +269,8 @@ function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}
           const cost=offer=>offer.estimatedDeliveryS/(batched?Math.sqrt(offer.orders.length):1);
           offers.sort((a,b)=>cost(a)-cost(b)||a.order.releaseAtS-b.order.releaseAtS);
           for(const {order,orders,vehicle,trip,actionCount} of offers){
-            if(performance.now()>=deadlineMs)break;
+          this.budgetClock.tick(1);
+            if(this.budgetClock.now()>=deadlineMs)break;
             if(policy==="reserve"&&!this.reservesWaitingSpace(vehicle,trip))continue;
             if(this.commitDeliveryPrefix(vehicle,trip,actionCount,orders,limits)===null)continue;
             selections.push({order:order.id,vehicle:vehicle.id,atS:this.time,parcels:orders.length});
@@ -270,13 +281,14 @@ function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}
         const elapsed=performance.now()-start;
         cycleMs.push(elapsed);
         if(active)activeCycleMs.push(elapsed);
-        if(elapsed>=budgetMs)timeouts++;
+        logicalCycleUnits.push(this.budgetClock.snapshot().units-startUnits);
+        if(this.budgetClock.now()>=deadlineMs)timeouts++;
       }
     }
   }
 
   const scenario={id:"prefix-trial",name:"Short prefix dispatch trial",seed,
-    durationS:seconds,inputRate:rate,verifiedPrefixHolds,
+    durationS:seconds,inputRate:rate,verifiedPrefixHolds,budgetMode:"logical",
     ...(fixture==="zones-double11"?{burst:{from:85,to:340}}:{})};
   function runTrial(){
     const wallStart=performance.now(), w=new Trial(scenario);
@@ -334,7 +346,7 @@ function runPrefixTrial(args,{assert,auditParking,transitGuidance,auditScenario}
     const occupied=w.bookings.parkedBoxes(w.time);
     const freeWaitingPoses=scenario.verifiedPrefixHolds.filter(({at,heading,vehicleTypes})=>
       vehicleTypes.some(type=>!occupied.some(box=>M.intersects(box,M.footprint(type,at,heading))))).length;
-    return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,byPhase,freeWaitingPoses,waitingSpaceRejections,waitingSpaceDeferrals,waitingReserve:w.waitingReserve??0,
+    return {policy,fixture,seed,inputRate:rate,seconds,budgetMs,horizonS,budgetMode:"logical",logicalUnits:logicalCycleUnits.reduce((a,b)=>a+b,0),byPhase,freeWaitingPoses,waitingSpaceRejections,waitingSpaceDeferrals,waitingReserve:w.waitingReserve??0,
       prefixRejections:Object.fromEntries(Object.entries(prefixRejections).map(([stage,counts])=>[stage,Object.fromEntries(counts)])),
       fleet:{active:w.trialVehicles.map(v=>v.id),moved:w.trialVehicles.filter(v=>v.distanceEvents>0).length,
         served:w.trialVehicles.filter(v=>v.delivered>0).length,parked:w.robots.length-w.trialVehicles.length,tow:w.tows.length,setupMs},

@@ -3,26 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CoPatrol · 50 车整仓仿真</title>
+<title>CoPatrol · 整仓可解释调度诊断工作台</title>
 <style>
-:root{color-scheme:light;--ink:#173144;--muted:#48606b;--line:#c9d9df;--teal:#11675e;--paper:#fff;--ground:#e9eff1}
+:root{color-scheme:light;--ink:#173144;--muted:#48606b;--line:#c9d9df;--teal:#11675e;--teal-soft:#eaf8f3;--amber:#b45309;--amber-soft:#fef3c7;--red:#b91c1c;--red-soft:#fee2e2;--paper:#fff;--ground:#e9eff1}
 *{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:14px/1.5 "Microsoft YaHei UI",system-ui,sans-serif}
-main{max-width:1580px;margin:auto;padding:20px}
-header{background:#132d40;color:#fff;border-left:5px solid #6ccab8;padding:19px 23px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-h1{font-size:clamp(20px,2.35vw,33px);margin:0}header p{color:#d1e5e7;margin:5px 0 0}
+main{max-width:1580px;margin:auto;padding:18px}
+header{background:#132d40;color:#fff;border-left:5px solid #6ccab8;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(20px,2.2vw,30px);margin:0}header p{color:#d1e5e7;margin:4px 0 0;font-size:13px}
 #clock{font-size:26px;font-variant-numeric:tabular-nums;font-weight:700}
 .card{background:var(--paper);border:1px solid var(--line);padding:13px;min-width:0}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .controls{margin:12px 0}.controls p{margin:8px 0 0;color:var(--muted)}
-button,select{font:inherit;padding:5px 9px;background:#f8fbfc;color:var(--ink);border:1px solid #94aeb7;border-radius:4px}
-button{cursor:pointer}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #138579;outline-offset:2px}
+button,select,input[type="search"],input[type="text"]{font:inherit;padding:5px 9px;background:#f8fbfc;color:var(--ink);border:1px solid #94aeb7;border-radius:4px}
+button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #138579;outline-offset:2px}
 button:disabled{opacity:.55;cursor:default}.primary{background:#146c62;color:#fff;border-color:#146c62}
-.stats{display:grid;grid-template-columns:repeat(7,minmax(78px,1fr));gap:7px;margin:0 0 12px}
+.btn-sm{padding:3px 8px;font-size:12px}
+.file-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;background:#f8fbfc;color:var(--ink);border:1px solid #94aeb7;border-radius:4px;cursor:pointer;font-size:13px}
+.file-btn:hover{background:#eef5f7}
+.file-btn input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.workbench-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:9px;padding-top:9px;border-top:1px dashed #d7e3e7}
+.timeline-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:9px;padding:8px 10px;background:#f4f8f9;border:1px solid #d5e2e6;border-radius:6px}
+.timeline-bar input[type="range"]{flex:1 1 200px;min-width:140px;accent-color:var(--teal);cursor:pointer}
+.timeline-meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jump-group{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center}
+.live-badge{background:#fff7ed;border-color:#d97706;color:#9a3412;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 10px}
+.secondary-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0 0}
 .stat{background:#fff;border:1px solid var(--line);padding:6px 10px}.stat strong{font-size:22px;display:block;font-variant-numeric:tabular-nums}
 .stat span{color:var(--muted);font-size:12px}
+.stat-delivered{background:var(--teal-soft);border-color:#8dc9bb}
+.stat-delivered strong{color:#0d6558}
+.diag-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.diag-card{background:#f8fbfc;border:1px solid var(--line);border-left:3px solid #2b6f84;padding:6px 10px}
+.diag-card span{display:block;font-size:11px;color:var(--muted)}
+.diag-card strong{display:block;font-size:14px;font-variant-numeric:tabular-nums;margin-top:2px;color:var(--ink)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}
-.map-wrap,.table-wrap{overflow:auto}.map-wrap{background:#edf3f4;border:1px solid #cadae1}
-#map{width:100%;min-width:640px;height:auto;display:block;max-height:73vh}#map text{font-family:inherit;user-select:none}
+.map-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;margin-bottom:8px;font-size:12px}
+.overlay-toggles{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.overlay-toggles label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--ink)}
+.overlay-toggles input{accent-color:var(--teal)}
+.zoom-controls{display:inline-flex;align-items:center;gap:4px}
+.zoom-controls span{min-width:38px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+.map-wrap,.table-wrap{overflow:auto}.map-wrap{background:#edf3f4;border:1px solid #cadae1;position:relative;user-select:none;touch-action:none}
+#mapViewport{position:relative;width:100%;overflow:hidden;cursor:grab}
+#mapViewport.dragging{cursor:grabbing}
+#map{width:100%;min-width:600px;height:auto;display:block;max-height:73vh}#map text{font-family:inherit;user-select:none}
+#heatmapCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:8px 0 0}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .swatch{width:10px;height:10px;border-radius:2px}
@@ -34,18 +60,40 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 .log li{padding:4px 0;border-bottom:1px solid #e3ecef}
 #vehicleDetail{min-height:200px}#vehicleDetail dd{white-space:pre-line}
 .vehicle{cursor:pointer}
-.vehicle.selected>rect{stroke:#ffd060;stroke-width:.18}
+.vehicle.selected>rect.veh-body{stroke:#ffd060;stroke-width:.18}
 .vehicle:focus{outline:none}
-.vehicle:focus-visible>rect{stroke:#004e46;stroke-width:2px;vector-effect:non-scaling-stroke}
+.vehicle:focus-visible>rect.veh-body{stroke:#004e46;stroke-width:2px;vector-effect:non-scaling-stroke}
 .vehicle text{paint-order:stroke;stroke:#fff;stroke-width:.13;stroke-linejoin:round;font-weight:750;pointer-events:none}
-#robotTable{border-collapse:collapse;width:100%;white-space:nowrap}.fleet-list{margin-top:12px}
-#robotTable th,#robotTable td{padding:5px 8px;border-bottom:1px solid #e1e9ec;text-align:left}
-#robotTable thead{background:#e6f0f3;position:sticky;top:0}
-#robotTable tr.active{background:#dcf3eb}
-#robotTable button{padding:2px 6px;font-size:12px}
+#robotTable,.data-table{border-collapse:collapse;width:100%;white-space:nowrap}.fleet-list,.workbench-panel{margin-top:12px}
+#robotTable th,#robotTable td,.data-table th,.data-table td{padding:5px 8px;border-bottom:1px solid #e1e9ec;text-align:left;font-size:13px}
+#robotTable thead,.data-table thead{background:#e6f0f3;position:sticky;top:0;z-index:1}
+#robotTable tr.active,.data-table tr.active{background:#dcf3eb}
+#robotTable button,.data-table button{padding:2px 6px;font-size:12px}
 .roster{max-height:275px}
-@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#map{max-height:none}}
-@media(max-width:650px){main{padding:8px}.side{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat strong{font-size:19px}header{padding:12px}}
+.tracker-summary{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 9px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#eaf2f5;color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums}
+.pill.ok{background:var(--teal-soft);color:#0d6558}
+.pill.warn{background:var(--amber-soft);color:var(--amber)}
+.pill.bad{background:var(--red-soft);color:var(--red)}
+.order-detail-box{margin-top:10px;padding:10px 12px;background:#f8fbfc;border:1px solid var(--line);border-radius:6px}
+.lifecycle-bar{display:flex;height:18px;border-radius:4px;overflow:hidden;background:#e2ecee;margin:8px 0}
+.lifecycle-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;overflow:hidden;white-space:nowrap;min-width:2px}
+.seg-wait{background:#d97706}.seg-load{background:#2563eb}.seg-transit{background:#0f766e}.seg-drop{background:#065f46}
+.ab-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-top:10px;align-items:start}
+.delta-good{color:#0d6558;font-weight:650}.delta-bad{color:var(--red);font-weight:650}.delta-flat{color:var(--muted)}
+#abCompareChart{width:100%;height:auto;max-height:240px;background:#fbfdfc;border:1px solid var(--line);border-radius:4px;display:block}
+.support-panel summary{cursor:pointer;font-weight:650}
+.support-panel[open]>summary{margin-bottom:8px}
+.controls .support-panel{margin-top:10px}
+.data-details{margin:0 0 12px;padding:8px 12px}
+.run-state{padding-top:5px}
+.import-status{font-size:12px;color:#0f5d52}.import-status.err{color:var(--red);font-weight:600}
+#advancedCoordination{border-top:1px solid var(--line);padding-top:10px}
+.automatic-algorithms{margin:0 0 14px;padding:11px 14px;border:1px solid var(--line);border-radius:8px}
+.automatic-algorithms h3{margin:0 0 5px;font-size:15px}
+.automatic-algorithms p{margin:0}
+.automatic-algorithms ul{margin:6px 0 0;padding-left:20px}
+.automatic-algorithms ul:empty{display:none}
 .algorithm-dialog{width:min(650px,calc(100% - 28px));max-height:calc(100% - 28px);padding:0;border:1px solid var(--line);border-radius:9px;color:var(--ink);box-shadow:0 18px 55px #132d4038}
 .algorithm-dialog::backdrop{background:#132d4070}
 .algorithm-form{padding:22px}.algorithm-form h2{font-size:21px;margin-bottom:4px}
@@ -54,35 +102,20 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 .algorithm-field[hidden]{display:none}
 .algorithm-field select{width:100%}.algorithm-field small{color:var(--muted);font-weight:normal}
 .ltm-option{display:inline-flex;align-items:center;gap:7px}.ltm-option input{accent-color:var(--teal)}
-#ltmHelp{margin:4px 0 16px}
 .prefix-trial{margin:12px 0}.prefix-trial summary{cursor:pointer;font-weight:650}
 #prefixReport{max-height:240px;overflow:auto;font-size:12px}
 .algorithm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#map{max-height:none}.diag-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){main{padding:8px}.side{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.diag-strip{grid-template-columns:minmax(0,1fr)}.stat strong{font-size:19px}header{padding:12px}}
 @media(max-width:550px){.algorithm-form{padding:16px}.algorithm-fields{grid-template-columns:minmax(0,1fr);gap:12px}}
-/* Visual hierarchy only; keep every simulator control and its ID. */
-.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
-.secondary-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0 0}
-.stat-delivered{background:#eaf8f3;border-color:#8dc9bb}
-.stat-delivered strong{color:#0d6558}
-.support-panel summary{cursor:pointer;font-weight:650}
-.support-panel[open]>summary{margin-bottom:8px}
-.controls .support-panel{margin-top:10px}
-.data-details{margin:0 0 12px;padding:8px 12px}
-.run-state{padding-top:5px}
-#advancedCoordination{border-top:1px solid var(--line);padding-top:10px}
-.automatic-algorithms{margin:0 0 14px;padding:11px 14px;border:1px solid var(--line);border-radius:8px}
-.automatic-algorithms h3{margin:0 0 5px;font-size:15px}
-.automatic-algorithms p{margin:0}
-.automatic-algorithms ul{margin:6px 0 0;padding-left:20px}
-.automatic-algorithms ul:empty{display:none}
-@media(max-width:540px){.stats:not(.secondary-stats){grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <main>
-<header><div><h1>CoPatrol · 50 车整仓仿真</h1><p id="mapFacts"></p></div><output id="clock">00:00.0</output></header>
+<header><div><h1 id="pageTitle">CoPatrol · 50 车整仓仿真</h1><p id="mapFacts"></p></div><output id="clock">00:00.0</output></header>
 <section class="card controls" aria-label="仿真控制">
   <div class="toolbar">
+    <label>地图 <select id="selectMapPack" title="切换内置或自定义仓库地图包"></select></label>
     <label>场景 <select id="scenario"></select></label>
     <label>进件速度 <select id="inputRate" title="每分钟件数；更改后按相同场景和种子重跑"></select></label>
     <button id="play" class="primary" type="button">开始</button>
@@ -90,6 +123,31 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
     <button id="restart" type="button">重置</button>
     <label>播放倍率 <select id="scale"><option value="1">1×</option><option value="3" selected>3×</option><option value="6">6×</option><option value="10">10×</option></select></label>
     <button id="openAlgorithmOptions" type="button" aria-haspopup="dialog">算法设置</button>
+  </div>
+  <div class="workbench-row">
+    <label class="file-btn">导入地图 JSON<input type="file" id="importMapJson" accept=".json,application/json"></label>
+    <label class="file-btn">导入订单 CSV<input type="file" id="importOrdersCsv" accept=".csv,text/csv"></label>
+    <button id="clearOrdersCsv" class="btn-sm" type="button" hidden>清除自定义订单</button>
+    <span id="importStatus" class="import-status" role="status"></span>
+    <span style="flex:1"></span>
+    <button id="exportReportJson" class="btn-sm" type="button">导出 JSON 报告</button>
+    <button id="exportReportCsv" class="btn-sm" type="button">导出订单 CSV</button>
+    <button id="pinBaselineA" class="btn-sm" type="button">固定当前为基线 A</button>
+    <button id="compareCurrentB" class="btn-sm" type="button">与基线 A 对比</button>
+    <span id="pinStatus" class="subtle" style="margin:0"></span>
+  </div>
+  <div class="timeline-bar" aria-label="时间轴回放与事件跳转">
+    <button id="timelinePrev" class="btn-sm" type="button">◀ 上一帧</button>
+    <input id="timelineScrub" type="range" min="0" max="0" value="0" step="1" aria-label="时间轴回放进度">
+    <button id="timelineNext" class="btn-sm" type="button">下一帧 ▶</button>
+    <button id="timelineLive" class="btn-sm" type="button">回到实况</button>
+    <span id="timelineMeta" class="timeline-meta">实况 · 0 / 0 帧</span>
+    <div class="jump-group">
+      <button id="jumpBurst" class="btn-sm" type="button">跳到爆单</button>
+      <button id="jumpLate90" class="btn-sm" type="button">首个 90s 超时</button>
+      <button id="jumpLate300" class="btn-sm" type="button">首个 300s 迟到</button>
+      <button id="jumpBypass" class="btn-sm" type="button">首次拥堵绕行</button>
+    </div>
   </div>
   <p class="run-state"><strong id="currentMode"></strong> <span id="engineStatus" role="status"></span></p>
   <details class="support-panel">
@@ -111,12 +169,9 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
       <label class="algorithm-field">运行模式
         <select id="selectCoordination"></select><small id="coordinationHelp"></small>
       </label>
-      <label class="algorithm-field" for="selectScoringPriority">计分优先级
-        <select id="selectScoringPriority" aria-describedby="scoringPriorityHelp">
-          <option value="penalty" selected>罚分优先</option>
-          <option value="on-time" disabled>准时率优先（暂未开放）</option>
-        </select>
-        <small id="scoringPriorityHelp">当前仅用于同站换序，其他调度不变。准时率优先暂不能仿真。</small>
+      <label class="algorithm-field">调度预算时钟
+        <select id="selectBudgetMode"><option value="logical">逻辑时钟（正式实验）</option><option value="wall">真实时钟（仅演示）</option></select>
+        <small id="budgetModeHelp">逻辑时钟按工作量计预算；真实时钟可能受电脑性能影响。</small>
       </label>
       <label class="algorithm-field" id="legacyField">
         <span><input id="selectLegacy" type="checkbox"> 运行旧版滚动联调</span>
@@ -145,31 +200,17 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
         <span><input type="checkbox" id="enableBatchPriority" aria-describedby="batchPriorityHelp"> 开启限时合单</span>
         <small id="batchPriorityHelp">同入口、同出口的兼容货件优先尝试派车。单件等待到点也会优先。</small>
       </label>
+      <label class="algorithm-field" id="enableLtmField" hidden>
+        <span class="ltm-option"><input id="enableLtm" type="checkbox" aria-describedby="ltmHelp"> 启用 LTM 交通引导</span>
+        <small id="ltmHelp">仅联合调度生效：根据近期实际通行记录对候选路线排序，不替代预约检查。</small>
+      </label>
       </div>
-    <label class="ltm-option"><input id="enableLtm" type="checkbox" aria-describedby="ltmHelp"> 启用 LTM 交通引导</label>
-    <p id="ltmHelp" class="subtle"></p>
       <p id="jointComposition" class="subtle" hidden>联合实现借鉴 RHCR、RT-LaCAM* 和 LSRP-SWAP，结合 LLLG 局部引导和 LTM 通行记录。</p>
       <label class="algorithm-field" id="windowField" hidden>
         <span id="windowTitle">联合提交窗口</span>
         <select id="selectCommit"></select><small id="commitHelp"></small>
       </label>
 
-      <details class="prefix-trial">
-        <summary>独立试验</summary>
-        <p class="subtle">这些设置和试验不计入整仓结果。</p>
-        <div class="algorithm-fields">
-      <label class="algorithm-field">冷启动构造
-        <select id="selectConstructor"></select><small>仅保存选择，不会运行</small>
-      </label>
-      <label class="algorithm-field">在线调度
-        <select id="selectDispatch"></select><small>仅保存选择，不会运行</small>
-      </label>
-      <label class="algorithm-field">故障订单接管
-        <select id="selectFaultRepair"></select><small>仅保存选择，不会运行</small>
-      </label>
-        </div>
-      <button id="openRealtimeTrial" type="button">打开实时 LaCAM* 独立试验</button>
-      <p class="subtle">此试验需另有完整 CoPatrol 项目目录，不随本整仓包提供。</p>
     <details class="prefix-trial">
       <summary>短前缀试验（合成场景）</summary>
       <p class="subtle">使用自己的订单和场景，不改变整仓配置。</p>
@@ -185,10 +226,8 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
         <summary>完整试验结果</summary><pre id="prefixReport"></pre>
       </details>
     </details>
-      </details>
     </details>
     <div class="algorithm-actions">
-
       <button id="cancelAlgorithmOptions" type="button">取消</button>
       <button class="primary" type="submit">保存并应用</button>
     </div>
@@ -199,6 +238,12 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   <div class="stat stat-delivered"><strong id="delivered">0</strong><span>已送达</span></div>
   <div class="stat"><strong id="backlog">0</strong><span>未送达</span></div>
   <div class="stat"><strong id="pending">0</strong><span>等待指派</span></div>
+</section>
+<section class="diag-strip" id="diagnosticsStrip" aria-label="算法诊断指标栏">
+  <div class="diag-card"><span>P50 / P95 送达时延</span><strong id="diagLatency">— / —</strong></div>
+  <div class="diag-card"><span>90s 违例 / 300s 迟到与罚分</span><strong id="diagSla">0 件 · 迟到 0 (0.0)</strong></div>
+  <div class="diag-card"><span>联合超时率 / 在途拼接</span><strong id="diagCoord">直连模式 · 拼接 0</strong></div>
+  <div class="diag-card"><span>15A 省算 / S01 绕行 / 多OUT拼单</span><strong id="diagOpt">15A 0/0 · 绕行 0 · 拼单 0</strong></div>
 </section>
 <details class="card support-panel data-details">
   <summary>队列与车队详情</summary>
@@ -212,12 +257,39 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 </details>
 <div class="layout">
 <section class="card">
-  <div class="map-wrap"><svg id="map" viewBox="-1.2 -1.2 62.4 40.4" xmlns="http://www.w3.org/2000/svg" aria-label="仓库车队运行地图">
-    <defs><pattern id="grid" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M2 0 H0 V2" stroke="#668b91" stroke-opacity=".22" stroke-width=".05" fill="none"/></pattern></defs>
-    <g id="ground"></g><g id="bayLayer"></g><g id="route" pointer-events="none"></g><line id="hook" stroke="#73451d" stroke-width=".18" pointer-events="none" visibility="hidden"/><g id="markers"></g>
-  </svg></div>
+  <div class="map-bar" aria-label="空间叠加层与缩放控制">
+    <div class="overlay-toggles">
+      <label><input type="checkbox" id="overlayPortBadges" checked> 端口队列徽章</label>
+      <label><input type="checkbox" id="overlayBottlenecks" checked> 窄道与充电位占用</label>
+      <label><input type="checkbox" id="overlayBattery" checked> 电量条</label>
+      <label><input type="checkbox" id="overlayHeatmap"> 拥堵热力图</label>
+      <label><input type="checkbox" id="overlayConflictLinks" checked> 目标与冲突连线</label>
+    </div>
+    <div class="zoom-controls">
+      <button id="zoomOut" class="btn-sm" type="button" title="缩小">−</button>
+      <span id="zoomLevel">1.0×</span>
+      <button id="zoomIn" class="btn-sm" type="button" title="放大">＋</button>
+      <button id="zoomReset" class="btn-sm" type="button">重置视图</button>
+    </div>
+  </div>
+  <div class="map-wrap">
+    <div id="mapViewport">
+      <svg id="map" viewBox="-1.2 -1.2 62.4 40.4" xmlns="http://www.w3.org/2000/svg" aria-label="仓库车队运行地图">
+        <defs><pattern id="grid" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M2 0 H0 V2" stroke="#668b91" stroke-opacity=".22" stroke-width=".05" fill="none"/></pattern></defs>
+        <g id="ground"></g>
+        <g id="bayLayer"></g>
+        <g id="bottleneckOverlay" pointer-events="none"></g>
+        <g id="route" pointer-events="none"></g>
+        <g id="conflictOverlay" pointer-events="none"></g>
+        <line id="hook" stroke="#73451d" stroke-width=".18" pointer-events="none" visibility="hidden"/>
+        <g id="markers"></g>
+        <g id="portOverlay" pointer-events="none"></g>
+      </svg>
+      <canvas id="heatmapCanvas" hidden aria-hidden="true"></canvas>
+    </div>
+  </div>
   <div class="legend" id="legend"></div>
-  <p class="subtle">点地图里的车辆，可查看任务和路线。</p>
+  <p class="subtle">点击车辆查看任务和路线，可用滚轮缩放、拖拽平移。回放时只显示采样当时选中车辆的路线和冲突线。</p>
 </section>
 <aside class="side">
   <section class="card">
@@ -229,28 +301,74 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   <details class="card support-panel"><summary>仓库事件</summary><ul id="worldLog" class="log"></ul></details>
 </aside>
 </div>
+<details class="card workbench-panel support-panel" id="orderTrackerDetails">
+  <summary>订单端到端生命周期追踪</summary>
+  <div id="orderTrackerPanel">
+    <div class="tracker-summary" id="orderTrackerSummary"></div>
+    <div class="toolbar" style="margin-bottom:8px">
+      <label>筛选 <select id="orderFilter">
+        <option value="all">全部已进件</option>
+        <option value="late90">90s 取货超时</option>
+        <option value="late300">300s 送达迟到</option>
+        <option value="pending">待派 / 已派待取</option>
+        <option value="onboard">在途运输</option>
+        <option value="delivered">已送达</option>
+      </select></label>
+      <label>检索 <input type="search" id="orderSearch" placeholder="订单号 / 端口 / 车号"></label>
+      <span id="orderMatchMeta" class="subtle" style="margin:0"></span>
+    </div>
+    <div class="table-wrap roster">
+      <table id="orderTrackerTable" class="data-table">
+        <thead><tr><th>订单号</th><th>路线</th><th>状态</th><th>承运车</th><th>进件</th><th>首取等待</th><th>总耗时</th><th>诊断标签</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="orderLifecycleDetail" class="order-detail-box" hidden></div>
+  </div>
+</details>
+<details class="card workbench-panel support-panel" id="abCompareDetails">
+  <summary>A / B 调度方案对比（支持浏览器报告与 CLI 实验 JSON）</summary>
+  <div id="abComparePanel">
+    <div class="toolbar">
+      <label class="file-btn">加载方案 A JSON<input type="file" id="loadReportA" accept=".json,application/json"></label>
+      <label class="file-btn">加载方案 B JSON<input type="file" id="loadReportB" accept=".json,application/json"></label>
+      <span id="abStatus" class="subtle" style="margin:0">点击上方「固定当前为基线 A」或加载任意两份 copatrol-report-v1 / copatrol-experiment-v1 JSON 报告。</span>
+    </div>
+    <div class="ab-grid">
+      <div class="table-wrap">
+        <table id="abMetricsTable" class="data-table">
+          <thead><tr><th>指标</th><th>方案 A</th><th>方案 B</th><th>差值 (B − A)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="abOrderDiffSummary" class="subtle"></p>
+      </div>
+      <div>
+        <svg id="abCompareChart" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" aria-label="A/B 累计送达与积压对比曲线"></svg>
+        <p class="subtle">实线：累计送达（A 蓝 / B 绿）；虚线：未送达积压。</p>
+      </div>
+    </div>
+  </div>
+</details>
 <details class="card fleet-list support-panel">
   <summary>全部车辆</summary>
   <div class="table-wrap roster"><table id="robotTable"><thead><tr><th>车号</th><th>车型</th><th>状态</th><th>速度</th><th>电量</th><th>任务</th><th>载货</th><th>已送达</th></tr></thead><tbody></tbody></table></div>
 </details>
 </main>
+<script src="../engine/map-packs.js"></script>
 <script src="../engine/warehouse-data.js"></script>
-<script src="../engine/legacy/motion.js"></script><script src="../engine/legacy/simulation.js"></script>
-<script>
-const legacyWarehouseMotion = initWarehouseMotion;
-const legacyWarehouseSimulation = initWarehouseSimulation;
-</script>
 <script src="../engine/budget-clock.js"></script>
 <script src="../engine/motion.js"></script><script src="../engine/coordination.js"></script>
 <script src="../engine/coordination-parking.js"></script><script src="../engine/coordination-score.js"></script>
 <script src="../engine/coordination-dispatch.js"></script><script src="../engine/coordination-relay.js"></script>
-<script src="../engine/coordination-world.js"></script><script src="../engine/simulation.js"></script>
+<script src="../engine/coordination-04.js"></script><script src="../engine/coordination-eta2b.js"></script>
+<script src="../engine/coordination-world.js"></script><script src="../engine/static-budget-table.js"></script>
+<script src="../engine/simulation.js"></script>
 <script>globalThis.CoPatrolScenarios=[];</script>
 <script src="../场景/日常.js"></script><script src="../场景/双十一.js"></script>
+<script src="worker.js"></script><script src="view.js"></script>
 <script src="../trials/short-prefix/prefix-trial-options.js"></script>
 <script src="../trials/short-prefix/prefix-parking.js"></script><script src="../trials/short-prefix/prefix-transit.js"></script>
 <script src="../trials/short-prefix/prefix-trial-engine.js"></script><script src="../trials/short-prefix/prefix-trial-ui.js"></script>
-<script src="worker.js"></script><script src="view.js"></script>
 <style>
 .copatrol-tooltip{position:fixed;z-index:99999;width:max-content;max-width:min(340px,calc(100vw - 16px));padding:9px 11px;border-radius:7px;background:#183449;color:#fff;text-align:left;line-height:1.55;font-size:13px;box-shadow:0 4px 14px #1731444a;pointer-events:none}
 .copatrol-tooltip[hidden]{display:none}
@@ -261,12 +379,12 @@ const legacyWarehouseSimulation = initWarehouseSimulation;
   const descriptions={
     rev1:"新版直连、只有一单待取时，在同优先级的合格空车间按直线距离 ÷ 空车速度排序。不预算转弯或等待；真实路径仍按原规则检查。",
     rev2:"新版直连、两车两单都未锁单时，比较是否换派。两条路线须同时安全可约，预计少一单超时且另一单仍有余量，才一起提交。",
-    rev3:"仅联合调度。已有停车占用堵住充电驶入口的证据时，尝试一个更早的合法停靠点，不放宽预约或充电检查。",
+    old5Pen:"新版直连模式默认启用。复用两单候选评估时的完整报价，仅在对应报价可用时尝试，不放宽预约或安全检查。",
     rev4:"仅联合调度。同一辆车有待送和待取的货时，若先送能保住时限且不拖晚取货的单，会再尝试先送；不合格就走原顺序。",
     rev5:"仅联合调度。名额有限时，可用一个尚未锁定、时间宽裕的普通名额换进一张仍赶得上的紧单；不增加总名额。",
-    rev6:"仅联合调度。两种走法原本同分且安全时，优先保持直行；需要转弯或让行时不阻止。",
     rev7:"仅联合调度。车、任务和预约都没变时，复用同一路线的已知冲突结果；仍可找别的路，条件变了就重查。",
     rev11:"仅直连爆单场景。恢复供包后，只尝试调整同一辆车、同一出口的相邻卸货次序；新单仍有时间余量才优先卸旧单。",
+    selectBudgetMode:"逻辑时钟用于实验，真实时钟仅用于网页演示。切换会重新初始化，不能混合两类结果。",
     selectCoordination:"直连是默认整仓模式。选联合会手动切到联合整仓模式，不是让系统在两者之间自动切换。",
     selectCommit:"联合模式：每次最多提交多少仿真秒的路线。旧版联调：这是旧版的滚动窗口。不是订单送达时限。",
     selectLegacy:"只用于复现旧版滚动联调。打开后不使用这次的修订版实验开关。",
@@ -274,6 +392,7 @@ const legacyWarehouseSimulation = initWarehouseSimulation;
     enableLllg:"在联合调度中，用局部路线引导来给候选走法排序。",
     enableLtm:"在联合模式下根据最近通行情况给候选路线排序；不替代预约检查。",
     enableBatchPriority:"联合模式下，条件合适时优先考虑给同入口、同出口的兼容订单合单。",
+    selectMapPack:"切换内置仓库地图包（60×38m 标准仓、36×24m 紧凑仓）或已导入的自定义 JSON 地图。",
     inputRate:"每分钟生成多少订单。更改后同一场景从头运行，不代表仓库的最大吞吐量。",
     handoffMode:"选车卸完货后去哪儿：到附近接单点，或者回原待命位；改动会重开场景。",
     scale:"只改变画面播放快慢，不改变仿真里车辆、输送或订单的速度。",

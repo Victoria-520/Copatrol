@@ -8,12 +8,13 @@ import os
 from pathlib import Path
 from statistics import mean
 import subprocess
+import sys
 from time import perf_counter
 
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / "manifest.json"
-RESULTS = ROOT / "实测结果"
+RESULTS = ROOT / "逻辑预算结果"
 
 
 def load_manifest():
@@ -34,10 +35,14 @@ def load_manifest():
 
 def smoke(case):
     folder = ROOT / case["group"] / case["name"]
-    cmd = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
-    result = subprocess.run([cmd, "/d", "/c", "start.cmd"], cwd=folder,
+    if os.name == "nt":
+        cmd = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
+        argv = [cmd, "/d", "/c", "start.cmd"]
+    else:
+        argv = [sys.executable, "run.py"]
+    result = subprocess.run(argv, cwd=folder,
                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, encoding="utf-8", errors="replace", timeout=180)
+                            stderr=subprocess.PIPE, encoding="utf-8", errors="replace")
     if result.returncode or not result.stdout.strip() or result.stderr.strip():
         raise RuntimeError(f"{case['key']} default launcher exit {result.returncode}\n"
                            f"{result.stdout}\n{result.stderr}")
@@ -49,11 +54,15 @@ def call_case(case, mode):
     environment = os.environ.copy()
     environment["PYTHONUTF8"] = "1"
     # Do not use shell string interpolation for the user-supplied case name.
-    cmd = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
+    if os.name == "nt":
+        cmd = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
+        argv = [cmd, "/d", "/c", "start.cmd", "--mode", mode, "--json"]
+    else:
+        argv = [sys.executable, "run.py", "--mode", mode, "--json"]
     started = perf_counter()
-    result = subprocess.run([cmd, "/d", "/c", "start.cmd", "--mode", mode, "--json"],
+    result = subprocess.run(argv,
                             cwd=folder, env=environment, capture_output=True, encoding="utf-8",
-                            errors="replace", timeout=180)
+                            errors="replace")
     if result.returncode:
         raise RuntimeError(f"{case['key']} {mode} exit {result.returncode}\n{result.stdout}\n{result.stderr}")
     try:
@@ -101,7 +110,7 @@ def save(records, name):
                     csv_out.writerow((case["group"],case["key"],row["scenario"],row["seed"],key,
                                       json.dumps(value,ensure_ascii=False) if isinstance(value,(dict,list)) else value))
     lines = ["# CoPatrol 实验结果", "",
-             "同组使用相同场景与随机种子。结果取自本机执行，业务时间为合成场景时间，计算时间为本机墙钟时间。",
+             "同组使用相同场景与随机种子。结果取自本机执行，业务时间为合成场景时间，决策预算按各模块的确定性工作量计；墙钟只用于耗时统计。",
              "下表汇总同一场景各随机种子的数值指标；原始 JSON 和 CSV 保留逐次运行数据。不同组的值使用各自口径。",
              ""]
     for group in dict.fromkeys(case["group"] for case,_ in records):

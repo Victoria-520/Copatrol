@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }} + Node ${{ matrix.node-version }} + Python 3.12)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: [22, 24]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install locked development dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Syntax, lint, JSDoc types, generated assets, JS and Python
+        run: npm run ci
+
+      - name: Track A A/A determinism smoke check
+        run: npm run bench:aa
+
+      - name: Install Chromium (Linux)
+        if: runner.os == 'Linux'
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Install Chromium (Windows)
+        if: runner.os == 'Windows'
+        run: npx --no-install playwright install chromium
+
+      - name: Exercise file and local HTTP workbenches in Chromium
+        run: npm run test:e2e

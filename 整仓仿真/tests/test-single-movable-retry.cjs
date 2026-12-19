@@ -18,11 +18,12 @@ async function entry(r,worker){
    V.runInContext(f?read(r,'web/'+f):b,page);
  }
  V.runInContext('createWarehouseWorker(false)',page);
- const self={postMessage(){}};const raw=await blob.text(),seam='  self.onmessage=event=>{';
- A.equal(raw.split(seam).length,2);
+ const self={postMessage(){}};const raw=await blob.text();
  const c=V.createContext({self,performance:{now:()=>0}});
- V.runInContext(raw.replace(seam,'  self.w=()=>world;\n'+seam),c);
+ V.runInContext(raw,c);
  c.self.onmessage({data:{type:'init',selected:'Q0',config:{name:'real worker',durationS:500,orderRecords:[],coordinationVariant:'combined',prefixHorizonS:40}}});
+ A.equal(typeof c.self.__getWorld,'function');
+ A(c.self.__getWorld() instanceof c.WarehouseSimulation.World);
  return c;
 }
 const fixture=`((worker,peer)=>{
@@ -32,7 +33,7 @@ const fixture=`((worker,peer)=>{
    {...r1,id:'Q1',type:'S',center:undefined,x:8,y:7,heading:'east'});
  const tows=D.towHomes.splice(0,D.towHomes.length);
  const w=new W({id:'test',name:'native shortlist',durationS:750,orderRecords:[],nearbyDispatch:true,coordinationVariant:'combined',
-  logicalUnitsPerMs:1e9,prefixHorizonS:40,coordinationBudgetMs:200,coordinationFutureParkingRecovery:false});
+  prefixHorizonS:40,coordinationBudgetMs:200,coordinationFutureParkingRecovery:false});
  D.fleet.splice(0,D.fleet.length,...saved);D.towHomes.splice(0,D.towHomes.length,...tows);
  const [v,b]=w.robots,o={id:'A',status:'onboard',carrier:v.id,pickupPortId:'IN04',deliveryPortId:'OUT07',pickupS:2,dropoffS:2,
   releaseAtS:120,weightKg:1,volumeM3:.002,dimensionsM:{length:.2,width:.1,height:.1},eligibleTypes:['S']};

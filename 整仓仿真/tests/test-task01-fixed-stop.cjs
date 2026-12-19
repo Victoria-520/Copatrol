@@ -36,16 +36,14 @@ function after(w,b){
 async function workerRun(cfg,until){
  const blob=await makePage().workerBlob().text();
  // Inspect the actual World initialized and advanced by the released Worker
- // handler. The injected getter reads it; the fixture supplies two real fleet
- // poses then calls native schedule with its original route/booking planner.
- const needle='  self.onmessage=event=>{';
- A.equal(blob.split(needle).length,2);
+ // handler via self.__getWorld(); the fixture supplies two real fleet poses
+ // then calls native schedule with its original route/booking planner.
  const self={postMessage:x=>{if(x.type==='error')throw Error(x.message);}};
  const env=vm.createContext({performance,self});
- vm.runInContext(blob.replace(needle,'  self.fixtureWorld=()=>world;\n'+needle),env);
+ vm.runInContext(blob,env);
  vm.runInContext(small,env);
  self.onmessage({data:{type:'init',config:cfg,selected:'Q0'}});
- const w=self.fixtureWorld(),b=before(w);
+ const w=self.__getWorld(),b=before(w);
  for(const end of [].concat(until))self.onmessage({data:{type:'advance',until:end,selected:'Q0'}});
  return after(w,b);
 }

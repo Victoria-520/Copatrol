@@ -1,0 +1,14 @@
+✔ web/view.js schedules 0 RAF while paused, stops RAF on pause/completion, and skips collapsed <details> DOM redraws until toggled open (27.789568ms)
+[track-logical-single] map=warehouse-l60x38 track=logical scenario=normal seed=1 duration=1s+0s passed=true
+  Report written: /tmp/copatrol-resume-eVJ7X7/r.json
+✔ Resume refuses stale workload, code, flags and edited results without overwriting evidence (1702.110426ms)
+✔ P3-4: Offline Blob worker emits enriched telemetry and dynamically switches to warehouse-compact (12679.170326ms)
+✔ P3-5: Phase 3B pure workbench helpers validate CSV, ring buffer, lifecycle/jumps, and report comparisons (24.590511ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13082.90003

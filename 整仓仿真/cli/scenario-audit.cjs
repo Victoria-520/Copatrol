@@ -1,3 +1,4 @@
+// @ts-check
 "use strict";
 const assert=require("node:assert/strict");
 
@@ -26,6 +27,7 @@ function contains(box,required){
 function verifySweep(world,vehicle,action){
   const M=WarehouseMotion;
   const {from,to,fromHeading,heading,boxes,done,car}=action;
+  assert(Number.isFinite(action.t0)&&Number.isFinite(action.t1)&&action.t1>action.t0,"Invalid action duration for "+vehicle.id);
   assert(WarehouseData.movementAllowed(from,to),"Prohibited travel direction for "+vehicle.id);
   if(car&&!car.turn)assert(WarehouseData.movementAllowed(car.from,car.to),"Prohibited towed movement for "+car.id);
   const current=fromHeading===heading?
@@ -48,8 +50,9 @@ function rescueException(world,vehicle,trip,options){
   const {ignore=[],extra=[]}=options??{};
   if(!ignore.length&&!extra.length)return null;
   const fault=world.fault;
-  assert(vehicle.id==="T-小"&&fault?.phase==="waiting"&&world.scenario.fault?.robotId===fault.v.id,
-    "Only the active small-tow recovery may ignore existing reservations");
+  const selected=world.recoveryTow();
+  assert(vehicle===selected&&world.tows.includes(vehicle)&&fault?.phase==="waiting"&&world.scenario.fault?.robotId===fault.v.id,
+    "Only the configured recovery tow may ignore existing reservations");
   const damaged=fault.v;
   assert.deepEqual(ignore,[damaged.id]);
   const coupling=trip.events.find(action=>action.done?.kind==="couple");
@@ -61,13 +64,22 @@ function rescueException(world,vehicle,trip,options){
   const detachedBody=WarehouseMotion.footprint(damaged.type,damaged.at,damaged.heading);
   assert(coupling.boxes.some(box=>contains(box,detachedBody)),"Coupling must reserve the stationary broken vehicle");
   const repairBody=WarehouseMotion.footprint(damaged.type,repair.done.at,repair.heading);
-  assert.deepEqual(extra,world.bookings.blocks([repairBody],[repair.done.dock],repair.t1,Infinity));
+  let clear=repair.t1;
+  for(const action of trip.events.filter(e=>e.state==="clearRepair")){
+    assert.equal(action.t0,clear,"Non-contiguous repair exit");
+    assert(action.resources.includes(repair.done.dock),"Missing tow dock reservation");
+    clear=action.t1;
+  }
+  assert.deepEqual(extra,[
+    ...world.bookings.blocks([repairBody],[],repair.t1,Infinity),
+    ...world.bookings.blocks([],[repair.done.dock],clear,Infinity)
+  ]);
   return {owner:damaged.id,extra};
 }
 
 function auditScenario(run){
   const M=WarehouseMotion, D=WarehouseData, world=WarehouseSimulation.World.prototype;
-  const reserve=world.reserve, commit=world.commitBooking, complete=world.complete, reviewPair=world.reviewDirectPairPublication;
+  const reserve=world.reserve, commit=world.commitBooking, complete=world.complete, reviewPair=world.reviewDirectPairPublication, reviewEta=world.reviewEtaPublication;
   const stats={commits:0,towCommits:0,entries:0,intervalChecks:0,pickups:0,deliveries:0};
   let rescue=null;
   world.reserve=function(vehicle,trip,label,options){
@@ -112,15 +124,29 @@ function auditScenario(run){
       prior?.();
     };
   };
-  world.complete=function(vehicle,done){
+  world.reviewEtaPublication=function(bookings,rows){
+    assert.equal(bookings,this.bookings,"ETA publication must use the native calendar");
+    assert.ok(rows.length,"Missing reassigned routes");
+    const prior=reviewEta.call(this,bookings,rows);
+    const group={entries:0,intervalChecks:0};
+    for(const {vehicle,trip,booking} of rows)validateBookedTrip.call(this,vehicle,trip,booking,bookings,group,null);
+    return ()=>{
+      stats.commits+=rows.length;
+      stats.etaPublications=(stats.etaPublications??0)+1;
+      stats.entries+=group.entries;
+      stats.intervalChecks+=group.intervalChecks;
+      prior?.();
+    };
+  };
+  world.complete=function(vehicle,done,...timing){
     const pickup=done?.kind==="pickup", delivery=done?.kind==="delivery";
-    if(!pickup&&!delivery)return complete.call(this,vehicle,done);
+    if(!pickup&&!delivery)return complete.call(this,vehicle,done,...timing);
     const plan=vehicle.plan, action=plan?.trip.events[plan.index-1], order=done.order;
     assert(action?.done===done&&this.time+M.EPS>=plan.start+action.t1,"Parcel service has not completed");
     assert.equal(order.carrier,vehicle.id,"Parcel carrier differs from the service vehicle");
     assert.equal(order.status,pickup?"reserved":"onboard","Unexpected parcel status at service completion");
     assert.equal(vehicle.cargo.includes(order),delivery,"Unexpected parcel custody at service completion");
-    const result=complete.call(this,vehicle,done);
+    const result=complete.call(this,vehicle,done,...timing);
     assert.equal(order.status,pickup?"onboard":"delivered","Parcel service did not update order status");
     assert.equal(vehicle.cargo.includes(order),pickup,"Parcel service did not update vehicle cargo");
     if(pickup){
@@ -141,6 +167,7 @@ function auditScenario(run){
     world.complete=complete;
     world.commitBooking=commit;
     world.reviewDirectPairPublication=reviewPair;
+    world.reviewEtaPublication=reviewEta;
     world.reserve=reserve;
   }
 }

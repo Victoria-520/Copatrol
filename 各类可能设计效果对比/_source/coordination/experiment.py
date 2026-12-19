@@ -21,13 +21,12 @@ VARIANTS = {
     "async_joint": lambda world, budget: solve_joint(world, budget, guided=False),
     "multi_footprint": lambda world, budget: solve_joint(world, budget, guided=True),
 }
-BUDGET_SECONDS = 1.0
 EXPANSION_CAP = 20_000
 
 
 def run(world: World, variant: str) -> tuple[Outcome, dict]:
     start = perf_counter()
-    budget = Budget(start + BUDGET_SECONDS, EXPANSION_CAP)
+    budget = Budget(EXPANSION_CAP)
     outcome = VARIANTS[variant](world, budget)
     search_finish = perf_counter()
     if outcome.plan is not None:
@@ -37,7 +36,7 @@ def run(world: World, variant: str) -> tuple[Outcome, dict]:
         "status": outcome.status, "valid": outcome.plan is not None,
         "horizon_ticks": world.horizon, "robots": len(world.vehicles),
         "search_ms": (search_finish - start) * 1000,
-        "elapsed_ms": (finish - start) * 1000, "expansions": budget.expansions,
+        "elapsed_ms": (finish - start) * 1000, "expansions": budget.expansions, "budget_mode": "logical", "expansion_cap": budget.max_expansions,
         **outcome.metrics,
     }
     if outcome.plan is not None:
@@ -114,7 +113,7 @@ def test_sipp_reference() -> int:
                                      frozenset({rng.choice(available)})))
         world = World("oracle", floor, (v,), 12, tuple(fixed), frozenset({(1, 1)}))
         expected = brute_solo(world, v)
-        path = sipp(world, v, world.fixed, Budget(perf_counter() + 2, 10_000))
+        path = sipp(world, v, world.fixed, Budget(10_000))
         actual = None if path is None else (path[-1].end if path else 0)
         require(actual == expected, f"SIPP oracle case {number}: {actual} != {expected}")
         if path is not None:
@@ -210,7 +209,7 @@ def checks(variant: str) -> int:
                 and next(a.begin for a in result.plan["A"] if a.source != a.target) == world.fixed[0].end,
                 "reservation boundary must be honored under every timing variant")
         count += 1
-    budget = Budget(perf_counter() - 1, 1)
+    budget = Budget(0)
     expiry = VARIANTS[variant](crossing, budget)
     require(expiry.status == "budget_exhausted" and expiry.plan is None,
             "expired search must not produce an executable plan")

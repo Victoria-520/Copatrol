@@ -1,0 +1,60 @@
+{
+  "sourceZipSha256": "9659d03029d4203796f620b49a09d4d79c4f1e81785237b8a7996390bb9ef8a8",
+  "previousMain": "f969504759401d73360f3b063595ff96789e6f06",
+  "historicalDataPolicy": "Preserve current report and audit blobs; normalize command CRLF per repository; redact local paths only in new public historical receipt copies; private source ZIP unchanged.",
+  "redacted": [
+    {
+      "path": "整仓仿真/cli/baselines/phase1-trackA-aa-baseline.json",
+      "originalSha256": "ec6b2d4ab47ccb02b2f3a2f4b1a25c84a065890736990a994a08af58ae49457e",
+      "publicSha256": "365f83de9fd069d7362fc3c7ab2183a86e9bc55216c7caa8e4076248e88acea5",
+      "field": "provenance.command: remove local absolute path"
+    },
+    {
+      "path": "整仓仿真/cli/baselines/phase1-trackA-aa-combined.json",
+      "originalSha256": "eddaf8cfa4627fd59ee75bcbfbc5d2c1dc336148807748020fd5c55c6e56999c",
+      "publicSha256": "95646fbd3ec09f7674c5cb51fa605f44e073900d1de6c7076e228a44149b3f19",
+      "field": "provenance.command: remove local absolute path"
+    },
+    {
+      "path": "整仓仿真/cli/baselines/phase1-trackB-abba-normal180.json",
+      "originalSha256": "9e1dd3785b75f789742ecd82afcf95126991ec1ac86dc284f6cc14ee228cfa91",
+      "publicSha256": "d42bbda2d573ec9e419c375b3f30012d9259d1b3e966ec8f04bd13e70464bef1",
+      "field": "provenance.command: remove local absolute path"
+    },
+    {
+      "path": "整仓仿真/cli/baselines/phase2-trackA-aa-combined.json",
+      "originalSha256": "577dc6bb7b6b669562ac5aae41c8e4fa54c41df31fd1d2cf6475753017a8e3dd",
+      "publicSha256": "fea86c619eaad2efe6c765ec767c3e246b3b3da8eb6816a296d609fe87e906df",
+      "field": "provenance.command: remove local absolute path"
+    },
+    {
+      "path": "整仓仿真/cli/baselines/phase2-trackB-abba-normal180.json",
+      "originalSha256": "117363289d637a78e68a01857f6e374490c20309396213fbf8ef32e97f836e7e",
+      "publicSha256": "e5803d584de5123a67737874c61cc35faf3333db8f2cffcfb6f70b20053af2ac",
+      "field": "provenance.command: remove local absolute path"
+    },
+    {
+      "path": "说明与报告/实验留档/2026-12-19/双时钟入口验核/compact-45s-aa.json",
+      "originalSha256": "aaa2bdb26dc9be07b32461facda14d6fda2e27a6c60d88a03c281ae215dde5b1",
+      "publicSha256": "a0f9a93dae30038be4077f0f33289216a4067a4312d97d4a44fab99d9e62b054",
+      "field": "local workspace strings; original private ZIP unchanged"
+    },
+    {
+      "path": "说明与报告/实验留档/2026-12-19/双时钟入口验核/compact-90s-aa.json",
+      "originalSha256": "5a804448b8465b67f3a33e5adca88f8f31caf8ee667c36b19c918141df7b3c7c",
+      "publicSha256": "c87feccf353e08b7cec8c6f8c2a83f1ccfccef825ff8bf21f9ff0db95796d906",
+      "field": "local workspace strings; original private ZIP unchanged"
+    },
+    {
+      "path": "说明与报告/实验留档/2026-12-19/双时钟入口验核/npm-test-first.log",
+      "originalSha256": "7e68a01c9da45a30e2df7bb64822b0d9822ffa9b4625860d8d7e5ff48a4f6e5d",
+      "publicSha256": "5eaa85a2b31f89b870846c80ec23d729150857964c849c1690cb3e63221c39c3",
+      "field": "local workspace strings in log"
+    }
+  ],
+  "retiredActivePaths": [
+    "整仓仿真/tests/test-logical-experiment.cjs"
+  ],
+  "redirectedPath": "整仓仿真/逻辑时钟实验入口.md",
+  "manifestScope": "变更清单.json 校验私有交付ZIP原始程序树；本公开Git迁移保留 main 历史、对原始路径脱敏并更新版本导航，不能将交付清单当成公开树清单。"
+}

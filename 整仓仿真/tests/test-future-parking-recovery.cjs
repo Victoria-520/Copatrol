@@ -15,12 +15,11 @@ function fixture(rivalAt){
   footprintKeys:new WeakMap(),robots:[v],orders:[o],pending:new Map(),spatialVariant:'dstar_lite',
   nearbyDispatch:true,metrics:{dispatched:new Set(),delivered:0},handoffMetrics:{departuresFromStaging:0},
   deliveryTimes:[],logs:[],portMap:new Map([...D.inputs,...D.outputs].map(p=>[p.id,p])),fault:null,
-  scenario:{logicalUnitsPerMs:1e9,prefixHorizonS:40,coordinationBudgetMs:200,bookingHorizonS:140,verifiedPrefixHolds:[h]}});
- w.budgetClock=WarehouseBudgetClock.createBudgetClock(w.scenario);
+  scenario:{prefixHorizonS:40,coordinationBudgetMs:200,bookingHorizonS:140,verifiedPrefixHolds:[h]}});
  v.hold=w.stationary(v,v.at,v.heading,w.time);
  const c=new Controller(w);w.coordination=c;c.holds=[h];
  const agent=c.agent(v,[o],100);
- const service=WarehouseBudgetClock.withClock(w.budgetClock,()=>[...c.candidates(agent,agent.state,500,w.budgetClock.now()+135,[])].find(a=>a.trip.events.some(e=>e.done?.order===o)));
+ const service=[...c.candidates(agent,agent.state,500,135,[])].find(a=>a.trip.events.some(e=>e.done?.order===o));
  A.ok(service);
  const previous={versionKey:'normal',paths:[{id:agent.id,steps:[{startS:514,action:service}]}]};
  const target=w.portMap.get(o.deliveryPortId);
@@ -39,7 +38,7 @@ test('future parking recovery only accepts a clear native route; veto, opt-out a
    const read=rs=>rs.map(r=>[r.owner,r.t0,r.t1,r.box]);
    const before=read(rival), own=read(v.hold);
    const stock=mode==='native-service'?[service]:[];
-   const got=WarehouseBudgetClock.withClock(w.budgetClock,()=>c.recoverFutureParking([agent],previous,'normal',()=>stock,w.budgetClock.now()+200));
+   const got=c.recoverFutureParking([agent],previous,'normal',()=>stock,200);
    A.deepEqual(read(rival),before);
    if(mode==='late'){
     A.equal(got.length,1,mode);

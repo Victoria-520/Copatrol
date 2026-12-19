@@ -1,3 +1,4 @@
+// @ts-check
 CoPatrolScenarios.push({
   id:"double11", name:"双十一 · 定时爆单", seed:20261111, playback:6, warmupS:135, durationS:660, bookingHorizonS:140, firstRound:true,
   burst:{from:85,to:340},

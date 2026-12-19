@@ -55,15 +55,8 @@ function rehydrate(x,orderById,byId){
   }
   return x;
 }
-function parkedSymbol(){
-  const probe=new M.Reservations();
-  probe.add([{box:[0,0,.1,.1],keys:['probe:0'],t0:0,t1:Infinity}],0,'probe');
-  const key=[...probe.cells.keys()].find(k=>typeof k==='symbol');
-  if(!key)throw new Error('parking-index symbol not found');
-  return key;
-}
 function restoreFull(cap,World){
-  const w=new World(cap.scenario);
+  const w=new World({...cap.scenario,budgetMode:"logical"});
   const orders=cap.orders.map(c=>({id:c.id,pickupPortId:c.pickupPortId,deliveryPortId:c.deliveryPortId,
     releaseAtS:c.releaseAtS,weightKg:c.weightKg,volumeM3:c.volumeM3,dimensionsM:clone(c.dimensionsM),
     eligibleTypes:[...c.eligibleTypes],pickupS:c.pickupS,dropoffS:c.dropoffS,status:c.status,carrier:c.carrier??null,
@@ -73,22 +66,28 @@ function restoreFull(cap,World){
   const orderById=new Map(orders.map(o=>[o.id,o])),byId=w.byId;
   w.orders=orders;w.time=cap.worldTime;w.burstPhase=cap.burstPhase;w.orderIndex=cap.orderIndex;
   w.pending=new Map(cap.pending.map(([port,ids])=>[port,ids.map(id=>orderById.get(id))]));
-  const sym=parkedSymbol(),canonical=new Map(),cells=new Map();
+  const canonical=new Map();
+  w.bookings.reset();
   for(const [key,rows] of cap.bookings){
-    const out=rows.map(row=>{
-      const rec={box:row.box?[...row.box]:null,keys:[...row.keys],t0:row.t0,t1:normT1(row.t1),owner:row.owner};
-      const sig=recordSig(rec);let stored=canonical.get(sig);if(!stored){stored=rec;canonical.set(sig,stored);}return stored;
-    });
-    cells.set(key===String(sym)?sym:key,out);
+    // The first key owns the serialized row. add() reconstructs every
+    // secondary cell and the private parking index in the *same* calendar.
+    for(const row of rows){
+      if(key!==row.keys[0])continue;
+      const [rec]=w.bookings.add([{box:row.box?[...row.box]:null,keys:[...row.keys],t0:row.t0,t1:normT1(row.t1)}],0,row.owner);
+      canonical.set(recordSig(rec),rec);
+    }
   }
-  const bookings=new M.Reservations();bookings.cells=cells;w.bookings=bookings;
   for(const c of [...cap.vehicles,...cap.tows]){
     const v=w.byId.get(c.id),holdSource=c.hold||[];
     v.at=[...c.at];v.heading=c.heading;v.energy=c.energy;v.phase=c.phase;v.nextPlan=c.nextPlan;v.home=[...c.home];
     v.cargo=c.cargo.map(id=>orderById.get(id));v.orderIds=[...c.orderIds];v.destination=c.destination;
     v.prefixOrders=c.prefixOrders?c.prefixOrders.map(id=>orderById.get(id)):null;
     v.plan=c.plan?rehydrate(JSON.parse(JSON.stringify(c.plan)),orderById,byId):null;
-    v.hold=holdSource.map(h=>{const sig=recordSig(h);return canonical.get(sig)||{box:h.box?[...h.box]:null,keys:[...h.keys],t0:h.t0,t1:normT1(h.t1),owner:h.owner};});
+    v.hold=holdSource.map(h=>{
+      const r=canonical.get(recordSig(h));
+      if(!r)throw Error("captured hold is absent from reservations: "+c.id);
+      return r;
+    });
     for(const k of ['history','chargeCount','delivered','meters','distanceEvents','lastDeliveryPort'])v[k]=clone(c[k]);
   }
   w.metrics={released:cap.metrics.released,delivered:cap.metrics.delivered,

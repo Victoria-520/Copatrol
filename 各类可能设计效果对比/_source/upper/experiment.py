@@ -168,7 +168,7 @@ class Warehouse:
         elapsed = (perf_counter() - start) * 1_000
         self.search_time.append(elapsed)
         self.stats["route_checks"] += ev.route_checks
-        self.stats["timed_out_rounds"] += int(elapsed > self.round_ms)
+        self.stats["timed_out_rounds"] += int(budget.work.used >= budget.limit)
         self.note(
             f"Dispatch: {len(pending)} pending before planning / "
             f"{sum(len(r) for r in candidate)} future visits, {elapsed:.2f} ms"
@@ -429,7 +429,7 @@ def main():
         print(json.dumps(bundle, ensure_ascii=False, allow_nan=False))
         return
     print(f"CoPatrol | {LABELS[options.variant]}")
-    print(f"Upper scheduling comparison | horizon={HORIZON:.0f} simulated s | {options.budget_ms:g} ms per planning round")
+    print(f"Upper scheduling comparison | horizon={HORIZON:.0f} simulated s | {options.budget_ms:g} nominal work-ms per planning round")
     if options.mode == "demo" and demo is not None:
         print("\nInitial schedule (P=pickup, D=final unload)")
         for vid, route in enumerate(demo.initial_routes):
@@ -461,7 +461,7 @@ def main():
             print(
                 f'  Shaw={data["shaw_calls"]}, worst={data["worst_calls"]}, accepted={data["accepted"]}, '
                 f'worse accepted={data["accepted_worse"]}, improved best={data["alns_best_updates"]}; '
-                f'{data["timed_out_rounds"]} planning rounds exceeded the requested budget'
+                f'{data["timed_out_rounds"]} planning rounds exhausted the logical checkpoint budget'
             )
         if variant_family == "fault_repair":
             print(

@@ -26,8 +26,10 @@ def placements(visit, occupied):
                 yield start, bay, end
 
 
-def schedule(visits, locked, exact, budget=0.03):
+def schedule(visits, locked, exact, *, max_nodes=4096):
     """Maximize accepted visits, then minimize total start delay."""
+    if not isinstance(max_nodes, int) or isinstance(max_nodes, bool) or max_nodes < 0:
+        raise ValueError("expected nonnegative integer max_nodes")
     occupied = {bay: list(times) for bay, times in locked.items()}
     greedy = {}
     begins = perf_counter()
@@ -53,10 +55,10 @@ def schedule(visits, locked, exact, budget=0.03):
 
         def search(index, wait):
             nonlocal incumbent, floor, nodes, stopped
-            nodes += 1
-            if perf_counter() - begins >= budget:
+            if nodes >= max_nodes:
                 stopped = True
                 return
+            nodes += 1
             max_count = len(current) + len(ordered) - index
             if max_count < -floor[0] or (max_count == -floor[0] and wait >= floor[1]):
                 return
@@ -79,7 +81,7 @@ def schedule(visits, locked, exact, budget=0.03):
 
         search(0, 0)
     return incumbent, {"accepted": len(incumbent), "pending": len(visits)-len(incumbent),
-                       "queue_seconds": rank(incumbent)[1], "nodes": nodes,
+                       "queue_seconds": rank(incumbent)[1], "nodes": nodes, "max_nodes": max_nodes, "budget_mode": "logical",
                        "budget_hit": int(stopped), "wall_ms": (perf_counter()-begins)*1000}
 
 
@@ -104,7 +106,7 @@ def tight_case():
 def test():
     visits, locked = tight_case()
     simple, _ = schedule(visits, locked, False)
-    better, _ = schedule(visits, locked, True, 0.5)
+    better, _ = schedule(visits, locked, True)
     validate(visits, locked, better)
     assert len(simple) == 1 and len(better) == 2
     # The tail keeps a bay occupied after service ends.
@@ -112,7 +114,7 @@ def test():
     assert better["flexible"][0] == 3
     visits = [Visit("a", 0, 1, 5, ("x",)), Visit("b", 1, 1, 5, ("x", "y"))]
     locked = {"x": [(0, 2)]}
-    occupied = schedule(visits, locked, True, 0.5)[0]
+    occupied = schedule(visits, locked, True)[0]
     options = [list(placements(v, locked)) + [None] for v in visits]
     scores = []
     for combo in product(*options):
@@ -124,6 +126,6 @@ def test():
         scores.append((-len(plan), sum(plan[v.id][0]-v.arrival for v in visits if v.id in plan)))
     validate(visits, locked, occupied)
     assert (-len(occupied), sum(occupied[v.id][0]-v.arrival for v in visits)) == min(scores)
-    timeout, m = schedule(visits, locked, True, 0)
+    timeout, m = schedule(visits, locked, True, max_nodes=0)
     assert m["budget_hit"] and timeout == schedule(visits, locked, False)[0]
 

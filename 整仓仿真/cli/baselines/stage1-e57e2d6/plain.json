@@ -1,0 +1,252 @@
+[
+  {
+    "seed": 20261111,
+    "track": "logical",
+    "arm": "combined",
+    "slot": 1,
+    "delivered": 27,
+    "over300": 172,
+    "logicalAudit": true,
+    "totalMs": 11438.239501
+  },
+  {
+    "seed": 20261112,
+    "track": "logical",
+    "arm": "combined",
+    "slot": 1,
+    "delivered": 17,
+    "over300": 186,
+    "logicalAudit": true,
+    "totalMs": 11994.694666999998
+  },
+  {
+    "seed": 20261113,
+    "track": "logical",
+    "arm": "combined",
+    "slot": 1,
+    "delivered": 35,
+    "over300": 166,
+    "logicalAudit": true,
+    "totalMs": 10196.952208
+  },
+  {
+    "seed": 20261114,
+    "track": "logical",
+    "arm": "combined",
+    "slot": 1,
+    "delivered": 25,
+    "over300": 180,
+    "logicalAudit": true,
+    "totalMs": 12841.839083
+  },
+  {
+    "seed": 20261115,
+    "track": "logical",
+    "arm": "combined",
+    "slot": 1,
+    "delivered": 24,
+    "over300": 173,
+    "logicalAudit": true,
+    "totalMs": 13099.000457999999
+  },
+  {
+    "seed": 20261111,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 1,
+    "delivered": 177,
+    "over300": 84,
+    "logicalAudit": null,
+    "totalMs": 15633.961874
+  },
+  {
+    "seed": 20261111,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 2,
+    "delivered": 30,
+    "over300": 170,
+    "logicalAudit": null,
+    "totalMs": 13171.840624999999
+  },
+  {
+    "seed": 20261111,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 3,
+    "delivered": 30,
+    "over300": 170,
+    "logicalAudit": null,
+    "totalMs": 13110.131791
+  },
+  {
+    "seed": 20261111,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 4,
+    "delivered": 177,
+    "over300": 84,
+    "logicalAudit": null,
+    "totalMs": 15351.228959
+  },
+  {
+    "seed": 20261112,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 1,
+    "delivered": 167,
+    "over300": 89,
+    "logicalAudit": null,
+    "totalMs": 19359.396417000004
+  },
+  {
+    "seed": 20261112,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 2,
+    "delivered": 29,
+    "over300": 174,
+    "logicalAudit": null,
+    "totalMs": 11861.338333999996
+  },
+  {
+    "seed": 20261112,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 3,
+    "delivered": 29,
+    "over300": 174,
+    "logicalAudit": null,
+    "totalMs": 11756.425583
+  },
+  {
+    "seed": 20261112,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 4,
+    "delivered": 167,
+    "over300": 89,
+    "logicalAudit": null,
+    "totalMs": 19500.711457999998
+  },
+  {
+    "seed": 20261113,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 1,
+    "delivered": 188,
+    "over300": 81,
+    "logicalAudit": null,
+    "totalMs": 14559.091167
+  },
+  {
+    "seed": 20261113,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 2,
+    "delivered": 34,
+    "over300": 167,
+    "logicalAudit": null,
+    "totalMs": 11338.919541999998
+  },
+  {
+    "seed": 20261113,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 3,
+    "delivered": 34,
+    "over300": 167,
+    "logicalAudit": null,
+    "totalMs": 11120.666125
+  },
+  {
+    "seed": 20261113,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 4,
+    "delivered": 188,
+    "over300": 81,
+    "logicalAudit": null,
+    "totalMs": 14686.227665999999
+  },
+  {
+    "seed": 20261114,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 1,
+    "delivered": 167,
+    "over300": 110,
+    "logicalAudit": null,
+    "totalMs": 14465.547208
+  },
+  {
+    "seed": 20261114,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 2,
+    "delivered": 25,
+    "over300": 182,
+    "logicalAudit": null,
+    "totalMs": 14960.236957999998
+  },
+  {
+    "seed": 20261114,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 3,
+    "delivered": 25,
+    "over300": 182,
+    "logicalAudit": null,
+    "totalMs": 14778.007250999995
+  },
+  {
+    "seed": 20261114,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 4,
+    "delivered": 167,
+    "over300": 110,
+    "logicalAudit": null,
+    "totalMs": 14334.937875000003
+  },
+  {
+    "seed": 20261115,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 1,
+    "delivered": 170,
+    "over300": 84,
+    "logicalAudit": null,
+    "totalMs": 18474.842459
+  },
+  {
+    "seed": 20261115,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 2,
+    "delivered": 48,
+    "over300": 161,
+    "logicalAudit": null,
+    "totalMs": 13918.506000000001
+  },
+  {
+    "seed": 20261115,
+    "track": "wall",
+    "arm": "combined",
+    "slot": 3,
+    "delivered": 48,
+    "over300": 161,
+    "logicalAudit": null,
+    "totalMs": 13805.633959000003
+  },
+  {
+    "seed": 20261115,
+    "track": "wall",
+    "arm": "baseline",
+    "slot": 4,
+    "delivered": 170,
+    "over300": 84,
+    "logicalAudit": null,
+    "totalMs": 18608.466709
+  }
+]

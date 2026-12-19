@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from time import perf_counter
 
 Cell = tuple[int, int]
 DELTAS = ((1, 0), (0, 1), (-1, 0), (0, -1))
@@ -78,12 +77,11 @@ class Outcome:
 
 @dataclass
 class Budget:
-    deadline: float
     max_expansions: int
     expansions: int = 0
 
     def check(self):
-        if self.expansions >= self.max_expansions or perf_counter() >= self.deadline:
+        if self.expansions >= self.max_expansions:
             raise SearchLimit
 
     def charge(self):
@@ -92,7 +90,7 @@ class Budget:
 
 
 class SearchLimit(Exception):
-    """A shared finite CPU/expansion limit was reached."""
+    """A shared deterministic expansion limit was reached."""
 
 
 def overlap(a: Action | Reservation, b: Action | Reservation) -> bool:

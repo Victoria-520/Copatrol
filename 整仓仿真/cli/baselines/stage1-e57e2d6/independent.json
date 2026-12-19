@@ -1,0 +1,499 @@
+{
+  "heads": {
+    "pre": "826a777b467436e460ac0fb35c25bbc9a42623e8",
+    "post": "e57e2d6418af659e05bd087b66d3b8e191cba4f8"
+  },
+  "receiptCount": 160,
+  "scoredRuns": 400,
+  "scoredRows": 85180,
+  "AAOrdersChecked": 17036,
+  "streams": 20,
+  "actualOrders": 4259,
+  "driverHash": "a0335eb0f27c1cf6ab2eae1a5ea28d04e0ad6653ef0174454804fe5833394a24",
+  "unauditedPasses": {
+    "pre": 160,
+    "post": 0
+  },
+  "groups": [
+    {
+      "round": "logical",
+      "key": "normal",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 560,
+      "onTimeMaturePre": 450,
+      "onTimeMaturePost": 450
+    },
+    {
+      "round": "logical",
+      "key": "normal",
+      "arm": "A",
+      "stop": [
+        3,
+        0,
+        2
+      ],
+      "end": [
+        3,
+        0,
+        2
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 560,
+      "onTimeMaturePre": 124,
+      "onTimeMaturePost": 129
+    },
+    {
+      "round": "logical",
+      "key": "double11",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1005,
+      "onTimeMaturePre": 557,
+      "onTimeMaturePost": 557
+    },
+    {
+      "round": "logical",
+      "key": "double11",
+      "arm": "A",
+      "stop": [
+        3,
+        0,
+        2
+      ],
+      "end": [
+        3,
+        0,
+        2
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1005,
+      "onTimeMaturePre": 135,
+      "onTimeMaturePost": 127
+    },
+    {
+      "round": "logical",
+      "key": "sustained_peak",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1400,
+      "onTimeMaturePre": 639,
+      "onTimeMaturePost": 639
+    },
+    {
+      "round": "logical",
+      "key": "sustained_peak",
+      "arm": "A",
+      "stop": [
+        3,
+        0,
+        2
+      ],
+      "end": [
+        3,
+        0,
+        2
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1400,
+      "onTimeMaturePre": 185,
+      "onTimeMaturePost": 195
+    },
+    {
+      "round": "logical",
+      "key": "compact",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 371,
+      "onTimeMaturePre": 368,
+      "onTimeMaturePost": 368
+    },
+    {
+      "round": "logical",
+      "key": "compact",
+      "arm": "A",
+      "stop": [
+        3,
+        0,
+        2
+      ],
+      "end": [
+        3,
+        1,
+        1
+      ],
+      "changed": 1,
+      "opposite": 0,
+      "mature": 371,
+      "onTimeMaturePre": 325,
+      "onTimeMaturePost": 352
+    },
+    {
+      "round": "ABBA",
+      "key": "normal",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 560,
+      "onTimeMaturePre": 450,
+      "onTimeMaturePost": 450
+    },
+    {
+      "round": "ABBA",
+      "key": "normal",
+      "arm": "A",
+      "stop": [
+        2,
+        0,
+        3
+      ],
+      "end": [
+        2,
+        0,
+        3
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 560,
+      "onTimeMaturePre": 172,
+      "onTimeMaturePost": 152.5
+    },
+    {
+      "round": "ABBA",
+      "key": "double11",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1005,
+      "onTimeMaturePre": 557,
+      "onTimeMaturePost": 557
+    },
+    {
+      "round": "ABBA",
+      "key": "double11",
+      "arm": "A",
+      "stop": [
+        3,
+        0,
+        2
+      ],
+      "end": [
+        3,
+        0,
+        2
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1005,
+      "onTimeMaturePre": 161,
+      "onTimeMaturePost": 151
+    },
+    {
+      "round": "ABBA",
+      "key": "sustained_peak",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1400,
+      "onTimeMaturePre": 639,
+      "onTimeMaturePost": 639
+    },
+    {
+      "round": "ABBA",
+      "key": "sustained_peak",
+      "arm": "A",
+      "stop": [
+        2,
+        0,
+        3
+      ],
+      "end": [
+        2,
+        0,
+        3
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1400,
+      "onTimeMaturePre": 210,
+      "onTimeMaturePost": 208
+    },
+    {
+      "round": "ABBA",
+      "key": "compact",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 371,
+      "onTimeMaturePre": 368,
+      "onTimeMaturePost": 368
+    },
+    {
+      "round": "ABBA",
+      "key": "compact",
+      "arm": "A",
+      "stop": [
+        2,
+        0,
+        3
+      ],
+      "end": [
+        1,
+        2,
+        2
+      ],
+      "changed": 2,
+      "opposite": 0,
+      "mature": 371,
+      "onTimeMaturePre": 368,
+      "onTimeMaturePost": 367
+    },
+    {
+      "round": "BAAB",
+      "key": "normal",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 560,
+      "onTimeMaturePre": 450,
+      "onTimeMaturePost": 450
+    },
+    {
+      "round": "BAAB",
+      "key": "normal",
+      "arm": "A",
+      "stop": [
+        2,
+        0,
+        3
+      ],
+      "end": [
+        2,
+        0,
+        3
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 560,
+      "onTimeMaturePre": 169.5,
+      "onTimeMaturePost": 149.5
+    },
+    {
+      "round": "BAAB",
+      "key": "double11",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1005,
+      "onTimeMaturePre": 557,
+      "onTimeMaturePost": 557
+    },
+    {
+      "round": "BAAB",
+      "key": "double11",
+      "arm": "A",
+      "stop": [
+        3,
+        0,
+        2
+      ],
+      "end": [
+        3,
+        0,
+        2
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1005,
+      "onTimeMaturePre": 156.5,
+      "onTimeMaturePost": 151
+    },
+    {
+      "round": "BAAB",
+      "key": "sustained_peak",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1400,
+      "onTimeMaturePre": 639,
+      "onTimeMaturePost": 639
+    },
+    {
+      "round": "BAAB",
+      "key": "sustained_peak",
+      "arm": "A",
+      "stop": [
+        2,
+        0,
+        3
+      ],
+      "end": [
+        2,
+        0,
+        3
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 1400,
+      "onTimeMaturePre": 210,
+      "onTimeMaturePost": 208.5
+    },
+    {
+      "round": "BAAB",
+      "key": "compact",
+      "arm": "D",
+      "stop": [
+        0,
+        5,
+        0
+      ],
+      "end": [
+        0,
+        5,
+        0
+      ],
+      "changed": 0,
+      "opposite": 0,
+      "mature": 371,
+      "onTimeMaturePre": 368,
+      "onTimeMaturePost": 368
+    },
+    {
+      "round": "BAAB",
+      "key": "compact",
+      "arm": "A",
+      "stop": [
+        2,
+        0,
+        3
+      ],
+      "end": [
+        1,
+        2,
+        2
+      ],
+      "changed": 2,
+      "opposite": 0,
+      "mature": 371,
+      "onTimeMaturePre": 368,
+      "onTimeMaturePost": 367
+    }
+  ]
+}

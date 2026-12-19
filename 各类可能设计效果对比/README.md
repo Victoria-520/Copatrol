@@ -29,3 +29,6 @@
 各组可用 `start.cmd --mode test` 单独核查，`start.cmd --mode bench --json` 输出机器可读结果。若修改源码，再运行总对照以更新结果。
 
 算法参考可按层查看 [D* Lite](https://idm-lab.org/bib/abstracts/papers/aaai02b.pdf)、[ALNS 算子选择](https://alns.readthedocs.io/en/latest/api/select.html)、[LSRP*](https://arxiv.org/abs/2611.10363)、[LSRP*-LA](https://arxiv.org/abs/2611.33793)、[Lazy-CPBS](https://arxiv.org/abs/2611.30874)、[BTPG-max](https://ojs.aaai.org/index.php/AAAI/article/view/40213) 和 [最小费用流](https://developers.google.com/optimization/flow/mincostflow)。
+
+### 逻辑预算（历史结果不覆盖）
+独立实验的决策只按确定性工作量：上层每一名义预算单位为 100 个算法检查点，子阶段共享计数；协同搜索按已有扩展上限，泊位精确搜索最多 4096 个节点。墙钟仅作耗时统计。新的套件输出写入 `逻辑预算结果/`；`实测结果/` 仍是历史墙钟配置，不与新运行直接合并或判收益。

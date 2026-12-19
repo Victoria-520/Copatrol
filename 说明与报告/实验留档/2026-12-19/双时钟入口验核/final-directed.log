@@ -1,0 +1,14 @@
+✔ native engine default is logical, rejects wall and invalid mode even with web flag on Node (6.527886ms)
+✔ CLI rejects wall flags before creating a checkpoint; benchmark rejects wall (835.306395ms)
+✔ GUI report refuses known different clock modes, labels old unmarked data (4.154366ms)
+✔ node Controller skips identical self retry but keeps real peer retry (494.391084ms)
+✔ actual embedded Worker skips identical self retry but keeps real peer retry (833.126352ms)
+✔ short-prefix native fixture uses logical work, not the reporting clock (1274.631459ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1460.921824

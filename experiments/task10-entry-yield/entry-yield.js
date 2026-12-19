@@ -2,8 +2,8 @@
 "use strict";
 // Narrow, switchable direct-dispatch rule. The only transaction mechanism is
 // engine/atomic-yield.js: both complete two-car candidates are staged and
-// written on its isolated reservation table, and only a fully valid group is
-// published in one synchronous step. No live write happens before that step.
+// tested on the native calendar. Trial edits are reverted before the final
+// publication decision and only a valid group is committed.
 if(typeof module==="object"&&module.exports){
   if(!globalThis.WarehouseData)require("./warehouse-data.js");
   if(!globalThis.WarehouseMotion)require("./motion.js");
@@ -34,11 +34,10 @@ function sha(x){
   for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
   return h.toString(16);
 }
-function removeOwner(cells,owner){
-  for(const [key,rows] of cells){
-    const kept=rows.filter(r=>r.owner!==owner);
-    if(kept.length)cells.set(key,kept);else cells.delete(key);
-  }
+function removeOwner(bookings,owner){
+  const rows=new Set();
+  for(const list of bookings.cells.values())for(const r of list)if(r.owner===owner)rows.add(r);
+  bookings.removeRecords(rows);
 }
 function thirdPartyHash(world,exclude){
   // Cheap order-independent fingerprint over every nonparticipant record. It
@@ -139,9 +138,8 @@ function benefitClear(orig,cand,oldCutoff,oldCount,trade){
   return {ok:true,reason:"old-trade-clear"};
 }
 
-// The atomic-yield callback. It runs entirely on the shadow world; the first
-// native commit and the second native commit both happen there before any live
-// object changes. The old live "remove B then write A" helper is not used.
+// Both tentative routes use the same native calendar. The booking
+// journal rolls back their rows before a final commit is considered.
 function recoveryEligible(w){const b=w.scenario.burst; return !b||(Number.isFinite(b.to)&&w.burstPhase===2&&w.time>=b.to);}
 function entrySpan(rows,start,entry){
   if(!Number.isFinite(start)||!Array.isArray(rows)||typeof entry!=="string")return null;
@@ -177,8 +175,8 @@ function stagePair(args){
   const reportOnly=args.side&&orders.orders.every(o=>origOut.get(o.id)<=o.releaseAtS+300);
   const preThird=reportOnly?null:thirdPartyHash(w,exclude);
 
-  // Stage the complete two-car schedule on this isolated shadow.
-  removeOwner(w.bookings.cells,B.id);
+  // Stage the pair in the live booking journal, with a private vehicle state.
+  removeOwner(w.bookings,B.id);
   B.plan=null;B.destination=null;B.hold=w.stationary(B,[...B.at],B.heading,now);
   let aBook=null,bBook=null;
   try{
@@ -232,8 +230,8 @@ function stagePair(args){
   const candM=metrics(candOut,orders.orders,stopS,oldCutoff);
   if(!candM)return {ok:false,reason:"candidate-metrics"};
   const trade=orderTrade(origOut,candOut,orders.orders,oldCutoff);
-  // The live table still contains B's original trip and A's uncut hold.
-  // Only the candidate bookings have been published into the shadow.
+  // Compare untouched third parties to the staged pair. Old pair geometry
+  // comes from bPlan and Abooking, never a second calendar.
   const benefit=args.side
     ?globalThis.WarehouseSideCost.evaluate(args.side,w,{Atrip,Btrip,Abooking,bPlan,aBook,bBook,
        A:A.id,B:B.id,orders:orders.orders,origOut,candOut,stopS})
@@ -257,16 +255,17 @@ function stagePair(args){
 // Rank only. One target-path scan, no new booking, path search or B replay.
 // (lo,hi) is a forbidden start of A, as in motion.js / forbiddenStarts.
 // If B shifts by d the same overlap forbids d in (t-hi,t-lo) for A starting at t.
-function blockingFirst(w,A,booking,batch,entry,aVisit,candidates,deadline,trace){
+function blockingFirst(w,A,booking,batch,entry,aVisit,candidates,check,trace){
   const now=w.time, base=booking.start;
   if(candidates.length<2||!(base>now+EPS))return;
   const limit=now+(w.scenario.bookingHorizonS??210);
   const rows=booking.pathEntries.concat(booking.parking);
   const spans=[], byOwner=new Map(candidates.map(c=>[c.B.id,[]])), seen=new Map();
   for(let i=0;i<rows.length;i++){
-    if((i&31)===0&&performance.now()>=deadline)return;
+    if(!check())return;
     const e=rows[i];
     for(const key of e.keys)for(const r of w.bookings.cells.get(key)??[]){
+      if(!check())return;
       if(r.owner===A.id||seen.get(r)===i)continue;
       seen.set(r,i);
       const lo=r.t0-e.t1+M.EPS,hi=r.t1-e.t0-M.EPS;
@@ -280,7 +279,7 @@ function blockingFirst(w,A,booking,batch,entry,aVisit,candidates,deadline,trace)
   spans.sort((x,y)=>x.lo-y.lo||y.hi-x.hi);
   let best=null;
   for(let i=0;i<candidates.length;i++){
-    if(performance.now()>=deadline)return;
+    if(!check())return;
     const {B,bOrders,visit}=candidates[i], own=byOwner.get(B.id);
     let t=now;
     for(const f of spans){
@@ -317,6 +316,14 @@ function blockingFirst(w,A,booking,batch,entry,aVisit,candidates,deadline,trace)
 }
 
 function tryDecision(world,A,Atrip,Abooking,batchA,labelA,options={}){
+  if(world.scenario.entryYield!==true)return false;
+  if(options.check!==undefined)throw Error("外部时钟不可作为入口换序的预算门");
+  const clocks=globalThis.WarehouseBudgetClock;
+  if(!clocks)throw Error("入口换序试验需要逻辑预算模块");
+  const clock=clocks.createBudgetClock({budgetMode:"logical"});
+  return clocks.withClock(clock,()=>decideWithClock(world,A,Atrip,Abooking,batchA,labelA,options,clock));
+}
+function decideWithClock(world,A,Atrip,Abooking,batchA,labelA,options,clock){
   const cfg=world.scenario;
   if(cfg.entryYield!==true||!recoveryEligible(world))return false;
   const stats=statsFor(world);stats.calls++;
@@ -330,7 +337,8 @@ function tryDecision(world,A,Atrip,Abooking,batchA,labelA,options={}){
   const now=world.time;
   const started=performance.now();
   const budgetMs=Number.isFinite(cfg.entryYieldBudgetMs)?cfg.entryYieldBudgetMs:60;
-  const deadline=started+budgetMs;
+  const deadline=clock.now()+budgetMs;
+  const check=()=>{clock.tick(1);return clock.now()<=deadline;};
   const maxAttempts=Number.isInteger(cfg.entryYieldMaxAttempts)&&cfg.entryYieldMaxAttempts>0?cfg.entryYieldMaxAttempts:1;
   const entry=batchA[0]?.pickupPortId;
   if(!entry||!batchA.length)return false;
@@ -338,6 +346,7 @@ function tryDecision(world,A,Atrip,Abooking,batchA,labelA,options={}){
   if(!aVisit)return false;
   const candidates=[];
   for(const B of world.robots){
+    if(!check()){stats.budgetExpired++;return false;}
     if(B.id===A.id||!B.plan||B.plan.index!==0||!(B.plan.start>now+EPS))continue;
     const Btrip=B.plan.trip;
     const bOrders=tripOrders(Btrip);
@@ -351,9 +360,8 @@ function tryDecision(world,A,Atrip,Abooking,batchA,labelA,options={}){
   candidates.sort((x,y)=>String(x.B.id).localeCompare(String(y.B.id)));
   if(!candidates.length)return false;
   if(cfg.entryYieldBlockingFirst===true&&cfg.burst&&maxAttempts===1&&candidates.length>1)
-    blockingFirst(world,A,Abooking,batchA,entry,aVisit,candidates,deadline);
+    blockingFirst(world,A,Abooking,batchA,entry,aVisit,candidates,check);
   stats.eligible++;
-  const check=sideOn?()=>performance.now()<=deadline:options.check??(()=>performance.now()<=deadline);
   const accept=sideOn?r=>r.benefit?.ok===true:options.accept??(r=>r.benefit?.ok===true);
   for(let i=0;i<candidates.length&&i<maxAttempts;i++){
     if(!check()){stats.budgetExpired++;return false}
@@ -375,7 +383,7 @@ function tryDecision(world,A,Atrip,Abooking,batchA,labelA,options={}){
         A_original_start:result.A_original_start,A_candidate_start:result.A_candidate_start,
         B_original_start:result.B_original_start,B_candidate_start:result.B_candidate_start,
         originalMetrics:result.originalMetrics,candidateMetrics:result.candidateMetrics,
-        trade:result.trade,benefit:result.benefit,attempts:i+1,budgetMs,spentMs:performance.now()-started});
+        trade:result.trade,benefit:result.benefit,attempts:i+1,budgetMs,budgetMode:"logical",logicalUnits:clock.snapshot().units,spentMs:performance.now()-started});
       return true;
     }
     if(sideOn&&args.side.audit?.ok===false){

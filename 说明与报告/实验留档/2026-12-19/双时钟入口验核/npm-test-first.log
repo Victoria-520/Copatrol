@@ -1,0 +1,153 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> copatrol-warehouse@1.0.0 test
+> node -e "const fs=require('node:fs'),cp=require('node:child_process'),p=require('node:path');const dir=p.join('整仓仿真','tests');const files=fs.readdirSync(dir).filter(f=>f.endsWith('.cjs')).sort().map(f=>p.join(dir,f));const r=cp.spawnSync(process.execPath,['--test','--test-concurrency=4',...files],{stdio:'inherit'});process.exit(r.status??1);"
+
+✔ manual tape is stable, immutable and releases chronologically (4.36012ms)
+✔ WarehouseCoordination04 and WarehouseCoordinationEta2b run directly in Node CLI without web/worker.js (3070.099029ms)
+✔ Exact single-source parity: Node World and offline Browser createWarehouseWorker(false) Blob produce identical deliveries and vehicle states (14344.419889ms)
+✔ WarehouseCoordinationScore.lateDeliveryPenalty matches exact piecewise formula across all segments, 0, negative, and NaN inputs (1.220555ms)
+✔ 15A static budget table matches live WarehouseData with zero stale reasons and active defers (1913.498896ms)
+✔ Low-battery S/M/L vehicles trigger charging, complete recharge above RESERVE, return to service, and never violate energy floor (5289.838087ms)
+✔ Fault and tow rescue lifecycle obeys stationary fault, positive coupling, towed sweep clearance, cargo conservation, and repair recovery (8395.887018ms)
+✔ 50-robot + 2-tow full warehouse safety audit (baseline normal, 200s): zero hard-constraint violations (28282.299414ms)
+✔ 50-robot + 2-tow full warehouse safety audit (baseline double11 burst, 200s): zero hard-constraint violations (28969.709063ms)
+✔ 50-robot + 2-tow full warehouse safety audit (combined+04+eta2b logical budget, 180s): zero hard-constraint violations (13073.64713ms)
+✔ 50-robot combined+04+eta2b: double11 surge and ebb through 660s (45621.677436ms)
+✔ warehouse-score summarizeWindows accurately computes 90s, 300s+penalty, 600s/603s, P50/P95, backlog split, and hardConstraints (2.195358ms)
+✔ warehouse-score comparePerOrderDiff detects exact equality, delivery shifts, presence mismatches, and missing orders (1.150142ms)
+✔ scenario-checks auditWorldSnapshot detects injected energy < 0, cargo overload, collision/overlap, obstacle overlap, and lost/duplicated cargo under {collect: true} (1993.153863ms)
+✔ experiment-runner Track A --aa and --resume work cleanly and enforce Track B zero-observer-effect (6170.47863ms)
+✔ scripts/serve-web.cjs blocks path traversal, null bytes, malformed URIs, and non-GET/HEAD methods (27.016327ms)
+✔ native engine default is logical, rejects wall and invalid mode even with web flag on Node (5.964954ms)
+✔ CLI rejects wall flags before creating a checkpoint; benchmark rejects wall (381.759098ms)
+✔ GUI report refuses known different clock modes, labels old unmarked data (3.475401ms)
+✔ offline page builds a self-contained worker and advances 50 delivery vehicles (1629.40679ms)
+✔ sole identical quote only writes legacy prepared-keep audit; it never reads route events (62.126583ms)
+✔ one different quote can still rescue at strict 600 without worsening original orders (41.771365ms)
+✔ real direct dispatcher preserves native old5/600 order and assignments with one shared prepared quote (457.093579ms)
+✔ D* Lite and dijkstra_dstar match independent reference Dijkstra across 36 seeded random pairs (S, M, L, towSmall, towLarge, ramp & slow zone) (1508.455282ms)
+✔ Road closure triggers legal detour matching Dijkstra and road reopening recovers original optimal route on cached D* Lite context (233.84713ms)
+✔ Westbound ramp (G-上坡) forbids direct westbound travel and forces legal detour (11.121791ms)
+✔ future parking recovery only accepts a clear native route; veto, opt-out and stock remain unchanged (105.449203ms)
+✔ ordinary schedule invokes the default fallback only after stock exits (23.562022ms)
+✔ LTM preference defaults to enabled=true when unset, malformed, or legacy (1.30479ms)
+✔ URL overrides ?ltm=0 and ?ltm=1 take precedence over persisted combinedLtm (0.221187ms)
+✔ combined mode persists LTM and batchPriority changes under LTM_STORAGE_KEY (1.010034ms)
+✔ saving in baseline mode never persists a temporary URL override or overwrites combinedLtm (0.359331ms)
+✔ guidanceCandidates receives a future deadline (deadlineMs > now) and explores depth >= 2 in prepareGuidance (326.926535ms)
+✔ 15A energyDefer15A isolates lastDefer, byVehicle, records, and nextId across sequential World runs (827.996712ms)
+✔ relay enforces finite relayHubCapacity, positive relayHandoverS, direct fallback, and 100% parcel conservation (1757.133996ms)
+✔ CLI warehouse-score observationConfig and compareRuns allow all 7 new flags + old5SecondPenQuote while rejecting environment drift (4.447369ms)
+✔ 启动仿真.cmd defaults COPATROL_SIM_SCENE to normal and removes retired checkout (0.798121ms)
+✔ web/index.html removes dead controls and stale rev3/rev6 tooltips while keeping old5Pen description (1.115239ms)
+✔ web/view.js schedules 0 RAF while paused, stops RAF on pause/completion, and skips collapsed <details> DOM redraws until toggled open (45.262208ms)
+✔ Phase 1 archive covers the full paired grid without inflating sample counts (2.566926ms)
+✔ Archive keeps wall runs uncertified and the production trace distinct from the old parking control (2.042821ms)
+✔ 1214 P0-1 · stock must not start after stale custody, battery loss or a new vehicle lock (319.287602ms)
+✔ 1214 P0-2 · changed OUT or service duration invalidates both quotes; invalid pickup/drop never writes (38.170394ms)
+✔ 1214 P1-1 · in-place booking changes reject a stale pair even with the same table object (81.869686ms)
+✔ Draft rollback restores every bucket, tie order, prefix maximum and live parking under exceptions (4.16493ms)
+✔ 1214 P1-3 · ordinary and joint-tree searches publish on the original calendar and keep unrelated caches (66.037378ms)
+✔ 2B rejects nanosecond noise, missing spare coverage and new pickup lateness (3.700203ms)
+✔ 1214 P1-2 · charging wait can cross both the 10-point escape and 2-point charging floors (167.91954ms)
+✔ 1214 P1-2 · both queued and explicit wait debit exactly once; checkout still consumes service power (0.751271ms)
+✔ 1214 P1-4 · same-OUT must reject a rescue that increases the total penalty (44.037427ms)
+✔ 1214 P2 · old5 uses identical complete batches only; optional same-slot replay keeps all reservations (486.449732ms)
+✔ Charging search uses the calendar, respects an indefinite dock closure and leaves zero trial rows (1.307724ms)
+✔ Isolated task10 atomic stage rejects on deadline or exception with exact restoration (1.776178ms)
+✔ The task10 scratch engine runs a synthetic pickup through OUT in both switch positions (1215.864261ms)
+✔ In-transit recharging check charges only the gap after the current action (189.987255ms)
+✔ A waiting gap between certified prefixes stays visible to the audit and is cancellable (16.050683ms)
+✔ Reservation witness rejects edits to time, coverage, identity or bucket membership without a revision (0.376066ms)
+✔ Offline schema and polygon validation reject unexpected keys and the L-shaped cutout (27.82429ms)
+✔ 15A lookup is map-bound, fresh per world, and usable on both built-in warehouses (8018.767929ms)
+✔ Relay reads hub kinds rather than names and falls back when the map lacks a pair (1428.663106ms)
+✔ One directed origin search matches per-target reverse Dijkstra, including the ramp (661.183297ms)
+✔ incremental telemetry exactly reconstructs full frames, including after reinit (25850.490806ms)
+✔ missing or invalid delta packets fail closed and cannot poison an earlier frame (2.761084ms)
+✔ heat replays full samples in either direction, independent of prefetch or scrub stride (0.821955ms)
+✔ export has an exact current endpoint, never a prefetch point or a duplicate (17.830214ms)
+[track-logical-single] map=warehouse-l60x38 track=logical scenario=normal seed=1 duration=1s+0s passed=true
+  Report written: /tmp/copatrol-resume-3ZKzV5/r.json
+✔ S01 bypass preserves custody of onboard freight and still collects the reserved parcel (2.466219ms)
+✔ Shrinking intervals is conservative even when PARKED is stale; compare against exhaustive overlap (25.448946ms)
+✔ Native and synthetic input agree, including initial backlog and the 85-340s surge (19593.15175ms)
+✔ Wall scheduling is excluded from formal CLI and programmatic experiments (2.796767ms)
+✔ Resume refuses stale workload, code, flags and edited results without overwriting evidence (1299.276702ms)
+✔ empty evidence never passes and invalid counts cannot cancel a violation (1.775426ms)
+✔ snapshot rejects identity substitutions, lost calendar rows and conflicting future resources (1337.249575ms)
+✔ repair dock has one owner throughout handoff even for a very short repair (1440.123933ms)
+✔ The first checkpoint cannot overwrite the input map or the CSV order tape (17.142637ms)
+✔ Blocked S01 on the standard map: deliver each onboard parcel exactly once, collect only at the right inlet (291.971565ms)
+✔ Recovery with reserved orders at different inlets never invents a pickup at the first IN (14.010564ms)
+✔ P2-1: single-table sorted Reservations matches brute-force oracle across inserts, hold shrinks, trimTail, and cleanup (10.599269ms)
+✔ P2-2: footprint-dependency pathMemo hits on distant move, invalidates on closure and road reopening (85.922273ms)
+✔ P2-4: rolling in-transit pre-continuation splices cleanly with 0 violations and A/A=0 determinism (20372.210632ms)
+✔ P2-5: S01 corridor bypass respects maxConcurrentVehicles=1 and produces 0 narrow-lane violations (12961.90623ms)
+✔ P2-6 (09: eta_rolling): PortEtaTracker is strictly causal and never alters Controller.lowerBound() (8784.550201ms)
+✔ P2-6 (03: fault_sisr): mid-mission fault releases unpicked order, conserves onboard cargo, and recovers post-repair (942.964916ms)
+✔ P2-6 (06: calendar_exact): schedules 4-robot tight charging surge across 2 docks with 0 overlaps (4.345047ms)
+✔ P2-7: multiOutBatch pairs nearby OUT ports within dual capacity and departBounded defaults to opt-in OFF (11.370198ms)
+✔ P3-1: Default 60m×38m map validates cleanly and preserves geometry, fleet and historical Track A under its original parking direction (9953.678098ms)
+✔ Production parking direction: 180s CSV, exact A/A and separate action audit on unmodified runtime (32037.725274ms)
+✔ P3-2: Universal map switching loads warehouse-compact (36m×24m, 18+1), passes parking & 90s safety audits, and restores default (1724.393224ms)
+✔ P3-3: WarehouseData.validateMapPack rejects malformed packs with clear errors (2.187856ms)
+✔ P3-4: Offline Blob worker emits enriched telemetry and dynamically switches to warehouse-compact (10110.274296ms)
+✔ P3-5: Phase 3B pure workbench helpers validate CSV, ring buffer, lifecycle/jumps, and report comparisons (12.034821ms)
+✔ Multi-cell footprints and shared resources keep their booking times (1.617092ms)
+✔ A released indefinite hold is visible immediately across all its cells (0.395706ms)
+✔ An already cleared interval does not add a second departure gap (0.295747ms)
+✔ Appending a suffix can change the departure gap of a prepared prefix (0.539668ms)
+✔ A prepared prefix reports a conflict spanning the whole booking window (0.266304ms)
+✔ RollingSearch resolves multi-agent corridor conflict via priority inheritance and yielding deterministically under logical clock (49.012478ms)
+✔ RollingSearch prepareGuidance explores multi-depth forecasts and avoids peer forecast overlap deterministically (0.760735ms)
+✔ RollingSearch maxExpansions and logical deadline truncation are 100% deterministic under wall-clock jitter (15.345599ms)
+✔ Track A logical-budget World determinism (baseline and combined+04+eta2b) is immune to CPU busy-wait and snapshot audits (8591.18764ms)
+✖ node Controller skips identical self retry but keeps real peer retry (45.114261ms)
+✔ actual embedded Worker skips identical self retry but keeps real peer retry (369.07019ms)
+✔ native HTML Worker stops at its fixed stop and preserves an incomplete batch (451.931984ms)
+✔ end exactly on GUI stop and full batch can both use penalty-first switch (456.22628ms)
+✔ earlier GUI transport chunk and plain World advance checkpoints are not fixed stops (344.049675ms)
+✔ pre-ebb release within EPS is included while release stamped exactly ebb is excluded (6.493044ms)
+✔ pickup END exactly at ebb clears frozen reservation; later OUT still delivers normally (2.469172ms)
+✔ UI states that 90s is start timing and renders reported limit, not completion (4.386889ms)
+✔ unordered tied pre-ebb intake is stably frozen exactly once, not stamped-at-ebb or newer intake (1.601498ms)
+✔ first pickup uses the actual service start, including the 90-second boundary (1.897546ms)
+✔ comparison finds a one-violation tradeoff on both sides of the recorded cutoff (2.81258ms)
+✔ baseline 20/min old5=true satisfies actual page startup guard (4776.669688ms)
+✔ baseline 8/min old5=true satisfies actual page startup guard (4166.14482ms)
+✔ baseline 20/min old5=false satisfies actual page startup guard (5180.012548ms)
+✔ combined 20/min old5=false satisfies actual page startup guard (775.584231ms)
+ℹ tests 114
+ℹ suites 0
+ℹ pass 113
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116244.505084
+
+✖ failing tests:
+
+test at 整仓仿真/tests/test-single-movable-retry.cjs:65:34
+✖ node Controller skips identical self retry but keeps real peer retry (45.114261ms)
+  evalmachine.<anonymous>:622
+      if(!globalThis.WarehouseBudgetClock)throw new Error("Budget clock missing; refusing to run native simulation");
+                                          ^
+  
+  Error: Budget clock missing; refusing to run native simulation
+      at new World (evalmachine.<anonymous>:622:47)
+      at evalmachine.<anonymous>:7:10
+      at evalmachine.<anonymous>:36:3
+      at Script.runInContext (node:vm:150:12)
+      at Object.runInContext (node:vm:302:6)
+      at run (<程序工作目录>/整仓仿真/tests/test-single-movable-retry.cjs:68:45)
+      at TestContext.<anonymous> (<程序工作目录>/整仓仿真/tests/test-single-movable-retry.cjs:69:12)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

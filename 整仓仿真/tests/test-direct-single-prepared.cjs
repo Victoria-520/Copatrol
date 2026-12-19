@@ -2,19 +2,15 @@
 const fs=require('node:fs'),vm=require('node:vm'),A=require('node:assert/strict'),P=require('node:path'),test=require('node:test');
 const root=P.resolve(process.env.DIRECT_THREE_RULES_SOURCE||P.join(__dirname,'..'));
 const names=['warehouse-data','budget-clock','motion','coordination','coordination-parking','coordination-score','coordination-dispatch','coordination-relay','coordination-world','simulation'];
-const originalCall='if(planned)best=chooseOld5Prepared(this,v,best,planned,this.scenario.old5OutLimitS??300);';
-function context(trace=false,constClock=false){
+function context(constClock=false){
  const t={performance:constClock?{now:()=>0}:performance,A};
  const c=vm.createContext(t);
  const src=names.map(n=>fs.readFileSync(P.join(root,'engine',n+'.js'),'utf8')).join('\n');
- if(trace)A.equal(src.split(originalCall).length,2);
- vm.runInContext(trace?src.replace(originalCall,
-  'if(planned){this.fixtureTrace.push(["old5",v.id,planned.length]);best=chooseOld5Prepared(this,v,best,planned,this.scenario.old5OutLimitS??300);}'
- ):src,c);
+ vm.runInContext(src,c);
  return c;
 }
 test('sole identical quote only writes legacy prepared-keep audit; it never reads route events',()=>{
- const c=context(false,true);
+ const c=context(true);
  vm.runInContext(`
  const fn=WarehouseSimulation.World.prototype.chooseBurstFirstLoad600;
  for(const audit of [false,true]){
@@ -30,7 +26,7 @@ test('sole identical quote only writes legacy prepared-keep audit; it never read
  `,c);
 });
 test('one different quote can still rescue at strict 600 without worsening original orders',()=>{
- const c=context(false,true);
+ const c=context(true);
  vm.runInContext(`
  const fn=WarehouseSimulation.World.prototype.chooseBurstFirstLoad600;
  const o={id:'O',status:'waiting',releaseAtS:0,deliveryPortId:'OUT07'};
@@ -54,13 +50,18 @@ test('real direct dispatcher preserves native old5/600 order and assignments wit
   .map(([id,releaseAtS,pickupPortId,deliveryPortId])=>({id,releaseAtS,pickupPortId,deliveryPortId,pickupS:2,
    dropoffS:60/9,eligibleTypes:['S'],dimensionsM:{length:.2,width:.1,height:.15},volumeM3:.003,weightKg:1}));
   const w=new W({id:burst?'double11':'normal',inputRate:12,durationS:1000,coordinationVariant:'baseline',firstRound:false,nearbyDispatch:true,
-   ...(burst?{burst:{from:85,to:340}}:{}),orderRecords:tape,old5SecondPenQuote:old5});
+   budgetMode:'logical',...(burst?{burst:{from:85,to:340}}:{}),orderRecords:tape,old5SecondPenQuote:old5});
   w.fixtureTrace=[];w.time=595;w.nextSchedule=Infinity;w.releaseOrders();
   if(burst){w.burstPhase=2;w.freezeBurstFirstLoadLedger(340);}
-  const invoke=w.chooseBurstFirstLoad600;
+  const invokeOld5=w.chooseOld5Prepared;
+  w.chooseOld5Prepared=function(v,original,planned,limit){
+   this.fixtureTrace.push(['old5',v.id,planned.length]);
+   return invokeOld5.apply(this,arguments);
+  };
+  const invoke600=w.chooseBurstFirstLoad600;
   w.chooseBurstFirstLoad600=function(original,quotes,budget){
    this.fixtureTrace.push(['600',original.batch[0].id,quotes.length,quotes.length===1&&quotes[0]===original]);
-   return invoke.apply(this,arguments);
+   return invoke600.apply(this,arguments);
   };
   w.schedule();
   const assigned=w.robots.map(v=>({id:v.id,orders:v.orderIds,legal:v.plan?
@@ -68,7 +69,7 @@ test('real direct dispatcher preserves native old5/600 order and assignments wit
   return {burst,old5,trace:w.fixtureTrace,assigned};
  }
  JSON.stringify([run(false,true),run(true,true),run(true,false)]);
- `,context(true));
+ `,context(false));
  const states=JSON.parse(out);
  A.deepEqual(states.map(r=>r.trace.map(x=>x[0])),[['old5'],['600','old5','600'],['600','600']]);
  A.deepEqual(states[1].trace.at(-1),['600','B',1,true]);

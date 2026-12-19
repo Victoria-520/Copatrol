@@ -8,7 +8,6 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from math import atan2, inf
-from time import perf_counter
 from typing import Iterable
 
 POINTS = (
@@ -212,19 +211,32 @@ def set_route(plan: Plan, index: int, route: Route) -> Plan:
 
 
 @dataclass
-class Budget:
-    """One wall-clock cutoff shared by all component calls of a planning round."""
+class Work:
+    used: int = 0
 
-    start: float
-    deadline: float
+
+@dataclass
+class Budget:
+    """Shared deterministic checkpoints; this unit is not a wall millisecond."""
+
+    work: Work
+    start: int
+    limit: int
 
     @classmethod
     def milliseconds(cls, value: float) -> Budget:
-        now = perf_counter()
-        return cls(now, now + value / 1000)
+        # Retain legacy option spelling; 100 checkpoints per nominal unit.
+        return cls(Work(), 0, max(1, int(value * 100)))
 
     def expired(self) -> bool:
-        return perf_counter() >= self.deadline
+        if self.work.used >= self.limit:
+            return True
+        self.work.used += 1
+        return False
 
     def fraction(self) -> float:
-        return max(0.0, min(1.0, (perf_counter() - self.start) / (self.deadline - self.start)))
+        return max(0.0, min(1.0, (self.work.used - self.start) / max(1, self.limit - self.start)))
+
+    def slice(self, proportion: float) -> Budget:
+        now = self.work.used
+        return Budget(self.work, now, min(self.limit, now + max(1, int((self.limit - now) * proportion))))

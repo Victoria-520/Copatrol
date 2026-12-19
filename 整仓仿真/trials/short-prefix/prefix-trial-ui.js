@@ -44,9 +44,11 @@ stop.addEventListener("click",()=>finish("已停止试验。"));
 start.addEventListener("click",()=>{
   const {label,seconds,seed,rate,pairs}=fixtures[fixture.value];
   const args=[policy.value,seconds,seed,rate,fixture.value,pairs,".40","--prefix-seconds="+horizon.value].map(String);
-  const program=[initWarehouseData,initWarehouseMotion,initWarehouseSimulation,runInWorker]
+  const program=[initWarehouseMapPacks,initWarehouseData,initWarehouseBudgetClock,initWarehouseMotion,
+    initWarehouseCoordinationParking,initWarehouseSimulation]
     .map(fn=>"("+fn.toString()+")();");
-  program.splice(3,0,...[initPrefixParking,transitGuidance,runPrefixTrial].map(fn=>fn.toString()));
+  program.push(...[initPrefixParking,transitGuidance,runPrefixTrial].map(fn=>fn.toString()),
+    "("+runInWorker.toString()+")();");
   const href=URL.createObjectURL(new Blob([program.join("\n")],{type:"text/javascript"}));
   result.hidden=true;
   result.open=false;

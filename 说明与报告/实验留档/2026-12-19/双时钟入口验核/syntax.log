@@ -1,0 +1,11 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> copatrol-warehouse@1.0.0 check:syntax
+> node 整仓仿真/scripts/check-syntax.cjs
+
+Syntax OK { js: 85, inline: 2, html: 1, json: 25, py: 62 }
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

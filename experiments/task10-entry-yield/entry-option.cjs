@@ -31,7 +31,7 @@ function prepare(n){
    w.byId=new Map(w.robots.map(v=>[v.id,v]));w.nextRobot=0;
    w.orders=keep.flatMap(id=>H.tripOrders(trips.get(id)));w.orderIndex=w.orders.length;
    w.metrics={released:w.orders.length,delivered:0,dispatched:new Set(),checkout:new Set(),peakMoving:0,charges:0,repairs:0};
-   w.logs=[];w.deliveryTimes=[];w.bookings=new M.Reservations();
+   w.logs=[];w.deliveryTimes=[];w.bookings.reset();
    w.pending=new Map(D.inputs.map(port=>[port.id,[]]));
    for(const v of w.robots){
      v.plan=null;v.destination=null;v.orderIds=[];v.cargo=[];v.nextPlan=now;v.history=[];
@@ -97,14 +97,14 @@ function run(n){
    console.log('OFF: native original plan and actual OUT, zero swap attempts');
    return {n,enabled:false,applied,calls,actual};
  }
- const rec={n,before,calls,ms,budgetMs:60,expired:stats.budgetExpired,decision,applied,
+ const rec={n,before,calls,ms,budgetMs:60,budgetMode:"logical",expired:stats.budgetExpired,decision,applied,
     result:ret?.reason,snapshot:n+'-before.json',occupancy:n+'-intervals.json'};
  save(n+'-result',rec,true);
  assert.equal(calls,1);assert.equal(stats.attempts,1);assert.equal(decision.B,'R26');
  assert.ok(stage?.aBooking&&stage.bBooking,stage?.reason);
  if(applied){assert.equal(stage.ok,true);assert.equal(stage.thirdPartyUnchanged,true)}
  else{assert.equal(stage.ok,false);assert.equal(ret.reason,decision.reason)}
- assert.equal(stats.budgetExpired,0);assert.ok(ms<=60,'60 ms exceeded; case inconclusive');
+ assert.equal(stats.budgetExpired,0,"60 logical ms expired; case inconclusive");
  const attempted=[summary(w,A,trip,stage.aBooking.start),summary(w,B,bPlan.trip,stage.bBooking.start)];
  rec.attempted=attempted;
  assert.ok(H.firstAtEntry(before[1].entry,before[0].entry));
@@ -114,13 +114,15 @@ function run(n){
  save(n+'-intervals',diff);
  rec.observed=quotes.map(q=>({role:q.role,...summary(w,q.v,q.t,q.start)}));
  const mk=(roles,rows)=>{
-   const table=S._internal.table(rows),hits=[];
+   const prior=rows.slice(),hits=[];
    for(const q of quotes.filter(x=>x.role===roles)){
      const path=entries(w,q.t);
      const wait=w.bookings.blocks([M.footprint(q.v.type,q.v.at,q.v.heading)],[],w.time,q.start);
-     const hit=[...new Set([...table.overlappingOwners(wait,0,q.v.id),...table.overlappingOwners(path,q.start,q.v.id)])];
-     if(hit.length)hits.push({car:q.v.id,with:hit});
-     table.add(wait,0,q.v.id);table.add(path,q.start,q.v.id);
+     const current=[...wait,...path.map(r=>({...r,t0:q.start+r.t0,t1:q.start+r.t1}))].map(r=>({...r,owner:q.v.id}));
+     const hit=new Set();
+     for(const row of prior)if(row.owner!==q.v.id&&S._internal.pairHit(current,[row]))hit.add(row.owner);
+     if(hit.size)hits.push({car:q.v.id,with:[...hit]});
+     prior.push(...current);
    }
    return hits;
  };

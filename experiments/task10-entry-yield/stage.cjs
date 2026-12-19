@@ -8,6 +8,8 @@ assert(opt.length===new Set(opt).size && mode.length<=1 && mode.every(x=>x==="--
   (prepareOnly?args.length===1:args.length===2),
   "usage: node stage.cjs <formal engine directory> <local fixture directory> [--on|--off], or node stage.cjs <formal engine directory> --prepare-only");
 const enabled=mode[0]==="--on", engine=p.resolve(args[0]);
+const fixtureFile=prepareOnly?null:p.resolve(args[1],"cases","positive.json");
+if(fixtureFile&&!fs.existsSync(fixtureFile))throw Error("历史固定例未随包发布；未启动该试验。可用 --prepare-only 检查本机接线。");
 const target=fs.mkdtempSync(p.join(os.tmpdir(),"copatrol-task10-entry-")), dest=p.join(target,"engine");
 fs.cpSync(engine,dest,{recursive:true,errorOnExist:true,force:false});
 for(const name of ["atomic-yield.js","entry-yield.js","side-cost.js"])fs.copyFileSync(p.join(__dirname,name),p.join(dest,name));
@@ -19,61 +21,65 @@ function splice(s,a,b) {
   return s.slice(0,i)+b+s.slice(i+a.length);
 }
 code=splice(code,'  require("./coordination-world.js");','  require("./coordination-world.js");\n  require("./atomic-yield.js");\n  require("./entry-yield.js");');
-code=splice(code,'  planDeliveryEnd(v,base,baseEnergy,avoidHomes,searchSeconds){','  planDeliveryEnd(v,base,baseEnergy,avoidHomes,searchSeconds,observe=false){');
+// Keep the formal in-transit batch and rebuild callback intact.
+for(const [src,dst] of [
+  ["_planDeliveryEndCore(v,base,baseEnergy,avoidHomes,searchSeconds){","_planDeliveryEndCore(v,base,baseEnergy,avoidHomes,searchSeconds,observe=false){"],
+  ["planDeliveryEnd(v,base,baseEnergy,avoidHomes,searchSeconds,batch=null,rebuild=null){",
+    "planDeliveryEnd(v,base,baseEnergy,avoidHomes,searchSeconds,batch=null,rebuild=null,observe=false){"],
+  ["this._planDeliveryEndCore(v,base,baseEnergy,avoidHomes,searchSeconds);",
+    "this._planDeliveryEndCore(v,base,baseEnergy,avoidHomes,searchSeconds,observe);"],
+  ["this._planDeliveryEndCore(v,altBase,altEnergy,avoidHomes,altSearch);",
+    "this._planDeliveryEndCore(v,altBase,altEnergy,avoidHomes,altSearch,observe);"]
+])code=splice(code,src,dst);
 code=splice(code,'      return booking&&baseEnergy+waitingEnergy(this.time,booking.start)<=v.energy-RESERVE?{trip:base,booking}:null;',`      const ok=booking&&baseEnergy+waitingEnergy(this.time,booking.start)<=v.energy-RESERVE;
       if(ok&&observe)globalThis.WarehouseSideCost.record(this,v,base,null,booking.start,searchSeconds,
         booking.pathEntries,null,booking.parking);
       return ok?{trip:base,booking}:null;`);
-code=splice(code,'      if(start===null||this.predictEnergy(trip,baseEnergy)+waitingEnergy(this.time,start)>v.energy-RESERVE)continue;\n      const readyAt=start+trip.seconds;',`      if(start===null||this.predictEnergy(trip,baseEnergy)+waitingEnergy(this.time,start)>v.energy-RESERVE)continue;
+code=splice(code,'      if(start===null||tailEnergy+waitingEnergy(this.time,start)>v.energy-RESERVE)continue;\n      const readyAt=start+trip.seconds;',`      if(start===null||tailEnergy+waitingEnergy(this.time,start)>v.energy-RESERVE)continue;
       if(observe)globalThis.WarehouseSideCost.record(this,v,base,trip,start,waitLimit,prefix,tail,parking);
       const readyAt=start+trip.seconds;`);
-const task10Pass=code.includes("}finally{this.firstLoadRescuePass=null}");
-const startPass='    const side=this.scenario.entryYield===true&&this.scenario.entryYieldSideCost===true&&globalThis.WarehouseSideCost;\n    if(side)side.begin(this);\n';
-if(task10Pass){
-  const init='    if(this.firstLoadRescueActive())this.firstLoadRescuePass={quotesLeft:8,checkMs:0};';
-  code=splice(code,init,init+"\n"+startPass.trimEnd());
-  code=splice(code,"}finally{this.firstLoadRescuePass=null}","}finally{if(side)side.end(this);this.firstLoadRescuePass=null}");
-}else{
-  const loop='    for(let indexInQueue=0;indexInQueue<ordered.length;indexInQueue++){';
-  code=splice(code,loop,startPass+"    try{\n"+loop);
-}
-if(!task10Pass)code=splice(code,`      else if(v.plan?.trip?.deliveryMission)old5Pens++;
-    }
-  }`,`      else if(v.plan?.trip?.deliveryMission)old5Pens++;
-    }
-    }finally{if(side)side.end(this)}
-  }`);
-const start=code.indexOf("  dispatch(v,choices,firstRound,pair,old5Second=false){"), end=code.indexOf("  beginFault(){",start);
-assert(start>=0&&end>start,"missing native dispatch block");
-let dispatch=code.slice(start,end);
-dispatch=splice(dispatch,"      const plan=this.planDeliveryEnd(v,base,baseEnergy,firstRound,waitLimit);",`      const plan=this.planDeliveryEnd(v,base,baseEnergy,firstRound,waitLimit,
+const init='    if(this.firstLoadRescueActive())this.firstLoadRescuePass={quotesLeft:8,checkMs:0};';
+code=splice(code,init,init+`
+    const side=this.scenario.entryYield===true&&this.scenario.entryYieldSideCost===true&&globalThis.WarehouseSideCost;
+    if(side)side.begin(this);`);
+code=splice(code,"}finally{this.firstLoadRescuePass=null}","}finally{if(side)side.end(this);this.firstLoadRescuePass=null}");
+code=splice(code,"const plan=this.planDeliveryEnd(v,base,baseEnergy,firstRound,waitLimit,batch);",
+  `const plan=this.planDeliveryEnd(v,base,baseEnergy,firstRound,waitLimit,batch,null,
         this.scenario.entryYieldSideCost===true&&this.scenario.entryYield===true&&!!globalThis.WarehouseSideCost);`);
-const commit=`    this.commitBooking(v,trip,label,booking);
-    for(const order of batch){order.status="reserved";order.carrier=v.id}
-    this.pending.set(inlet,this.pending.get(inlet).filter(o=>!batch.includes(o)));
-    v.orderIds=batch.map(o=>o.id);
-    this.metrics.dispatched.add(v.id);
-    this.note(v,"接单",batch.length+" 件 · "+label);`;
-dispatch=splice(dispatch,commit,`    if(this.scenario.entryYield===true&&
-       globalThis.WarehouseEntryYield?.tryDecision(this,v,trip,booking,batch,label)===true)return;
-    this.publishNativeDelivery(v,trip,label,booking,batch);`);
-const pub=`  publishNativeDelivery(v,trip,label,booking,batch){
-    const inlet=batch[0].pickupPortId;
-${commit}
+const header="  #publishNativeDelivery(v,{trip,booking,batch}){";
+code=splice(code,header,`  publishNativeDelivery(v,trip,label,booking,batch){
+    this.#publishNativeDelivery(v,{trip,booking,batch},label);
   }
-`;
-fs.writeFileSync(file,code.slice(0,start)+pub+dispatch+code.slice(end),"utf8");
+  #publishNativeDelivery(v,{trip,booking,batch},fixedLabel){`);
+code=splice(code,"    trip.deliveryMission=true;\n    this.commitBooking(v,trip,label,booking);\n    for(const order of batch)",
+  `    trip.deliveryMission=true;
+    if(fixedLabel===undefined&&this.scenario.entryYield===true&&
+       globalThis.WarehouseEntryYield?.tryDecision(this,v,trip,booking,batch,label)===true)return;
+    this.commitBooking(v,trip,fixedLabel??label,booking);
+    for(const order of batch)`);
+fs.writeFileSync(file,code,"utf8");
 if(prepareOnly){
   const parsed=cp.spawnSync(process.execPath,["--check",file],{stdio:"inherit"});
   if(parsed.error)throw parsed.error;
   assert.equal(parsed.status,0,"isolated engine syntax");
-  console.log("Prepared and syntax-checked isolated engine; no simulation run");
+  // Also load the generated module and run a short synthetic order. Missing
+  // private fixtures must never be mistaken for a historical positive case.
+  require(p.join(dest,"warehouse-data.js"));
+  require(p.join(dest,"motion.js"));
+  const {World}=require(file);
+  const sample={id:"smoke",releaseAtS:1,pickupPortId:"IN04",deliveryPortId:"OUT07",pickupS:2,dropoffS:2,
+    weightKg:1,volumeM3:.003,dimensionsM:{length:.2,width:.1,height:.15},eligibleTypes:["S"]};
+  const w=new World({id:"normal",name:"stage smoke",nearbyDispatch:true,orderRecords:[sample],
+    durationS:120,budgetMode:"logical",entryYield:enabled,entryYieldSideCost:enabled});
+  w.advance(120,false);
+  assert.equal(w.metrics.delivered,1,"staged module must deliver its synthetic order");
+  console.log("Isolated synthetic smoke passed",enabled?"on":"off","OUT",w.orders[0].deliveredAtS,"(no historical fixture)");
+  fs.rmSync(target,{recursive:true,force:true});
   return;
 }
-const fixtures=p.resolve(args[1]);
 for(const f of ["entry-option.cjs","site.cjs","snapshot-state.cjs"])fs.copyFileSync(p.join(__dirname,f),p.join(target,f));
 fs.mkdirSync(p.join(target,"cases"));
-fs.copyFileSync(p.join(fixtures,"cases","positive.json"),p.join(target,"cases","positive.json"));
+fs.copyFileSync(fixtureFile,p.join(target,"cases","positive.json"));
 console.log("Isolated scratch:",target,"mode:",enabled?"on":"off");
 const ran=cp.spawnSync(process.execPath,[p.join(target,"entry-option.cjs"),enabled?"--on":"--off"],{stdio:"inherit"});
 if(ran.error)throw ran.error;process.exitCode=ran.status??1;

@@ -1,0 +1,8 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> copatrol-warehouse@1.0.0 check:static-table
+> node 整仓仿真/scripts/build-static-budget.cjs --check
+
+warehouse-compact 552 rows b5ee8a2feec58ccd
+warehouse-l60x38 1092 rows fb8e500fccc590f5
+Static budgets OK in 10259 ms

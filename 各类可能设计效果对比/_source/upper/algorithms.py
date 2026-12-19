@@ -224,7 +224,8 @@ def construct(ev: Evaluation, plan: Plan, pending: set[int], budget: Budget, var
         for factor in (0.85, 1.0, 1.25):
             if budget.expired():
                 break
-            groups = merge_savings(ev, singletons, budget, factor, adjacent_only=False)
+            merge_budget = budget.slice(0.45)
+            groups = merge_savings(ev, singletons, merge_budget, factor, adjacent_only=False)
             trial = assign_groups(ev, plan, groups, budget)
             trial = local_improve(ev, trial, budget, "2opt")
             if ev.score(trial) < ev.score(best):

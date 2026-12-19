@@ -89,14 +89,15 @@ function difference(left,right){
   }
   return out;
 }
-function table(rs){
-  const t=new M.Reservations();
-  for(const r of rs)for(const k of r.keys){
-    let list=t.cells.get(k);
-    if(!list)t.cells.set(k,list=[]);
-    list.push(r);
+// Pure pair geometry for already quoted paths, with no occupancy index.
+// Reads the native table only when a published commitment is involved.
+function pairHit(left,right){
+  for(const a of left)for(const b of right){
+    if(a.t1<=b.t0+E||b.t1<=a.t0+E||a.box&&b.box&&!M.intersects(a.box,b.box))continue;
+    const key=a.keys.find(k=>b.keys.includes(k));
+    if(key!==undefined)return {key,intersection:[Math.max(a.t0,b.t0),Math.min(a.t1,b.t1)],row:a,against:b};
   }
-  return t;
+  return null;
 }
 function firstHit(rs,t,skip){
   for(const e of rs)for(const k of e.keys)for(const r of t.cells.get(k)??[]){
@@ -189,7 +190,6 @@ function evaluate(ctx,sw,p){
   }
   if(!ctx.check())return timeout();
   const groups=new Map(),originals=[];
-  let before,delta;
   for(const raw of book.quotes){
     if(!ctx.check())return timeout();
     const q=candidate(w,raw,target);if(!q)continue;
@@ -197,8 +197,7 @@ function evaluate(ctx,sw,p){
     // Only third parties are common to both branches. A's live unlimited hold and
     // B's original path must not veto an option that is valid in one branch.
     if(firstHit(q.rows,w.bookings,new Set([q.car,p.A,p.B])))continue;
-    before??=table(old);delta??=table(added);
-    const orig=!firstHit(q.rows,before),hit=firstHit(q.rows,delta);
+    const orig=!pairHit(q.rows,old),hit=pairHit(q.rows,added);
     const safe=!firstHit(q.rows,sw.bookings,self);
     if(!orig&&!safe)continue;
     log.validQuotes++;
@@ -214,7 +213,7 @@ function evaluate(ctx,sw,p){
   const affected=Array.from(groups.values()).filter(g=>g.lost.length);
   log.affected=affected.map(g=>({orders:g.ids,original:g.original.map(brief),
     lost:g.lost,alternatives:g.fallbacks.map(brief)}));
-  const charged=new Set(),taken=new Set(),joint=new M.Reservations();
+  const charged=new Set(),taken=new Set(),selected=[];
   // Fixed, deterministic single pass. Only use alternatives that can all be honored.
   // No start shifts, combinations, further path probes, or credit for speculative gains.
   for(const [i,g] of affected.entries()){
@@ -226,14 +225,15 @@ function evaluate(ctx,sw,p){
     for(const q of g.fallbacks){
       if(!ctx.check())return timeout();
       if(taken.has(q.car)){report.excluded.push({quote:brief(q),reason:"vehicle-in-use"});continue}
-      const hit=firstHit(q.rows,joint);
+      let hit;
+      for(const prior of selected){hit=pairHit(q.rows,prior.rows);if(hit)break;}
       if(hit){report.excluded.push({quote:brief(q),reason:"shared-window",hit});continue}
       // Do not certify a fallback by displacing an otherwise unaffected existing chance.
-      let displaced,index;
+      let displaced;
       for(const x of originals){
         if(!ctx.check())return timeout();
         if(x.key===q.key||groups.get(x.key).lost.length)continue;
-        if(x.car===q.car||x.ids.some(id=>q.ids.includes(id))||firstHit(x.rows,index??=table(q.rows))){
+        if(x.car===q.car||x.ids.some(id=>q.ids.includes(id))||pairHit(x.rows,q.rows)){
           displaced=x;break;
         }
       }
@@ -244,7 +244,7 @@ function evaluate(ctx,sw,p){
       chosen=q;break;
     }
     if(!chosen)return unknown("no-joint-fallback");
-    taken.add(chosen.car);joint.add(chosen.rows,0,chosen.car);report.used=brief(chosen);
+    taken.add(chosen.car);selected.push(chosen);report.used=brief(chosen);
     for(const o of chosen.orders){
       // Earliest original OUT per ID gives an upper bound on lost opportunity.
       const a=Math.min(...g.original.map(x=>x.out[o.id])),b=chosen.out[o.id];
@@ -263,6 +263,6 @@ function evaluate(ctx,sw,p){
   if(late===0&&!newLate&&count>=0&&saved>E)return finish(true,"NET_PENALTY_REDUCTION");
   return finish(false,"NO_NET_BENEFIT");
 }
-globalThis.WarehouseSideCost={begin,end,record,evaluate,_internal:{pairRows,firstHit,table,penalty}};
+globalThis.WarehouseSideCost={begin,end,record,evaluate,_internal:{pairRows,firstHit,pairHit,penalty}};
 })();
 

@@ -1,3 +1,4 @@
+// @ts-check
 "use strict";
 const fs=require("node:fs");
 const path=require("node:path");
@@ -5,9 +6,9 @@ const assert=require("node:assert/strict");
 const os=require("node:os");
 const {readOrders,inspect}=require("./scenario-checks.cjs");
 const {performance}=require("node:perf_hooks");
-require("../engine/warehouse-data.js");
-require("../engine/motion.js");
-require("../engine/simulation.js");
+const args=process.argv.slice(2);
+const mapArg=args.find(arg=>arg.startsWith("--map="))?.slice(6);
+require("./experiment-runner.cjs").reloadEngineForMap(mapArg);
 globalThis.CoPatrolScenarios=[];
 for(const entry of fs.readdirSync(path.join(__dirname,"..","场景"))){
   if(entry.endsWith(".js"))require(path.join(__dirname,"..","场景",entry));
@@ -20,7 +21,6 @@ assert.equal(D.outputs.length,D.outputRates.length);
 assert.equal(D.outputs.length,D.outputShares.length);
 assert.equal(new Set([...D.inputs,...D.outputs].map(p=>p.id)).size,D.inputs.length+D.outputs.length);
 assert([...inletRates,...D.outputRates,...D.outputShares].every(value=>Number.isFinite(value)&&value>0));
-const args=process.argv.slice(2);
 const includeMetrics=args.includes("--metrics"), includeAudit=args.includes("--audit");
 assert(!(includeMetrics&&includeAudit),"Run --metrics and --audit separately");
 const options=args.filter(arg=>arg.startsWith("--"));
@@ -31,7 +31,7 @@ const coordinationVariant=valueOf("--coordination")??"baseline";
 const prefixArg=valueOf("--prefix-horizon"), budgetArg=valueOf("--coordination-budget-ms");
 const coordinationLocalGuidance=!args.includes("--no-lllg"), coordinationTraffic=!args.includes("--no-ltm");
 assert(options.every(arg=>["--metrics","--audit","--no-lllg","--no-ltm"].includes(arg)||
-  ["--drain=","--orders-csv=","--coordination=","--prefix-horizon=","--coordination-budget-ms="].some(flag=>arg.startsWith(flag))),
+  ["--map=","--drain=","--orders-csv=","--coordination=","--prefix-horizon=","--coordination-budget-ms="].some(flag=>arg.startsWith(flag))),
   "Unknown scenario option");
 assert(["baseline","combined"].includes(coordinationVariant),"Invalid coordination algorithm");
 assert(coordinationVariant==="combined"||(prefixArg===undefined&&budgetArg===undefined&&coordinationLocalGuidance&&coordinationTraffic),
@@ -42,7 +42,7 @@ const [scenarioArg,secondsArg,policyArg,rateArg,seedArg,spatialVariant="dstar_li
 const orderRecords=ordersFile===undefined?null:readOrders(ordersFile);
 const requested=scenarioArg||"normal", policy=policyArg||"nearby";
 if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
-  console.error("Use: node cli/run-scenario.cjs <normal|checkout|double11|rescue|charge|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar] [--metrics|--audit] [--orders-csv=file] [--drain=seconds] [--coordination=baseline|combined] [--prefix-horizon=seconds] [--coordination-budget-ms=milliseconds] [--no-lllg] [--no-ltm]");
+  console.error("Use: node cli/run-scenario.cjs <normal|double11|sustained_peak|all> [seconds] [nearby|home] [parcelsPerMinute] [seed] [dstar_lite|dijkstra_dstar] [--metrics|--audit] [--orders-csv=file] [--drain=seconds] [--coordination=baseline|combined] [--prefix-horizon=seconds] [--coordination-budget-ms=milliseconds] [--no-lllg] [--no-ltm]");
   process.exitCode=1;
 }else{
   const seconds=secondsArg===undefined?null:Number(secondsArg);
@@ -55,9 +55,9 @@ if(!scenarios.some(s=>s.id===requested)&&requested!=="all"){
   assert(["dstar_lite","dijkstra_dstar"].includes(spatialVariant),"Invalid spatial algorithm");
   const results=(requested==="all"?scenarios:scenarios.filter(s=>s.id===requested)).map(s=>{
     const limit=seconds??s.durationS;
-    const config={...s,budgetMode:"logical",inputRate,nearbyDispatch:policy==="nearby",durationS:Math.max(s.durationS,limit),
+    const config={...s,inputRate:rateArg===undefined?(s.inputRate??inputRate):inputRate,nearbyDispatch:policy==="nearby",durationS:Math.max(s.durationS,limit),
       seed:seed??s.seed,spatialVariant,orderCutoffS:limit,orderRecords,coordinationVariant,
-      prefixHorizonS:prefixArg===undefined?(coordinationVariant==="combined"?40:undefined):Number(prefixArg),
+      prefixHorizonS:prefixArg===undefined?undefined:Number(prefixArg),
       coordinationBudgetMs:budgetArg===undefined?undefined:Number(budgetArg),coordinationLocalGuidance,coordinationTraffic};
     if(includeMetrics)return measure(config,limit);
     if(includeAudit)return require("./scenario-audit.cjs").auditScenario(()=>run(config,limit));
@@ -92,15 +92,18 @@ function measure(scenario,limit){
   const samples={schedule:[],dispatch:[],path:[],findPath:[],findBooking:[],checkout:[],
     reservationWhole:[],reservationPrepare:[],reservationPreparedTail:[],findPathCold:[],findPathRepair:[]};
   const originalFindPath=WarehouseMotion.findPath;
-  let pathContext;
-  const reportContext=kind=>{pathContext=kind};
+  /** @type {{kind?:"findPathRepair"|"findPathCold"}} */
+  const context={};
+  function reportContext(kind){
+    if(kind==="findPathCold"||kind==="findPathRepair")context.kind=kind;
+  }
   WarehouseMotion.findPath=function(from,to,type,extra,variant,options){
-    pathContext=undefined;
+    context.kind=undefined;
     const start=performance.now();
     const result=originalFindPath(from,to,type,extra,variant,options,reportContext);
     const elapsed=performance.now()-start;
     samples.findPath.push(elapsed);
-    if(pathContext)samples[pathContext].push(elapsed);
+    if(context.kind)samples[context.kind].push(elapsed);
     return result;
   };
   const activeSchedule=[];
@@ -233,7 +236,7 @@ function businessMetrics(w,limit,timeline,result){
   };
 }
 function run(scenario,limit,includeMetrics=false){
-  const w=new WarehouseSimulation.World(scenario);
+  const w=new WarehouseSimulation.World({...scenario,budgetMode:"logical"});
   const timeline=includeMetrics?[]:null;
   for(let t=0;t<=limit;t+=2){
     const current=w.advance(t);
@@ -243,8 +246,8 @@ function run(scenario,limit,includeMetrics=false){
   w.advance(limit);inspect(w);
   const result=w.summary();
   if(timeline&&timeline.at(-1).timeS!==limit)timeline.push(backlogSample(limit,result));
-  assert.equal(w.robots.length,50);
-  assert.equal(w.tows.length,2);
+  assert.equal(w.robots.length,D.fleet.length);
+  assert.equal(w.tows.length,D.towHomes.length);
   assert.equal(result.delivered,w.orders.filter(order=>order.status==="delivered").length);
   assert.equal(result.backlog,w.orders.filter(order=>["waiting","reserved","onboard"].includes(order.status)).length);
   assert.equal(result.pending,w.orders.filter(order=>order.status==="waiting").length);
@@ -253,7 +256,7 @@ function run(scenario,limit,includeMetrics=false){
   assert.equal(result.deliveredInLastMinute,w.orders.filter(order=>
     order.status==="delivered"&&order.deliveredAtS>limit-60).length);
   if(scenario.checkoutS&&limit>=scenario.checkoutS){
-    assert.equal(result.checkout,50);assert(w.robots.every(v=>v.meters>0));
+    assert.equal(result.checkout,D.fleet.length);assert(w.robots.every(v=>v.meters>0));
   }
   if(scenario.fault&&limit>=scenario.durationS)assert.equal(result.repairs,1);
   if(scenario.initialBattery&&limit>=scenario.durationS){
@@ -270,7 +273,7 @@ function run(scenario,limit,includeMetrics=false){
       assert.equal(result.servedRobots,w.robots.length,"Every transport robot must deliver at least one parcel");
     }
   }
-  if(!includeMetrics&&scenario.nearbyDispatch&&scenario.id==="normal"&&limit>=scenario.durationS&&result.servedRobots===50){
+  if(!includeMetrics&&scenario.nearbyDispatch&&scenario.id==="normal"&&limit>=scenario.durationS&&D.stagingBays.length&&result.servedRobots===D.fleet.length){
     assert(result.localStops>0&&result.departuresFromStaging>0,"Delivery vehicles should continue from a staging bay");
   }
   const metrics=timeline?businessMetrics(w,limit,timeline,result):null;
@@ -287,7 +290,7 @@ function run(scenario,limit,includeMetrics=false){
     metrics.drain={clearedAtS,extraSeconds:clearedAtS===null?null:Math.max(0,clearedAtS-limit),
       observedUntilS:clearedAtS??w.time,remaining:w.metrics.released-w.metrics.delivered};
   }
-  return {scenario:scenario.id,policy:scenario.nearbyDispatch?"nearby":"home",spatialVariant:w.spatialVariant,
+  return {budgetMode:w.budgetClock.mode,scenario:scenario.id,policy:scenario.nearbyDispatch?"nearby":"home",spatialVariant:w.spatialVariant,
     seed:scenario.seed,inputRate:scenario.orderRecords?null:scenario.inputRate,orderSource:scenario.orderRecords?"recorded":"synthetic",
     coordinationVariant:w.coordinationVariant,...result,...(metrics?{metrics}:{}),
     ...(w.coordinationMetrics?{coordination:w.coordinationMetrics}:{})};

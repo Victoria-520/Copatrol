@@ -1,0 +1,226 @@
+{
+  "sourceArchiveSha256": "9bbe23565707431c198751f0687f31c862f35e02fbadd63aae0a977f65096540",
+  "sourceDeliveryCommit": "217b7d953b7eb5229059fb702897bcb41cddcd40",
+  "originalFileCount": 300,
+  "unchanged": 265,
+  "changed": [
+    {
+      "path": "README.md",
+      "oldSha256": "ca038a9f7c1999c9aa590ccc2b713be75e5bb459c624b5d473d1f32e9b83f79d",
+      "newSha256": "3c9a264ff38f2ad51819e548a0e316ace20739fd192dd197e91abced80f7736d"
+    },
+    {
+      "path": "experiments/task10-entry-yield/README.md",
+      "oldSha256": "27332387dc03303852947c04b0a7984b7b0ce49a628bcf1135aa709f99fd5094",
+      "newSha256": "bb55cf0ea7acd759faebacbbfbfe19fd952370e9f2421d6871580245919041dc"
+    },
+    {
+      "path": "experiments/task10-entry-yield/entry-option.cjs",
+      "oldSha256": "d3a8a73c38e36e4139ea269a07d6f089b86408a2d0f995be9fd5ec6172b41313",
+      "newSha256": "3cad31c7e3cd4262818cd30bd7d1c6ef2074b77e12ae68ab6a4f8aecd3e8efd6"
+    },
+    {
+      "path": "experiments/task10-entry-yield/entry-yield.js",
+      "oldSha256": "af5f399aa964bd8513b2d11e43b65c1a4fd42b640f02755d924abf3e045fa60a",
+      "newSha256": "2bd7480fd146df1e5d3c772d321b910e089a6459bf52666e91b097d76a0aafe9"
+    },
+    {
+      "path": "experiments/task10-entry-yield/snapshot-state.cjs",
+      "oldSha256": "34823c17ca8a7c90024edd7a9a54c5d45e04b36fe941cc1f576e1fe51662c7fc",
+      "newSha256": "08e13cb7d9878065362bf61d79c2029e24f1b1ad6b70284bd1e0c6a4141cdde8"
+    },
+    {
+      "path": "experiments/task10-entry-yield/stage.cjs",
+      "oldSha256": "d4e92ac798853d5808f9d74c12c02eae149f1709e4c277a9013a34a1092fc124",
+      "newSha256": "0b9ab0dff78a48ed683c9963db7aa4f2ac42db44544cb2084fede6688ed598a1"
+    },
+    {
+      "path": "各类可能设计效果对比/README.md",
+      "oldSha256": "64a90999fe8e7dbef27b278e89e52c1d99119515c01a2b6f516009ba97bf66a8",
+      "newSha256": "3de82459119204950b7c710362ec552aae8fcd0162f6525b20ad075bb8005aa7"
+    },
+    {
+      "path": "各类可能设计效果对比/_source/coordination/experiment.py",
+      "oldSha256": "d28153d8f99bd140ff2dac168e5e4e649f94dc69c73cca561a1bdccc0efb05ff",
+      "newSha256": "4a5e7ca7d5910c896e766b8ef600b99945bd9c8e80b01ac61566cdd93ae2b0b4"
+    },
+    {
+      "path": "各类可能设计效果对比/_source/coordination/model.py",
+      "oldSha256": "1028851d36161e1e7e6cc6b4d2cc3c42ba987a0bdaa99650bb0402c2189a616e",
+      "newSha256": "163d5d40f2e58b09a4c9a35bbbb4ea04efa0bc939ac71d4edcaa5a11f46a4b66"
+    },
+    {
+      "path": "各类可能设计效果对比/_source/resources/station_calendar.py",
+      "oldSha256": "ca79174e381eb11453f10a1366238e437eb08b74aa91b999abd34ea69eadc1f8",
+      "newSha256": "4e670ae2e88b86f995629498074ad391bf99393948dd8d3fde6f52f90bac394d"
+    },
+    {
+      "path": "各类可能设计效果对比/_source/upper/algorithms.py",
+      "oldSha256": "6c5292b20166b8001f4e58c98c4c438a7c415b62c47f2a3bd0ea1bcefd01b3b0",
+      "newSha256": "7e06ae4418824eeffbcfab0b798772fb8412e3c9c89e748dbfe8c419410a5dd8"
+    },
+    {
+      "path": "各类可能设计效果对比/_source/upper/experiment.py",
+      "oldSha256": "da5f648ffc419a66505d5b01b457801908792b98489f5e71ec23eafbd2adb4d4",
+      "newSha256": "41fcd89ea821b517f0fef5c6a8fc2d76ece0d78e5853a4d1a5abe85febc50ef1"
+    },
+    {
+      "path": "各类可能设计效果对比/_source/upper/model.py",
+      "oldSha256": "9562e655ad936ccb54bd1ee69f1365e0fbc3a310a0a4653197f10cd08d5c48db",
+      "newSha256": "ca5bd6c281980f719f18244787719e9f3f4ab2824587810f750b65925edf9c7e"
+    },
+    {
+      "path": "各类可能设计效果对比/suite.py",
+      "oldSha256": "5f4800d3a66e88581861e5e185a804814e7482fac67655c7fcf45e825000bc17",
+      "newSha256": "b75fee62304ad01f3b6f9413c5c7a3153f71005ad2b489462e51c61e91fd5eb6"
+    },
+    {
+      "path": "整仓仿真/README.md",
+      "oldSha256": "bb4fc9a739118a342505fa3eb12c1b612ad222fd870ab7d5681c20dc61d1062e",
+      "newSha256": "4e922b6cae77a9525bd28c3c930b9abc438086b1e71998fd4b4812cbbe36c0f1"
+    },
+    {
+      "path": "整仓仿真/cli/benchmark-warehouse.cjs",
+      "oldSha256": "c2d45166b1c36b7b7ceb32acf508f45728834aeb0772756ddefa4f729d24c527",
+      "newSha256": "d830fb561c36bb06a2647d0f5e2aefd85772d0cc5d5329613e4d8489dab2024d"
+    },
+    {
+      "path": "整仓仿真/cli/experiment-runner.cjs",
+      "oldSha256": "dd4e31aaff3f8b7ee725ddc5071135ad6cf5fcc11cf1e3dd63f1f2268aa529bd",
+      "newSha256": "7a2eca48dc389365721ade9031f5b36c1bf2c85cfe64186efabbd8644022067d"
+    },
+    {
+      "path": "整仓仿真/cli/run-scenario.cjs",
+      "oldSha256": "956ef0c3a1ad54a10290b7a485148d9f98e82989bba74ff37b78d2afdb229abd",
+      "newSha256": "30fccbe944f248d8bbb1b50dc7386bb07d73f029cbc3f7af5f80516ec396a0f7"
+    },
+    {
+      "path": "整仓仿真/engine/budget-clock.js",
+      "oldSha256": "584c9623af1f8b303d62c204fec20e2a8b151aeffba9a1b3867e6093c238dde4",
+      "newSha256": "5b8c9cf55607eb63bda21961cd81b1c6b3b310eb9f3693f7c0638d469aef22de"
+    },
+    {
+      "path": "整仓仿真/engine/simulation.js",
+      "oldSha256": "8a4d054fb213792939e2d46922f83a936e4dd4f2a682bce7f6a336fad2ea23f1",
+      "newSha256": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283"
+    },
+    {
+      "path": "整仓仿真/scripts/e2e-workbench.cjs",
+      "oldSha256": "fb98bfe6078330cf25189d3e4a5a76bdc630966a421ef56ef8693950b240f7ac",
+      "newSha256": "37f6f24a59409ca0a7aa925bebeb38882c99ef06fd5474095c3a3d8744b73a07"
+    },
+    {
+      "path": "整仓仿真/scripts/stage1-mirror.cjs",
+      "oldSha256": "55db32665ec407aac0359c30f313d8f903d12f9db75218434b58fb81dae91903",
+      "newSha256": "98272b23919a76372d17e4a726c4d0673aa18759e3959c2036608b48b3a3757a"
+    },
+    {
+      "path": "整仓仿真/scripts/stage1-pairs.cjs",
+      "oldSha256": "a0335eb0f27c1cf6ab2eae1a5ea28d04e0ad6653ef0174454804fe5833394a24",
+      "newSha256": "33f1046926314ec95c77a64a4bab356eca5fc6b0a06c1cec536324d697ef12a1"
+    },
+    {
+      "path": "整仓仿真/scripts/stage1-plain.cjs",
+      "oldSha256": "d04ed922fdf64a0b27d1134cb96b778f5b3d4e5b4d7edcd7ecbc7aa3f5cdf9af",
+      "newSha256": "ed40af79f8bc11c72000ab4472159ddfa7a9c89fdc57f381c8d726217ddaac87"
+    },
+    {
+      "path": "整仓仿真/scripts/stage1-recorded.cjs",
+      "oldSha256": "da18f722b0681d5dd18629bc96c9ce2dc4eaad3c0ffc3eefdddeb17ccdf320b7",
+      "newSha256": "56b21e22cfcef239b101f8647b5ca7ff571315dffe8969f7a23d4e63b5f2ba6e"
+    },
+    {
+      "path": "整仓仿真/tests/test-cli-runner-and-scoring.cjs",
+      "oldSha256": "2f370517f27f0c41cd6081837c1d9a29d57ec27fab73bc5425aa0ff6aa3fb03a",
+      "newSha256": "5a6ae87b1ce23a0bed846f87f7ba679f43e286cd4039a0070abac2d0fed30c37"
+    },
+    {
+      "path": "整仓仿真/tests/test-phase0-fixes.cjs",
+      "oldSha256": "7973d8cd8659b2cfbb880f44ae763cd34fa66a7732cd6b439de451e162158645",
+      "newSha256": "6d70cd617bfae0c3dae0e4e9df648aaf9f9c371a41847b6a4fc26cc20925eb4f"
+    },
+    {
+      "path": "整仓仿真/tests/test-phase1-trust.cjs",
+      "oldSha256": "487807d0c032474f946dd9e9df0c3069546c2b992223afb2096992320031c932",
+      "newSha256": "3c238a3e2f0fac12bbf5b2fd8480d762b25cfba172d26d3014ec419fb5db1d17"
+    },
+    {
+      "path": "整仓仿真/tests/test-phase3-workbench-and-maps.cjs",
+      "oldSha256": "aebf6b22021ec224ba4476efc594b2e890435a24cf5e89a709e4bb946231f441",
+      "newSha256": "efd0e65851242d960535dded54a997f58e34b98de3d5dfe6e1bf518ade6393ed"
+    },
+    {
+      "path": "整仓仿真/tests/test-single-movable-retry.cjs",
+      "oldSha256": "5c42588ff368d44b565dbf285aebe9830dfa4ad2c82b721066ea9878a70e7a4e",
+      "newSha256": "e07f8410a3d9bcd5cf421e099147e999bf181551d4f34331d557d2cb647be73c"
+    },
+    {
+      "path": "整仓仿真/trials/short-prefix/prefix-trial-engine.js",
+      "oldSha256": "905b264db2e54554e2e09df16dc145f5e92275ae0c87db8afdf407f083eb846d",
+      "newSha256": "ee0016c3c2da83b882cd33a2dd135838d540cd6cabd3fd525f3b7e65b1b77fd5"
+    },
+    {
+      "path": "整仓仿真/types/warehouse-globals.d.ts",
+      "oldSha256": "477dddfaf82cbb81dd02f8f7490747549a9520f2ff59fb57c88a7f381115f2e3",
+      "newSha256": "afbe15a48b2ffb04c2ec5c7f34165f7c8c1901703fe0ca3c6666a926422df4bd"
+    },
+    {
+      "path": "整仓仿真/web/index.html",
+      "oldSha256": "c41948e44040c794325798c3d9aa9c66d8a0037a449a5ffd6b7c7de247e134cd",
+      "newSha256": "69c161d3f58f3b34e5cd01f1adbe3f981943692206045a4a3a9c26f94fbb63fd"
+    },
+    {
+      "path": "整仓仿真/web/view.js",
+      "oldSha256": "f700cd90c7d48e4ec5ebef2d9a2b5c1e8eb358fda09bf75e107bc342abdca6d5",
+      "newSha256": "ab6518138077a1a2d2e085e346b52cb18550919460057a6e68b212c2f18cd90f"
+    },
+    {
+      "path": "整仓仿真/web/worker.js",
+      "oldSha256": "f8575c56cea4de90b71f54d6cbf0391b9fa606991dbf7b827fb516facb963b7c",
+      "newSha256": "613ed6c2f321a93016dcbd8355e9cb103eac708959a380de7e6306f9c8bc376d"
+    }
+  ],
+  "added": [
+    {
+      "path": "整仓仿真/tests/test-clock-entry-policy.cjs",
+      "sha256": "5425df9ec271a191a05ed45fc72e5becd49ad436383b93e28c0ff5a743b6fc53"
+    },
+    {
+      "path": "整仓仿真/trials/short-prefix/test-logical-prefix.cjs",
+      "sha256": "e342369fb973e5ddc029dc93ea570f785c80fd49d8baca8d617b1b155e520b1c"
+    },
+    {
+      "path": "时钟入口调整说明.md",
+      "sha256": "770120a0dcc87aa3e47d8c4a6def005c18584407d31447b73e5846b006e30ea6"
+    },
+    {
+      "path": "时钟入口验核/compact-45s-aa.json",
+      "sha256": "aaa2bdb26dc9be07b32461facda14d6fda2e27a6c60d88a03c281ae215dde5b1"
+    },
+    {
+      "path": "时钟入口验核/compact-90s-aa.json",
+      "sha256": "5a804448b8465b67f3a33e5adca88f8f31caf8ee667c36b19c918141df7b3c7c"
+    },
+    {
+      "path": "时钟入口验核/final-directed.log",
+      "sha256": "884af2d5fe736b4d0a2f5e94c8624f7609dca6de535625fcb7b04dea3f5aff8e"
+    },
+    {
+      "path": "时钟入口验核/focused.log",
+      "sha256": "7d63fcbebe4f608b2df29e260868710e218dad2c9cf1818a86249403860c1573"
+    },
+    {
+      "path": "时钟入口验核/npm-test-first.log",
+      "sha256": "7e68a01c9da45a30e2df7bb64822b0d9822ffa9b4625860d8d7e5ff48a4f6e5d"
+    },
+    {
+      "path": "时钟入口验核/static-table.log",
+      "sha256": "e7e518957b30e0cc934953be6a505922b9950d85385b795020362aee16886add"
+    },
+    {
+      "path": "时钟入口验核/syntax.log",
+      "sha256": "6e330059cdb1850c402b719c5965871fcc089c9c354fe4127a6efaef05389d0c"
+    }
+  ],
+  "removed": []
+}

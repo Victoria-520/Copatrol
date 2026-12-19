@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2023",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "moduleDetection": "legacy",
+    "lib": ["ES2023","DOM","DOM.Iterable"],
+    "types": ["node"],
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": false
+  },
+  "exclude": ["整仓仿真/engine/map-packs.js", "整仓仿真/engine/static-budget-table.js"],
+  "include": [
+    "整仓仿真/types/**/*.d.ts", "整仓仿真/engine/*.js", "整仓仿真/web/*.js",
+    "整仓仿真/cli/*.cjs", "整仓仿真/scripts/*.cjs", "整仓仿真/场景/*.js"
+  ]
+}
