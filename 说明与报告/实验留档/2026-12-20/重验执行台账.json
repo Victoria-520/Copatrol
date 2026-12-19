@@ -45,6 +45,21 @@
       "scope": "14综合、自适应整合；等待单项验核和约束达标，遗传仍独立暂停"
     }
   ],
-  "newAcceptedResults": [],
+  "newAcceptedResults": [
+    {
+      "marker": "【新】",
+      "key": "P0-double11-20261112-baseline",
+      "file": "【新】P0-double11-20261112-baseline.json",
+      "matchedOld": [
+        "pre",
+        "post"
+      ],
+      "delivered": 167,
+      "over300": 89,
+      "aaDiff": 0,
+      "postAuditMatches": true,
+      "scope": "baseline evidence only; not A/B outcome"
+    }
+  ],
   "originalRawRetained": true
 }
