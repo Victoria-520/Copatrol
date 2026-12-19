@@ -327,6 +327,35 @@
       ],
       "adoptionCount": null,
       "scope": "no observed effect at 30s; applicability/adoption unknown"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-五种子30秒2B单项",
+      "file": "【新】P0-五种子30秒2B单项.json",
+      "crossArmOrderRecordDiff": [
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      "controlNo04Diff": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delivered": [
+        128,
+        127
+      ],
+      "missed300": [
+        877,
+        878
+      ],
+      "adoptionCount": null,
+      "scope": "one seed deterioration; publication mechanism requires witness"
     }
   ],
   "originalRawRetained": true,
@@ -348,6 +377,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "BASELINE_COMBINED_04_30_COMPLETE_2B_RUNNING"
+    "status": "ALL_30S_CORE_COMPLETE_40S_RUNNING"
   }
 }
