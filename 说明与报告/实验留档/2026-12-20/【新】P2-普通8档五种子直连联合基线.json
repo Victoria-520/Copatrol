@@ -1,0 +1,216 @@
+{
+  "scope": "five matched normal8 tapes; direct vs full joint+04+2B at 40s; descriptive stage evidence only",
+  "sum": {
+    "direct": {
+      "delivered": 1087,
+      "firstLoad": 1130,
+      "missed300": 40
+    },
+    "joint": {
+      "delivered": 284,
+      "firstLoad": 329,
+      "missed300": 753
+    }
+  },
+  "rows": [
+    {
+      "seed": 1058060526,
+      "orders": 240,
+      "direct": {
+        "delivered": 216,
+        "firstLoad": 226,
+        "missed300": 15,
+        "finalStatus": {
+          "delivered": 216,
+          "onboard": 10,
+          "reserved": 14
+        },
+        "coordination": null
+      },
+      "joint": {
+        "delivered": 24,
+        "firstLoad": 36,
+        "missed300": 176,
+        "finalStatus": {
+          "delivered": 24,
+          "onboard": 12,
+          "waiting": 204
+        },
+        "coordination": {
+          "rounds": 1097,
+          "timeouts": 503,
+          "committedPlans": 68,
+          "committedPrefixes": 177,
+          "budgetMode": "logical",
+          "logicalUnitsPerMs": 250
+        }
+      },
+      "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "initialStateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+      "receiptSha256": [
+        "6cc0378f1c5f60e721642aa8e317d0846fa0320c4601c92e24aa2aa6eabe5c54",
+        "8779e2d853a8c26cd484d2a22992a9ba63668336f4ceae782b747debbf9aa4aa"
+      ]
+    },
+    {
+      "seed": 1275999677,
+      "orders": 240,
+      "direct": {
+        "delivered": 217,
+        "firstLoad": 227,
+        "missed300": 10,
+        "finalStatus": {
+          "delivered": 217,
+          "onboard": 10,
+          "reserved": 13
+        },
+        "coordination": null
+      },
+      "joint": {
+        "delivered": 29,
+        "firstLoad": 33,
+        "missed300": 171,
+        "finalStatus": {
+          "onboard": 4,
+          "delivered": 29,
+          "reserved": 1,
+          "waiting": 206
+        },
+        "coordination": {
+          "rounds": 1149,
+          "timeouts": 9,
+          "committedPlans": 66,
+          "committedPrefixes": 170,
+          "budgetMode": "logical",
+          "logicalUnitsPerMs": 250
+        }
+      },
+      "orderSha256": "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108",
+      "initialStateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+      "receiptSha256": [
+        "3bb0ef440498bcf26d1855bcca38abf58f0b3bec7ecae234889a3bb5a2eb12f5",
+        "c6226721e17afe1744c014da7e3688571aa44bc9180524404581f170dc3b655a"
+      ]
+    },
+    {
+      "seed": 1374740261,
+      "orders": 240,
+      "direct": {
+        "delivered": 221,
+        "firstLoad": 229,
+        "missed300": 5,
+        "finalStatus": {
+          "delivered": 221,
+          "onboard": 8,
+          "reserved": 11
+        },
+        "coordination": null
+      },
+      "joint": {
+        "delivered": 72,
+        "firstLoad": 88,
+        "missed300": 137,
+        "finalStatus": {
+          "delivered": 72,
+          "onboard": 16,
+          "reserved": 1,
+          "waiting": 151
+        },
+        "coordination": {
+          "rounds": 1080,
+          "timeouts": 82,
+          "committedPlans": 190,
+          "committedPrefixes": 418,
+          "budgetMode": "logical",
+          "logicalUnitsPerMs": 250
+        }
+      },
+      "orderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+      "initialStateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+      "receiptSha256": [
+        "189233093eb5a714978ce868b0837dc9bdf0296fbe84d7cc44db0bb7240cfba2",
+        "894e828caf0a51c56c5c84a387bf2ddfefca0c48a35f3d27fd811605e64ac4cb"
+      ]
+    },
+    {
+      "seed": 1438771130,
+      "orders": 240,
+      "direct": {
+        "delivered": 217,
+        "firstLoad": 223,
+        "missed300": 6,
+        "finalStatus": {
+          "delivered": 217,
+          "reserved": 17,
+          "onboard": 6
+        },
+        "coordination": null
+      },
+      "joint": {
+        "delivered": 81,
+        "firstLoad": 85,
+        "missed300": 125,
+        "finalStatus": {
+          "delivered": 81,
+          "onboard": 4,
+          "reserved": 2,
+          "waiting": 153
+        },
+        "coordination": {
+          "rounds": 1079,
+          "timeouts": 121,
+          "committedPlans": 374,
+          "committedPrefixes": 736,
+          "budgetMode": "logical",
+          "logicalUnitsPerMs": 250
+        }
+      },
+      "orderSha256": "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad",
+      "initialStateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+      "receiptSha256": [
+        "c71f38333c3a62187fa7294e0d17d2f73267a98bc15fee78e0edece1dcbe0149",
+        "aaad62fa8f303a7cc7b27401c692b4fcbb1766528e53f2f956dbb3232d5f4c60"
+      ]
+    },
+    {
+      "seed": 1497933716,
+      "orders": 240,
+      "direct": {
+        "delivered": 216,
+        "firstLoad": 225,
+        "missed300": 4,
+        "finalStatus": {
+          "delivered": 216,
+          "onboard": 9,
+          "reserved": 15
+        },
+        "coordination": null
+      },
+      "joint": {
+        "delivered": 78,
+        "firstLoad": 87,
+        "missed300": 144,
+        "finalStatus": {
+          "delivered": 78,
+          "onboard": 9,
+          "reserved": 3,
+          "waiting": 150
+        },
+        "coordination": {
+          "rounds": 1145,
+          "timeouts": 301,
+          "committedPlans": 221,
+          "committedPrefixes": 410,
+          "budgetMode": "logical",
+          "logicalUnitsPerMs": 250
+        }
+      },
+      "orderSha256": "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a",
+      "initialStateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+      "receiptSha256": [
+        "30d91c2aee6d9f6c42490710be99945bd9fbe19c410bb1a261f31261cc8f4b6f",
+        "f11ccc5f89716a69c02732a32643e7daee1d502b2f2d1d40275f1291f34e1a2c"
+      ]
+    }
+  ]
+}

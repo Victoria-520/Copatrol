@@ -717,6 +717,26 @@
         0
       ],
       "adoptionCount": null
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-普通8档五种子直连联合基线",
+      "file": "【新】P2-普通8档五种子直连联合基线.json",
+      "arms": 5,
+      "seeds": 5,
+      "sum": {
+        "direct": {
+          "delivered": 1087,
+          "firstLoad": 1130,
+          "missed300": 40
+        },
+        "joint": {
+          "delivered": 284,
+          "firstLoad": 329,
+          "missed300": 753
+        }
+      },
+      "jointFinalWaiting": 864
     }
   ],
   "originalRawRetained": true,
@@ -738,6 +758,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE50_OF145_COMPLETE_JOINT_CONTROL_RUNNING"
+    "status": "NORMAL_FEATURE55_OF145_COMPLETE_FUTURE_PARKING_RUNNING"
   }
 }
