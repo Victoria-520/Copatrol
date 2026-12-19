@@ -1,0 +1,50 @@
+{
+  "schema": "copatrol-logical-revalidation-queue-v1",
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "status": "IN_PROGRESS",
+  "sourceVerifiedProgramBlobs": 229,
+  "queues": [
+    {
+      "id": "P0",
+      "status": "RUNNING",
+      "scope": "旧阶段1关键退化双十一20261112/20261115，原始各236单，两策略A/A+独立安全审计，30秒/200逻辑ms、660+120秒"
+    },
+    {
+      "id": "P1",
+      "status": "INPUTS_FOUND_PENDING",
+      "scope": "40秒自然分叉、联合续段/第五席/准入/尾停/FIFO、旧52对夜间与11观察；根据同输入分叉定位"
+    },
+    {
+      "id": "P2",
+      "status": "INPUTS_FOUND_PENDING",
+      "scope": "37旧单项，15中期条目含16冻结带，分实际开关拆解04、ETA2A/2B、旧5、09、RT；不把新初态冒充旧初态"
+    },
+    {
+      "id": "P3",
+      "status": "QUEUED_SERIAL",
+      "scope": "31早期独立机制、246条旧结果，逻辑预算全套 test + bench；计时串行分离"
+    },
+    {
+      "id": "P4",
+      "status": "PARTIAL_INPUTS_PENDING",
+      "scope": "600首装、3秒缓冲、退潮退出、PeerBusy隔离、10-3净罚；原快照与两个自然带需核，不把prepare-only当历史复验"
+    },
+    {
+      "id": "P5",
+      "status": "PENDING",
+      "scope": "50个有效旧采集输入可用，路线v3退役；只从新逻辑实际卸货重建新见证，不开启训练/在线记忆；尚缺5中断原带"
+    },
+    {
+      "id": "P6",
+      "status": "INDEXED_PENDING",
+      "scope": "其他旧分支/归档、驻留、充电、外机117/119、旧缺臂/证据不足；450/97/60索引去重不重复做；缺带新登记"
+    },
+    {
+      "id": "P7",
+      "status": "DEFERRED_DEPENDENCIES",
+      "scope": "14综合、自适应整合；等待单项验核和约束达标，遗传仍独立暂停"
+    }
+  ],
+  "newAcceptedResults": [],
+  "originalRawRetained": true
+}
