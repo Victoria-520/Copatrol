@@ -1,0 +1,205 @@
+{
+  "scope": "five matched normal8 tapes; current initial state; each flag separately disabled vs direct-control",
+  "comparisons": [
+    {
+      "set": "normal8",
+      "arm": "calendar-charge-off",
+      "control": "direct-control",
+      "flags": {
+        "calendarExactCharge": false
+      },
+      "rows": [
+        {
+          "seed": 1058060526,
+          "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+          "orders": 240,
+          "result": {
+            "delivered": 216,
+            "missed300": 15,
+            "stateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+            "receiptSha256": "de4eb97f38412db799eced1c2c49ebb99d1f2b1bea2126b673dfe064373c0d92"
+          },
+          "control": {
+            "delivered": 216,
+            "missed300": 15,
+            "stateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+            "receiptSha256": "6cc0378f1c5f60e721642aa8e317d0846fa0320c4601c92e24aa2aa6eabe5c54"
+          },
+          "diffOrders": 0
+        },
+        {
+          "seed": 1275999677,
+          "orderSha256": "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108",
+          "orders": 240,
+          "result": {
+            "delivered": 217,
+            "missed300": 10,
+            "stateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+            "receiptSha256": "f2409541cb899a2399d4a34cad1a34b0eb2419ed789cbaec53da2925dda7bff2"
+          },
+          "control": {
+            "delivered": 217,
+            "missed300": 10,
+            "stateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+            "receiptSha256": "3bb0ef440498bcf26d1855bcca38abf58f0b3bec7ecae234889a3bb5a2eb12f5"
+          },
+          "diffOrders": 0
+        },
+        {
+          "seed": 1374740261,
+          "orderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+          "orders": 240,
+          "result": {
+            "delivered": 221,
+            "missed300": 5,
+            "stateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+            "receiptSha256": "55d3734cbc7630fa911de594bc5b23cd3ec38cc6fc4820b4a15ac2a594285f60"
+          },
+          "control": {
+            "delivered": 221,
+            "missed300": 5,
+            "stateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+            "receiptSha256": "189233093eb5a714978ce868b0837dc9bdf0296fbe84d7cc44db0bb7240cfba2"
+          },
+          "diffOrders": 0
+        },
+        {
+          "seed": 1438771130,
+          "orderSha256": "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad",
+          "orders": 240,
+          "result": {
+            "delivered": 217,
+            "missed300": 6,
+            "stateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+            "receiptSha256": "ce70635badad5dc56c6770201fa4d8b638882cab27e63e474e65b4c3b6cd5dc6"
+          },
+          "control": {
+            "delivered": 217,
+            "missed300": 6,
+            "stateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+            "receiptSha256": "c71f38333c3a62187fa7294e0d17d2f73267a98bc15fee78e0edece1dcbe0149"
+          },
+          "diffOrders": 0
+        },
+        {
+          "seed": 1497933716,
+          "orderSha256": "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a",
+          "orders": 240,
+          "result": {
+            "delivered": 216,
+            "missed300": 4,
+            "stateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+            "receiptSha256": "d0ffca29d5d6cadff1fd4170768fd791f5ba6bb6c2ae9f19bd23fa7a27fedb59"
+          },
+          "control": {
+            "delivered": 216,
+            "missed300": 4,
+            "stateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+            "receiptSha256": "30d91c2aee6d9f6c42490710be99945bd9fbe19c410bb1a261f31261cc8f4b6f"
+          },
+          "diffOrders": 0
+        }
+      ]
+    },
+    {
+      "set": "normal8",
+      "arm": "bypass-off",
+      "control": "direct-control",
+      "flags": {
+        "congestionBypass": false
+      },
+      "rows": [
+        {
+          "seed": 1058060526,
+          "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+          "orders": 240,
+          "result": {
+            "delivered": 216,
+            "missed300": 8,
+            "stateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+            "receiptSha256": "4ab2242bc9dc911bdcdfc34919d3b29dc651277115ef4db1a7482c602cbd3f40"
+          },
+          "control": {
+            "delivered": 216,
+            "missed300": 15,
+            "stateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+            "receiptSha256": "6cc0378f1c5f60e721642aa8e317d0846fa0320c4601c92e24aa2aa6eabe5c54"
+          },
+          "diffOrders": 184
+        },
+        {
+          "seed": 1275999677,
+          "orderSha256": "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108",
+          "orders": 240,
+          "result": {
+            "delivered": 215,
+            "missed300": 12,
+            "stateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+            "receiptSha256": "7390615156485e03c68e68c76fe9a7257057cdf1a7f822be0631f4e489d5779e"
+          },
+          "control": {
+            "delivered": 217,
+            "missed300": 10,
+            "stateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+            "receiptSha256": "3bb0ef440498bcf26d1855bcca38abf58f0b3bec7ecae234889a3bb5a2eb12f5"
+          },
+          "diffOrders": 176
+        },
+        {
+          "seed": 1374740261,
+          "orderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+          "orders": 240,
+          "result": {
+            "delivered": 220,
+            "missed300": 3,
+            "stateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+            "receiptSha256": "70141789b9362f8d15dbc167ad0c912cc49d9d61bb97fface019eecd203124d6"
+          },
+          "control": {
+            "delivered": 221,
+            "missed300": 5,
+            "stateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+            "receiptSha256": "189233093eb5a714978ce868b0837dc9bdf0296fbe84d7cc44db0bb7240cfba2"
+          },
+          "diffOrders": 186
+        },
+        {
+          "seed": 1438771130,
+          "orderSha256": "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad",
+          "orders": 240,
+          "result": {
+            "delivered": 215,
+            "missed300": 7,
+            "stateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+            "receiptSha256": "fc0ca41cbaca1d0e878e8c677acd2cca94472403fab14214cb0d44f760fc0b3e"
+          },
+          "control": {
+            "delivered": 217,
+            "missed300": 6,
+            "stateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+            "receiptSha256": "c71f38333c3a62187fa7294e0d17d2f73267a98bc15fee78e0edece1dcbe0149"
+          },
+          "diffOrders": 185
+        },
+        {
+          "seed": 1497933716,
+          "orderSha256": "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a",
+          "orders": 240,
+          "result": {
+            "delivered": 215,
+            "missed300": 5,
+            "stateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+            "receiptSha256": "b0adc39ff209d1d86a03b1194ac85c327e310a6d47bf4f2a7493c2adc1cff4ae"
+          },
+          "control": {
+            "delivered": 216,
+            "missed300": 4,
+            "stateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+            "receiptSha256": "30d91c2aee6d9f6c42490710be99945bd9fbe19c410bb1a261f31261cc8f4b6f"
+          },
+          "diffOrders": 189
+        }
+      ]
+    }
+  ]
+}

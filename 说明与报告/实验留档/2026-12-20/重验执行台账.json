@@ -659,6 +659,47 @@
         105,
         0
       ]
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-普通8档充电排程与绕行对照",
+      "file": "【新】P2-普通8档充电排程与绕行对照.json",
+      "arms": 10,
+      "seeds": 5,
+      "charge": {
+        "delivered": [
+          1087,
+          1087
+        ],
+        "missed300": [
+          40,
+          40
+        ],
+        "diffOrders": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bypass": {
+        "delivered": [
+          1087,
+          1081
+        ],
+        "missed300": [
+          40,
+          35
+        ],
+        "diffOrders": [
+          184,
+          176,
+          186,
+          185,
+          189
+        ]
+      }
     }
   ],
   "originalRawRetained": true,
@@ -680,6 +721,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE30_OF145_COMPLETE_CALENDAR_CHARGE_RUNNING"
+    "status": "NORMAL_FEATURE40_OF145_COMPLETE_DEPART_BOUNDED_RUNNING"
   }
 }
