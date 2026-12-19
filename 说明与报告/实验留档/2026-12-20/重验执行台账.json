@@ -257,6 +257,55 @@
         84
       ],
       "scope": "5 independent frozen seeds; baseline"
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-五种子30秒直连联合对照",
+      "file": "【新】P0-五种子30秒直连联合对照.json",
+      "pairs": [
+        {
+          "seed": 20261111,
+          "baseline": 177,
+          "combined": 27,
+          "baselineMissed": 84,
+          "combinedMissed": 172
+        },
+        {
+          "seed": 20261112,
+          "baseline": 167,
+          "combined": 17,
+          "baselineMissed": 89,
+          "combinedMissed": 186
+        },
+        {
+          "seed": 20261113,
+          "baseline": 188,
+          "combined": 35,
+          "baselineMissed": 81,
+          "combinedMissed": 166
+        },
+        {
+          "seed": 20261114,
+          "baseline": 167,
+          "combined": 25,
+          "baselineMissed": 110,
+          "combinedMissed": 180
+        },
+        {
+          "seed": 20261115,
+          "baseline": 170,
+          "combined": 24,
+          "baselineMissed": 84,
+          "combinedMissed": 173
+        }
+      ],
+      "sum": {
+        "baseline": 869,
+        "combined": 128,
+        "baselineMissed": 448,
+        "combinedMissed": 877
+      },
+      "scope": "five paired seeds; whole configuration; not single mechanism"
     }
   ],
   "originalRawRetained": true,
@@ -278,6 +327,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "BASELINE_COMPLETE_COMBINED_RUNNING"
+    "status": "BASELINE_AND_COMBINED_30_COMPLETE_04_RUNNING"
   }
 }
