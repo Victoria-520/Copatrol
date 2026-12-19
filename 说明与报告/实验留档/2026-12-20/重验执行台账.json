@@ -760,6 +760,29 @@
         0
       ],
       "adoptionCount": null
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-普通8档2B尾段前拒绝对照",
+      "file": "【新】P2-普通8档2B尾段前拒绝对照.json",
+      "arms": 5,
+      "seeds": 5,
+      "delivered": [
+        284,
+        284
+      ],
+      "missed300": [
+        753,
+        753
+      ],
+      "diffOrders": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "activationCount": null
     }
   ],
   "originalRawRetained": true,
@@ -781,6 +804,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE60_OF145_COMPLETE_2B_PRETAIL_RUNNING"
+    "status": "NORMAL_FEATURE65_OF145_COMPLETE_ENERGY_DEFER_RUNNING"
   }
 }
