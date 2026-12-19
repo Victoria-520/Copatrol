@@ -558,6 +558,29 @@
         0
       ],
       "adoptionCount": null
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-普通8档单待单ETA对照",
+      "file": "【新】P2-普通8档单待单ETA对照.json",
+      "arms": 5,
+      "seeds": 5,
+      "delivered": [
+        1087,
+        1102
+      ],
+      "missed300": [
+        40,
+        13
+      ],
+      "diffOrders": [
+        230,
+        230,
+        234,
+        229,
+        227
+      ],
+      "adoptionCount": null
     }
   ],
   "originalRawRetained": true,
@@ -579,6 +602,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE10_OF145_COMPLETE_PICKUP_ETA_RUNNING"
+    "status": "NORMAL_FEATURE15_OF145_COMPLETE_PAIR_SWAP_RUNNING"
   }
 }
