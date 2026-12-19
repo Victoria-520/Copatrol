@@ -1,0 +1,540 @@
+{
+  "scope": "five frozen tapes; single-switch four arms; 960s stop; firstLoadCompleteS, audited",
+  "rows": [
+    {
+      "seed": 20261111,
+      "arms": [
+        {
+          "variant": "off",
+          "config": {
+            "burstFirstLoad600": false,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 235,
+          "delivered": 213,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 216,
+            "after600Through603": 0,
+            "after603": 3
+          },
+          "exit": "pending",
+          "ebbFrozen": 100,
+          "ebbRemaining": 12,
+          "completeAt": null,
+          "gate": {},
+          "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+          "receiptSha256": "7c4a2cf977cafc637c006561a248117a730bbbf3eed2f3538c1f4f61bf64f7d3",
+          "auditPassed": true
+        },
+        {
+          "variant": "strict",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 235,
+          "delivered": 213,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 216,
+            "after600Through603": 0,
+            "after603": 3
+          },
+          "exit": "pending",
+          "ebbFrozen": 100,
+          "ebbRemaining": 12,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 85
+          },
+          "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+          "receiptSha256": "a4ec20192562b03e5ccdc031f5f1a8c8bacae9fbc3716a8158d9fff5218cbe5e",
+          "auditPassed": true
+        },
+        {
+          "variant": "buffer",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": false
+          },
+          "orders": 235,
+          "delivered": 213,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 216,
+            "after600Through603": 0,
+            "after603": 3
+          },
+          "exit": "pending",
+          "ebbFrozen": 100,
+          "ebbRemaining": 12,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 85
+          },
+          "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+          "receiptSha256": "eb591ef11e1f777426b61b8446adb942c6bf489ad8cc27b5847343f9b583d59c",
+          "auditPassed": true
+        },
+        {
+          "variant": "ebb",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": true
+          },
+          "orders": 235,
+          "delivered": 213,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 216,
+            "after600Through603": 0,
+            "after603": 3
+          },
+          "exit": "pending",
+          "ebbFrozen": 100,
+          "ebbRemaining": 12,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 85
+          },
+          "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+          "receiptSha256": "d4a03fa00d3484c8ff543fd46b32490327458314bacbeba2529a2a434050f865",
+          "auditPassed": true
+        }
+      ]
+    },
+    {
+      "seed": 20261112,
+      "arms": [
+        {
+          "variant": "off",
+          "config": {
+            "burstFirstLoad600": false,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 236,
+          "delivered": 207,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 204,
+            "after600Through603": 0,
+            "after603": 18
+          },
+          "exit": "pending",
+          "ebbFrozen": 105,
+          "ebbRemaining": 7,
+          "completeAt": null,
+          "gate": {},
+          "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+          "receiptSha256": "b5b2226e04ecd2ab703d99f24670f025beb503daaf3ed567dd2e5651e1aa51cc",
+          "auditPassed": true
+        },
+        {
+          "variant": "strict",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 236,
+          "delivered": 207,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 204,
+            "after600Through603": 0,
+            "after603": 18
+          },
+          "exit": "pending",
+          "ebbFrozen": 105,
+          "ebbRemaining": 7,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 81
+          },
+          "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+          "receiptSha256": "da85fbfdcb01e3151347f3bdcab18666cf8f24d87061e876f8b9dd794a7b13e6",
+          "auditPassed": true
+        },
+        {
+          "variant": "buffer",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": false
+          },
+          "orders": 236,
+          "delivered": 207,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 204,
+            "after600Through603": 0,
+            "after603": 18
+          },
+          "exit": "pending",
+          "ebbFrozen": 105,
+          "ebbRemaining": 7,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 81
+          },
+          "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+          "receiptSha256": "1280bd29f09ffc607d3c62b9577fa5b59c6b120c5d548a580023d9d9efda3874",
+          "auditPassed": true
+        },
+        {
+          "variant": "ebb",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": true
+          },
+          "orders": 236,
+          "delivered": 207,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 204,
+            "after600Through603": 0,
+            "after603": 18
+          },
+          "exit": "pending",
+          "ebbFrozen": 105,
+          "ebbRemaining": 7,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 81
+          },
+          "orderSha256": "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b",
+          "receiptSha256": "03efaee613ef749aa6be821baebf12d763ea3d369b991943dd08f36e4edc51f7",
+          "auditPassed": true
+        }
+      ]
+    },
+    {
+      "seed": 20261113,
+      "arms": [
+        {
+          "variant": "off",
+          "config": {
+            "burstFirstLoad600": false,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 237,
+          "delivered": 224,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 225,
+            "after600Through603": 0,
+            "after603": 7
+          },
+          "exit": "pending",
+          "ebbFrozen": 103,
+          "ebbRemaining": 1,
+          "completeAt": null,
+          "gate": {},
+          "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+          "receiptSha256": "afa285e8d5d4c761d35359cd1fe0a87536457ae2ffe309f57800cbd2d0cd3f73",
+          "auditPassed": true
+        },
+        {
+          "variant": "strict",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 237,
+          "delivered": 224,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 225,
+            "after600Through603": 0,
+            "after603": 7
+          },
+          "exit": "pending",
+          "ebbFrozen": 103,
+          "ebbRemaining": 1,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 80
+          },
+          "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+          "receiptSha256": "8abaaec8bfddcadc613b3558df75a0584d4f9b82a0c47f26f94ae1449c802ade",
+          "auditPassed": true
+        },
+        {
+          "variant": "buffer",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": false
+          },
+          "orders": 237,
+          "delivered": 224,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 225,
+            "after600Through603": 0,
+            "after603": 7
+          },
+          "exit": "pending",
+          "ebbFrozen": 103,
+          "ebbRemaining": 1,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 80
+          },
+          "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+          "receiptSha256": "37a315c273dce06db60096bed524f1879b1bedd5ca355407091217b294196f22",
+          "auditPassed": true
+        },
+        {
+          "variant": "ebb",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": true
+          },
+          "orders": 237,
+          "delivered": 224,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 225,
+            "after600Through603": 0,
+            "after603": 7
+          },
+          "exit": "pending",
+          "ebbFrozen": 103,
+          "ebbRemaining": 1,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 80
+          },
+          "orderSha256": "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d",
+          "receiptSha256": "1cd1bc56df6a76947a1afc49e7bb607219ab6a7324ca7391d579506ee31ae489",
+          "auditPassed": true
+        }
+      ]
+    },
+    {
+      "seed": 20261114,
+      "arms": [
+        {
+          "variant": "off",
+          "config": {
+            "burstFirstLoad600": false,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 241,
+          "delivered": 216,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 214,
+            "after600Through603": 0,
+            "after603": 11
+          },
+          "exit": "pending",
+          "ebbFrozen": 114,
+          "ebbRemaining": 9,
+          "completeAt": null,
+          "gate": {},
+          "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+          "receiptSha256": "8342ed50f9474461747fe2f17b7385b65fbe77f1a0a424e39c924f4b4fd0b9c4",
+          "auditPassed": true
+        },
+        {
+          "variant": "strict",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 241,
+          "delivered": 216,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 214,
+            "after600Through603": 0,
+            "after603": 11
+          },
+          "exit": "pending",
+          "ebbFrozen": 114,
+          "ebbRemaining": 9,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 85
+          },
+          "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+          "receiptSha256": "7d4603bb0bbe866d8b1873d4fd02eb3b2d7f08b27be021701e8d92eeea3a02ce",
+          "auditPassed": true
+        },
+        {
+          "variant": "buffer",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": false
+          },
+          "orders": 241,
+          "delivered": 216,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 214,
+            "after600Through603": 0,
+            "after603": 11
+          },
+          "exit": "pending",
+          "ebbFrozen": 114,
+          "ebbRemaining": 9,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 85
+          },
+          "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+          "receiptSha256": "99d5dc85256184d9ed66b14d3bbba4cd580e626b9282a5bd6bf5739d9d038f3d",
+          "auditPassed": true
+        },
+        {
+          "variant": "ebb",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": true
+          },
+          "orders": 241,
+          "delivered": 216,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 214,
+            "after600Through603": 0,
+            "after603": 11
+          },
+          "exit": "pending",
+          "ebbFrozen": 114,
+          "ebbRemaining": 9,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 85
+          },
+          "orderSha256": "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af",
+          "receiptSha256": "851638984bae748c0300b7367ab71b3646a86f81d1dbd93b6e87812036de4534",
+          "auditPassed": true
+        }
+      ]
+    },
+    {
+      "seed": 20261115,
+      "arms": [
+        {
+          "variant": "off",
+          "config": {
+            "burstFirstLoad600": false,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 236,
+          "delivered": 214,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 216,
+            "after600Through603": 0,
+            "after603": 7
+          },
+          "exit": "pending",
+          "ebbFrozen": 101,
+          "ebbRemaining": 5,
+          "completeAt": null,
+          "gate": {},
+          "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+          "receiptSha256": "cacd4afa7fee8a39002d9d03f5500c2c974928d35376429ed361fc4eb6ddba1b",
+          "auditPassed": true
+        },
+        {
+          "variant": "strict",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 0,
+            "burstFirstLoadExit": false
+          },
+          "orders": 236,
+          "delivered": 214,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 216,
+            "after600Through603": 0,
+            "after603": 7
+          },
+          "exit": "pending",
+          "ebbFrozen": 101,
+          "ebbRemaining": 5,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 80
+          },
+          "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+          "receiptSha256": "19bf03be79dacaeadee30e973fef7a38396686d462a322651ac50b5895ae3b54",
+          "auditPassed": true
+        },
+        {
+          "variant": "buffer",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": false
+          },
+          "orders": 236,
+          "delivered": 214,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 216,
+            "after600Through603": 0,
+            "after603": 7
+          },
+          "exit": "pending",
+          "ebbFrozen": 101,
+          "ebbRemaining": 5,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 80
+          },
+          "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+          "receiptSha256": "44a546baae569c19d144e0bca8dedb8a0b5b452c30772fc097106d5cf5f99b36",
+          "auditPassed": true
+        },
+        {
+          "variant": "ebb",
+          "config": {
+            "burstFirstLoad600": true,
+            "burstFirstLoadGraceS": 3,
+            "burstFirstLoadExit": true
+          },
+          "orders": 236,
+          "delivered": 214,
+          "diffOrders": 0,
+          "firstLoad": {
+            "within600": 216,
+            "after600Through603": 0,
+            "after603": 7
+          },
+          "exit": "pending",
+          "ebbFrozen": 101,
+          "ebbRemaining": 5,
+          "completeAt": null,
+          "gate": {
+            "prepared-keep": 80
+          },
+          "orderSha256": "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad",
+          "receiptSha256": "8621a99a886968781a66f5e5e63c627df453f657fdde095a833bb69667dc47d9",
+          "auditPassed": true
+        }
+      ]
+    }
+  ]
+}
