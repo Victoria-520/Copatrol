@@ -1,0 +1,69 @@
+{
+  "schema": "copatrol-seventh-audit-v1",
+  "source": "中期研究15项-逐组摘要.json",
+  "originalDataModified": false,
+  "computed": {
+    "sameStation": {
+      "orders": 4525,
+      "del": 3098,
+      "mature": 3827,
+      "baseMiss": 2023,
+      "afterMiss": 2008,
+      "applied": 15
+    },
+    "funnel": {
+      "C": {
+        "native-commit-hooks": 3392,
+        "natural-locked-pair": 2407,
+        "stock-selected-locked-pair": 580,
+        "stock-prepared-locked-pair": 129,
+        "not-single-native-commit-group": 34,
+        "no-pair-selected-by-stock": 1184,
+        "stock-first-prefix-lacks-beta-service": 49,
+        "stock-actual-beta-prefix": 45,
+        "common-stock-hold": 45,
+        "physically-impossible-under-lower-bound": 42,
+        "no-stock-prepared-locked-pair": 420,
+        "possible-under-optimistic-bound": 3,
+        "paired-attempt": 3,
+        "stock-exact-cache-hit": 7,
+        "stock-exact-cache-miss": 5,
+        "bounded-orthogonal-connector": 5,
+        "exact-control-prefix": 1,
+        "exact-both-prefixes": 1,
+        "no-deadline-rescue-with-beta-and-ready-margin": 1,
+        "no-exact-control-prefix": 2
+      },
+      "T": {
+        "native-commit-hooks": 3400,
+        "natural-locked-pair": 1229,
+        "no-pair-selected-by-stock": 669,
+        "stock-selected-locked-pair": 393,
+        "stock-prepared-locked-pair": 120,
+        "not-single-native-commit-group": 31,
+        "stock-first-prefix-lacks-beta-service": 53,
+        "stock-actual-beta-prefix": 36,
+        "common-stock-hold": 36,
+        "physically-impossible-under-lower-bound": 34,
+        "no-stock-prepared-locked-pair": 256,
+        "possible-under-optimistic-bound": 2,
+        "paired-attempt": 2,
+        "stock-exact-cache-hit": 2,
+        "stock-exact-cache-miss": 3,
+        "bounded-orthogonal-connector": 3,
+        "no-exact-control-prefix": 2
+      }
+    },
+    "cost": {
+      "wholeLowerBoundDelta": -496922.44682643935,
+      "physicalSubsetDelta": 12887.55560232015,
+      "deliveredPenaltyDelta": 172953.312061547,
+      "unresolvedLowerDelta": -669875.7588879876
+    }
+  },
+  "continuation": {
+    "round": 7,
+    "newFindings": true,
+    "consecutiveNoNew": 0
+  }
+}
