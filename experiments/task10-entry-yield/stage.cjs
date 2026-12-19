@@ -10,8 +10,12 @@ assert(opt.length===new Set(opt).size && mode.length<=1 && mode.every(x=>x==="--
 const enabled=mode[0]==="--on", engine=p.resolve(args[0]);
 const fixtureFile=prepareOnly?null:p.resolve(args[1],"cases","positive.json");
 if(fixtureFile&&!fs.existsSync(fixtureFile))throw Error("历史固定例未随包发布；未启动该试验。可用 --prepare-only 检查本机接线。");
+const scratchTrace=message=>fs.writeSync(2,`[stage ${process.version}] ${message}\n`);
+scratchTrace("before mkdtemp");
 const target=fs.mkdtempSync(p.join(os.tmpdir(),"copatrol-task10-entry-")), dest=p.join(target,"engine");
+scratchTrace("before copy");
 fs.cpSync(engine,dest,{recursive:true,errorOnExist:true,force:false});
+scratchTrace("copied engine");
 for(const name of ["atomic-yield.js","entry-yield.js","side-cost.js"])fs.copyFileSync(p.join(__dirname,name),p.join(dest,name));
 const file=p.join(dest,"simulation.js");
 let code=fs.readFileSync(file,"utf8").replace(/\r\n/g,"\n");
@@ -58,23 +62,34 @@ code=splice(code,"    trip.deliveryMission=true;\n    this.commitBooking(v,trip,
     this.commitBooking(v,trip,fixedLabel??label,booking);
     for(const order of batch)`);
 fs.writeFileSync(file,code,"utf8");
+scratchTrace("wrote staged source");
 if(prepareOnly){
+  scratchTrace("before nested node --check");
   const parsed=cp.spawnSync(process.execPath,["--check",file],{stdio:"inherit"});
   if(parsed.error)throw parsed.error;
+  scratchTrace(`after nested node --check status=${parsed.status} signal=${parsed.signal}`);
   assert.equal(parsed.status,0,"isolated engine syntax");
   // Also load the generated module and run a short synthetic order. Missing
   // private fixtures must never be mistaken for a historical positive case.
+  scratchTrace("before require warehouse-data");
   require(p.join(dest,"warehouse-data.js"));
+  scratchTrace("before require motion");
   require(p.join(dest,"motion.js"));
+  scratchTrace("before require simulation");
   const {World}=require(file);
+  scratchTrace("loaded simulation");
   const sample={id:"smoke",releaseAtS:1,pickupPortId:"IN04",deliveryPortId:"OUT07",pickupS:2,dropoffS:2,
     weightKg:1,volumeM3:.003,dimensionsM:{length:.2,width:.1,height:.15},eligibleTypes:["S"]};
   const w=new World({id:"normal",name:"stage smoke",nearbyDispatch:true,orderRecords:[sample],
     durationS:120,budgetMode:"logical",entryYield:enabled,entryYieldSideCost:enabled});
+  scratchTrace("constructed World");
   w.advance(120,false);
+  scratchTrace("advanced World");
   assert.equal(w.metrics.delivered,1,"staged module must deliver its synthetic order");
   console.log("Isolated synthetic smoke passed",enabled?"on":"off","OUT",w.orders[0].deliveredAtS,"(no historical fixture)");
+  scratchTrace("before cleanup");
   fs.rmSync(target,{recursive:true,force:true});
+  scratchTrace("after cleanup");
   return;
 }
 for(const f of ["entry-option.cjs","site.cjs","snapshot-state.cjs"])fs.copyFileSync(p.join(__dirname,f),p.join(target,f));
