@@ -349,10 +349,13 @@ test("Isolated task10 atomic stage rejects on deadline or exception with exact r
 });
 
 test("The task10 scratch engine runs a synthetic pickup through OUT in both switch positions",()=>{
-  const {execFileSync}=require("node:child_process"),p=require("node:path");
+  const {spawnSync}=require("node:child_process"),p=require("node:path");
   const script=p.resolve(__dirname,"../../experiments/task10-entry-yield/stage.cjs");
   for(const mode of ["--on","--off"]){
-    const msg=execFileSync(process.execPath,[script,p.resolve(__dirname,"../engine"),"--prepare-only",mode],{encoding:"utf8"});
+    const result=spawnSync(process.execPath,[script,p.resolve(__dirname,"../engine"),"--prepare-only",mode],{encoding:"utf8"});
+    if(result.error)throw result.error;
+    A.equal(result.status,0,`Task10 scratch ${mode}: signal=${result.signal}\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`);
+    const msg=result.stdout;
     A.match(msg,/Isolated synthetic smoke passed.+OUT/);
   }
 });
