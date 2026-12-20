@@ -1233,5 +1233,12 @@
       "INVALID_OR_NONDETERMINISTIC": 5
     },
     "latestRunEndedBeijing": "2026-12-20T11:34:02+08:00"
+  },
+  "currentWork": {
+    "asOf": "2026-12-20T12:57:00+08:00",
+    "status": "NEW_VALIDATION_PAUSED_OPTIMIZATION_IDEAS_ONLY",
+    "primaryAccepted": 140,
+    "primaryExecuted": 145,
+    "formalProgramChanged": false
   }
 }
