@@ -1,0 +1,11 @@
+--- a/整仓仿真/engine/simulation.js
++++ b/整仓仿真/engine/simulation.js
+@@ -2532,6 +2532,8 @@
+         return e&&this.time>=v.plan.start&&M.distance(e.from,e.to)>M.EPS;
+       }).length;
+       this.metrics.peakMoving=Math.max(this.metrics.peakMoving,moving);
++      // Isolated diagnostic only: observe this existing natural boundary.
++      globalThis.__copatrolObserveNaturalAudit?.(this);
+       if(this.time>=until-M.EPS)break;
+     }
+     return includeSummary?this.summary():undefined;

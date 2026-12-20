@@ -1,0 +1,614 @@
+{
+  "schema": "copatrol-audit-coverage-targeted-v1",
+  "source": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "map": {
+    "mapId": "warehouse-l60x38",
+    "mapSource": "builtin",
+    "mapPath": null,
+    "mapSha256": "fb8e500fccc590f5a84897955d63d973a8c75ff2abcb038b042594c637e754f1"
+  },
+  "isolated": {
+    "pinnedSource": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+    "changedOnly": "整仓仿真/engine/simulation.js",
+    "originalEngineSha256": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+    "isolatedEngineSha256": "e9af773efca09ef6843efc40cc8e05f040bb3760a4d09b4aa457045c068aef8a",
+    "sampleRule": "read-only snapshot at first existing natural boundary on or after each due time, no additional advancement"
+  },
+  "runnerSha256": "1205d1a8e0e5cc7e013a43022855d4d3c6d238a48e0f93dca8eb500b634b1aaf",
+  "fixtures": {
+    "clear": {
+      "samples": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 3,
+          "issues": []
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "allNative": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 0.75,
+          "issues": []
+        },
+        {
+          "t": 1.5,
+          "issues": []
+        },
+        {
+          "t": 3,
+          "issues": []
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "units": 0,
+      "value": {
+        "last": 6,
+        "final": []
+      },
+      "audit": {
+        "commits": 0,
+        "towCommits": 0,
+        "entries": 0,
+        "intervalChecks": 0,
+        "pickups": 0,
+        "deliveries": 0
+      },
+      "raw": [],
+      "writes": []
+    },
+    "pose": {
+      "samples": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 3,
+          "issues": []
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "allNative": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 0.75,
+          "issues": [
+            {
+              "kind": "collision",
+              "code": "vehicleOverlap",
+              "time": 0.75,
+              "key": null
+            }
+          ]
+        },
+        {
+          "t": 1.5,
+          "issues": []
+        },
+        {
+          "t": 3,
+          "issues": []
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "units": 0,
+      "value": {
+        "last": 6,
+        "final": []
+      },
+      "audit": {
+        "commits": 0,
+        "towCommits": 0,
+        "entries": 0,
+        "intervalChecks": 0,
+        "pickups": 0,
+        "deliveries": 0
+      },
+      "raw": [],
+      "writes": []
+    },
+    "short": {
+      "samples": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 3,
+          "issues": []
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "allNative": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 0.75,
+          "issues": []
+        },
+        {
+          "t": 1.5,
+          "issues": [
+            {
+              "kind": "illegalReservation",
+              "code": "overlapping_reservations",
+              "time": 1.5,
+              "key": "@AUDIT_FIXTURE"
+            }
+          ]
+        },
+        {
+          "t": 3,
+          "issues": []
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "units": 0,
+      "value": {
+        "last": 6,
+        "final": []
+      },
+      "audit": {
+        "commits": 0,
+        "towCommits": 0,
+        "entries": 0,
+        "intervalChecks": 0,
+        "pickups": 0,
+        "deliveries": 0
+      },
+      "raw": [
+        {
+          "kind": "illegalReservation",
+          "code": "overlapping_reservations",
+          "time": 1.5,
+          "key": "@AUDIT_FIXTURE"
+        }
+      ],
+      "writes": [
+        {
+          "id": "Q0",
+          "t": 1.5
+        },
+        {
+          "id": "Q1",
+          "t": 1.5
+        }
+      ]
+    },
+    "intra": {
+      "samples": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 3,
+          "issues": []
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "allNative": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 0.75,
+          "issues": []
+        },
+        {
+          "t": 1.5,
+          "issues": []
+        },
+        {
+          "t": 3,
+          "issues": []
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "units": 0,
+      "value": {
+        "last": 6,
+        "final": []
+      },
+      "audit": {
+        "commits": 0,
+        "towCommits": 0,
+        "entries": 0,
+        "intervalChecks": 0,
+        "pickups": 0,
+        "deliveries": 0
+      },
+      "raw": [
+        {
+          "kind": "illegalReservation",
+          "code": "overlapping_reservations",
+          "time": 1.5,
+          "key": "@AUDIT_FIXTURE"
+        }
+      ],
+      "writes": [
+        {
+          "id": "Q0",
+          "t": 1.5
+        },
+        {
+          "id": "Q1",
+          "t": 1.5
+        }
+      ]
+    },
+    "persistent": {
+      "samples": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 3,
+          "issues": [
+            {
+              "kind": "illegalReservation",
+              "code": "overlapping_reservations",
+              "time": 3,
+              "key": "@AUDIT_FIXTURE"
+            }
+          ]
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "allNative": [
+        {
+          "t": 0,
+          "issues": []
+        },
+        {
+          "t": 0.75,
+          "issues": []
+        },
+        {
+          "t": 1.5,
+          "issues": [
+            {
+              "kind": "illegalReservation",
+              "code": "overlapping_reservations",
+              "time": 1.5,
+              "key": "@AUDIT_FIXTURE"
+            }
+          ]
+        },
+        {
+          "t": 3,
+          "issues": [
+            {
+              "kind": "illegalReservation",
+              "code": "overlapping_reservations",
+              "time": 3,
+              "key": "@AUDIT_FIXTURE"
+            }
+          ]
+        },
+        {
+          "t": 4.5,
+          "issues": []
+        },
+        {
+          "t": 6,
+          "issues": []
+        }
+      ],
+      "units": 0,
+      "value": {
+        "last": 6,
+        "final": []
+      },
+      "audit": {
+        "commits": 0,
+        "towCommits": 0,
+        "entries": 0,
+        "intervalChecks": 0,
+        "pickups": 0,
+        "deliveries": 0
+      },
+      "raw": [
+        {
+          "kind": "illegalReservation",
+          "code": "overlapping_reservations",
+          "time": 1.5,
+          "key": "@AUDIT_FIXTURE"
+        }
+      ],
+      "writes": [
+        {
+          "id": "Q0",
+          "t": 1.5
+        },
+        {
+          "id": "Q1",
+          "t": 1.5
+        }
+      ]
+    }
+  },
+  "publications": {
+    "legal": {
+      "accepted": 2,
+      "state": [
+        {
+          "id": "Q0",
+          "plan": true
+        },
+        {
+          "id": "Q1",
+          "plan": true
+        }
+      ],
+      "after": [],
+      "audit": {
+        "commits": 2,
+        "towCommits": 0,
+        "entries": 6,
+        "intervalChecks": 0,
+        "pickups": 0,
+        "deliveries": 0
+      }
+    },
+    "conflict": {
+      "accepted": 0,
+      "state": [
+        {
+          "id": "Q0",
+          "plan": false
+        },
+        {
+          "id": "Q1",
+          "plan": false
+        }
+      ],
+      "after": [],
+      "audit": {
+        "commits": 0,
+        "towCommits": 0,
+        "entries": 0,
+        "intervalChecks": 0,
+        "pickups": 0,
+        "deliveries": 0
+      }
+    },
+    "bypass": {
+      "state": [
+        {
+          "id": "Q0",
+          "plan": true
+        },
+        {
+          "id": "Q1",
+          "plan": false
+        }
+      ],
+      "audit": {
+        "commits": 1,
+        "towCommits": 0,
+        "entries": 5,
+        "intervalChecks": 1,
+        "pickups": 0,
+        "deliveries": 0
+      },
+      "caught": "Conflicting reservation @AUDIT_FIXTURE between Q1 and Q0 at 0"
+    }
+  },
+  "draft": {
+    "reviewDirectPairPublication": {
+      "legal": {
+        "published": true,
+        "caught": null,
+        "writes": true,
+        "unchangedRevision": false,
+        "after": [],
+        "audit": {
+          "commits": 2,
+          "towCommits": 0,
+          "entries": 6,
+          "intervalChecks": 0,
+          "pickups": 0,
+          "deliveries": 0,
+          "directTwoOrderPairs": 1
+        }
+      },
+      "conflict": {
+        "published": false,
+        "caught": "Conflicting reservation @AUDIT_FIXTURE between Q0 and Q1 at 0",
+        "writes": false,
+        "unchangedRevision": true,
+        "after": [],
+        "audit": {
+          "commits": 0,
+          "towCommits": 0,
+          "entries": 0,
+          "intervalChecks": 0,
+          "pickups": 0,
+          "deliveries": 0
+        }
+      },
+      "guard-reject": {
+        "published": false,
+        "caught": null,
+        "writes": false,
+        "unchangedRevision": true,
+        "after": [],
+        "audit": {
+          "commits": 0,
+          "towCommits": 0,
+          "entries": 0,
+          "intervalChecks": 0,
+          "pickups": 0,
+          "deliveries": 0
+        }
+      }
+    },
+    "reviewEtaPublication": {
+      "legal": {
+        "published": true,
+        "caught": null,
+        "writes": true,
+        "unchangedRevision": false,
+        "after": [],
+        "audit": {
+          "commits": 2,
+          "towCommits": 0,
+          "entries": 6,
+          "intervalChecks": 0,
+          "pickups": 0,
+          "deliveries": 0,
+          "etaPublications": 1
+        }
+      },
+      "conflict": {
+        "published": false,
+        "caught": "Conflicting reservation @AUDIT_FIXTURE between Q0 and Q1 at 0",
+        "writes": false,
+        "unchangedRevision": true,
+        "after": [],
+        "audit": {
+          "commits": 0,
+          "towCommits": 0,
+          "entries": 0,
+          "intervalChecks": 0,
+          "pickups": 0,
+          "deliveries": 0
+        }
+      },
+      "guard-reject": {
+        "published": false,
+        "caught": null,
+        "writes": false,
+        "unchangedRevision": true,
+        "after": [],
+        "audit": {
+          "commits": 0,
+          "towCommits": 0,
+          "entries": 0,
+          "intervalChecks": 0,
+          "pickups": 0,
+          "deliveries": 0
+        }
+      }
+    }
+  },
+  "legitimate": {
+    "plain": {
+      "orders": [
+        [
+          "O",
+          "delivered",
+          10.371400321344705,
+          12.371400321344705,
+          30.924760372044595
+        ]
+      ],
+      "delivered": 1,
+      "work": 809,
+      "time": 120
+    },
+    "observed": {
+      "orders": [
+        [
+          "O",
+          "delivered",
+          10.371400321344705,
+          12.371400321344705,
+          30.924760372044595
+        ]
+      ],
+      "delivered": 1,
+      "work": 809,
+      "time": 120
+    },
+    "sampled": 61,
+    "native": 134,
+    "addedUnits": 0,
+    "actionAudit": {
+      "commits": 1,
+      "towCommits": 0,
+      "entries": 67,
+      "intervalChecks": 0,
+      "pickups": 1,
+      "deliveries": 1
+    }
+  }
+}
