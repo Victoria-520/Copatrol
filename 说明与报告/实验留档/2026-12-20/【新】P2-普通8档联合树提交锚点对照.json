@@ -1,0 +1,128 @@
+{
+  "set": "normal8",
+  "arm": "tree-anchor-on",
+  "control": "joint-tree-on",
+  "flags": {
+    "coordinationJointTree": true,
+    "coordinationCommitAnchors": true
+  },
+  "rows": [
+    {
+      "seed": 1058060526,
+      "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "orders": 240,
+      "result": {
+        "delivered": 22,
+        "missed300": 178,
+        "stateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+        "receiptSha256": "b14be03f7f83fb545e1622d3b1b6ec024fc1b3f9cfa932f3fcdd9cf6ec2e2798"
+      },
+      "control": {
+        "delivered": 24,
+        "missed300": 176,
+        "stateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+        "receiptSha256": "b908f6f56589bdd2432745aef5cceefc041da222e3f5098faab78ced04df3b67"
+      },
+      "diffOrders": 16
+    },
+    {
+      "seed": 1275999677,
+      "orderSha256": "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108",
+      "orders": 240,
+      "result": {
+        "delivered": 38,
+        "missed300": 163,
+        "stateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+        "receiptSha256": "aa993d32d209f5e479a765bf2ddf0db5b9fa94dfd3e8197197dc6875d678aeb3"
+      },
+      "control": {
+        "delivered": 36,
+        "missed300": 165,
+        "stateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+        "receiptSha256": "72a20944198f1453822f477864bcb5ebf95c8ad1ad30f10859fd23b33112e7c3"
+      },
+      "diffOrders": 30
+    },
+    {
+      "seed": 1374740261,
+      "orderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+      "orders": 240,
+      "result": {
+        "delivered": 92,
+        "missed300": 133,
+        "stateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+        "receiptSha256": "2b021af0f660667b88b21dcadd74000b6c0c0854c493fa8b4bfe3d95e1f8341c"
+      },
+      "control": {
+        "delivered": 104,
+        "missed300": 120,
+        "stateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+        "receiptSha256": "7f68501717848d0005f0fce921464569ec1399dd95b884cd0d50ecbe8a001054"
+      },
+      "diffOrders": 93
+    },
+    {
+      "seed": 1438771130,
+      "orderSha256": "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad",
+      "orders": 240,
+      "result": {
+        "delivered": 53,
+        "missed300": 148,
+        "stateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+        "receiptSha256": "554fabc385a4f81ff4141f3b49751c48a88bb58f004d582ba7d1edf428c99308"
+      },
+      "control": {
+        "delivered": 46,
+        "missed300": 154,
+        "stateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+        "receiptSha256": "a65e48f8a6f7f17b46e810a7c36843cfe87f57a16f501be4165aa998f880f2a0"
+      },
+      "diffOrders": 51
+    },
+    {
+      "seed": 1497933716,
+      "orderSha256": "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a",
+      "orders": 240,
+      "result": {
+        "delivered": 86,
+        "missed300": 160,
+        "stateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+        "receiptSha256": "87466b55e4468d197b387c6241d170513a9e8f06d304d09a98441039f5978f52"
+      },
+      "control": {
+        "delivered": 50,
+        "missed300": 153,
+        "stateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+        "receiptSha256": "519a6ee32cc6119b9134a0fd564e49f7ff5d674e2438d2c420d4179a9884454c"
+      },
+      "diffOrders": 85
+    }
+  ],
+  "marker": "【新】",
+  "key": "P2-普通8档联合树提交锚点对照",
+  "file": "【新】P2-普通8档联合树提交锚点对照.json",
+  "arms": 5,
+  "seeds": 5,
+  "delivered": [
+    260,
+    291
+  ],
+  "missed300": [
+    768,
+    782
+  ],
+  "diffOrders": [
+    16,
+    30,
+    93,
+    51,
+    85
+  ],
+  "activationCount": null,
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "physicalWindowSeconds": 40,
+  "logicalBudgetMsEquivalent": 200,
+  "completeRunReplicatesPerArm": 2,
+  "independentSafetyAuditPass": true,
+  "scope": "普通8档40秒联合+04+2B，在双方固定开启联合树的前提下，仅加提交锚点；实际提交机制计数未导出。总实卸上升但实验线未及时也上升，维持隔离。"
+}
