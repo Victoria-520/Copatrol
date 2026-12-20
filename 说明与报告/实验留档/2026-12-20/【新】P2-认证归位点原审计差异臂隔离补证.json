@@ -1,0 +1,28 @@
+{
+  "marker": "【新】隔离",
+  "seed": 1374740261,
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "sourceVerdictUnchanged": true,
+  "arms": {
+    "joint-control": {
+      "actualOut": 72,
+      "firstLoad": 88,
+      "missed300": 137,
+      "naturalSamples": 901,
+      "receiptSha256": "d6575690dfc8b6d218bd895d45b730aaa8787c73373e64ca3f74a785bc93b851",
+      "referenceSha256": "894e828caf0a51c56c5c84a387bf2ddfefca0c48a35f3d27fd811605e64ac4cb",
+      "initialStateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+      "exactAudit": true
+    },
+    "certified-homes-on": {
+      "actualOut": 151,
+      "firstLoad": 162,
+      "missed300": 88,
+      "naturalSamples": 901,
+      "receiptSha256": "4d0f033e618b70276f133881f418884c74af61ffe9b3513f3dceb7358ba18ab3",
+      "referenceSha256": "65546141db5c9a97c17ad999af79e3390921f3d21ec8f7736496c4e944fa6def",
+      "initialStateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+      "exactAudit": true
+    }
+  }
+}

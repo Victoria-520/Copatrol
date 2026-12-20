@@ -1477,6 +1477,22 @@
         404
       ],
       "sourceVerdictUnchanged": true
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P2-认证归位点原审计差异臂隔离补证",
+      "file": "【新】P2-认证归位点原审计差异臂隔离补证.json",
+      "seed": 1374740261,
+      "arms": 2,
+      "actualOut": [
+        72,
+        151
+      ],
+      "missed300": [
+        137,
+        88
+      ],
+      "primaryVerdictUnchanged": true
     }
   ],
   "originalRawRetained": true,
