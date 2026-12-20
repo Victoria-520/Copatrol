@@ -1351,6 +1351,25 @@
         0
       ],
       "adoption": "unconfirmed"
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P6-rev05紧单席位历史原带",
+      "file": "【新】P6-rev05紧单席位历史原带.json",
+      "arms": 4,
+      "seeds": 2,
+      "actualOut": [
+        111,
+        111
+      ],
+      "missed300": [
+        299,
+        299
+      ],
+      "diffOrders": [
+        0,
+        0
+      ]
     }
   ],
   "originalRawRetained": true,
@@ -1396,14 +1415,14 @@
     "latestRunEndedBeijing": "2026-12-20T11:34:02+08:00"
   },
   "currentWork": {
-    "asOf": "2026-12-20T14:31:00+08:00",
+    "asOf": "2026-12-20T14:46:00+08:00",
     "status": "RESUMED_CLOUD_ONLY_SERIAL",
     "primaryAccepted": 140,
     "primaryExecuted": 145,
     "formalProgramChanged": false,
     "historicalOld37QueuedPairs": 30,
-    "historicalOld37CompletePairs": 12,
-    "historicalOld37Current": "rev05"
+    "historicalOld37CompletePairs": 14,
+    "historicalOld37Current": "rev04"
   },
   "pendingEvidence": [
     {

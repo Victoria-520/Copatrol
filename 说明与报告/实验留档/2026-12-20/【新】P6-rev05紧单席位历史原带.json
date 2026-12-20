@@ -1,0 +1,114 @@
+{
+  "marker": "【新】隔离",
+  "caseSha256": "7637aede1b32ebc9c3664adf2bfd42f4fd3749c8f4024cea69044e8b55208cb7",
+  "scope": "原旧单项归档订单带、当前同初态、原可恢复组合与逻辑工量；非历史精确复现。自然事件辅助审计不替代原正式标准。",
+  "rows": [
+    {
+      "seed": 2679124613,
+      "tapeSha256": "7479395df7cc20e577b63fd1673efbdfd02e82592b6cb5971e2077b171860c25",
+      "control": {
+        "receiptSha256": "dfb84ffb5a8c899c9fa2785a9ca65499affb7a3cb81917024e40ce8671c6bd3f",
+        "identity": "61783bf06840c2a55b4bc48a33b482139265873053d137c2f5e8bb8b7a7795e6",
+        "orders": 240,
+        "actual": 37,
+        "firstLoad": 63,
+        "missed300": 166,
+        "phase": {
+          "delivered": 37,
+          "onboard": 26,
+          "reserved": 3,
+          "waiting": 174
+        },
+        "inserted": 20,
+        "reassigned": 2,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "9dfb7bf6b411b8a8a46ba65776025053588589f0347c1e9091a870bd54e5ee2f",
+        "identity": "61783bf06840c2a55b4bc48a33b482139265873053d137c2f5e8bb8b7a7795e6",
+        "orders": 240,
+        "actual": 37,
+        "firstLoad": 63,
+        "missed300": 166,
+        "phase": {
+          "delivered": 37,
+          "onboard": 26,
+          "reserved": 3,
+          "waiting": 174
+        },
+        "inserted": 20,
+        "reassigned": 2,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 3339352398,
+      "tapeSha256": "ca6d920b436bd41b6c7d36cbda6c539c57f561349e82b067c2e8a30262bdd257",
+      "control": {
+        "receiptSha256": "23478d958087cdf7496c25c19bfb4784e6c9da76c1721de8af50d4420abd606c",
+        "identity": "4effad1cd26faa2719387d6e38ffc0b39efccfc77eafae66ac336eece0507d05",
+        "orders": 240,
+        "actual": 74,
+        "firstLoad": 92,
+        "missed300": 133,
+        "phase": {
+          "delivered": 74,
+          "onboard": 18,
+          "reserved": 1,
+          "waiting": 147
+        },
+        "inserted": 31,
+        "reassigned": 7,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "a881accfdc4a5f773215ec4fdcfe4158f1cd78e2fe9f09fb3a32568a090b2f14",
+        "identity": "4effad1cd26faa2719387d6e38ffc0b39efccfc77eafae66ac336eece0507d05",
+        "orders": 240,
+        "actual": 74,
+        "firstLoad": 92,
+        "missed300": 133,
+        "phase": {
+          "delivered": 74,
+          "onboard": 18,
+          "reserved": 1,
+          "waiting": 147
+        },
+        "inserted": 31,
+        "reassigned": 7,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    }
+  ],
+  "totals": {
+    "control": {
+      "orders": 480,
+      "actual": 111,
+      "firstLoad": 155,
+      "missed300": 299,
+      "inserted": 51,
+      "reassigned": 9
+    },
+    "on": {
+      "orders": 480,
+      "actual": 111,
+      "firstLoad": 155,
+      "missed300": 299,
+      "inserted": 51,
+      "reassigned": 9
+    }
+  },
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "changedFlag": "experimentalUrgentSlot",
+  "interpretation": "两个旧原带在固定旧联合组合下逐单零差，不是五组独立验收，也未单独见证实际席位替换。结合普通批五组零差，维持隔离，不以未观察到收益判无效。"
+}
