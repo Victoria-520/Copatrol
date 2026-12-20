@@ -1,0 +1,671 @@
+{"t": 0, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 2.55, "resource": null, "order": null}
+{"t": 0, "id": 1, "event": "PARK"}
+{"t": 0, "id": 2, "event": "RESERVE", "x0": 14.55, "x1": 14.55, "resource": null, "order": null}
+{"t": 0, "id": 2, "event": "PARK"}
+{"t": 0, "id": 3, "event": "RESERVE", "x0": 26.55, "x1": 26.55, "resource": null, "order": null}
+{"t": 0, "id": 3, "event": "PARK"}
+{"t": 0, "id": 4, "event": "RESERVE", "x0": 38.55, "x1": 38.55, "resource": null, "order": null}
+{"t": 0, "id": 4, "event": "PARK"}
+{"t": 0, "id": 5, "event": "RESERVE", "x0": 50.55, "x1": 50.55, "resource": null, "order": null}
+{"t": 0, "id": 5, "event": "PARK"}
+{"t": 0, "id": 6, "event": "RESERVE", "x0": 62.55, "x1": 62.55, "resource": null, "order": null}
+{"t": 0, "id": 6, "event": "PARK"}
+{"t": 0, "id": 7, "event": "RESERVE", "x0": 74.55, "x1": 74.55, "resource": null, "order": null}
+{"t": 0, "id": 7, "event": "PARK"}
+{"t": 0, "id": 8, "event": "RESERVE", "x0": 86.55, "x1": 86.55, "resource": null, "order": null}
+{"t": 0, "id": 8, "event": "PARK"}
+{"t": 0, "id": 9, "event": "RESERVE", "x0": 98.55, "x1": 98.55, "resource": null, "order": null}
+{"t": 0, "id": 9, "event": "PARK"}
+{"t": 0, "id": 10, "event": "RESERVE", "x0": 110.55, "x1": 110.55, "resource": null, "order": null}
+{"t": 0, "id": 10, "event": "PARK"}
+{"t": 0, "id": 11, "event": "RESERVE", "x0": 2.55, "x1": 2.55, "resource": null, "order": null}
+{"t": 0, "id": 11, "event": "PARK"}
+{"t": 0, "id": 12, "event": "RESERVE", "x0": 14.55, "x1": 14.55, "resource": null, "order": null}
+{"t": 0, "id": 12, "event": "PARK"}
+{"t": 0, "id": 13, "event": "RESERVE", "x0": 26.55, "x1": 26.55, "resource": null, "order": null}
+{"t": 0, "id": 13, "event": "PARK"}
+{"t": 0, "id": 14, "event": "RESERVE", "x0": 38.55, "x1": 38.55, "resource": null, "order": null}
+{"t": 0, "id": 14, "event": "PARK"}
+{"t": 0, "id": 15, "event": "RESERVE", "x0": 50.55, "x1": 50.55, "resource": null, "order": null}
+{"t": 0, "id": 15, "event": "PARK"}
+{"t": 0, "id": 16, "event": "RESERVE", "x0": 62.55, "x1": 62.55, "resource": null, "order": null}
+{"t": 0, "id": 16, "event": "PARK"}
+{"t": 0, "id": 17, "event": "RESERVE", "x0": 74.55, "x1": 74.55, "resource": null, "order": null}
+{"t": 0, "id": 17, "event": "PARK"}
+{"t": 0, "id": 18, "event": "RESERVE", "x0": 86.55, "x1": 86.55, "resource": null, "order": null}
+{"t": 0, "id": 18, "event": "PARK"}
+{"t": 0, "id": 19, "event": "RESERVE", "x0": 98.55, "x1": 98.55, "resource": null, "order": null}
+{"t": 0, "id": 19, "event": "PARK"}
+{"t": 0, "id": 20, "event": "RESERVE", "x0": 110.55, "x1": 110.55, "resource": null, "order": null}
+{"t": 0, "id": 20, "event": "PARK"}
+{"t": 0, "id": 21, "event": "RESERVE", "x0": 2.55, "x1": 2.55, "resource": null, "order": null}
+{"t": 0, "id": 21, "event": "PARK"}
+{"t": 0, "id": 22, "event": "RESERVE", "x0": 14.55, "x1": 14.55, "resource": null, "order": null}
+{"t": 0, "id": 22, "event": "PARK"}
+{"t": 0, "id": 23, "event": "RESERVE", "x0": 26.55, "x1": 26.55, "resource": null, "order": null}
+{"t": 0, "id": 23, "event": "PARK"}
+{"t": 0, "id": 24, "event": "RESERVE", "x0": 38.55, "x1": 38.55, "resource": null, "order": null}
+{"t": 0, "id": 24, "event": "PARK"}
+{"t": 0, "id": 25, "event": "RESERVE", "x0": 50.55, "x1": 50.55, "resource": null, "order": null}
+{"t": 0, "id": 25, "event": "PARK"}
+{"t": 0, "id": 26, "event": "RESERVE", "x0": 62.55, "x1": 62.55, "resource": null, "order": null}
+{"t": 0, "id": 26, "event": "PARK"}
+{"t": 0, "id": 27, "event": "RESERVE", "x0": 74.55, "x1": 74.55, "resource": null, "order": null}
+{"t": 0, "id": 27, "event": "PARK"}
+{"t": 0, "id": 28, "event": "RESERVE", "x0": 86.55, "x1": 86.55, "resource": null, "order": null}
+{"t": 0, "id": 28, "event": "PARK"}
+{"t": 0, "id": 29, "event": "RESERVE", "x0": 98.55, "x1": 98.55, "resource": null, "order": null}
+{"t": 0, "id": 29, "event": "PARK"}
+{"t": 0, "id": 30, "event": "RESERVE", "x0": 110.55, "x1": 110.55, "resource": null, "order": null}
+{"t": 0, "id": 30, "event": "PARK"}
+{"t": 0, "id": 31, "event": "RESERVE", "x0": 2.55, "x1": 2.55, "resource": null, "order": null}
+{"t": 0, "id": 31, "event": "PARK"}
+{"t": 0, "id": 32, "event": "RESERVE", "x0": 14.55, "x1": 14.55, "resource": null, "order": null}
+{"t": 0, "id": 32, "event": "PARK"}
+{"t": 0, "id": 33, "event": "RESERVE", "x0": 26.55, "x1": 26.55, "resource": null, "order": null}
+{"t": 0, "id": 33, "event": "PARK"}
+{"t": 0, "id": 34, "event": "RESERVE", "x0": 38.55, "x1": 38.55, "resource": null, "order": null}
+{"t": 0, "id": 34, "event": "PARK"}
+{"t": 0, "id": 35, "event": "RESERVE", "x0": 50.55, "x1": 50.55, "resource": null, "order": null}
+{"t": 0, "id": 35, "event": "PARK"}
+{"t": 0, "id": 36, "event": "RESERVE", "x0": 62.55, "x1": 62.55, "resource": null, "order": null}
+{"t": 0, "id": 36, "event": "PARK"}
+{"t": 0, "id": 37, "event": "RESERVE", "x0": 74.55, "x1": 74.55, "resource": null, "order": null}
+{"t": 0, "id": 37, "event": "PARK"}
+{"t": 0, "id": 38, "event": "RESERVE", "x0": 86.55, "x1": 86.55, "resource": null, "order": null}
+{"t": 0, "id": 38, "event": "PARK"}
+{"t": 0, "id": 39, "event": "RESERVE", "x0": 98.55, "x1": 98.55, "resource": null, "order": null}
+{"t": 0, "id": 39, "event": "PARK"}
+{"t": 0, "id": 40, "event": "RESERVE", "x0": 110.55, "x1": 110.55, "resource": null, "order": null}
+{"t": 0, "id": 40, "event": "PARK"}
+{"t": 0, "id": 41, "event": "RESERVE", "x0": 2.55, "x1": 2.55, "resource": null, "order": null}
+{"t": 0, "id": 41, "event": "PARK"}
+{"t": 0, "id": 42, "event": "RESERVE", "x0": 14.55, "x1": 14.55, "resource": null, "order": null}
+{"t": 0, "id": 42, "event": "PARK"}
+{"t": 0, "id": 43, "event": "RESERVE", "x0": 26.55, "x1": 26.55, "resource": null, "order": null}
+{"t": 0, "id": 43, "event": "PARK"}
+{"t": 0, "id": 44, "event": "RESERVE", "x0": 38.55, "x1": 38.55, "resource": null, "order": null}
+{"t": 0, "id": 44, "event": "PARK"}
+{"t": 0, "id": 45, "event": "RESERVE", "x0": 50.55, "x1": 50.55, "resource": null, "order": null}
+{"t": 0, "id": 45, "event": "PARK"}
+{"t": 0, "id": 46, "event": "RESERVE", "x0": 62.55, "x1": 62.55, "resource": null, "order": null}
+{"t": 0, "id": 46, "event": "PARK"}
+{"t": 0, "id": 47, "event": "RESERVE", "x0": 74.55, "x1": 74.55, "resource": null, "order": null}
+{"t": 0, "id": 47, "event": "PARK"}
+{"t": 0, "id": 48, "event": "RESERVE", "x0": 86.55, "x1": 86.55, "resource": null, "order": null}
+{"t": 0, "id": 48, "event": "PARK"}
+{"t": 0, "id": 49, "event": "RESERVE", "x0": 98.55, "x1": 98.55, "resource": null, "order": null}
+{"t": 0, "id": 49, "event": "PARK"}
+{"t": 0, "id": 50, "event": "RESERVE", "x0": 4.0, "x1": 4.0, "resource": null, "order": null}
+{"t": 0, "id": 50, "event": "PARK"}
+{"t": 0, "id": 51, "event": "RESERVE", "x0": 11.5, "x1": 11.5, "resource": null, "order": null}
+{"t": 0, "id": 51, "event": "PARK"}
+{"t": 0, "id": 52, "event": "RESERVE", "x0": 19.0, "x1": 19.0, "resource": null, "order": null}
+{"t": 0, "id": 52, "event": "PARK"}
+{"t": 0.05, "id": 1, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK001"}
+{"t": 0.05, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 1.4, "resource": "C01", "order": null}
+{"t": 0.05, "id": 1, "event": "TO_CHARGER", "x": 2.5500000000000003, "soc": 19.9}
+{"t": 0.05, "id": 50, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK050"}
+{"t": 0.05, "id": 50, "event": "RESERVE", "x0": 4.0, "x1": 5.28, "resource": "IN50", "order": "PK050"}
+{"t": 0.05, "id": 50, "event": "PICK", "x": 4.0, "soc": 88.0}
+{"t": 0.1, "id": 9, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK009"}
+{"t": 0.1, "id": 9, "event": "RESERVE", "x0": 98.55, "x1": 99.83, "resource": "IN9", "order": "PK009"}
+{"t": 0.1, "id": 9, "event": "PICK", "x": 98.55, "soc": 87.99991853414359}
+{"t": 0.1, "id": 28, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK028"}
+{"t": 0.1, "id": 28, "event": "RESERVE", "x0": 86.55, "x1": 87.83, "resource": "IN28", "order": "PK028"}
+{"t": 0.1, "id": 28, "event": "PICK", "x": 86.55, "soc": 87.99991853414359}
+{"t": 0.35, "id": 12, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK012"}
+{"t": 0.35, "id": 12, "event": "RESERVE", "x0": 14.55, "x1": 15.83, "resource": "IN12", "order": "PK012"}
+{"t": 0.35, "id": 12, "event": "PICK", "x": 14.550000000000022, "soc": 87.99951336384274}
+{"t": 0.6, "id": 26, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK026"}
+{"t": 0.6, "id": 26, "event": "RESERVE", "x0": 62.55, "x1": 63.83, "resource": "IN26", "order": "PK026"}
+{"t": 0.6, "id": 26, "event": "PICK", "x": 62.55, "soc": 87.99910827125017}
+{"t": 0.65, "id": 25, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK025"}
+{"t": 0.65, "id": 25, "event": "RESERVE", "x0": 50.55, "x1": 51.83, "resource": "IN25", "order": "PK025"}
+{"t": 0.65, "id": 25, "event": "PICK", "x": 50.55, "soc": 87.99902725273165}
+{"t": 0.65, "id": 37, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK037"}
+{"t": 0.65, "id": 37, "event": "RESERVE", "x0": 74.55, "x1": 75.83, "resource": "IN37", "order": "PK037"}
+{"t": 0.65, "id": 37, "event": "PICK", "x": 74.55, "soc": 87.99902725273165}
+{"t": 1.0, "id": 15, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK015"}
+{"t": 1.0, "id": 15, "event": "RESERVE", "x0": 50.55, "x1": 51.83, "resource": "IN15", "order": "PK015"}
+{"t": 1.0, "id": 15, "event": "PICK", "x": 50.55, "soc": 87.99846012310205}
+{"t": 1.2, "id": 19, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK019"}
+{"t": 1.2, "id": 19, "event": "RESERVE", "x0": 98.55, "x1": 99.83, "resource": "IN19", "order": "PK019"}
+{"t": 1.2, "id": 19, "event": "PICK", "x": 98.55, "soc": 87.99813604902799}
+{"t": 1.25, "id": 11, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK011"}
+{"t": 1.25, "id": 11, "event": "RESERVE", "x0": 2.55, "x1": 3.83, "resource": "IN11", "order": "PK011"}
+{"t": 1.25, "id": 11, "event": "PICK", "x": 2.5500000000000766, "soc": 87.99805503050948}
+{"t": 1.3, "id": 7, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK007"}
+{"t": 1.3, "id": 7, "event": "RESERVE", "x0": 74.55, "x1": 75.83, "resource": "IN7", "order": "PK007"}
+{"t": 1.3, "id": 7, "event": "PICK", "x": 74.55, "soc": 87.99797401199096}
+{"t": 1.5, "id": 32, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK032"}
+{"t": 1.5, "id": 32, "event": "RESERVE", "x0": 14.55, "x1": 15.83, "resource": "IN32", "order": "PK032"}
+{"t": 1.5, "id": 32, "event": "PICK", "x": 14.550000000000127, "soc": 87.9976499379169}
+{"t": 1.65, "id": 40, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK040"}
+{"t": 1.65, "id": 40, "event": "RESERVE", "x0": 110.55, "x1": 111.83, "resource": "IN40", "order": "PK040"}
+{"t": 1.65, "id": 40, "event": "PICK", "x": 110.55, "soc": 87.99740688236136}
+{"t": 1.65, "id": 44, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK044"}
+{"t": 1.65, "id": 44, "event": "RESERVE", "x0": 38.55, "x1": 39.83, "resource": "IN44", "order": "PK044"}
+{"t": 1.65, "id": 44, "event": "PICK", "x": 38.550000000000004, "soc": 87.99740688236136}
+{"t": 1.9, "id": 23, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK023"}
+{"t": 1.9, "id": 23, "event": "RESERVE", "x0": 26.55, "x1": 27.830000000000002, "resource": "IN23", "order": "PK023"}
+{"t": 1.9, "id": 23, "event": "PICK", "x": 26.550000000000164, "soc": 87.99700178976879}
+{"t": 1.95, "id": 4, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK004"}
+{"t": 1.95, "id": 4, "event": "RESERVE", "x0": 38.55, "x1": 39.83, "resource": "IN4", "order": "PK004"}
+{"t": 1.95, "id": 4, "event": "PICK", "x": 38.550000000000004, "soc": 87.99692077125027}
+{"t": 2.05, "id": 16, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK016"}
+{"t": 2.05, "id": 16, "event": "RESERVE", "x0": 62.55, "x1": 63.83, "resource": "IN16", "order": "PK016"}
+{"t": 2.05, "id": 16, "event": "PICK", "x": 62.550000000000004, "soc": 87.99675873421324}
+{"t": 2.05, "id": 17, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK017"}
+{"t": 2.05, "id": 17, "event": "RESERVE", "x0": 74.55, "x1": 75.83, "resource": "IN17", "order": "PK017"}
+{"t": 2.05, "id": 17, "event": "PICK", "x": 74.55000000000001, "soc": 87.99675873421324}
+{"t": 2.05, "id": 38, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK038"}
+{"t": 2.05, "id": 38, "event": "RESERVE", "x0": 86.55, "x1": 87.83, "resource": "IN38", "order": "PK038"}
+{"t": 2.05, "id": 38, "event": "PICK", "x": 86.55000000000001, "soc": 87.99675873421324}
+{"t": 2.05, "id": 46, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK046"}
+{"t": 2.05, "id": 46, "event": "RESERVE", "x0": 62.55, "x1": 63.83, "resource": "IN46", "order": "PK046"}
+{"t": 2.05, "id": 46, "event": "PICK", "x": 62.55, "soc": 87.99675873421324}
+{"t": 2.1, "id": 29, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK029"}
+{"t": 2.1, "id": 29, "event": "RESERVE", "x0": 98.55, "x1": 99.83, "resource": "IN29", "order": "PK029"}
+{"t": 2.1, "id": 29, "event": "PICK", "x": 98.55, "soc": 87.99667771569473}
+{"t": 2.15, "id": 36, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK036"}
+{"t": 2.15, "id": 36, "event": "RESERVE", "x0": 62.55, "x1": 63.83, "resource": "IN36", "order": "PK036"}
+{"t": 2.15, "id": 36, "event": "PICK", "x": 62.55, "soc": 87.99659669717622}
+{"t": 2.25, "id": 21, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK021"}
+{"t": 2.25, "id": 21, "event": "RESERVE", "x0": 2.55, "x1": 3.83, "resource": "IN21", "order": "PK021"}
+{"t": 2.25, "id": 21, "event": "PICK", "x": 2.550000000000146, "soc": 87.99643466013919}
+{"t": 2.3, "id": 22, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK022"}
+{"t": 2.3, "id": 22, "event": "RESERVE", "x0": 14.55, "x1": 15.83, "resource": "IN22", "order": "PK022"}
+{"t": 2.3, "id": 22, "event": "PICK", "x": 14.5500000000002, "soc": 87.99635364162067}
+{"t": 2.7, "id": 3, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK003"}
+{"t": 2.7, "id": 3, "event": "RESERVE", "x0": 26.55, "x1": 27.830000000000002, "resource": "IN3", "order": "PK003"}
+{"t": 2.7, "id": 3, "event": "PICK", "x": 26.55000000000024, "soc": 87.99570549347256}
+{"t": 2.75, "id": 6, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK006"}
+{"t": 2.75, "id": 6, "event": "RESERVE", "x0": 62.55, "x1": 63.83, "resource": "IN6", "order": "PK006"}
+{"t": 2.75, "id": 6, "event": "PICK", "x": 62.55, "soc": 87.99562447495404}
+{"t": 2.75, "id": 27, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK027"}
+{"t": 2.75, "id": 27, "event": "RESERVE", "x0": 74.55, "x1": 75.83, "resource": "IN27", "order": "PK027"}
+{"t": 2.75, "id": 27, "event": "PICK", "x": 74.55, "soc": 87.99562447495404}
+{"t": 2.85, "id": 30, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK030"}
+{"t": 2.85, "id": 30, "event": "RESERVE", "x0": 110.55, "x1": 111.83, "resource": "IN30", "order": "PK030"}
+{"t": 2.85, "id": 30, "event": "PICK", "x": 110.55, "soc": 87.99546243791701}
+{"t": 2.9, "id": 41, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK041"}
+{"t": 2.9, "id": 41, "event": "RESERVE", "x0": 2.55, "x1": 3.83, "resource": "IN41", "order": "PK041"}
+{"t": 2.9, "id": 41, "event": "PICK", "x": 2.5500000000001912, "soc": 87.9953814193985}
+{"t": 3.1, "id": 14, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK014"}
+{"t": 3.1, "id": 14, "event": "RESERVE", "x0": 38.55, "x1": 39.83, "resource": "IN14", "order": "PK014"}
+{"t": 3.1, "id": 14, "event": "PICK", "x": 38.55, "soc": 87.99505734532444}
+{"t": 3.1, "id": 45, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK045"}
+{"t": 3.1, "id": 45, "event": "RESERVE", "x0": 50.55, "x1": 51.83, "resource": "IN45", "order": "PK045"}
+{"t": 3.1, "id": 45, "event": "PICK", "x": 50.550000000000004, "soc": 87.99505734532444}
+{"t": 3.35, "id": 24, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK024"}
+{"t": 3.35, "id": 24, "event": "RESERVE", "x0": 38.55, "x1": 39.83, "resource": "IN24", "order": "PK024"}
+{"t": 3.35, "id": 24, "event": "PICK", "x": 38.55, "soc": 87.99465225273187}
+{"t": 3.6, "id": 35, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK035"}
+{"t": 3.6, "id": 35, "event": "RESERVE", "x0": 50.55, "x1": 51.83, "resource": "IN35", "order": "PK035"}
+{"t": 3.6, "id": 35, "event": "PICK", "x": 50.550000000000004, "soc": 87.9942471601393}
+{"t": 3.65, "id": 10, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK010"}
+{"t": 3.65, "id": 10, "event": "RESERVE", "x0": 110.55, "x1": 111.83, "resource": "IN10", "order": "PK010"}
+{"t": 3.65, "id": 10, "event": "PICK", "x": 110.55, "soc": 87.99416614162078}
+{"t": 3.7, "id": 18, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK018"}
+{"t": 3.7, "id": 18, "event": "RESERVE", "x0": 86.55, "x1": 87.83, "resource": "IN18", "order": "PK018"}
+{"t": 3.7, "id": 18, "event": "PICK", "x": 86.55000000000001, "soc": 87.99408512310227}
+{"t": 3.75, "id": 33, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK033"}
+{"t": 3.75, "id": 33, "event": "RESERVE", "x0": 26.55, "x1": 27.830000000000002, "resource": "IN33", "order": "PK033"}
+{"t": 3.75, "id": 33, "event": "PICK", "x": 26.550000000000335, "soc": 87.99400410458375}
+{"t": 3.8, "id": 49, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK049"}
+{"t": 3.8, "id": 49, "event": "RESERVE", "x0": 98.55, "x1": 99.83, "resource": "IN49", "order": "PK049"}
+{"t": 3.8, "id": 49, "event": "PICK", "x": 98.55000000000001, "soc": 87.99392308606524}
+{"t": 3.85, "id": 43, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK043"}
+{"t": 3.85, "id": 43, "event": "RESERVE", "x0": 26.55, "x1": 27.830000000000002, "resource": "IN43", "order": "PK043"}
+{"t": 3.85, "id": 43, "event": "PICK", "x": 26.550000000000345, "soc": 87.99384206754672}
+{"t": 3.9, "id": 13, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK013"}
+{"t": 3.9, "id": 13, "event": "RESERVE", "x0": 26.55, "x1": 27.830000000000002, "resource": "IN13", "order": "PK013"}
+{"t": 3.9, "id": 13, "event": "PICK", "x": 26.55000000000035, "soc": 87.99376104902821}
+{"t": 3.95, "id": 20, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK020"}
+{"t": 3.95, "id": 20, "event": "RESERVE", "x0": 110.55, "x1": 111.83, "resource": "IN20", "order": "PK020"}
+{"t": 3.95, "id": 20, "event": "PICK", "x": 110.55000000000001, "soc": 87.9936800305097}
+{"t": 4.05, "id": 47, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK047"}
+{"t": 4.05, "id": 47, "event": "RESERVE", "x0": 74.55, "x1": 75.83, "resource": "IN47", "order": "PK047"}
+{"t": 4.05, "id": 47, "event": "PICK", "x": 74.55000000000001, "soc": 87.99351799347266}
+{"t": 4.1, "id": 5, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK005"}
+{"t": 4.1, "id": 5, "event": "RESERVE", "x0": 50.55, "x1": 51.83, "resource": "IN5", "order": "PK005"}
+{"t": 4.1, "id": 5, "event": "PICK", "x": 50.550000000000004, "soc": 87.99343697495415}
+{"t": 4.25, "id": 8, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK008"}
+{"t": 4.25, "id": 8, "event": "RESERVE", "x0": 86.55, "x1": 87.83, "resource": "IN8", "order": "PK008"}
+{"t": 4.25, "id": 8, "event": "PICK", "x": 86.55000000000001, "soc": 87.9931939193986}
+{"t": 4.3, "id": 2, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK002"}
+{"t": 4.3, "id": 2, "event": "RESERVE", "x0": 14.55, "x1": 15.83, "resource": "IN2", "order": "PK002"}
+{"t": 4.3, "id": 2, "event": "PICK", "x": 14.550000000000386, "soc": 87.99311290088009}
+{"t": 4.45, "id": 48, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK048"}
+{"t": 4.45, "id": 48, "event": "RESERVE", "x0": 86.55, "x1": 87.83, "resource": "IN48", "order": "PK048"}
+{"t": 4.45, "id": 48, "event": "PICK", "x": 86.55, "soc": 87.99286984532455}
+{"t": 4.5, "id": 34, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK034"}
+{"t": 4.5, "id": 34, "event": "RESERVE", "x0": 38.55, "x1": 39.83, "resource": "IN34", "order": "PK034"}
+{"t": 4.5, "id": 34, "event": "PICK", "x": 38.550000000000004, "soc": 87.99278882680603}
+{"t": 4.8, "id": 42, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK042"}
+{"t": 4.8, "id": 42, "event": "RESERVE", "x0": 14.55, "x1": 15.83, "resource": "IN42", "order": "PK042"}
+{"t": 4.8, "id": 42, "event": "PICK", "x": 14.550000000000432, "soc": 87.99230271569495}
+{"t": 4.95, "id": 31, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK031"}
+{"t": 4.95, "id": 31, "event": "RESERVE", "x0": 2.55, "x1": 3.83, "resource": "IN31", "order": "PK031"}
+{"t": 4.95, "id": 31, "event": "PICK", "x": 2.5500000000003333, "soc": 87.9920596601394}
+{"t": 4.95, "id": 39, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK039"}
+{"t": 4.95, "id": 39, "event": "RESERVE", "x0": 98.55, "x1": 99.83, "resource": "IN39", "order": "PK039"}
+{"t": 4.95, "id": 39, "event": "PICK", "x": 98.55000000000001, "soc": 87.9920596601394}
+{"t": 4.95, "id": 50, "event": "LIFT", "x": 5.268856672105344, "soc": 87.98508497497967}
+{"t": 5.0, "id": 28, "event": "LIFT", "x": 87.81885667632584, "soc": 87.98500395643757}
+{"t": 5.5, "id": 26, "event": "LIFT", "x": 63.8188566898804, "soc": 87.9841937711766}
+{"t": 5.55, "id": 25, "event": "LIFT", "x": 51.818856690145694, "soc": 87.9841127526566}
+{"t": 5.55, "id": 37, "event": "LIFT", "x": 75.8188566901457, "soc": 87.9841127526566}
+{"t": 5.65, "id": 1, "event": "RESERVE", "x0": 1.4, "x1": 1.4, "resource": "C01", "order": null}
+{"t": 5.65, "id": 1, "event": "CHARGING", "x": 1.411354876662533, "soc": 19.884666519810867}
+{"t": 5.65, "id": 9, "event": "LIFT", "x": 99.81870010909411, "soc": 87.98395150907973}
+{"t": 5.9, "id": 12, "event": "LIFT", "x": 15.81870011195915, "soc": 87.98354641647015}
+{"t": 6.1, "id": 19, "event": "LIFT", "x": 99.8188566910158, "soc": 87.98322154894808}
+{"t": 6.15, "id": 11, "event": "LIFT", "x": 3.818856691028816, "soc": 87.98314053042952}
+{"t": 6.2, "id": 7, "event": "LIFT", "x": 75.81885669103892, "soc": 87.98305951191088}
+{"t": 6.4, "id": 32, "event": "LIFT", "x": 15.818856691061395, "soc": 87.98273543783674}
+{"t": 6.55, "id": 15, "event": "LIFT", "x": 51.81870011305446, "soc": 87.98249317572305}
+{"t": 6.55, "id": 40, "event": "LIFT", "x": 111.81885669106825, "soc": 87.9824923822812}
+{"t": 6.55, "id": 44, "event": "LIFT", "x": 39.81885669106824, "soc": 87.9824923822812}
+{"t": 6.8, "id": 23, "event": "LIFT", "x": 27.81885669107263, "soc": 87.98208728968855}
+{"t": 6.85, "id": 4, "event": "LIFT", "x": 39.81885669107299, "soc": 87.98200627117008}
+{"t": 6.95, "id": 16, "event": "LIFT", "x": 63.81885669107353, "soc": 87.98184423413304}
+{"t": 6.95, "id": 17, "event": "LIFT", "x": 75.81885669107352, "soc": 87.98184423413304}
+{"t": 6.95, "id": 38, "event": "LIFT", "x": 87.81885669107352, "soc": 87.98184423413304}
+{"t": 6.95, "id": 46, "event": "LIFT", "x": 63.81885669107353, "soc": 87.98184423413304}
+{"t": 7.0, "id": 29, "event": "LIFT", "x": 99.8188566910737, "soc": 87.98176321561449}
+{"t": 7.2, "id": 22, "event": "LIFT", "x": 15.818856691074135, "soc": 87.98143914154048}
+{"t": 7.7, "id": 36, "event": "LIFT", "x": 63.81870011309775, "soc": 87.98062974979685}
+{"t": 7.8, "id": 21, "event": "LIFT", "x": 3.8187001130978055, "soc": 87.98046771275982}
+{"t": 7.8, "id": 41, "event": "LIFT", "x": 3.818856691074359, "soc": 87.9804669193183}
+{"t": 8.0, "id": 14, "event": "LIFT", "x": 39.81885669107434, "soc": 87.98014284524425}
+{"t": 8.25, "id": 3, "event": "LIFT", "x": 27.818700113097883, "soc": 87.97973854609319}
+{"t": 8.25, "id": 50, "event": "RESERVE", "x0": 5.28, "x1": 9.85, "resource": "OUT50", "order": null}
+{"t": 8.25, "id": 50, "event": "CARRY", "x": 5.2700294927953335, "soc": 87.97775646257939}
+{"t": 8.3, "id": 6, "event": "LIFT", "x": 63.818700113097876, "soc": 87.97965752757467}
+{"t": 8.3, "id": 27, "event": "LIFT", "x": 75.81870011309788, "soc": 87.97965752757467}
+{"t": 8.3, "id": 28, "event": "RESERVE", "x0": 87.83, "x1": 92.5, "resource": "OUT28", "order": null}
+{"t": 8.3, "id": 28, "event": "CARRY", "x": 87.82002949650946, "soc": 87.97767544404063}
+{"t": 8.4, "id": 30, "event": "LIFT", "x": 111.81870011309788, "soc": 87.97949549053764}
+{"t": 8.5, "id": 35, "event": "LIFT", "x": 51.818856691074345, "soc": 87.9793326600591}
+{"t": 8.55, "id": 10, "event": "LIFT", "x": 111.81885669107434, "soc": 87.97925164154059}
+{"t": 8.65, "id": 45, "event": "LIFT", "x": 51.818700113097876, "soc": 87.97909039794507}
+{"t": 8.7, "id": 49, "event": "LIFT", "x": 99.81885669107434, "soc": 87.97900858598504}
+{"t": 8.75, "id": 43, "event": "LIFT", "x": 27.81885669107439, "soc": 87.97892756746653}
+{"t": 8.8, "id": 13, "event": "LIFT", "x": 27.818856691074394, "soc": 87.97884654894801}
+{"t": 8.8, "id": 25, "event": "RESERVE", "x0": 51.83, "x1": 56.5, "resource": "OUT25", "order": null}
+{"t": 8.8, "id": 25, "event": "CARRY", "x": 51.820029508671205, "soc": 87.97686525878927}
+{"t": 8.8, "id": 26, "event": "RESERVE", "x0": 63.83, "x1": 68.5, "resource": "OUT26", "order": null}
+{"t": 8.8, "id": 26, "event": "CARRY", "x": 63.820029508437926, "soc": 87.97686525879033}
+{"t": 8.8, "id": 37, "event": "RESERVE", "x0": 75.83, "x1": 80.5, "resource": "OUT37", "order": null}
+{"t": 8.8, "id": 37, "event": "CARRY", "x": 75.82002950867108, "soc": 87.97686525878927}
+{"t": 8.85, "id": 20, "event": "LIFT", "x": 111.81885669107434, "soc": 87.9787655304295}
+{"t": 8.9, "id": 24, "event": "LIFT", "x": 39.818700113097876, "soc": 87.9786853053525}
+{"t": 8.95, "id": 9, "event": "RESERVE", "x0": 99.83, "x1": 104.5, "resource": "OUT9", "order": null}
+{"t": 8.95, "id": 9, "event": "CARRY", "x": 99.81985467110452, "soc": 87.97662311682805}
+{"t": 8.95, "id": 47, "event": "LIFT", "x": 75.81885669107434, "soc": 87.97860349339247}
+{"t": 9.0, "id": 5, "event": "LIFT", "x": 51.818856691074345, "soc": 87.97852247487396}
+{"t": 9.15, "id": 8, "event": "LIFT", "x": 87.81885669107434, "soc": 87.97827941931841}
+{"t": 9.2, "id": 2, "event": "LIFT", "x": 15.818856691074393, "soc": 87.9781984007999}
+{"t": 9.2, "id": 12, "event": "RESERVE", "x0": 15.83, "x1": 20.5, "resource": "OUT12", "order": null}
+{"t": 9.2, "id": 12, "event": "CARRY", "x": 15.81985467358212, "soc": 87.97621802422101}
+{"t": 9.25, "id": 18, "event": "LIFT", "x": 87.81870011309788, "soc": 87.9781181757229}
+{"t": 9.3, "id": 33, "event": "LIFT", "x": 27.818700113097897, "soc": 87.97803715720438}
+{"t": 9.4, "id": 19, "event": "RESERVE", "x0": 99.83, "x1": 104.5, "resource": "OUT19", "order": null}
+{"t": 9.4, "id": 19, "event": "CARRY", "x": 99.82002950943705, "soc": 87.97589303656272}
+{"t": 9.4, "id": 34, "event": "LIFT", "x": 39.818856691074345, "soc": 87.97787432672584}
+{"t": 9.45, "id": 11, "event": "RESERVE", "x0": 3.83, "x1": 8.5, "resource": "OUT11", "order": null}
+{"t": 9.45, "id": 11, "event": "CARRY", "x": 3.820029509448557, "soc": 87.97581201804417}
+{"t": 9.5, "id": 7, "event": "RESERVE", "x0": 75.83, "x1": 80.5, "resource": "OUT7", "order": null}
+{"t": 9.5, "id": 7, "event": "CARRY", "x": 75.82002950945748, "soc": 87.97573099952552}
+{"t": 9.7, "id": 32, "event": "RESERVE", "x0": 15.83, "x1": 20.5, "resource": "OUT32", "order": null}
+{"t": 9.7, "id": 32, "event": "CARRY", "x": 15.820029509477234, "soc": 87.97540692545141}
+{"t": 9.8, "id": 15, "event": "RESERVE", "x0": 51.83, "x1": 56.5, "resource": "OUT15", "order": null}
+{"t": 9.8, "id": 15, "event": "CARRY", "x": 51.819854674528955, "soc": 87.97524580199365}
+{"t": 9.8, "id": 40, "event": "RESERVE", "x0": 111.83, "x1": 116.5, "resource": "OUT40", "order": null}
+{"t": 9.8, "id": 40, "event": "CARRY", "x": 111.82002950948308, "soc": 87.97524488841461}
+{"t": 9.8, "id": 44, "event": "RESERVE", "x0": 39.83, "x1": 44.5, "resource": "OUT44", "order": null}
+{"t": 9.8, "id": 44, "event": "CARRY", "x": 39.820029509483, "soc": 87.97524488841461}
+{"t": 9.85, "id": 31, "event": "LIFT", "x": 3.818856691074388, "soc": 87.97714516005921}
+{"t": 10.0, "id": 48, "event": "LIFT", "x": 87.81870011309788, "soc": 87.97690289794518}
+{"t": 10.05, "id": 23, "event": "RESERVE", "x0": 27.830000000000002, "x1": 32.5, "resource": "OUT23", "order": null}
+{"t": 10.05, "id": 23, "event": "CARRY", "x": 27.82002950948687, "soc": 87.97483979582198}
+{"t": 10.15, "id": 4, "event": "RESERVE", "x0": 39.83, "x1": 44.5, "resource": "OUT4", "order": null}
+{"t": 10.15, "id": 4, "event": "CARRY", "x": 39.82002950948743, "soc": 87.97467775878478}
+{"t": 10.2, "id": 50, "event": "FAIL_BRAKE", "x": 5.764171537179457, "soc": 87.97068547476557}
+{"t": 10.25, "id": 16, "event": "RESERVE", "x0": 63.83, "x1": 68.5, "resource": "OUT16", "order": null}
+{"t": 10.25, "id": 16, "event": "CARRY", "x": 63.82002950948792, "soc": 87.97451572174774}
+{"t": 10.25, "id": 17, "event": "RESERVE", "x0": 75.83, "x1": 80.5, "resource": "OUT17", "order": null}
+{"t": 10.25, "id": 17, "event": "CARRY", "x": 75.82002950948788, "soc": 87.97451572174774}
+{"t": 10.25, "id": 38, "event": "RESERVE", "x0": 87.83, "x1": 92.5, "resource": "OUT38", "order": null}
+{"t": 10.25, "id": 38, "event": "CARRY", "x": 87.82002950948788, "soc": 87.97451572174774}
+{"t": 10.25, "id": 46, "event": "RESERVE", "x0": 63.83, "x1": 68.5, "resource": "OUT46", "order": null}
+{"t": 10.25, "id": 46, "event": "CARRY", "x": 63.820029509487824, "soc": 87.97451572174774}
+{"t": 10.3, "id": 29, "event": "RESERVE", "x0": 99.83, "x1": 104.5, "resource": "OUT29", "order": null}
+{"t": 10.3, "id": 29, "event": "CARRY", "x": 99.8200295094881, "soc": 87.97443470322919}
+{"t": 10.35, "id": 42, "event": "LIFT", "x": 15.818700113097895, "soc": 87.97633576831558}
+{"t": 10.5, "id": 22, "event": "RESERVE", "x0": 15.83, "x1": 20.5, "resource": "OUT22", "order": null}
+{"t": 10.5, "id": 22, "event": "CARRY", "x": 15.820029509488439, "soc": 87.97411062915518}
+{"t": 10.5, "id": 39, "event": "LIFT", "x": 99.81870011309788, "soc": 87.97609271276004}
+{"t": 11.0, "id": 36, "event": "RESERVE", "x0": 63.83, "x1": 68.5, "resource": "OUT36", "order": null}
+{"t": 11.0, "id": 36, "event": "CARRY", "x": 63.81985467456669, "soc": 87.97330135754872}
+{"t": 11.05, "id": 21, "event": "RESERVE", "x0": 3.83, "x1": 8.5, "resource": "OUT21", "order": null}
+{"t": 11.05, "id": 21, "event": "CARRY", "x": 3.8198546745664905, "soc": 87.97322033903042}
+{"t": 11.05, "id": 41, "event": "RESERVE", "x0": 3.83, "x1": 8.5, "resource": "OUT41", "order": null}
+{"t": 11.05, "id": 41, "event": "CARRY", "x": 3.8200295094884025, "soc": 87.97321942545173}
+{"t": 11.3, "id": 14, "event": "RESERVE", "x0": 39.83, "x1": 44.5, "resource": "OUT14", "order": null}
+{"t": 11.3, "id": 14, "event": "CARRY", "x": 39.820029509488656, "soc": 87.97281433285895}
+{"t": 11.55, "id": 3, "event": "RESERVE", "x0": 27.830000000000002, "x1": 32.5, "resource": "OUT3", "order": null}
+{"t": 11.55, "id": 3, "event": "CARRY", "x": 27.819854674566795, "soc": 87.97241015384506}
+{"t": 11.6, "id": 6, "event": "RESERVE", "x0": 63.83, "x1": 68.5, "resource": "OUT6", "order": null}
+{"t": 11.6, "id": 6, "event": "CARRY", "x": 63.81985467456685, "soc": 87.97232913532655}
+{"t": 11.6, "id": 27, "event": "RESERVE", "x0": 75.83, "x1": 80.5, "resource": "OUT27", "order": null}
+{"t": 11.6, "id": 27, "event": "CARRY", "x": 75.81985467456668, "soc": 87.97232913532656}
+{"t": 11.7, "id": 30, "event": "RESERVE", "x0": 111.83, "x1": 116.5, "resource": "OUT30", "order": null}
+{"t": 11.7, "id": 30, "event": "CARRY", "x": 111.81985467456664, "soc": 87.97216709828953}
+{"t": 11.8, "id": 35, "event": "RESERVE", "x0": 51.83, "x1": 56.5, "resource": "OUT35", "order": null}
+{"t": 11.8, "id": 35, "event": "CARRY", "x": 51.820029509488634, "soc": 87.9720041476738}
+{"t": 11.85, "id": 10, "event": "RESERVE", "x0": 111.83, "x1": 116.5, "resource": "OUT10", "order": null}
+{"t": 11.85, "id": 10, "event": "CARRY", "x": 111.8200295094887, "soc": 87.97192312915529}
+{"t": 11.85, "id": 50, "event": "FAULT", "x": 6.103486578205171, "soc": 87.96517176048144}
+{"t": 11.85, "id": 51, "event": "APPROACH", "x": 11.5, "soc": 87.9808791045844}
+{"t": 11.95, "id": 45, "event": "RESERVE", "x0": 51.83, "x1": 56.5, "resource": "OUT45", "order": null}
+{"t": 11.95, "id": 45, "event": "CARRY", "x": 51.81985467456675, "soc": 87.97176200569695}
+{"t": 12.0, "id": 49, "event": "RESERVE", "x0": 99.83, "x1": 104.5, "resource": "OUT49", "order": null}
+{"t": 12.0, "id": 49, "event": "CARRY", "x": 99.82002950948863, "soc": 87.97168007359974}
+{"t": 12.05, "id": 43, "event": "RESERVE", "x0": 27.830000000000002, "x1": 32.5, "resource": "OUT43", "order": null}
+{"t": 12.05, "id": 43, "event": "CARRY", "x": 27.820029509488663, "soc": 87.97159905508123}
+{"t": 12.1, "id": 13, "event": "RESERVE", "x0": 27.830000000000002, "x1": 32.5, "resource": "OUT13", "order": null}
+{"t": 12.1, "id": 13, "event": "CARRY", "x": 27.820029509488702, "soc": 87.97151803656271}
+{"t": 12.15, "id": 20, "event": "RESERVE", "x0": 111.83, "x1": 116.5, "resource": "OUT20", "order": null}
+{"t": 12.15, "id": 20, "event": "CARRY", "x": 111.82002950948863, "soc": 87.9714370180442}
+{"t": 12.2, "id": 24, "event": "RESERVE", "x0": 39.83, "x1": 44.5, "resource": "OUT24", "order": null}
+{"t": 12.2, "id": 24, "event": "CARRY", "x": 39.81985467456678, "soc": 87.97135691310437}
+{"t": 12.25, "id": 47, "event": "RESERVE", "x0": 75.83, "x1": 80.5, "resource": "OUT47", "order": null}
+{"t": 12.25, "id": 47, "event": "CARRY", "x": 75.82002950948866, "soc": 87.97127498100717}
+{"t": 12.3, "id": 5, "event": "RESERVE", "x0": 51.83, "x1": 56.5, "resource": "OUT5", "order": null}
+{"t": 12.3, "id": 5, "event": "CARRY", "x": 51.820029509488606, "soc": 87.97119396248866}
+{"t": 12.45, "id": 8, "event": "RESERVE", "x0": 87.83, "x1": 92.5, "resource": "OUT8", "order": null}
+{"t": 12.45, "id": 8, "event": "CARRY", "x": 87.8200295094886, "soc": 87.97095090693311}
+{"t": 12.5, "id": 2, "event": "RESERVE", "x0": 15.83, "x1": 20.5, "resource": "OUT2", "order": null}
+{"t": 12.5, "id": 2, "event": "CARRY", "x": 15.820029509488663, "soc": 87.9708698884146}
+{"t": 12.55, "id": 18, "event": "RESERVE", "x0": 87.83, "x1": 92.5, "resource": "OUT18", "order": null}
+{"t": 12.55, "id": 18, "event": "CARRY", "x": 87.81985467456691, "soc": 87.97078978347477}
+{"t": 12.6, "id": 33, "event": "RESERVE", "x0": 27.830000000000002, "x1": 32.5, "resource": "OUT33", "order": null}
+{"t": 12.6, "id": 33, "event": "CARRY", "x": 27.81985467456681, "soc": 87.97070876495626}
+{"t": 12.7, "id": 34, "event": "RESERVE", "x0": 39.83, "x1": 44.5, "resource": "OUT34", "order": null}
+{"t": 12.7, "id": 34, "event": "CARRY", "x": 39.82002950948869, "soc": 87.97054581434054}
+{"t": 13.15, "id": 31, "event": "RESERVE", "x0": 3.83, "x1": 8.5, "resource": "OUT31", "order": null}
+{"t": 13.15, "id": 31, "event": "CARRY", "x": 3.820029509488654, "soc": 87.96981664767391}
+{"t": 13.3, "id": 48, "event": "RESERVE", "x0": 87.83, "x1": 92.5, "resource": "OUT48", "order": null}
+{"t": 13.3, "id": 48, "event": "CARRY", "x": 87.81985467456664, "soc": 87.96957450569707}
+{"t": 13.65, "id": 42, "event": "RESERVE", "x0": 15.83, "x1": 20.5, "resource": "OUT42", "order": null}
+{"t": 13.65, "id": 42, "event": "CARRY", "x": 15.819854674566804, "soc": 87.96900737606745}
+{"t": 13.8, "id": 39, "event": "RESERVE", "x0": 99.83, "x1": 104.5, "resource": "OUT39", "order": null}
+{"t": 13.8, "id": 39, "event": "CARRY", "x": 99.81985467456674, "soc": 87.96876432051191}
+{"t": 14.05, "id": 1, "event": "RESERVE", "x0": 1.4, "x1": 2.55, "resource": "C01", "order": null}
+{"t": 14.05, "id": 1, "event": "LEAVE_CHARGER", "x": 1.4102005727192415, "soc": 20.2016033686293}
+{"t": 19.05, "id": 28, "event": "LOWER", "x": 92.49339606851426, "soc": 87.92239544847106}
+{"t": 19.45, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 3.83, "resource": "IN1", "order": "PK001"}
+{"t": 19.45, "id": 1, "event": "PICK", "x": 2.538922177512485, "soc": 20.18664899919726}
+{"t": 19.55, "id": 25, "event": "LOWER", "x": 56.49339607021263, "soc": 87.92158526330408}
+{"t": 19.55, "id": 37, "event": "LOWER", "x": 80.49339607021261, "soc": 87.92158526330408}
+{"t": 20.15, "id": 19, "event": "LOWER", "x": 104.49339607031956, "soc": 87.92061304108304}
+{"t": 20.25, "id": 7, "event": "LOWER", "x": 80.49339607032242, "soc": 87.92045100404596}
+{"t": 20.55, "id": 40, "event": "LOWER", "x": 116.49339607032603, "soc": 87.91996489293501}
+{"t": 20.9, "id": 4, "event": "LOWER", "x": 44.49339607032659, "soc": 87.9193977633054}
+{"t": 21.0, "id": 16, "event": "LOWER", "x": 68.49339607032667, "soc": 87.91923572626835}
+{"t": 21.0, "id": 46, "event": "LOWER", "x": 68.49339607032665, "soc": 87.91923572626835}
+{"t": 21.2, "id": 26, "event": "LOWER", "x": 68.49386175008567, "soc": 87.91890752553903}
+{"t": 21.25, "id": 22, "event": "LOWER", "x": 20.493396070326718, "soc": 87.9188306336758}
+{"t": 21.85, "id": 11, "event": "LOWER", "x": 8.493861750249987, "soc": 87.91785428479966}
+{"t": 22.1, "id": 32, "event": "LOWER", "x": 20.49386175025464, "soc": 87.91744919220714}
+{"t": 22.2, "id": 44, "event": "LOWER", "x": 44.49386175025562, "soc": 87.91728715517021}
+{"t": 22.35, "id": 28, "event": "UNLOADED", "x": 92.49497679805734, "soc": 87.91506669479803}
+{"t": 22.35, "id": 28, "event": "RESERVE", "x0": 92.5, "x1": 91.5, "resource": "OUT28", "order": null}
+{"t": 22.45, "id": 23, "event": "LOWER", "x": 32.49386175025625, "soc": 87.91688206257759}
+{"t": 22.6, "id": 10, "event": "LOWER", "x": 116.49339607032678, "soc": 87.9166431336759}
+{"t": 22.65, "id": 17, "event": "LOWER", "x": 80.49386175025639, "soc": 87.91655798850356}
+{"t": 22.65, "id": 38, "event": "LOWER", "x": 92.49386175025637, "soc": 87.91655798850356}
+{"t": 22.7, "id": 29, "event": "LOWER", "x": 104.49386175025641, "soc": 87.91647696998503}
+{"t": 22.75, "id": 49, "event": "LOWER", "x": 104.49339607032677, "soc": 87.91640007812036}
+{"t": 22.75, "id": 51, "event": "LINK", "x": 7.205418067564281, "soc": 87.93960792271129}
+{"t": 22.8, "id": 43, "event": "LOWER", "x": 32.49339607032674, "soc": 87.91631905960185}
+{"t": 22.85, "id": 13, "event": "LOWER", "x": 32.493396070326746, "soc": 87.91623804108333}
+{"t": 22.85, "id": 25, "event": "UNLOADED", "x": 56.49497679958068, "soc": 87.91425650963266}
+{"t": 22.85, "id": 25, "event": "RESERVE", "x0": 56.5, "x1": 55.5, "resource": "OUT25", "order": null}
+{"t": 22.85, "id": 37, "event": "UNLOADED", "x": 80.49497679958066, "soc": 87.91425650963266}
+{"t": 22.85, "id": 37, "event": "RESERVE", "x0": 80.5, "x1": 79.5, "resource": "OUT37", "order": null}
+{"t": 23.45, "id": 19, "event": "UNLOADED", "x": 104.49497679967658, "soc": 87.91328428741174}
+{"t": 23.45, "id": 19, "event": "RESERVE", "x0": 104.5, "x1": 103.5, "resource": "OUT19", "order": null}
+{"t": 23.45, "id": 34, "event": "LOWER", "x": 44.49339607032675, "soc": 87.91526581886116}
+{"t": 23.45, "id": 41, "event": "LOWER", "x": 8.4938617502565, "soc": 87.91526169220737}
+{"t": 23.55, "id": 7, "event": "UNLOADED", "x": 80.49497679967915, "soc": 87.91312225037466}
+{"t": 23.55, "id": 7, "event": "RESERVE", "x0": 80.5, "x1": 79.5, "resource": "OUT7", "order": null}
+{"t": 23.55, "id": 50, "event": "TOWED", "x": 6.104456159463029, "soc": 87.946204394678}
+{"t": 23.55, "id": 51, "event": "TOW", "x": 7.2042505386871465, "soc": 87.93830394376536}
+{"t": 23.7, "id": 14, "event": "LOWER", "x": 44.49386175025651, "soc": 87.91485659961478}
+{"t": 23.85, "id": 40, "event": "UNLOADED", "x": 116.4949767996824, "soc": 87.91263613926371}
+{"t": 23.85, "id": 40, "event": "RESERVE", "x0": 116.5, "x1": 115.5, "resource": "OUT40", "order": null}
+{"t": 23.9, "id": 31, "event": "LOWER", "x": 8.493396070326735, "soc": 87.91453665219453}
+{"t": 24.2, "id": 4, "event": "UNLOADED", "x": 44.49497679968289, "soc": 87.9120690096341}
+{"t": 24.2, "id": 4, "event": "RESERVE", "x0": 44.5, "x1": 43.5, "resource": "OUT4", "order": null}
+{"t": 24.2, "id": 35, "event": "LOWER", "x": 56.4938617502565, "soc": 87.91404641442963}
+{"t": 24.25, "id": 9, "event": "LOWER", "x": 104.49150776431307, "soc": 87.91398437480997}
+{"t": 24.3, "id": 16, "event": "UNLOADED", "x": 68.49497679968296, "soc": 87.91190697259705}
+{"t": 24.3, "id": 16, "event": "RESERVE", "x0": 68.5, "x1": 67.5, "resource": "OUT16", "order": null}
+{"t": 24.3, "id": 46, "event": "UNLOADED", "x": 68.49497679968295, "soc": 87.91190697259705}
+{"t": 24.3, "id": 46, "event": "RESERVE", "x0": 68.5, "x1": 67.5, "resource": "OUT46", "order": null}
+{"t": 24.4, "id": 1, "event": "LIFT", "x": 3.8184145191824377, "soc": 20.171593853844847}
+{"t": 24.5, "id": 12, "event": "LOWER", "x": 20.491507764215715, "soc": 87.91357928222376}
+{"t": 24.5, "id": 26, "event": "UNLOADED", "x": 68.49522343476872, "soc": 87.91158081318365}
+{"t": 24.5, "id": 26, "event": "RESERVE", "x0": 68.5, "x1": 67.5, "resource": "OUT26", "order": null}
+{"t": 24.55, "id": 20, "event": "LOWER", "x": 116.4938617502565, "soc": 87.91347928480003}
+{"t": 24.55, "id": 22, "event": "UNLOADED", "x": 20.494976799682995, "soc": 87.9115018800045}
+{"t": 24.55, "id": 22, "event": "RESERVE", "x0": 20.5, "x1": 19.5, "resource": "OUT22", "order": null}
+{"t": 24.65, "id": 47, "event": "LOWER", "x": 80.49386175025651, "soc": 87.913317247763}
+{"t": 24.7, "id": 5, "event": "LOWER", "x": 56.4938617502565, "soc": 87.91323622924449}
+{"t": 24.85, "id": 8, "event": "LOWER", "x": 92.4938617502565, "soc": 87.91299317368895}
+{"t": 24.9, "id": 2, "event": "LOWER", "x": 20.493861750256507, "soc": 87.91291215517043}
+{"t": 25.1, "id": 15, "event": "LOWER", "x": 56.4915077641785, "soc": 87.91260706000419}
+{"t": 25.2, "id": 11, "event": "UNLOADED", "x": 8.495223434916369, "soc": 87.91044655392591}
+{"t": 25.2, "id": 11, "event": "RESERVE", "x0": 8.5, "x1": 7.5, "resource": "OUT11", "order": null}
+{"t": 25.45, "id": 32, "event": "UNLOADED", "x": 20.495223434920547, "soc": 87.91004146133339}
+{"t": 25.45, "id": 32, "event": "RESERVE", "x0": 20.5, "x1": 19.5, "resource": "OUT32", "order": null}
+{"t": 25.5, "id": 44, "event": "UNLOADED", "x": 44.49522343492143, "soc": 87.90996044281498}
+{"t": 25.5, "id": 44, "event": "RESERVE", "x0": 44.5, "x1": 43.5, "resource": "OUT44", "order": null}
+{"t": 25.75, "id": 23, "event": "UNLOADED", "x": 32.49522343492199, "soc": 87.90955535022235}
+{"t": 25.75, "id": 23, "event": "RESERVE", "x0": 32.5, "x1": 31.5, "resource": "OUT23", "order": null}
+{"t": 25.95, "id": 10, "event": "UNLOADED", "x": 116.49497679968307, "soc": 87.90923336148609}
+{"t": 25.95, "id": 10, "event": "RESERVE", "x0": 116.5, "x1": 115.5, "resource": "OUT10", "order": null}
+{"t": 25.95, "id": 17, "event": "UNLOADED", "x": 80.49522343492211, "soc": 87.90923127614832}
+{"t": 25.95, "id": 17, "event": "RESERVE", "x0": 80.5, "x1": 79.5, "resource": "OUT17", "order": null}
+{"t": 25.95, "id": 38, "event": "UNLOADED", "x": 92.49522343492211, "soc": 87.90923127614832}
+{"t": 25.95, "id": 38, "event": "RESERVE", "x0": 92.5, "x1": 91.5, "resource": "OUT38", "order": null}
+{"t": 26.0, "id": 29, "event": "UNLOADED", "x": 104.49522343492214, "soc": 87.90915025762979}
+{"t": 26.0, "id": 29, "event": "RESERVE", "x0": 104.5, "x1": 103.5, "resource": "OUT29", "order": null}
+{"t": 26.05, "id": 49, "event": "UNLOADED", "x": 104.49497679968306, "soc": 87.90907132444906}
+{"t": 26.05, "id": 49, "event": "RESERVE", "x0": 104.5, "x1": 103.5, "resource": "OUT49", "order": null}
+{"t": 26.1, "id": 43, "event": "UNLOADED", "x": 32.49497679968302, "soc": 87.90899030593054}
+{"t": 26.1, "id": 43, "event": "RESERVE", "x0": 32.5, "x1": 31.5, "resource": "OUT43", "order": null}
+{"t": 26.2, "id": 13, "event": "UNLOADED", "x": 32.49497679968304, "soc": 87.90882826889352}
+{"t": 26.2, "id": 13, "event": "RESERVE", "x0": 32.5, "x1": 31.5, "resource": "OUT13", "order": null}
+{"t": 26.3, "id": 36, "event": "LOWER", "x": 68.49150776417702, "soc": 87.91066261555972}
+{"t": 26.35, "id": 21, "event": "LOWER", "x": 8.491507764177026, "soc": 87.91058159704122}
+{"t": 26.75, "id": 34, "event": "UNLOADED", "x": 44.494976799683045, "soc": 87.90793706518986}
+{"t": 26.75, "id": 34, "event": "RESERVE", "x0": 44.5, "x1": 43.5, "resource": "OUT34", "order": null}
+{"t": 26.75, "id": 41, "event": "UNLOADED", "x": 8.495223434922217, "soc": 87.90793497985213}
+{"t": 26.75, "id": 41, "event": "RESERVE", "x0": 8.5, "x1": 7.5, "resource": "OUT41", "order": null}
+{"t": 26.85, "id": 3, "event": "LOWER", "x": 32.491507764177015, "soc": 87.90977141185606}
+{"t": 26.9, "id": 6, "event": "LOWER", "x": 68.49150776417702, "soc": 87.90969039333754}
+{"t": 26.9, "id": 27, "event": "LOWER", "x": 80.49150776417702, "soc": 87.90969039333756}
+{"t": 27.0, "id": 14, "event": "UNLOADED", "x": 44.495223434922224, "soc": 87.90752988725954}
+{"t": 27.0, "id": 14, "event": "RESERVE", "x0": 44.5, "x1": 43.5, "resource": "OUT14", "order": null}
+{"t": 27.0, "id": 30, "event": "LOWER", "x": 116.49150776417703, "soc": 87.90952835630053}
+{"t": 27.2, "id": 31, "event": "UNLOADED", "x": 8.494976799683018, "soc": 87.90720789852323}
+{"t": 27.2, "id": 31, "event": "RESERVE", "x0": 8.5, "x1": 7.5, "resource": "OUT31", "order": null}
+{"t": 27.25, "id": 45, "event": "LOWER", "x": 56.491507764177015, "soc": 87.90912326370794}
+{"t": 27.3, "id": 28, "event": "RESERVE", "x0": 91.5, "x1": 91.5, "resource": null, "order": null}
+{"t": 27.3, "id": 28, "event": "DONE", "x": 91.51206664128145, "soc": 87.90164331590202}
+{"t": 27.5, "id": 24, "event": "LOWER", "x": 44.491507764177015, "soc": 87.90871817111537}
+{"t": 27.5, "id": 35, "event": "UNLOADED", "x": 56.49522343492222, "soc": 87.9067197020744}
+{"t": 27.5, "id": 35, "event": "RESERVE", "x0": 56.5, "x1": 55.5, "resource": "OUT35", "order": null}
+{"t": 27.55, "id": 9, "event": "UNLOADED", "x": 104.49324095485383, "soc": 87.90665420032538}
+{"t": 27.55, "id": 9, "event": "RESERVE", "x0": 104.5, "x1": 103.5, "resource": "OUT9", "order": null}
+{"t": 27.7, "id": 1, "event": "RESERVE", "x0": 3.83, "x1": 8.5, "resource": "OUT1", "order": null}
+{"t": 27.7, "id": 1, "event": "CARRY", "x": 3.819651606302683, "soc": 20.16426491854877}
+{"t": 27.8, "id": 12, "event": "UNLOADED", "x": 20.49324095474268, "soc": 87.9062491077393}
+{"t": 27.8, "id": 12, "event": "RESERVE", "x0": 20.5, "x1": 19.5, "resource": "OUT12", "order": null}
+{"t": 27.8, "id": 25, "event": "RESERVE", "x0": 55.5, "x1": 55.5, "resource": null, "order": null}
+{"t": 27.8, "id": 25, "event": "DONE", "x": 55.51206664141236, "soc": 87.90083313072901}
+{"t": 27.8, "id": 37, "event": "RESERVE", "x0": 79.5, "x1": 79.5, "resource": null, "order": null}
+{"t": 27.8, "id": 37, "event": "DONE", "x": 79.51206664141236, "soc": 87.90083313072901}
+{"t": 27.85, "id": 18, "event": "LOWER", "x": 92.49150776417702, "soc": 87.90815104148578}
+{"t": 27.85, "id": 20, "event": "UNLOADED", "x": 116.49522343492222, "soc": 87.9061525724448}
+{"t": 27.85, "id": 20, "event": "RESERVE", "x0": 116.5, "x1": 115.5, "resource": "OUT20", "order": null}
+{"t": 27.9, "id": 33, "event": "LOWER", "x": 32.491507764177015, "soc": 87.90807002296725}
+{"t": 27.95, "id": 47, "event": "UNLOADED", "x": 80.49522343492224, "soc": 87.90599053540777}
+{"t": 27.95, "id": 47, "event": "RESERVE", "x0": 80.5, "x1": 79.5, "resource": "OUT47", "order": null}
+{"t": 28.0, "id": 5, "event": "UNLOADED", "x": 56.49522343492221, "soc": 87.90590951688925}
+{"t": 28.0, "id": 5, "event": "RESERVE", "x0": 56.5, "x1": 55.5, "resource": "OUT5", "order": null}
+{"t": 28.2, "id": 2, "event": "UNLOADED", "x": 20.49522343492223, "soc": 87.9055854428152}
+{"t": 28.2, "id": 2, "event": "RESERVE", "x0": 20.5, "x1": 19.5, "resource": "OUT2", "order": null}
+{"t": 28.2, "id": 8, "event": "UNLOADED", "x": 92.49522343492222, "soc": 87.9055854428152}
+{"t": 28.2, "id": 8, "event": "RESERVE", "x0": 92.5, "x1": 91.5, "resource": "OUT8", "order": null}
+{"t": 28.4, "id": 19, "event": "RESERVE", "x0": 103.5, "x1": 103.5, "resource": null, "order": null}
+{"t": 28.4, "id": 19, "event": "DONE", "x": 103.5120666414206, "soc": 87.89986090850758}
+{"t": 28.45, "id": 15, "event": "UNLOADED", "x": 56.4932409547002, "soc": 87.90519586700128}
+{"t": 28.45, "id": 15, "event": "RESERVE", "x0": 56.5, "x1": 55.5, "resource": "OUT15", "order": null}
+{"t": 28.5, "id": 7, "event": "RESERVE", "x0": 79.5, "x1": 79.5, "resource": null, "order": null}
+{"t": 28.5, "id": 7, "event": "DONE", "x": 79.51206664142083, "soc": 87.89969887147049}
+{"t": 28.6, "id": 48, "event": "LOWER", "x": 92.49150776417702, "soc": 87.90693576370808}
+{"t": 28.8, "id": 40, "event": "RESERVE", "x0": 115.5, "x1": 115.5, "resource": null, "order": null}
+{"t": 28.8, "id": 40, "event": "DONE", "x": 115.51206664142111, "soc": 87.89921276035953}
+{"t": 28.95, "id": 42, "event": "LOWER", "x": 20.491507764177015, "soc": 87.90636863407845}
+{"t": 29.1, "id": 39, "event": "LOWER", "x": 104.49150776417702, "soc": 87.90612557852292}
+{"t": 29.15, "id": 4, "event": "RESERVE", "x0": 43.5, "x1": 43.5, "resource": null, "order": null}
+{"t": 29.15, "id": 4, "event": "DONE", "x": 43.51206664142115, "soc": 87.89864563072992}
+{"t": 29.25, "id": 16, "event": "RESERVE", "x0": 67.5, "x1": 67.5, "resource": null, "order": null}
+{"t": 29.25, "id": 16, "event": "DONE", "x": 67.51206664142116, "soc": 87.89848359369287}
+{"t": 29.25, "id": 46, "event": "RESERVE", "x0": 67.5, "x1": 67.5, "resource": null, "order": null}
+{"t": 29.25, "id": 46, "event": "DONE", "x": 67.51206664142116, "soc": 87.89848359369287}
+{"t": 29.45, "id": 26, "event": "RESERVE", "x0": 67.5, "x1": 67.5, "resource": null, "order": null}
+{"t": 29.45, "id": 26, "event": "DONE", "x": 67.51208783571224, "soc": 87.89815619855429}
+{"t": 29.5, "id": 22, "event": "RESERVE", "x0": 19.5, "x1": 19.5, "resource": null, "order": null}
+{"t": 29.5, "id": 22, "event": "DONE", "x": 19.512066641421157, "soc": 87.89807850110031}
+{"t": 29.6, "id": 36, "event": "UNLOADED", "x": 68.49324095469852, "soc": 87.90333244107532}
+{"t": 29.6, "id": 36, "event": "RESERVE", "x0": 68.5, "x1": 67.5, "resource": "OUT36", "order": null}
+{"t": 29.7, "id": 21, "event": "UNLOADED", "x": 8.493240954698535, "soc": 87.9031704040383}
+{"t": 29.7, "id": 21, "event": "RESERVE", "x0": 8.5, "x1": 7.5, "resource": "OUT21", "order": null}
+{"t": 30.15, "id": 11, "event": "RESERVE", "x0": 7.5, "x1": 7.5, "resource": null, "order": null}
+{"t": 30.15, "id": 11, "event": "DONE", "x": 7.512087835724931, "soc": 87.8970219392958}
+{"t": 30.2, "id": 3, "event": "UNLOADED", "x": 32.49324095469852, "soc": 87.90236021885315}
+{"t": 30.2, "id": 3, "event": "RESERVE", "x0": 32.5, "x1": 31.5, "resource": "OUT3", "order": null}
+{"t": 30.2, "id": 6, "event": "UNLOADED", "x": 68.49324095469854, "soc": 87.90236021885315}
+{"t": 30.2, "id": 6, "event": "RESERVE", "x0": 68.5, "x1": 67.5, "resource": "OUT6", "order": null}
+{"t": 30.2, "id": 27, "event": "UNLOADED", "x": 80.4932409546985, "soc": 87.90236021885316}
+{"t": 30.2, "id": 27, "event": "RESERVE", "x0": 80.5, "x1": 79.5, "resource": "OUT27", "order": null}
+{"t": 30.3, "id": 30, "event": "UNLOADED", "x": 116.49324095469852, "soc": 87.90219818181613}
+{"t": 30.3, "id": 30, "event": "RESERVE", "x0": 116.5, "x1": 115.5, "resource": "OUT30", "order": null}
+{"t": 30.4, "id": 32, "event": "RESERVE", "x0": 19.5, "x1": 19.5, "resource": null, "order": null}
+{"t": 30.4, "id": 32, "event": "DONE", "x": 19.512087835725286, "soc": 87.89661684670327}
+{"t": 30.45, "id": 44, "event": "RESERVE", "x0": 43.5, "x1": 43.5, "resource": null, "order": null}
+{"t": 30.45, "id": 44, "event": "DONE", "x": 43.51208783572536, "soc": 87.89653582818485}
+{"t": 30.55, "id": 45, "event": "UNLOADED", "x": 56.49324095469853, "soc": 87.90179308922355}
+{"t": 30.55, "id": 45, "event": "RESERVE", "x0": 56.5, "x1": 55.5, "resource": "OUT45", "order": null}
+{"t": 30.7, "id": 23, "event": "RESERVE", "x0": 31.5, "x1": 31.5, "resource": null, "order": null}
+{"t": 30.7, "id": 23, "event": "DONE", "x": 31.51208783572541, "soc": 87.89613073559222}
+{"t": 30.8, "id": 24, "event": "UNLOADED", "x": 44.493240954698514, "soc": 87.90138799663097}
+{"t": 30.8, "id": 24, "event": "RESERVE", "x0": 44.5, "x1": 43.5, "resource": "OUT24", "order": null}
+{"t": 30.9, "id": 10, "event": "RESERVE", "x0": 115.5, "x1": 115.5, "resource": null, "order": null}
+{"t": 30.9, "id": 10, "event": "DONE", "x": 115.51206664142116, "soc": 87.89580998258191}
+{"t": 30.9, "id": 17, "event": "RESERVE", "x0": 79.5, "x1": 79.5, "resource": null, "order": null}
+{"t": 30.9, "id": 17, "event": "DONE", "x": 79.51208783572542, "soc": 87.8958066615182}
+{"t": 30.9, "id": 38, "event": "RESERVE", "x0": 91.5, "x1": 91.5, "resource": null, "order": null}
+{"t": 30.9, "id": 38, "event": "DONE", "x": 91.51208783572542, "soc": 87.8958066615182}
+{"t": 30.95, "id": 29, "event": "RESERVE", "x0": 103.5, "x1": 103.5, "resource": null, "order": null}
+{"t": 30.95, "id": 29, "event": "DONE", "x": 103.51208783572542, "soc": 87.89572564299966}
+{"t": 31.0, "id": 49, "event": "RESERVE", "x0": 103.5, "x1": 103.5, "resource": null, "order": null}
+{"t": 31.0, "id": 49, "event": "DONE", "x": 103.51206664142116, "soc": 87.89564794554488}
+{"t": 31.05, "id": 43, "event": "RESERVE", "x0": 31.5, "x1": 31.5, "resource": null, "order": null}
+{"t": 31.05, "id": 43, "event": "DONE", "x": 31.512066641421157, "soc": 87.89556692702637}
+{"t": 31.15, "id": 13, "event": "RESERVE", "x0": 31.5, "x1": 31.5, "resource": null, "order": null}
+{"t": 31.15, "id": 13, "event": "DONE", "x": 31.512066641421157, "soc": 87.89540488998934}
+{"t": 31.2, "id": 18, "event": "UNLOADED", "x": 92.4932409546985, "soc": 87.90073984848287}
+{"t": 31.2, "id": 18, "event": "RESERVE", "x0": 92.5, "x1": 91.5, "resource": "OUT18", "order": null}
+{"t": 31.2, "id": 33, "event": "UNLOADED", "x": 32.49324095469852, "soc": 87.90073984848286}
+{"t": 31.2, "id": 33, "event": "RESERVE", "x0": 32.5, "x1": 31.5, "resource": "OUT33", "order": null}
+{"t": 31.7, "id": 34, "event": "RESERVE", "x0": 43.5, "x1": 43.5, "resource": null, "order": null}
+{"t": 31.7, "id": 34, "event": "DONE", "x": 43.51206664142116, "soc": 87.89451368628568}
+{"t": 31.7, "id": 41, "event": "RESERVE", "x0": 7.5, "x1": 7.5, "resource": null, "order": null}
+{"t": 31.7, "id": 41, "event": "DONE", "x": 7.512087835725434, "soc": 87.894510365222}
+{"t": 31.95, "id": 14, "event": "RESERVE", "x0": 43.5, "x1": 43.5, "resource": null, "order": null}
+{"t": 31.95, "id": 14, "event": "DONE", "x": 43.51208783572543, "soc": 87.89410527262942}
+{"t": 31.95, "id": 48, "event": "UNLOADED", "x": 92.49324095469854, "soc": 87.89952457070517}
+{"t": 31.95, "id": 48, "event": "RESERVE", "x0": 92.5, "x1": 91.5, "resource": "OUT48", "order": null}
+{"t": 32.15, "id": 31, "event": "RESERVE", "x0": 7.5, "x1": 7.5, "resource": null, "order": null}
+{"t": 32.15, "id": 31, "event": "DONE", "x": 7.512066641421159, "soc": 87.89378451961905}
+{"t": 32.25, "id": 42, "event": "UNLOADED", "x": 20.49324095469852, "soc": 87.89903845959405}
+{"t": 32.25, "id": 42, "event": "RESERVE", "x0": 20.5, "x1": 19.5, "resource": "OUT42", "order": null}
+{"t": 32.45, "id": 35, "event": "RESERVE", "x0": 55.5, "x1": 55.5, "resource": null, "order": null}
+{"t": 32.45, "id": 35, "event": "DONE", "x": 55.51208783572543, "soc": 87.89329508744427}
+{"t": 32.45, "id": 39, "event": "UNLOADED", "x": 104.49324095469852, "soc": 87.89871438552001}
+{"t": 32.45, "id": 39, "event": "RESERVE", "x0": 104.5, "x1": 103.5, "resource": "OUT39", "order": null}
+{"t": 32.5, "id": 9, "event": "RESERVE", "x0": 103.5, "x1": 103.5, "resource": null, "order": null}
+{"t": 32.5, "id": 9, "event": "DONE", "x": 103.51191637376202, "soc": 87.89323950669854}
+{"t": 32.75, "id": 12, "event": "RESERVE", "x0": 19.5, "x1": 19.5, "resource": null, "order": null}
+{"t": 32.75, "id": 12, "event": "DONE", "x": 19.511916373752324, "soc": 87.89283441411301}
+{"t": 32.8, "id": 20, "event": "RESERVE", "x0": 115.5, "x1": 115.5, "resource": null, "order": null}
+{"t": 32.8, "id": 20, "event": "DONE", "x": 115.51208783572542, "soc": 87.89272795781467}
+{"t": 32.85, "id": 50, "event": "REPAIR", "x": 7.795576203350755, "soc": 87.91743567114682}
+{"t": 32.85, "id": 51, "event": "CLEAR", "x": 8.89537076123543, "soc": 87.91393856025475}
+{"t": 32.9, "id": 47, "event": "RESERVE", "x0": 79.5, "x1": 79.5, "resource": null, "order": null}
+{"t": 32.9, "id": 47, "event": "DONE", "x": 79.51208783572544, "soc": 87.89256592077764}
+{"t": 32.95, "id": 5, "event": "RESERVE", "x0": 55.5, "x1": 55.5, "resource": null, "order": null}
+{"t": 32.95, "id": 5, "event": "DONE", "x": 55.51208783572543, "soc": 87.89248490225913}
+{"t": 33.15, "id": 2, "event": "RESERVE", "x0": 19.5, "x1": 19.5, "resource": null, "order": null}
+{"t": 33.15, "id": 2, "event": "DONE", "x": 19.512087835725435, "soc": 87.89216082818507}
+{"t": 33.15, "id": 8, "event": "RESERVE", "x0": 91.5, "x1": 91.5, "resource": null, "order": null}
+{"t": 33.15, "id": 8, "event": "DONE", "x": 91.51208783572544, "soc": 87.89216082818507}
+{"t": 33.4, "id": 15, "event": "RESERVE", "x0": 55.5, "x1": 55.5, "resource": null, "order": null}
+{"t": 33.4, "id": 15, "event": "DONE", "x": 55.511916373748626, "soc": 87.89178117337521}
+{"t": 34.55, "id": 36, "event": "RESERVE", "x0": 67.5, "x1": 67.5, "resource": null, "order": null}
+{"t": 34.55, "id": 36, "event": "DONE", "x": 67.51191637374848, "soc": 87.88991774744925}
+{"t": 34.65, "id": 21, "event": "RESERVE", "x0": 7.5, "x1": 7.5, "resource": null, "order": null}
+{"t": 34.65, "id": 21, "event": "DONE", "x": 7.5119163737484715, "soc": 87.88975571041223}
+{"t": 35.15, "id": 3, "event": "RESERVE", "x0": 31.5, "x1": 31.5, "resource": null, "order": null}
+{"t": 35.15, "id": 3, "event": "DONE", "x": 31.51191637374847, "soc": 87.88894552522707}
+{"t": 35.15, "id": 6, "event": "RESERVE", "x0": 67.5, "x1": 67.5, "resource": null, "order": null}
+{"t": 35.15, "id": 6, "event": "DONE", "x": 67.51191637374848, "soc": 87.88894552522707}
+{"t": 35.15, "id": 27, "event": "RESERVE", "x0": 79.5, "x1": 79.5, "resource": null, "order": null}
+{"t": 35.15, "id": 27, "event": "DONE", "x": 79.51191637374848, "soc": 87.88894552522709}
+{"t": 35.25, "id": 30, "event": "RESERVE", "x0": 115.5, "x1": 115.5, "resource": null, "order": null}
+{"t": 35.25, "id": 30, "event": "DONE", "x": 115.51191637374848, "soc": 87.88878348819006}
+{"t": 35.5, "id": 45, "event": "RESERVE", "x0": 55.5, "x1": 55.5, "resource": null, "order": null}
+{"t": 35.5, "id": 45, "event": "DONE", "x": 55.51191637374847, "soc": 87.88837839559747}
+{"t": 35.75, "id": 24, "event": "RESERVE", "x0": 43.5, "x1": 43.5, "resource": null, "order": null}
+{"t": 35.75, "id": 24, "event": "DONE", "x": 43.51191637374847, "soc": 87.8879733030049}
+{"t": 36.15, "id": 18, "event": "RESERVE", "x0": 91.5, "x1": 91.5, "resource": null, "order": null}
+{"t": 36.15, "id": 18, "event": "DONE", "x": 91.51191637374846, "soc": 87.8873251548568}
+{"t": 36.15, "id": 33, "event": "RESERVE", "x0": 31.5, "x1": 31.5, "resource": null, "order": null}
+{"t": 36.15, "id": 33, "event": "DONE", "x": 31.51191637374847, "soc": 87.88732515485678}
+{"t": 36.9, "id": 48, "event": "RESERVE", "x0": 91.5, "x1": 91.5, "resource": null, "order": null}
+{"t": 36.9, "id": 48, "event": "DONE", "x": 91.51191637374848, "soc": 87.8861098770791}
+{"t": 37.2, "id": 42, "event": "RESERVE", "x0": 19.5, "x1": 19.5, "resource": null, "order": null}
+{"t": 37.2, "id": 42, "event": "DONE", "x": 19.51191637374847, "soc": 87.88562376596798}
+{"t": 37.4, "id": 39, "event": "RESERVE", "x0": 103.5, "x1": 103.5, "resource": null, "order": null}
+{"t": 37.4, "id": 39, "event": "DONE", "x": 103.51191637374846, "soc": 87.88529969189393}
+{"t": 38.45, "id": 1, "event": "LOWER", "x": 8.493343355477666, "soc": 20.108982296111968}
+{"t": 41.8, "id": 1, "event": "UNLOADED", "x": 8.494929549628443, "soc": 20.1015724729931}
+{"t": 41.8, "id": 1, "event": "RESERVE", "x0": 8.5, "x1": 7.5, "resource": "OUT1", "order": null}
+{"t": 42.15, "id": 50, "event": "RESERVE", "x0": 7.7972307347053, "x1": 9.85, "resource": "OUT50", "order": null}
+{"t": 42.15, "id": 50, "event": "CARRY", "x": 7.7972307347053, "soc": 87.90235080048483}
+{"t": 42.15, "id": 51, "event": "STANDBY", "x": 11.98866290625718, "soc": 87.88186294543029}
+{"t": 46.75, "id": 1, "event": "RESERVE", "x0": 7.5, "x1": 7.5, "resource": null, "order": null}
+{"t": 46.75, "id": 1, "event": "DONE", "x": 7.5120625810442325, "soc": 20.088149330827672}
+{"t": 48.55, "id": 50, "event": "LOWER", "x": 9.844204509132858, "soc": 87.87539779154856}
+{"t": 51.85, "id": 50, "event": "UNLOADED", "x": 9.845619158109457, "soc": 87.86807058560959}
+{"t": 51.85, "id": 50, "event": "RESERVE", "x0": 9.85, "x1": 8.85, "resource": "OUT50", "order": null}
+{"t": 56.8, "id": 50, "event": "RESERVE", "x0": 8.85, "x1": 8.85, "resource": null, "order": null}
+{"t": 56.8, "id": 50, "event": "DONE", "x": 8.86212169891245, "soc": 87.85464398683767}

@@ -1,0 +1,304 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CoPatrol · 多机器人仓储调度对比</title><style>/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+*{box-sizing:border-box}body,button,a,select{font-family:"Microsoft YaHei","PingFang SC",sans-serif}body{--slide-bg:transparent;--stage-bg:#030305;--c:#43c8ff;--p:#ff428f;--v:#b080ff;--w:#f7f7fb;--m:#afb0bc;--line:#ffffff29;--mono:Consolas,"Courier New",monospace;--grad:linear-gradient(115deg,#ff368f,#9a47f4 52%,#35c9ff);color:var(--w);font-size:27px}button,a,select{color:inherit;background:none;border:0;cursor:pointer;font-size:inherit;text-decoration:none;transition:background .18s,color .18s,border-color .18s,transform .18s}button{padding:0;text-align:left}a{color:var(--c)}a:hover,button:hover{color:white;background:#ffffff10}button:active{transform:scale(.965)}:focus-visible{outline:3px solid var(--c);outline-offset:4px}h1,h2,h3,h4,p{margin:0}p{line-height:1.65;color:#d7d7e1}.mono,.eyebrow,.num,.hud,small{font-family:var(--mono),"Microsoft YaHei",monospace;font-variant-numeric:tabular-nums}.c{color:var(--c)}.p{color:var(--p)}.v{color:var(--v)}.m,small{color:var(--m)}.deck-stage{background:#060609;isolation:isolate}.rig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 78% 45%,#31124c30,transparent 50%),linear-gradient(#ffffff04 1px,transparent 1px),linear-gradient(90deg,#ffffff04 1px,transparent 1px);background-size:auto,72px 72px,72px 72px;mask-image:linear-gradient(90deg,#0002,#000)}#engineering-rig{position:absolute;width:1080px;right:0;opacity:.34;transition:opacity .6s}.home #engineering-rig{opacity:1}.rig-spin,.rig-spin-reverse{transform-origin:360px 340px;animation:rotate 85s linear infinite}.rig-spin-reverse{animation:rotate 43s linear infinite reverse}@keyframes rotate{to{transform:rotate(360deg)}}#beam{position:absolute;left:0;top:0;width:150px;height:150px;transform-origin:left top;background:var(--grad);transform:translate(1540px,135px) rotate(13deg) scale(1.16,5.1);transition:transform .84s cubic-bezier(.22,1,.36,1);will-change:transform;pointer-events:none}#beam:after{content:"";position:absolute;inset:0;background:inherit;filter:blur(32px);opacity:.35}#deck:not(.home) #beam:after{inset:-10px 0;filter:blur(12px);opacity:.55}
+.hud{position:absolute;left:84px;right:84px;display:flex;justify-content:space-between;align-items:center;z-index:6;font-weight:700;font-size:18px}.hud button,.hud a,.pill{border:1px solid #ffffff50;padding:0 19px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:#dedee7;font-size:18px;font-weight:600;gap:8px}.hud button:hover,.pill:hover{color:white;border-color:#eee}.top{top:26px}.bottom{bottom:25px}.hrow,.pills{display:flex;align-items:center;gap:13px}.pills{gap:0}.pills>*+*{margin-left:-1px}.pill.sel,.hud .sel{background:var(--w);color:#08080e;border-color:white}#progress{display:flex;gap:7px}#progress button{border:none;width:50px;height:48px;padding:0}#progress button:before{content:"";height:4px;width:100%;background:#2b2b34;transition:.4s}#progress .past:before{background:#8a8a9c}#progress .here:before,#progress button:hover:before{background:var(--grad);box-shadow:0 0 14px #ff388f99}#counter{letter-spacing:2px;margin-right:4px;font-size:21px}.hud .arrow{font:32px var(--mono);width:52px;padding:0}.hud button:disabled{opacity:.37;cursor:default}
+.slide{padding:101px 84px 105px;transition:opacity .33s,visibility .33s;z-index:0;pointer-events:none}.slide.active{z-index:2}.slide:not(.active) *{animation-play-state:paused!important}.slide.active .entrance,.slide.active .intro,.slide.active .story,.slide.active .caption{animation:enter .63s cubic-bezier(.22,1,.36,1) both}.slide.active .story{animation-delay:.1s}.slide.active .caption{animation-delay:.2s}@keyframes enter{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}.eyebrow{font-size:20px;letter-spacing:2.3px;font-weight:700;color:var(--m);text-transform:uppercase}.intro h2{font-size:56px;line-height:1.3;margin-top:12px;letter-spacing:-1.4px;font-weight:900}.story{position:absolute;left:84px;right:84px;top:259px;height:646px}.caption{position:absolute;left:84px;right:84px;bottom:95px;height:52px;display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid var(--line);color:var(--m);font-size:21px;gap:20px}.caption a,.caption button{color:var(--c);white-space:nowrap}
+.cover .intro{margin-top:42px}.cover h1{font-size:112px;letter-spacing:-5px;line-height:1.07;margin:24px 0 17px;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-weight:900}.cover h2{font-size:63px;margin:0 0 25px;letter-spacing:-2px}.cover .lead{font-size:30px;color:#dadbe5;line-height:1.6;max-width:950px}.cover .caption{right:578px}.choices{position:absolute;bottom:177px;left:84px;display:grid;width:1258px;grid-template-columns:repeat(3,1fr);gap:30px}.choices button{border-left:3px solid #ffffff47;padding:4px 22px 12px 26px}.choices button:hover{border-color:var(--c);transform:translateY(-6px)}.choices svg{width:46px;height:46px}.choices strong{display:block;margin:17px 0 9px;font-size:30px}.choices span{font-size:23px;line-height:1.6;color:#c5c5d2}.warehouse{position:absolute;right:14px;top:188px;width:885px;filter:drop-shadow(2px 23px 17px #05050999);pointer-events:none}.cover.active .warehouse{animation:enter .9s .15s both}.route{stroke-dasharray:16 10;animation:flow 2s linear infinite}@keyframes flow{to{stroke-dashoffset:-104}}.num{font-weight:700;letter-spacing:-.04em}
+.table{width:100%;display:grid;gap:0}.tr{display:grid;grid-template-columns:340px 430px 516px 1fr 28px;align-items:center;gap:18px;width:100%;height:94px;border-bottom:1px solid var(--line);font-size:24px;line-height:1.38}.tr.head{height:62px;color:var(--m);font-size:21px}.tr b{font-size:27px;overflow-wrap:anywhere}.tr span:nth-child(3){color:#b4eaff}.tr span:nth-child(4){color:#d6d6e2}.tr.head span{color:inherit}.tr:hover b{color:var(--c)}.tr em{font-style:normal;color:var(--p)}.split{display:grid;grid-template-columns:490px 1fr;gap:65px;height:100%}.tabs{display:flex;flex-direction:column;justify-content:space-evenly}.tabs button{display:flex;align-items:center;gap:22px;padding:24px 22px;border-left:3px solid #ffffff26;font-size:29px;font-weight:700;letter-spacing:-.8px;overflow-wrap:anywhere;line-height:1.3}.tabs button.sel{border-color:var(--p);background:linear-gradient(90deg,#f43f8e21,transparent);color:white}.tabs small{font-size:21px;letter-spacing:0;color:#9c9ba8}.tabs button.sel small{color:var(--p)}.detail{align-self:center}.detail h3,.h3{font-size:43px;line-height:1.3;letter-spacing:-.8px}.detail .badge{display:block;letter-spacing:2px;font:700 21px var(--mono);margin-bottom:13px;color:var(--c)}.detail-line{display:grid;grid-template-columns:210px 1fr;gap:20px;padding:25px 0;border-top:1px solid var(--line);font-size:26px;line-height:1.62}.detail h3{margin-bottom:27px}.detail .sources{display:flex;gap:38px;font-size:22px;margin-top:15px}.detail b{color:var(--m)}.detail-line:nth-of-type(2) b{color:var(--c)}.detail-line:nth-of-type(3) b{color:var(--p)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:15px}.row .pill{height:54px;font-size:22px;padding:0 22px}.over{font-size:22px;color:var(--m)}.seeds{display:flex;gap:8px}.seeds .pill{font:21px var(--mono);padding:0 13px}.bars{margin-top:25px}.bar{display:grid;grid-template-columns:383px 1fr 110px 145px;gap:25px;align-items:center;height:70px;border-bottom:1px solid #ffffff16;font-size:24px}.bar .num{font-size:33px;text-align:right}.bar small{text-align:right;font-size:22px}.track{background:#ffffff0c;position:relative;height:24px}.fill{height:100%;background:var(--ink);transform-origin:left;animation:grow .72s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d)}@keyframes grow{from{transform:scaleX(0)}}.bfooter{display:flex;justify-content:space-between;font-size:23px;margin-top:21px;align-items:center}.bar .track:after{position:absolute;inset:0;content:"";background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),#ffffff26 calc(25% - 1px),#ffffff26 25%)}
+.lanes{display:grid;grid-template-columns:1fr 530px;gap:73px;align-items:center;height:100%}.lanes h3{font-size:36px}.lane{margin-top:41px}.lane .row{font-size:26px}.lane .stack{height:46px;background:#282931;display:flex;margin:14px 0 9px}.stack i{height:100%;background:var(--c)}.stack i+i{background:repeating-linear-gradient(-45deg,#c72976 0,#c72976 6px,#fb60a6 6px,#fb60a6 10px)}.active .stack{animation:grow .8s both;transform-origin:left}.aside{border-left:1px solid #ffffff42;padding-left:49px}.big{font:700 106px var(--mono);letter-spacing:-6px;line-height:1.17}.aside p{margin:20px 0;font-size:26px}.legend{display:flex;gap:38px;align-items:center;font-size:22px;color:#bfc0ce}.legend i{display:inline-block;width:15px;height:15px;margin-right:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:58px;height:100%}.block{border-left:2px solid #ffffff35;padding:12px 30px;background:linear-gradient(120deg,#ffffff05,transparent);display:flex;flex-direction:column;justify-content:space-evenly}.block h3{font-size:34px}.block p{font-size:25px}.block .num{font-size:62px}.valueRow{display:grid;grid-template-columns:220px 1fr 1fr;align-items:center;border-top:1px solid var(--line);padding:22px 0;font-size:24px}.valueRow strong{font:700 37px var(--mono)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;height:100%;align-items:center}.steps article{min-height:570px;padding:0 32px 12px 0;border-top:1px solid #ffffff3f}.steps h3{margin:20px 0;font-size:35px}.steps .num{font-size:75px;display:block;margin-top:19px}.steps p{font-size:25px;min-height:126px}.steps small{display:block;letter-spacing:1px;margin:31px 0 9px;font-size:20px}.steps a{display:inline-block;margin-top:19px;font-size:23px}.resources{display:grid;grid-template-columns:repeat(3,1fr);gap:52px}.resources h3{margin-bottom:20px;font-size:31px}.resources a,.resources button{display:flex;color:#dedee7;justify-content:space-between;align-items:center;height:70px;width:100%;border-top:1px solid var(--line);font-size:24px}.resources a:after{content:'↗';color:var(--c)}.resources a:hover,.resources button:hover{color:var(--c)}
+dialog{color:white;background:#0c0c13f7;padding:48px 55px;border:1px solid #ffffff50;width:1560px;max-width:none;max-height:none;position:absolute;inset:0;margin:auto}dialog::backdrop{background:#020205dc}#overlay{position:absolute;inset:0;z-index:20;background:#030305f7;display:flex;align-items:center;justify-content:center}#overlay[hidden]{display:none}.modal{width:1610px}.menu{display:grid;grid-template-columns:1fr 1fr;gap:15px 56px;margin:44px 0}.menu button{display:flex;gap:35px;align-items:center;font-size:29px;font-weight:bold;padding:25px 12px;border-bottom:1px solid var(--line)}.menu button:hover{background:#38bdf814}.menu .num{font-size:28px;color:var(--p)}.matrix{display:grid;grid-template-columns:1fr 1fr;gap:58px;height:100%;align-items:center}.matrix .process{display:grid;grid-template-columns:60px 1fr;gap:20px;border-top:1px solid var(--line);padding:16px 0}.matrix h3{font-size:30px;margin-bottom:10px}.matrix p{font-size:24px}.matrix .num{font-size:30px}.matrix svg{width:100%;height:auto}
+@media print{.hud,#overlay,#beam,.rig{display:none!important}.slide{background:#060609;print-color-adjust:exact}.story,.caption,.intro,.entrance,.fill,.stack,.warehouse{opacity:1!important;animation:none!important}@page{size:1920px 1080px;margin:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head>
+<body><div class="deck-viewport"><div id="deck" class="deck-stage home">
+<div class="rig" aria-hidden="true"><svg id="engineering-rig" viewBox="0 0 720 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="rgba(255,255,255,0.055)" stroke-width="1">
+            <line x1="360" y1="340" x2="20" y2="710" /><line x1="360" y1="340" x2="180" y2="710" />
+            <line x1="360" y1="340" x2="360" y2="710" /><line x1="360" y1="340" x2="540" y2="710" />
+            <line x1="360" y1="340" x2="700" y2="710" /><line x1="80" y1="500" x2="640" y2="500" />
+            <line x1="40" y1="565" x2="680" y2="565" /><line x1="0" y1="640" x2="720" y2="640" />
+          </g>
+          <g class="rig-spin">
+            <circle cx="360" cy="340" r="286" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="4 10" />
+            <circle cx="360" cy="340" r="224" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+            <circle cx="360" cy="340" r="162" stroke="rgba(255,255,255,0.16)" stroke-width="1" stroke-dasharray="1 6" />
+          </g>
+          <g class="rig-spin-reverse" stroke="rgba(255,255,255,0.16)" stroke-width="0.9">
+            <circle cx="360" cy="340" r="118" />
+            <ellipse cx="360" cy="340" rx="118" ry="42" /><ellipse cx="360" cy="340" rx="118" ry="82" />
+            <ellipse cx="360" cy="340" rx="44" ry="118" /><ellipse cx="360" cy="340" rx="84" ry="118" />
+            <line x1="242" y1="340" x2="478" y2="340" stroke="rgba(244,63,142,0.25)" />
+            <line x1="360" y1="222" x2="360" y2="458" stroke="rgba(56,189,248,0.25)" />
+          </g>
+          <g fill="rgba(255,255,255,0.42)" transform="translate(210, 332)">
+            <polygon class="flow-chev" points="0,0 10,8 0,16" /><polygon class="flow-chev" points="18,0 28,8 18,16" />
+            <polygon class="flow-chev" points="36,0 46,8 36,16" /><polygon class="flow-chev" points="54,0 64,8 54,16" />
+            <polygon class="flow-chev" points="72,0 82,8 72,16" />
+          </g>
+        </svg></div><div aria-hidden="true" id="beam"></div>
+<div id="main"><header class="hud top"><nav id="progress" aria-label="翻页进度"></nav><div class="hrow">
+<button data-go="1">项目对比</button><button data-go="4">实验数据</button><button id="menuBtn">目录 [G]</button><button id="save">导出 CSV ↓</button><button id="full" aria-label="全屏" title="切换全屏" style="font-size:27px">⛶</button></div></header>
+<main id="pages"></main>
+<footer class="hud bottom"><div class="pills"><button data-go="0" class="sel">CoPatrol</button><button data-go="9">资料来源 ↗</button></div><div class="hrow"><span id="counter" aria-live="polite"></span><button class="arrow" id="prev" aria-label="上一页">←</button><button class="arrow" id="next" aria-label="下一页">→</button></div></footer></div>
+<div id="overlay" hidden role="dialog" aria-modal="true" aria-label="目录"><div class="modal"><div class="row"><h2>目录</h2><button class="pill" id="close">关闭 [ESC]</button></div><div class="menu"></div><p class="over">方向键或滚轮翻页　·　触屏左右滑动　·　G 打开目录　·　F 全屏</p></div></div>
+</div></div>
+<script>
+const DATA=[["双十一", "20261111", "780", "235", "baseline", "177", "84", "", "199", "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f"], ["双十一", "20261111", "780", "235", "combined+ph40", "68", "153", "", "199", "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f"], ["双十一", "20261111", "780", "235", "combined", "27", "172", "", "199", "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f"], ["双十一", "20261111", "780", "235", "40+04+2B", "103", "144", "", "199", "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f"], ["双十一", "20261111", "780", "235", "40+04+2B 关闭局部引导", "63", "140", "", "199", "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f"], ["双十一", "20261111", "780", "235", "40+04+2B 开启接力", "43", "161", "", "199", "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f"], ["双十一", "20261111", "780", "235", "40+04+2B 关闭交通引导", "103", "144", "", "199", "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f"], ["双十一", "20261112", "780", "236", "baseline", "167", "89", "", "203", "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b"], ["双十一", "20261112", "780", "236", "combined+ph40", "48", "166", "", "203", "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b"], ["双十一", "20261112", "780", "236", "combined", "17", "186", "", "203", "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b"], ["双十一", "20261112", "780", "236", "40+04+2B", "48", "164", "", "203", "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b"], ["双十一", "20261112", "780", "236", "40+04+2B 关闭局部引导", "32", "171", "", "203", "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b"], ["双十一", "20261112", "780", "236", "40+04+2B 开启接力", "50", "155", "", "203", "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b"], ["双十一", "20261112", "780", "236", "40+04+2B 关闭交通引导", "48", "165", "", "203", "c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b"], ["双十一", "20261113", "780", "237", "baseline", "188", "81", "", "201", "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d"], ["双十一", "20261113", "780", "237", "combined+ph40", "64", "149", "", "201", "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d"], ["双十一", "20261113", "780", "237", "combined", "35", "166", "", "201", "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d"], ["双十一", "20261113", "780", "237", "40+04+2B", "64", "149", "", "201", "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d"], ["双十一", "20261113", "780", "237", "40+04+2B 关闭局部引导", "57", "145", "", "201", "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d"], ["双十一", "20261113", "780", "237", "40+04+2B 开启接力", "50", "151", "", "201", "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d"], ["双十一", "20261113", "780", "237", "40+04+2B 关闭交通引导", "64", "149", "", "201", "cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d"], ["双十一", "20261114", "780", "241", "baseline", "167", "110", "", "205", "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af"], ["双十一", "20261114", "780", "241", "combined+ph40", "83", "143", "", "205", "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af"], ["双十一", "20261114", "780", "241", "combined", "25", "180", "", "205", "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af"], ["双十一", "20261114", "780", "241", "40+04+2B", "83", "143", "", "205", "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af"], ["双十一", "20261114", "780", "241", "40+04+2B 关闭局部引导", "56", "159", "", "205", "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af"], ["双十一", "20261114", "780", "241", "40+04+2B 开启接力", "28", "177", "", "205", "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af"], ["双十一", "20261114", "780", "241", "40+04+2B 关闭交通引导", "67", "159", "", "205", "d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af"], ["双十一", "20261115", "780", "236", "baseline", "170", "84", "", "197", "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad"], ["双十一", "20261115", "780", "236", "combined+ph40", "38", "159", "", "197", "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad"], ["双十一", "20261115", "780", "236", "combined", "24", "173", "", "197", "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad"], ["双十一", "20261115", "780", "236", "40+04+2B", "38", "159", "", "197", "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad"], ["双十一", "20261115", "780", "236", "40+04+2B 关闭局部引导", "63", "147", "", "197", "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad"], ["双十一", "20261115", "780", "236", "40+04+2B 开启接力", "38", "159", "", "197", "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad"], ["双十一", "20261115", "780", "236", "40+04+2B 关闭交通引导", "38", "159", "", "197", "c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad"], ["普通8档", "1058060526", "1800", "240", "直连", "216", "15", "226", "", "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996"], ["普通8档", "1058060526", "1800", "240", "40+04+2B", "24", "176", "36", "", "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996"], ["普通8档", "1058060526", "1800", "240", "直连+单待单取货ETA", "224", "1", "", "", "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996"], ["普通8档", "1058060526", "1800", "240", "40+04+2B 开启在线派单", "152", "75", "173", "", "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996"], ["普通8档", "1058060526", "1800", "240", "直连关闭多出口合单", "214", "14", "", "", "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996"], ["普通8档", "1275999677", "1800", "240", "直连", "217", "10", "227", "", "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108"], ["普通8档", "1275999677", "1800", "240", "40+04+2B", "29", "171", "33", "", "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108"], ["普通8档", "1275999677", "1800", "240", "直连+单待单取货ETA", "220", "6", "", "", "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108"], ["普通8档", "1275999677", "1800", "240", "40+04+2B 开启在线派单", "77", "136", "110", "", "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108"], ["普通8档", "1275999677", "1800", "240", "直连关闭多出口合单", "217", "10", "", "", "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108"], ["普通8档", "1374740261", "1800", "240", "直连", "221", "5", "229", "", "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142"], ["普通8档", "1374740261", "1800", "240", "40+04+2B", "72", "137", "88", "", "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142"], ["普通8档", "1374740261", "1800", "240", "直连+单待单取货ETA", "223", "0", "", "", "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142"], ["普通8档", "1374740261", "1800", "240", "40+04+2B 开启在线派单", "116", "114", "134", "", "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142"], ["普通8档", "1374740261", "1800", "240", "直连关闭多出口合单", "219", "5", "", "", "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142"], ["普通8档", "1438771130", "1800", "240", "直连", "217", "6", "223", "", "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad"], ["普通8档", "1438771130", "1800", "240", "40+04+2B", "81", "125", "85", "", "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad"], ["普通8档", "1438771130", "1800", "240", "直连+单待单取货ETA", "217", "5", "", "", "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad"], ["普通8档", "1438771130", "1800", "240", "40+04+2B 开启在线派单", "91", "130", "103", "", "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad"], ["普通8档", "1438771130", "1800", "240", "直连关闭多出口合单", "214", "11", "", "", "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad"], ["普通8档", "1497933716", "1800", "240", "直连", "216", "4", "225", "", "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a"], ["普通8档", "1497933716", "1800", "240", "40+04+2B", "78", "144", "87", "", "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a"], ["普通8档", "1497933716", "1800", "240", "直连+单待单取货ETA", "218", "1", "", "", "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a"], ["普通8档", "1497933716", "1800", "240", "40+04+2B 开启在线派单", "63", "142", "95", "", "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a"], ["普通8档", "1497933716", "1800", "240", "直连关闭多出口合单", "216", "4", "", "", "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a"]],urls=["https://github.com/Victoria-520/Copatrol/commit/2578f0b3dc74dcd72b06828f38808ed7c8558c98", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/README.md", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/时钟入口调整说明.md", "https://github.com/Victoria-520/Copatrol/commit/c46ef29de151d35fc73df8bcd5c38618099f3c43", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-19/历史数据时钟风险审计.md", "https://github.com/cangorur/auto_warehouse_robots", "https://github.com/zakcination/fleetsim", "https://github.com/merschformann/RAWSim-O", "https://arxiv.org/abs/1706.09347", "https://github.com/open-rmf/rmf_demos", "https://github.com/open-rmf/rmf_task", "https://github.com/open-rmf/rmf_traffic", "https://github.com/uoe-agents/task-assignment-robotic-warehouse", "https://github.com/Jiaoyang-Li/RHCR", "https://arxiv.org/abs/2005.07371", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/simulation.js#L912-L954", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/warehouse-data.js#L398-L405", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/motion.js#L789-L831", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/motion.js#L977", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/simulation.js#L1098-L1132", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/simulation.js#L1378-L1426", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/coordination-world.js#L961-L975", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/simulation.js#L460-L501", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/coordination-eta2b.js#L24-L97", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/coordination-eta2b.js#L108-L233", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/simulation.js#L2171-L2268", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/engine/coordination-dispatch.js#L38-L96", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P0-五种子联合30与40秒窗口对照.json", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/整仓仿真/cli/warehouse-score.cjs#L386-L407", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P0-五种子40秒2B单项.json", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P0-2B两窗口原生发布见证.json", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P0-五种子40秒局部引导单项.json", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P0-五种子40秒交通引导单项.json", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P0-五种子40秒接力单项.json", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P2-普通8档五种子直连联合基线.json", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P2-普通8档联合在线派单对照.json", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P2-普通8档单待单ETA对照.json", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/【新】P2-普通8档多出口合单对照.json", "https://github.com/zakcination/fleetsim", "https://arxiv.org/abs/2508.05890", "https://arxiv.org/abs/2512.03194", "https://arxiv.org/abs/2110.14891", "https://www.amazon.science/publications/deadline-aware-multi-agent-tour-planning", "https://github.com/Jiaoyang-Li/RHCR", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/说明与报告/实验留档/2026-12-20/重验执行台账.md", "https://github.com/Victoria-520/Copatrol/blob/2578f0b3dc74dcd72b06828f38808ed7c8558c98/README.md"],csv="场景,订单种子,停表秒,来单,方案,最终实卸,实验300秒未及时,首次装完,到达300秒观察期订单,对应主对照订单SHA256\n双十一,20261111,780,235,baseline,177,84,,199,602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f\n双十一,20261111,780,235,combined+ph40,68,153,,199,602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f\n双十一,20261111,780,235,combined,27,172,,199,602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f\n双十一,20261111,780,235,40+04+2B,103,144,,199,602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f\n双十一,20261111,780,235,40+04+2B 关闭局部引导,63,140,,199,602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f\n双十一,20261111,780,235,40+04+2B 开启接力,43,161,,199,602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f\n双十一,20261111,780,235,40+04+2B 关闭交通引导,103,144,,199,602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f\n双十一,20261112,780,236,baseline,167,89,,203,c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b\n双十一,20261112,780,236,combined+ph40,48,166,,203,c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b\n双十一,20261112,780,236,combined,17,186,,203,c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b\n双十一,20261112,780,236,40+04+2B,48,164,,203,c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b\n双十一,20261112,780,236,40+04+2B 关闭局部引导,32,171,,203,c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b\n双十一,20261112,780,236,40+04+2B 开启接力,50,155,,203,c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b\n双十一,20261112,780,236,40+04+2B 关闭交通引导,48,165,,203,c3b6bc08d469972fddb5acbf15afc51384a1b5ab2c23ac6fa17587f82a450f7b\n双十一,20261113,780,237,baseline,188,81,,201,cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d\n双十一,20261113,780,237,combined+ph40,64,149,,201,cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d\n双十一,20261113,780,237,combined,35,166,,201,cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d\n双十一,20261113,780,237,40+04+2B,64,149,,201,cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d\n双十一,20261113,780,237,40+04+2B 关闭局部引导,57,145,,201,cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d\n双十一,20261113,780,237,40+04+2B 开启接力,50,151,,201,cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d\n双十一,20261113,780,237,40+04+2B 关闭交通引导,64,149,,201,cde42a68d32a337a8656be73cd8203bc84961bfa53ad1f99485a0caafef2d52d\n双十一,20261114,780,241,baseline,167,110,,205,d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af\n双十一,20261114,780,241,combined+ph40,83,143,,205,d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af\n双十一,20261114,780,241,combined,25,180,,205,d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af\n双十一,20261114,780,241,40+04+2B,83,143,,205,d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af\n双十一,20261114,780,241,40+04+2B 关闭局部引导,56,159,,205,d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af\n双十一,20261114,780,241,40+04+2B 开启接力,28,177,,205,d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af\n双十一,20261114,780,241,40+04+2B 关闭交通引导,67,159,,205,d7e3da135670a3fa01f33a6171cd21d5052ec7b588a74b22e1ed5bdb613359af\n双十一,20261115,780,236,baseline,170,84,,197,c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad\n双十一,20261115,780,236,combined+ph40,38,159,,197,c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad\n双十一,20261115,780,236,combined,24,173,,197,c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad\n双十一,20261115,780,236,40+04+2B,38,159,,197,c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad\n双十一,20261115,780,236,40+04+2B 关闭局部引导,63,147,,197,c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad\n双十一,20261115,780,236,40+04+2B 开启接力,38,159,,197,c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad\n双十一,20261115,780,236,40+04+2B 关闭交通引导,38,159,,197,c6623d71886d4a8838e7e262d3f4b1ab3f2c9f4715b980b9d3dda71b19b111ad\n普通8档,1058060526,1800,240,直连,216,15,226,,719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996\n普通8档,1058060526,1800,240,40+04+2B,24,176,36,,719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996\n普通8档,1058060526,1800,240,直连+单待单取货ETA,224,1,,,719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996\n普通8档,1058060526,1800,240,40+04+2B 开启在线派单,152,75,173,,719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996\n普通8档,1058060526,1800,240,直连关闭多出口合单,214,14,,,719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996\n普通8档,1275999677,1800,240,直连,217,10,227,,3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108\n普通8档,1275999677,1800,240,40+04+2B,29,171,33,,3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108\n普通8档,1275999677,1800,240,直连+单待单取货ETA,220,6,,,3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108\n普通8档,1275999677,1800,240,40+04+2B 开启在线派单,77,136,110,,3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108\n普通8档,1275999677,1800,240,直连关闭多出口合单,217,10,,,3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108\n普通8档,1374740261,1800,240,直连,221,5,229,,5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142\n普通8档,1374740261,1800,240,40+04+2B,72,137,88,,5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142\n普通8档,1374740261,1800,240,直连+单待单取货ETA,223,0,,,5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142\n普通8档,1374740261,1800,240,40+04+2B 开启在线派单,116,114,134,,5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142\n普通8档,1374740261,1800,240,直连关闭多出口合单,219,5,,,5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142\n普通8档,1438771130,1800,240,直连,217,6,223,,9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad\n普通8档,1438771130,1800,240,40+04+2B,81,125,85,,9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad\n普通8档,1438771130,1800,240,直连+单待单取货ETA,217,5,,,9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad\n普通8档,1438771130,1800,240,40+04+2B 开启在线派单,91,130,103,,9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad\n普通8档,1438771130,1800,240,直连关闭多出口合单,214,11,,,9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad\n普通8档,1497933716,1800,240,直连,216,4,225,,e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a\n普通8档,1497933716,1800,240,40+04+2B,78,144,87,,e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a\n普通8档,1497933716,1800,240,直连+单待单取货ETA,218,1,,,e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a\n普通8档,1497933716,1800,240,40+04+2B 开启在线派单,63,142,95,,e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a\n普通8档,1497933716,1800,240,直连关闭多出口合单,216,4,,,e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a\n";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),fmt=v=>Number(v).toLocaleString('en-US'),pad=n=>String(n).padStart(2,'0');
+function a(i,label){return '<a target="_blank" rel="noopener noreferrer" href="'+urls[i]+'">'+label+'</a>'}
+function jump(i,s){return '<button data-go="'+i+'">'+s+' →</button>'}
+const projects=[
+['auto_warehouse_robots','中心派单，车辆协商路径','统一复核预约与货物归属','车端分担报价',5,'分散报价，集中决定谁接单','每台车反馈工作量、预计到达时间和电量。中央选车后，机器人通过时间预约协商绕行或等待。','由中心统一核对包裹归属、时间占用和交付方案。可以追到某次候选为何被拒绝，或者为什么沿用原计划。','尝试让车端并行估算到站时间。中心保留预约提交权，比较报价延迟与最终送达量。'],
+['fleetsim','贪心、匈牙利匹配与时空 A*','一趟可以带多件、去多个出口','分离排队与匹配收益',6,'派单策略和合单策略，谁贡献更大？','机器人取出货架，送到工作站再归位。项目比较最老单优先、最近配对和匈牙利匹配，也模拟电池与维修。','按包裹检查载重、体积和出口。一趟可带多单，这会改变单纯按最近距离选择车辆的结果。','先限制一车一单，比较三种派单规则。再逐一打开合单，保持地图、订单与能量规则相同。'],
+['RAWSim-O','联合分析货架、库存与工位','关注从入口到出口的包裹履约','研究货架回位',7,'一个优化货架，一个追踪包裹','货到人仓库需要选货架、分配工作站、安排机器人取货，再决定空闲货架放回哪里。','当前分拣订单已经指定入口和出口，主要决策是派哪台车、是否合单、何时能实际卸下包裹。','若扩展为电商拣选仓，再加入库存位置与货架回位成本。相同订单量下比较空驶与工位等待。'],
+['Open-RMF','跨车队交通协商与充电规划','细化装卸顺序和交付回退条件','多厂商车队适配器',9,'多车队接入与包裹履约分层处理','通过车队适配器接入不同机器人，调度交通与门、电梯等共享资源，任务计划还可自动加入充电。','在分拣业务内检查合单、交付时段和订单归属。有条件地比较备车，缺少合法结果时保留原车方案。','保留上层履约决策，参考其适配器设计。先用两种虚拟车队核对取消、暂停、失联后的任务状态。'],
+['TA-RWARE','运输车与拣选设备协同学习','以明确的交接条件约束取送','设备间同步到站',12,'两台设备怎样在同一个货架前会合？','运输车与拣选设备需要到同一货位协作。智能体选择目标位置，环境处理寻路和冲突后的修正。','车体、预约、包裹归属和剩余电量均有显式校验。适合复查是哪一项条件阻止了交接。','将同步到站作为独立试验，记录装载设备空等、运输车空等和交付时间，避免只看车辆利用率。'],
+['RHCR','定期消解未来窗口内的冲突','在提交前缀时复核业务约束','分开控制规划与重算',13,'前方看多远，隔多久再算一次？','每隔 h 步重新求解未来 w 步内的冲突。论文在特定仓库网格上测试到千台智能体，任务与车辆模型不同。','30 秒和 40 秒指仿真前缀时长。能否提交还取决于装卸、停车、能耗与订单状态。','把重算间隔与规划范围分开调参。固定总计算量，记录首次装货、最终卸货和续段失败次数。']];
+const papers=[
+['最小费用流','批量匹配','一次比较多台车和多张订单','将空车与任务放入网络流模型，让拥堵路段的通行成本上升，同时生成分配建议与引导路径。','只让它缩小候选车范围，最终方案仍经过原有时间预约和能量检查。','同一批爆单下，比较候选数量、派单耗时和最终卸货量。',39],
+['GRAND','区域再平衡','积压发生前，空车该去哪里？','论文先预测各区空车分布，再用最小费用流调配区域间车辆，最后在区内做局部匹配。','先用各区排队数与可用车辆估算缺口，保留直连派单，单独测提前调车是否有效。','同时观察空驶距离、拥堵路段等待和最老订单年龄。',40],
+['容量约束 MAPD','多件合单','多带一件，整趟多花多久？','按实际配送的边际成本分配任务，再通过大邻域搜索改善组合。车辆可以同时携带多件货物。','只重排尚未执行的订单。对每个候选重新检查容量、货权和停车余量。','固定车辆和订单，分开比较单件、同出口合单和跨出口合单。',41],
+['ROSETTA','交付期限','让尽量多的订单按期完成','把交付期限纳入多站访问顺序优化。大邻域搜索反复调整一部分任务，目标是提高按期完成量。','有真实期限时再比较按期送达率。当前的进件后 300 秒仅用于实验观察。','记录实卸、超线未卸、积压年龄及搜索耗时，避免只统计已完成订单。',42]];
+const titles=['CoPatrol 开源项目对比','六个项目解决什么问题？','同一项任务，两种做法','一张订单怎样通过调度检查？','双十一与日常实测','订单卡在装货前还是装货后？','两种 ETA，各自改善了什么？','四种可借鉴的算法','下一轮先验证什么？','源码、论文与实验回执'];
+let page=0,project=0,paper=0,mode=0,metric=0,seed='all',lastFocus;
+function slide(k,title,body,note,link='',extra=''){
+ const i=$$('.slide').length;
+ $('#pages').insertAdjacentHTML('beforeend','<section aria-label="'+titles[i]+'" class="slide '+extra+'"><div class="intro"><div class="eyebrow">'+k+'</div>'+title+'</div><div class="story">'+body+'</div><div class="caption"><span>'+note+'</span>'+link+'</div></section>');
+}
+function head(t){return '<h2>'+t+'</h2>'}
+function icon(i){return '<svg viewBox="0 0 40 40" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+[
+'<g stroke="#43c8ff"><rect x="3" y="4" width="34" height="31" rx="2"/><path d="M14 4v31M26 4v31M4 14h32"/></g><circle cx="20" cy="24" r="3" fill="white"/>',
+'<path d="M3 34h34M5 27l10-10 7 6L34 7" stroke="white"/><circle cx="34" cy="7" r="4" stroke="#43c8ff"/>',
+'<circle cx="20" cy="20" r="16" stroke="#ff428f" stroke-dasharray="4 6"/><circle cx="20" cy="20" r="9" stroke="#43c8ff"/><circle cx="20" cy="20" r="3" fill="white"/>'][i]+'</svg>'}
+slide('COPATROL　/　WAREHOUSE ROBOTICS　·　2026.12.20','<h1>CoPatrol</h1><h2 class="p">开源项目与算法对比</h2><p class="lead">从派单到卸货，我们的仓库调度强在哪里？<br><span style="display:block;margin-top:22px;font-size:24px;color:#bfc3d1">一趟能带几件、何时能过路、等完能否回充，<br>这些条件共同决定一张订单能否交付。</span></p>','','仓储分拣系统　/　GitHub 主线 2578f0b3','<span class="mono">← → 翻页　·　G 目录</span>','cover');
+$('.cover .story').remove();
+$('.cover').insertAdjacentHTML('beforeend', '<svg class="warehouse" viewBox="0 0 860 650" fill="none" aria-hidden="true"><defs><linearGradient id="floor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#12233d"/><stop offset="1" stop-color="#0e0d20"/></linearGradient><g id="cube"><path d="M0 0l38 20v38L0 38z" fill="#152845"/><path d="M38 20l38-20v38L38 58z" fill="#373056"/><path d="M0 0l38-20L76 0 38 20Z" fill="#38507c"/><path d="M12-6l38 20 14-8-38-20z" fill="#7097be" stroke="none"/></g><g id="rack" stroke="#93cbff" stroke-width="1.3"><path d="M0 0l174 91v-108L0-108Z" fill="#101829"/><path d="M174 91l88-46V-63l-88 46Z" fill="#171627"/><g transform="translate(5 -42)"><use href="#cube"/><use href="#cube" x="84" y="44"/></g><g transform="translate(5 -93)"><use href="#cube"/><use href="#cube" x="84" y="44"/></g><path d="M0-108l88-46 174 91-88 46Z" fill="#243658"/><path d="M0-52l174 91 88-46M0-98l174 91 88-46" stroke="#63dafb" stroke-width="4"/><path d="M88-62V46M216-39V68M46-131l174 91M130-131L42-86M175-107L86-61" stroke="#b7cff4"/></g><g id="bot"><path d="M-37-3V9L0 30l37-21V-3" fill="#0984bf" stroke="#c1edff" stroke-width="2"/><path d="M-37-3L0-24 37-3 0 18Z" fill="#5ad7fa" stroke="#fff" stroke-width="2"/><path d="M-26 11l15 8M10 19l15-8" stroke="#061425" stroke-width="6"/><circle cx="0" cy="-3" r="9" fill="#1b2c5b"/></g></defs><path d="M52 338L405 155 807 362 454 554Z" fill="#07081a" stroke="#6783b5" stroke-width="3"/><path d="M52 323L405 140 807 347 454 539Z" fill="url(#floor)" stroke="#82cefa" stroke-width="2"/><g stroke="#6594bf" stroke-width="1" opacity=".34"><path d="M52 323l402 211 M52 323l353-186"/><path d="M87.3 304.7l402 211 M92.2 344.6l353-186"/><path d="M122.6 286.4l402 211 M132.4 366.2l353-186"/><path d="M157.89999999999998 268.1l402 211 M172.60000000000002 387.8l353-186"/><path d="M193.2 249.8l402 211 M212.8 409.4l353-186"/><path d="M228.5 231.5l402 211 M253 431l353-186"/><path d="M263.79999999999995 213.2l402 211 M293.20000000000005 452.6l353-186"/><path d="M299.09999999999997 194.9l402 211 M333.40000000000003 474.20000000000005l353-186"/><path d="M334.4 176.6l402 211 M373.6 495.8l353-186"/><path d="M369.7 158.29999999999998l402 211 M413.8 517.4l353-186"/></g><g transform="translate(313 214) scale(.84)"><use href="#rack"/></g><g transform="translate(530 320) scale(.8)"><use href="#rack"/></g><path class="route" d="M114 330l180-93 285 146 137-71" stroke="#54e6ff" stroke-width="4"/><path class="route" d="M426 485l155-80-271-141-131 69" stroke="#ff4d99" stroke-width="4"/><g transform="translate(388 285)"><use href="#bot"/></g><g transform="translate(150 339) scale(.86)"><use href="#rack"/></g><g transform="translate(480 435)"><use href="#bot"/><use href="#cube" transform="translate(-24 -32) scale(.63)" stroke="#e1f1ff" stroke-width="2"/></g><g transform="translate(654 362) scale(.9)"><use href="#bot"/></g><path d="M88 245v-53l57-33h93M628 408v62l-58 36" stroke="#8ed7fd" stroke-width="1.7"/><circle cx="88" cy="245" r="5" fill="#4bcaff"/><circle cx="628" cy="408" r="5" fill="#ff4b9a"/><text x="144" y="145" fill="#8cddff" font-family="Consolas" font-size="21">IN / 03</text><text x="578" y="529" fill="#ff86bd" font-family="Consolas" font-size="21">OUT / 07</text></svg>'+'<div class="choices entrance">'+[['六个开源项目','看各家如何选车、预约通道和处理充电。',1],['两组整仓实验','切换订单种子，比较直连与联合的交付表现。',4],['四种候选算法','从爆单匹配到多件合单，选出值得复测的方案。',7]].map(([title,desc,t],i)=>'<button data-go="'+t+'">'+icon(i)+'<strong>'+title+' <b class="c">↗</b></strong><span>'+desc+'</span></button>').join('')+'</div>');
+slide('01　/　OPEN SOURCE LANDSCAPE',head('六个开源项目，分别擅长什么？'),'<div class="table"><div class="tr head"><span>开源项目</span><span>主要机制</span><span>CoPatrol 的侧重点</span><span>值得借鉴</span><span></span></div>'+projects.map((x,i)=>'<button class="tr" data-project="'+i+'"><b>'+(i===0?'auto_warehouse_<wbr>robots':x[0])+'</b><span>'+x[1]+'</span><span>'+x[2]+'</span><span>'+x[3]+'</span><em>↗</em></button>').join('')+'</div>','点击任意一行查看两种实现。外部项目尚未按相同订单和地图实测，表中只比较机制。',jump(2,'逐项对比'));
+function focusPage(i){
+ const isProject=!i,id=isProject?'projects':'papers',items=isProject?projects:papers;
+ slide(isProject?'02　/　SIDE BY SIDE':'07　/　RESEARCH DIRECTIONS',head(isProject?'同一项任务，两种做法':'四种可以单独验证的算法'),'<div class="split" id="'+id+'"><div class="tabs">'+items.map((x,k)=>'<button data-tab="'+id+'" data-value="'+k+'"><small>'+pad(k+1)+'</small><span>'+x[0]+'</span></button>').join('')+'</div><div class="detail" aria-live="polite"></div></div>',isProject?'对照范围限于项目公开文档。没有披露的功能按未知处理。':'这些是研究候选，尚未验证接入 CoPatrol 后的收益。',isProject?jump(1,'返回总表'):jump(8,'实验设计'));fillFocus(id,0)
+}
+function fillFocus(id,k){
+ const isP=id==='projects',x=(isP?projects:papers)[k],root=$('#'+id);
+ root.querySelectorAll('button').forEach((b,i)=>mark(b,i===k));
+ const l=isP?['对方做法','CoPatrol','可借鉴之处']:['论文思路','接入位置','观察指标'];
+ const d=root.querySelector('.detail');d.innerHTML='<span class="badge">'+(isP?x[0]+'　×　CoPatrol':x[0]+'　/　'+x[1])+'</span><h3>'+x[isP?5:2]+'</h3>'+l.map((v,j)=>'<div class="detail-line"><b>'+v+'</b><p>'+x[(isP?6:3)+j]+'</p></div>').join('')+'<div class="sources">'+a(x[isP?4:6],isP?'打开项目仓库 ↗':'阅读论文 ↗')+(isP?a([21,15,16,20,25,17][k],'查看对应源码 ↗'):'')+'</div>';animate(d)
+}
+function animate(el){if(!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:.2,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:320})}
+function mark(b,yes){b.classList.toggle('sel',yes);b.setAttribute('aria-pressed',yes)}
+focusPage(0);
+slide('03　/　FULFILLMENT LOGIC　·　决策示例',head('最先取到货的车，会最先送到吗？'),'<div class="matrix"><div><h3>两台车，同一张订单</h3><svg viewBox="0 0 830 402"><g font-size="22" fill="#b6b7c4"><text x="120" y="53">取货与装载</text><text x="333" y="53">在途行驶</text><text x="542" y="53">卸货口排队</text><rect x="86" y="35" width="19" height="19" fill="#43c8ff"/><rect x="300" y="35" width="19" height="19" fill="#ac79ff"/><rect x="510" y="35" width="19" height="19" fill="#ff428f"/></g>'+[[15,30,120],[25,40,5]].map(([x,y,z],i)=>'<g transform="translate(0 '+(100+122*i)+')"><text y="46" font-size="28" fill="white">'+(i?'B 车':'A 车')+'</text><g class="svg-stack"><rect x="90" width="'+x*3.7+'" height="70" fill="#43c8ff"/><rect x="'+(90+3.7*x)+'" width="'+(y*3.7)+'" height="70" fill="#ac79ff"/><rect x="'+(90+3.7*(x+y))+'" width="'+(3.7*z)+'" height="70" fill="#ff428f"/></g><g font-size="24" fill="#060609" font-weight="bold" text-anchor="middle"><text x="'+(90+x*1.85)+'" y="43">'+x+'</text><text x="'+(90+3.7*x+1.85*y)+'" y="43">'+y+'</text>'+(i?'<text x="340" y="97" fill="#ff73ad">5</text>':'<text x="478" y="43">120</text>')+'</g><text x="'+(108+(x+y+z)*3.7)+'" y="46" fill="white" font-size="28" font-weight="bold">'+(x+y+z)+' s</text></g>').join('')+'<path d="M90 346H758" stroke="#ffffff55"/>'+[0,60,120,180].map(t=>'<text x="'+(90+3.7*t)+'" y="381" fill="#aaaabd" font-size="21" text-anchor="middle">'+t+' s</text>').join('')+'</svg><p>B 车晚 10 秒装完，却提前 <b class="c">95 秒</b> 到达可卸货时刻。</p></div><div>'+[['装得下吗？','同入口先看同出口合单，还可尝试顺路带另一件。重量、体积与单件尺寸都要合格。'],['路和站点约得上吗？','D* Lite 规划空间路径，共享预约表核对车辆占用、时段、装卸口和停车位置。'],['等完还能回充吗？','把候位能耗算进去，检查剩余电量与回充条件。联合提交还要核对订单归属。'],['换车会影响谁？','ETA 2B 需要完整的最终卸货评价。备选缺少必要证据时，保留已有合法方案。']].map(([t,d],i)=>'<div class="process"><div class="num '+(i%2?'p':'c')+'">'+pad(i+1)+'</div><div><h3>'+t+'</h3><p>'+d+'</p></div></div>').join('')+'</div></div>','时间为说明原理的假设值，未计相同的卸货时长。实际收益只按仿真中完成卸货的订单统计。',a(20,'查看提交检查 ↗'));
+slide('04　/　BENCHMARK　·　同一场景使用相同订单流',head('各套调度方案能送到多少单？'),'<div class="row"><div class="pills" id="mode"></div><div id="seeds" class="seeds"></div><div class="pills" id="metric"></div></div><div id="chart" aria-live="polite"></div>','“未及时”含进件后超过 300 秒才送达或到停表已过线仍未送达的订单。此线仅供实验比较。',jump(9,'实验来源'));
+const sets=[['baseline','combined','combined+ph40','40+04+2B','40+04+2B 关闭局部引导','40+04+2B 关闭交通引导','40+04+2B 开启接力'],['直连','直连+单待单取货ETA','直连关闭多出口合单','40+04+2B','40+04+2B 开启在线派单']];
+const names=[['直连','联合 30 秒','联合 40 秒','联合 40 秒＋04＋2B','↳ 关闭局部引导','↳ 关闭交通引导','↳ 开启接力'],['直连','直连＋单待单取货 ETA','直连关闭多出口合单','联合 40 秒＋04＋2B','↳ 开启在线派单']];
+function toggle(id,values,sel){
+ $('#'+id).innerHTML=values.map((t,k)=>'<button data-set="'+id+'" data-value="'+k+'" class="pill">'+t+'</button>').join('');
+ $('#'+id).querySelectorAll('button').forEach((b,i)=>mark(b,i===sel))
+}
+function drawChart(){
+ let data=DATA.filter(r=>r[0]===(mode?'普通8档':'双十一')),seeds=['all',...new Set(data.map(r=>r[1]))];toggle('mode',['双十一','日常'],mode);toggle('metric',['实卸量 ↑','未及时 ↓'],metric);toggle('seeds',['五组合计',...seeds.slice(1)],seeds.indexOf(seed));
+ let totals=sets[mode].map(s=>data.filter(r=>r[4]===s&&(seed==='all'||r[1]===seed)).reduce((o,r)=>[o[0]+ +r[3],o[1]+ +r[5],o[2]+ +r[6]],[0,0,0]));
+ const max=totals[0][0],val=i=>totals[i][1+metric],ref=i=>i>3?3:0;
+ $('#chart').innerHTML='<div class="row over" style="margin-top:29px"><span>'+fmt(max)+' 单　/　'+(mode?'8 件每分钟，停表 1,800 秒':'进件 660 秒，追加观察 120 秒')+'</span><span>横条占来单比例　·　单位为单　｜　差值</span></div><div class="bars" style="margin-top:12px">'+totals.map((r,i)=>{
+ const diff=val(i)-val(ref(i)),ink=i===0?'#43c8ff':i===3?'#ff428f':i<3?(mode?'#4bdfc9':'#a679ff'):'#ce729e';
+ return '<div class="bar" style="--ink:'+ink+';--d:'+i*40+'ms;'+(mode?'height:86px':'')+'"><span style="color:'+(i>3?'#dbbccd':ink)+'">'+names[mode][i]+'</span><div class="track"><div class="fill" style="width:'+val(i)/max*100+'%"></div></div><b class="num">'+fmt(val(i))+'</b><small class="'+(diff===0?'':(metric?-diff:diff)>0?'c':'p')+'">'+(!i?'基线':(diff>0?'+':'')+diff)+'</small></div>'
+ }).join('')+'</div><div class="bfooter"><span>差值按本行减直连计算。带 ↳ 的行只与粉色联合配置比较。</span><span class="c">'+(metric?'未及时越少越好':'直连送达率　'+(val(0)*100/max).toFixed(1)+'%')+'</span></div>';
+}
+drawChart();
+slide('05　/　ORDER FLOW　·　日常每分钟 8 单',head('803 单的交付差距，主要出现在首次装货之前'),'<div class="lanes"><div><div class="legend"><span><i style="background:var(--c)"></i>完成卸货</span><span><i style="background:var(--p)"></i>已装未卸</span><span><i style="background:#393940"></i>尚未装完</span><span>每行 1,200 单</span></div>'+[['直连',1130,1087],['联合 40 秒＋04＋2B',329,284],['联合再开启在线派单',615,499]].map(([t,f,d])=>'<div class="lane"><div class="row"><b>'+t+'</b><span>首次装完　'+fmt(f)+'</span></div><div class="stack"><i style="width:'+d/12+'%"></i><i style="width:'+(f-d)/12+'%"></i></div><div class="row"><span class="c">已卸 '+fmt(d)+'</span><span class="p">在车 '+(f-d)+'</span><span class="m">未装完 '+(1200-f)+'</span></div></div>').join('')+'</div><div class="aside"><div class="eyebrow">直连与联合的首装差额</div><div class="big p">801 <span style="font-size:35px">单</span></div><p>直连和联合分别有 43 单和 45 单还在车上，库存差只有 2 单。</p><p>开启在线派单，联合多装了 <b class="c">286 单</b>，多卸了 <b class="c">215 单</b>，仍有 116 单在车上。</p></div></div>','这是停表时的库存分解。后段拥堵也可能占住车辆，影响下一次取货。',a(35,'查阅在线派单回执 ↗'));
+slide('06　/　ETA　·　预计到达时间',head('取货排序有改善，备车换单还缺证据'),'<div class="pair"><div class="block"><div class="eyebrow c">ETA 2A　/　普通 8 档 · 五组</div><h3>只有一张待派单，谁先去取？</h3><p>同优先级的合格空车，按距离除以空载速度估算取货时间，再调整候选次序。</p><div class="num c">40 → 13 <small style="font-size:24px;letter-spacing:0">单未及时</small></div><div class="valueRow"><span>实际卸货</span><strong>1,087</strong><strong class="c">1,102</strong></div><p>五组未及时数量都减少，实卸四增一平。尚未验证大量积压时能否保持收益。</p>'+a(36,'查看每组取货 ETA 对照 ↗')+'</div><div class="block"><div class="eyebrow p">ETA 2B　/　双十一 · 五组</div><h3>备车能把整单更早送到吗？</h3><p>原车已有合法方案，才比较备车的最终卸货。固定 40 秒联合窗口和 04，切换 2B。</p><div class="num p">301 → 336 <small style="font-size:24px;letter-spacing:0">单实卸</small></div><div class="valueRow"><span>实际换车提交</span><strong>0 次</strong><strong class="p" style="font-size:27px">原因待查</strong></div><p>35 单增量全部来自同一组。两档窗口共 10 条启用记录中没有换车提交，差异原因仍未知。</p>'+a(30,'查看 2B 实际提交记录 ↗')+'</div></div>','两栏属于不同场景，各自比较开关前后。04 指同车后段备选与回退机制。',jump(4,'逐组复查'));
+focusPage(1);
+slide('08　/　VALIDATION PLAN',head('先保留直连，再验证局部联合的介入时机'),'<div class="steps">'+[
+['01','统一外部测试条件','在同一张地图、同一批订单上，比较最早到单优先、最近车单配对、匈牙利匹配和直连。','先统一为一车一单，再分别打开合单。路径、预约与电量规则保持一致。',6,'fleetsim'],
+['02','爆单时先缩小候选范围','用拥堵成本筛一小批车，交给现有预约和能量检查，再与原直连逐单比较。','优先看固定停表时的实际卸货量，同时记录候选数、真实计算耗时和积压年龄。',39,'最小费用流'],
+['03','只有遇到冲突才联合','对受同一瓶颈影响的车辆尝试联合规划，锁定执行中的动作。没有更优合法方案就保留原计划。','分别记录尝试、报价齐全、提交和回退的次数，再看哪些订单最终提前送到。',13,'RHCR']
+].map(([n,t,d,v,l,s],i)=>'<article><span class="num '+['c','v','p'][i]+'">'+n+'</span><h3>'+t+'</h3><p>'+d+'</p><small>验证重点</small><p>'+v+'</p>'+a(l,s+' ↗')+'</article>').join('')+'</div>','这些是下一轮建议。外部论文的实验数字不能直接与 CoPatrol 的交付量比较。',jump(9,'查看来源'));
+slide('09　/　EVIDENCE　·　2026.12.20',head('源码、论文与实验回执'),'<div class="resources">'+[
+['01　工程与规则',[[0,'主线快照 2578f0b3'],[3,'实验源码 c46ef29d'],[2,'逻辑时钟与实测耗时'],[18,'统一预约表'],[20,'预约与能量校验'],[25,'故障处理及牵引'],[28,'300 秒统计规则']]],
+['02　双十一',[[27,'直连与 30 / 40 秒联合'],[29,'40 秒联合切换 ETA 2B'],[30,'2B 换车提交记录'],[31,'局部引导开关'],[32,'交通引导开关'],[33,'跨区接力开关'],[44,'完整重验台账']]],
+['03　日常与论文',[[34,'直连与联合基线'],[35,'在线派单'],[36,'单待单取货 ETA'],[37,'多出口合单'],[14,'RHCR 仓库研究'],[8,'货到人路径规划'],[42,'ROSETTA 期限规划']]]
+].map(([t,l])=>'<div><h3 class="c">'+t+'</h3>'+l.map(([i,s])=>a(i,s)).join('')+'</div>').join('')+'</div><p class="over" style="margin-top:36px">本页链接需联网。演示和 60 条逐种子数据已内嵌，可离线查看或导出。</p>','本次复核了既有记录，没有重跑外部项目。逻辑预算不代表真实计算延迟。',jump(0,'回到封面'));
+const slides=$$('.slide'),N=slides.length;
+$('#progress').innerHTML=titles.map((s,i)=>'<button data-go="'+i+'" title="'+s+'" aria-label="'+s+'"></button>').join('');
+$('.menu').innerHTML=titles.map((s,i)=>'<button data-go="'+i+'"><span class="num">'+pad(i+1)+'</span>'+s+'</button>').join('');
+function openMenu(on){
+ if(!on&&$('#overlay').hidden)return;
+ if(on)lastFocus=document.activeElement;
+ $('#overlay').hidden=!on;$('#main').inert=on;
+ if(on)$('#close').focus();else lastFocus?.focus({preventScroll:true});
+}
+function go(n){
+ n=Math.min(N-1,Math.max(0,Number(n)||0));openMenu(false);page=n;
+ slides.forEach((s,i)=>{s.classList.toggle('active',i===page);s.inert=i!==page});
+ $$('#progress button').forEach((b,i)=>{b.className=i===page?'here':i<page?'past':'';b.setAttribute('aria-current',i===page?'step':'false')});
+ $('#counter').innerHTML=pad(n+1)+' <span class="m">/ '+pad(N)+'</span>';
+ $('#prev').disabled=n===0;$('#next').disabled=n===N-1;
+ $('#deck').classList.toggle('home',n===0);$('#beam').style.transform=!n?'':[2,7].includes(n)?'translate(32px,135px) scale(.09,5.35)':n===5?'translate(1265px,264px) scale(.04,4.23)':'translate(84px,229px) scale(11.68,.026)';
+ if(n===4)drawChart();if(document.activeElement.closest('.slide:not(.active)'))document.activeElement.blur();
+ try{history.replaceState(null,'','#'+(n+1))}catch{}
+}
+function fit(){let x=innerWidth,y=innerHeight,k=Math.min(x/1920,y/1080);$('#deck').style.transform='translate('+((x-1920*k)/2)+'px,'+((y-1080*k)/2)+'px) scale('+k+')'}
+window.addEventListener('resize',fit);fit();
+async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#full').textContent='F11'}}
+$('#full').onclick=fullscreen;$('#menuBtn').onclick=()=>openMenu(true);$('#close').onclick=()=>openMenu(false);
+$('#next').onclick=()=>go(page+1);$('#prev').onclick=()=>go(page-1);
+$('#save').onclick=()=>{const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download='CoPatrol_逐种子对照.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),3000)};
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;
+ if(d.go!=null)go(d.go);
+ if(d.project!=null){fillFocus('projects',+d.project);go(2)}
+ if(d.tab)fillFocus(d.tab,+d.value);
+ if(d.set){
+  if(d.set==='mode'){mode=+d.value;seed='all'}
+  if(d.set==='seeds')seed=+d.value?b.textContent:'all';
+  if(d.set==='metric')metric=+d.value;
+  drawChart();$('#'+d.set+' .sel').focus({preventScroll:true})
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;let k=e.key.toLowerCase();
+ if(k==='g'){openMenu($('#overlay').hidden);return}
+ if(k==='escape'){openMenu(false);return}
+ if(!$('#overlay').hidden)return;
+ if(k==='f'){fullscreen();return}
+ if(k===' '&&e.target.closest('button,a'))return;
+ if(['arrowright','arrowdown','pagedown',' '].includes(k)){e.preventDefault();go(page+1)}
+ if(['arrowleft','arrowup','pageup'].includes(k)){e.preventDefault();go(page-1)}
+ if(k==='home')go(0);if(k==='end')go(N-1)
+});
+let last=-1000,swipe;document.addEventListener('wheel',e=>{if(!e.ctrlKey&&$('#overlay').hidden&&Math.abs(e.deltaY)>24&&performance.now()-last>760){go(page+Math.sign(e.deltaY));last=performance.now()}},{passive:true});
+document.addEventListener('touchstart',e=>{swipe=e.touches.length===1?e.touches[0]:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!swipe||!$('#overlay').hidden)return;let dx=swipe.clientX-e.changedTouches[0].clientX,dy=swipe.clientY-e.changedTouches[0].clientY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)go(page+Math.sign(dx));swipe=null},{passive:true});
+go(parseInt(location.hash.slice(1))-1);window.addEventListener('hashchange',()=>go(parseInt(location.hash.slice(1))-1));</script></body></html>

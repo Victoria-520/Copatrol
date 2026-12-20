@@ -1,0 +1,101 @@
+{"t": 0, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 2.55, "resource": null, "order": null}
+{"t": 0, "id": 1, "event": "PARK"}
+{"t": 0, "id": 2, "event": "RESERVE", "x0": 4.0, "x1": 4.0, "resource": null, "order": null}
+{"t": 0, "id": 2, "event": "PARK"}
+{"t": 0, "id": 3, "event": "RESERVE", "x0": 11.5, "x1": 11.5, "resource": null, "order": null}
+{"t": 0, "id": 3, "event": "PARK"}
+{"t": 0, "id": 4, "event": "RESERVE", "x0": 19.0, "x1": 19.0, "resource": null, "order": null}
+{"t": 0, "id": 4, "event": "PARK"}
+{"t": 0.05, "id": 1, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK001"}
+{"t": 0.05, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 1.4, "resource": "C01", "order": null}
+{"t": 0.05, "id": 1, "event": "TO_CHARGER", "x": 2.5500000000000003, "soc": 19.9, "order": "PK001"}
+{"t": 0.05, "id": 2, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK002"}
+{"t": 0.05, "id": 2, "event": "RESERVE", "x0": 4.0, "x1": 5.28, "resource": "IN2", "order": "PK002"}
+{"t": 0.05, "id": 2, "event": "PICK", "x": 4.0, "soc": 88.0, "order": "PK002"}
+{"t": 4.95, "id": 2, "event": "LIFT", "x": 5.268856672105344, "soc": 87.98508497497967, "order": "PK002"}
+{"t": 5.65, "id": 1, "event": "RESERVE", "x0": 1.4, "x1": 1.4, "resource": "C01", "order": null}
+{"t": 5.65, "id": 1, "event": "CHARGING", "x": 1.411354876662533, "soc": 19.884666519810867, "order": "PK001"}
+{"t": 8.25, "id": 2, "event": "RESERVE", "x0": 5.28, "x1": 9.85, "resource": "OUT2", "order": null}
+{"t": 8.25, "id": 2, "event": "CARRY", "x": 5.2700294927953335, "soc": 87.97775646257939, "order": "PK002"}
+{"t": 10.2, "id": 2, "event": "FAIL_BRAKE", "x": 5.764171537179457, "soc": 87.97068547476557, "order": "PK002"}
+{"t": 11.85, "id": 2, "event": "FAULT", "x": 6.103486578205175, "soc": 87.96517176048144, "order": "PK002"}
+{"t": 11.85, "id": 3, "event": "APPROACH", "x": 11.5, "soc": 87.9808791045844, "order": null}
+{"t": 12.0, "id": 0, "event": "QUEUED", "order": "RT0001", "release": 12.0}
+{"t": 14.0, "id": 0, "event": "QUEUED", "order": "RT0002", "release": 14.0}
+{"t": 14.05, "id": 1, "event": "RESERVE", "x0": 1.4, "x1": 2.55, "resource": "C01", "order": null}
+{"t": 14.05, "id": 1, "event": "LEAVE_CHARGER", "x": 1.4102005727192415, "soc": 20.2016033686293, "order": "PK001"}
+{"t": 19.45, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 3.83, "resource": "IN1", "order": "PK001"}
+{"t": 19.45, "id": 1, "event": "PICK", "x": 2.538922177512485, "soc": 20.18664899919726, "order": "PK001"}
+{"t": 22.75, "id": 3, "event": "LINK", "x": 7.205418067564273, "soc": 87.93960792271129, "order": null}
+{"t": 23.55, "id": 2, "event": "TOWED", "x": 6.104456159463025, "soc": 87.946204394678, "order": "PK002"}
+{"t": 23.55, "id": 3, "event": "TOW", "x": 7.204250538687134, "soc": 87.93830394376536, "order": null}
+{"t": 24.4, "id": 1, "event": "LIFT", "x": 3.8184145191824377, "soc": 20.171593853844847, "order": "PK001"}
+{"t": 27.7, "id": 1, "event": "RESERVE", "x0": 3.83, "x1": 8.5, "resource": "OUT1", "order": null}
+{"t": 27.7, "id": 1, "event": "CARRY", "x": 3.819651606302684, "soc": 20.16426491854877, "order": "PK001"}
+{"t": 32.85, "id": 2, "event": "REPAIR", "x": 7.795576203350755, "soc": 87.91743567114682, "order": "PK002"}
+{"t": 32.85, "id": 3, "event": "CLEAR", "x": 8.89537076123542, "soc": 87.91393856025475, "order": null}
+{"t": 38.45, "id": 1, "event": "LOWER", "x": 8.493343355477665, "soc": 20.108982296111968, "order": "PK001"}
+{"t": 40.0, "id": 0, "event": "QUEUED", "order": "RT0003", "release": 40.0}
+{"t": 41.8, "id": 1, "event": "UNLOADED", "x": 8.494929549628441, "soc": 20.1015724729931, "order": "PK001"}
+{"t": 41.8, "id": 1, "event": "RESERVE", "x0": 8.5, "x1": 7.5, "resource": "OUT1", "order": null}
+{"t": 42.0, "id": 0, "event": "QUEUED", "order": "RT0004", "release": 42.0}
+{"t": 42.15, "id": 2, "event": "RESERVE", "x0": 7.797230734705287, "x1": 9.85, "resource": "OUT2", "order": null}
+{"t": 42.15, "id": 2, "event": "CARRY", "x": 7.797230734705287, "soc": 87.90235080048483, "order": "PK002"}
+{"t": 42.15, "id": 3, "event": "STANDBY", "x": 11.988662906257181, "soc": 87.88186294543029, "order": null}
+{"t": 46.75, "id": 1, "event": "RESERVE", "x0": 7.5, "x1": 7.5, "resource": null, "order": null}
+{"t": 46.75, "id": 1, "event": "DONE", "x": 7.512062581044231, "soc": 20.088149330827672, "order": "PK001"}
+{"t": 46.75, "id": 1, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "RT0001"}
+{"t": 46.75, "id": 1, "event": "RESERVE", "x0": 7.5, "x1": 8.5, "resource": "IN1", "order": "RT0001"}
+{"t": 46.75, "id": 1, "event": "PICK", "x": 7.512062581044231, "soc": 20.088149330827672, "order": "RT0001"}
+{"t": 48.55, "id": 2, "event": "LOWER", "x": 9.844204509132865, "soc": 87.87539779154856, "order": "PK002"}
+{"t": 50.95, "id": 1, "event": "LIFT", "x": 8.488802630758306, "soc": 20.075967323330765, "order": "RT0001"}
+{"t": 51.85, "id": 2, "event": "UNLOADED", "x": 9.845619158109464, "soc": 87.86807058560959, "order": "PK002"}
+{"t": 51.85, "id": 2, "event": "RESERVE", "x0": 9.85, "x1": 8.85, "resource": "OUT2", "order": null}
+{"t": 54.25, "id": 1, "event": "RESERVE", "x0": 8.5, "x1": 3.83, "resource": "OUT1", "order": null}
+{"t": 54.25, "id": 1, "event": "CARRY", "x": 8.48998193433865, "soc": 20.06864282809831, "order": "RT0001"}
+{"t": 56.8, "id": 2, "event": "RESERVE", "x0": 8.85, "x1": 8.85, "resource": null, "order": null}
+{"t": 56.8, "id": 2, "event": "DONE", "x": 8.862121698912453, "soc": 87.85464398683767, "order": "PK002"}
+{"t": 56.8, "id": 2, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "RT0002"}
+{"t": 56.8, "id": 2, "event": "RESERVE", "x0": 8.85, "x1": 9.85, "resource": "IN2", "order": "RT0002"}
+{"t": 56.8, "id": 2, "event": "PICK", "x": 8.862121698912453, "soc": 87.85464398683767, "order": "RT0002"}
+{"t": 61.0, "id": 2, "event": "LIFT", "x": 9.838809401469845, "soc": 87.84246220879271, "order": "RT0002"}
+{"t": 64.3, "id": 2, "event": "RESERVE", "x0": 9.85, "x1": 5.28, "resource": "OUT2", "order": null}
+{"t": 64.3, "id": 2, "event": "CARRY", "x": 9.839987892951576, "soc": 87.83513771890416, "order": "RT0002"}
+{"t": 64.95, "id": 1, "event": "LOWER", "x": 3.8363449394150004, "soc": 20.01360379641433, "order": "RT0001"}
+{"t": 68.3, "id": 1, "event": "UNLOADED", "x": 3.8347157231170748, "soc": 20.006193572417317, "order": "RT0001"}
+{"t": 68.3, "id": 1, "event": "RESERVE", "x0": 3.83, "x1": 4.83, "resource": "OUT1", "order": null}
+{"t": 73.25, "id": 1, "event": "RESERVE", "x0": 4.83, "x1": 4.83, "resource": null, "order": null}
+{"t": 73.25, "id": 1, "event": "DONE", "x": 4.817906949163204, "soc": 19.992768652815087, "order": "RT0001"}
+{"t": 73.25, "id": 1, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "RT0003"}
+{"t": 73.25, "id": 1, "event": "RESERVE", "x0": 4.83, "x1": 1.4, "resource": "C01", "order": null}
+{"t": 73.25, "id": 1, "event": "TO_CHARGER", "x": 4.817906949163204, "soc": 19.992768652815087, "order": "RT0003"}
+{"t": 76.4, "id": 2, "event": "LOWER", "x": 5.285513742783704, "soc": 87.77863321970413, "order": "RT0002"}
+{"t": 79.75, "id": 2, "event": "UNLOADED", "x": 5.284075986851437, "soc": 87.77122477996019, "order": "RT0002"}
+{"t": 79.75, "id": 2, "event": "RESERVE", "x0": 5.28, "x1": 6.28, "resource": "OUT2", "order": null}
+{"t": 84.7, "id": 2, "event": "RESERVE", "x0": 6.28, "x1": 6.28, "resource": null, "order": null}
+{"t": 84.7, "id": 2, "event": "DONE", "x": 6.2678522761502, "soc": 87.75779665209839, "order": "RT0002"}
+{"t": 84.7, "id": 2, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "RT0004"}
+{"t": 84.7, "id": 2, "event": "RESERVE", "x0": 6.28, "x1": 5.28, "resource": "IN2", "order": "RT0004"}
+{"t": 84.7, "id": 2, "event": "PICK", "x": 6.2678522761502, "soc": 87.75779665209839, "order": "RT0004"}
+{"t": 87.25, "id": 1, "event": "RESERVE", "x0": 1.4, "x1": 1.4, "resource": "C01", "order": null}
+{"t": 87.25, "id": 1, "event": "CHARGING", "x": 1.4113198806254348, "soc": 19.951348382107117, "order": "RT0003"}
+{"t": 88.9, "id": 2, "event": "LIFT", "x": 5.291187618921533, "soc": 87.74561497502758, "order": "RT0004"}
+{"t": 92.2, "id": 2, "event": "RESERVE", "x0": 5.28, "x1": 9.85, "resource": "OUT2", "order": null}
+{"t": 92.2, "id": 2, "event": "CARRY", "x": 5.29000949243055, "soc": 87.73829048750332, "order": "RT0004"}
+{"t": 93.85, "id": 1, "event": "RESERVE", "x0": 1.4, "x1": 2.55, "resource": "C01", "order": null}
+{"t": 93.85, "id": 1, "event": "LEAVE_CHARGER", "x": 1.410169977975692, "soc": 20.20036859322052, "order": "RT0003"}
+{"t": 99.25, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 3.83, "resource": "IN1", "order": "RT0003"}
+{"t": 99.25, "id": 1, "event": "PICK", "x": 2.5389180510217644, "soc": 20.185414079109005, "order": "RT0003"}
+{"t": 104.2, "id": 1, "event": "LIFT", "x": 3.8184145846802062, "soc": 20.17035891013888, "order": "RT0003"}
+{"t": 104.3, "id": 2, "event": "LOWER", "x": 9.844485823135106, "soc": 87.68178597069424, "order": "RT0004"}
+{"t": 107.5, "id": 1, "event": "RESERVE", "x0": 3.83, "x1": 8.5, "resource": "OUT1", "order": null}
+{"t": 107.5, "id": 1, "event": "CARRY", "x": 3.8196516759441073, "soc": 20.163034034651623, "order": "RT0003"}
+{"t": 107.65, "id": 2, "event": "UNLOADED", "x": 9.845923615684887, "soc": 87.67437753055904, "order": "RT0004"}
+{"t": 107.65, "id": 2, "event": "RESERVE", "x0": 9.85, "x1": 8.85, "resource": "OUT2", "order": null}
+{"t": 112.6, "id": 2, "event": "RESERVE", "x0": 8.85, "x1": 8.85, "resource": null, "order": null}
+{"t": 112.6, "id": 2, "event": "DONE", "x": 8.862147690087433, "soc": 87.66094940469202, "order": "RT0004"}
+{"t": 118.25, "id": 1, "event": "LOWER", "x": 8.493343365180682, "soc": 20.10775141269884, "order": "RT0003"}
+{"t": 121.6, "id": 1, "event": "UNLOADED", "x": 8.494929553067955, "soc": 20.1003415895507, "order": "RT0003"}
+{"t": 121.6, "id": 1, "event": "RESERVE", "x0": 8.5, "x1": 7.5, "resource": "OUT1", "order": null}
+{"t": 126.55, "id": 1, "event": "RESERVE", "x0": 7.5, "x1": 7.5, "resource": null, "order": null}
+{"t": 126.55, "id": 1, "event": "DONE", "x": 7.5120625813398005, "soc": 20.08691844736804, "order": "RT0003"}

@@ -52,6 +52,8 @@ CI 在 Ubuntu 和 Windows 上分别配置 Node 22 和 24。语法检查遍历仓
 
 ## 运行算法对照
 
+[同仓项目与论文算法对照](experiments/warehouse-comparison/README.md) 汇总六个开源项目、派单与论文算法实测、预约诊断和独立 Gazebo 验收，附离线 HTML、逐单证据及完整复现包。
+
 [各类可能设计效果对比](各类可能设计效果对比/README.md) 按层提供分组和算法目录。双击方案内的 start.cmd 看终端演示，或用组内 compare.cmd 重跑同组对照。总入口包含全量自检和基准，结果另存为可复查的 JSON、CSV 和 Markdown。运行需要 Python 3.10 或以上。
 
 [算法候选补充记录](说明与报告/CoPatrol_算法候选补充记录_20261201.docx) 记录了 UCB、记录阈值、最小费用流、LSRP*-LA 车体机制和 Lazy-CPBS 等候选。当前源码按模块验证，整仓系统的组合及性能仍需联调。

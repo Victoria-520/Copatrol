@@ -45,7 +45,9 @@ for(const file of sources(root)){
           throw new Error(file+": missing script "+src);
         }
       }else if(body.trim()){
-        if(/\btype=["']module["']/i.test(attrs))run(process.execPath,["--input-type=module","--check"],body);
+        if(/\btype\s*=\s*["']application\/json["']/i.test(attrs)){
+          try{JSON.parse(body)}catch(e){throw new Error(file+": "+String(e))}
+        }else if(/\btype=["']module["']/i.test(attrs))run(process.execPath,["--input-type=module","--check"],body);
         else new vm.Script(body,{filename:file+"#inline-"+totals.inline});
         totals.inline++;
       }
