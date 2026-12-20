@@ -1,0 +1,157 @@
+{
+  "marker": "【新】隔离",
+  "caseSha256": "7637aede1b32ebc9c3664adf2bfd42f4fd3749c8f4024cea69044e8b55208cb7",
+  "scope": "原旧单项归档订单带、当前同初态、原可恢复组合与逻辑工量；非历史精确复现。自然事件辅助审计不替代原正式标准。",
+  "rows": [
+    {
+      "seed": 1238897831,
+      "tapeSha256": "de13350f88e42d0f26305378412cc54e9c664f5ffc49c0c0710de7e04a8074cd",
+      "control": {
+        "receiptSha256": "6a2e9ee1d33c41495ab938e716f40b9a0be211535b599712a293dc60d3e2ed81",
+        "identity": "7ae306e8a150dea2980373127befc9d0dcccc172d6367dddffff3c1d05512634",
+        "orders": 240,
+        "actual": 126,
+        "firstLoad": 142,
+        "missed300": 98,
+        "phase": {
+          "delivered": 126,
+          "onboard": 16,
+          "reserved": 1,
+          "waiting": 97
+        },
+        "inserted": 56,
+        "reassigned": 13,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "f1983102996ace7a91f8bb6e740ed33644920af290ec63e9320dbd199e430c2e",
+        "identity": "7ae306e8a150dea2980373127befc9d0dcccc172d6367dddffff3c1d05512634",
+        "orders": 240,
+        "actual": 126,
+        "firstLoad": 142,
+        "missed300": 98,
+        "phase": {
+          "delivered": 126,
+          "onboard": 16,
+          "reserved": 1,
+          "waiting": 97
+        },
+        "inserted": 56,
+        "reassigned": 13,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 1504744528,
+      "tapeSha256": "328928098f3c7bbd8040cc69b72dd8905f51afdcb1128d0483de493262109ce5",
+      "control": {
+        "receiptSha256": "8e26e8f518d1aada81f49f12f52dbb5d08d0685fef6cc75e6e074939fce7ffd9",
+        "identity": "63725f5c572dd6967c86a14e954e146199e9d9adc08021794e125303a87e0cee",
+        "orders": 240,
+        "actual": 49,
+        "firstLoad": 67,
+        "missed300": 155,
+        "phase": {
+          "delivered": 49,
+          "onboard": 18,
+          "reserved": 2,
+          "waiting": 171
+        },
+        "inserted": 21,
+        "reassigned": 3,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "10426a6516c96832a765f7c528599dec9f3ecd8e35bf2af967bce2c8b3f6838e",
+        "identity": "63725f5c572dd6967c86a14e954e146199e9d9adc08021794e125303a87e0cee",
+        "orders": 240,
+        "actual": 49,
+        "firstLoad": 67,
+        "missed300": 155,
+        "phase": {
+          "delivered": 49,
+          "onboard": 18,
+          "reserved": 2,
+          "waiting": 171
+        },
+        "inserted": 21,
+        "reassigned": 3,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 3067342104,
+      "tapeSha256": "d483f6c3412263d2ed189a6ca265079fc26ec839d10dcbc160fe62006b2561cf",
+      "control": {
+        "receiptSha256": "b9565b824c54e5167df4b2d91804bf554ecbeca57c58f67e86d763ffa4ab2fb3",
+        "identity": "8ded95dda94ddfee2e2ed10a3aada7d98df1fa274a19db324e88b05213d4cb09",
+        "orders": 240,
+        "actual": 49,
+        "firstLoad": 62,
+        "missed300": 156,
+        "phase": {
+          "onboard": 13,
+          "delivered": 49,
+          "reserved": 3,
+          "waiting": 175
+        },
+        "inserted": 16,
+        "reassigned": 4,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "8c2acf0b5645f85a8617610e1ff14d8be1afe86855055459638cc34075b7ade5",
+        "identity": "8ded95dda94ddfee2e2ed10a3aada7d98df1fa274a19db324e88b05213d4cb09",
+        "orders": 240,
+        "actual": 49,
+        "firstLoad": 62,
+        "missed300": 156,
+        "phase": {
+          "onboard": 13,
+          "delivered": 49,
+          "reserved": 3,
+          "waiting": 175
+        },
+        "inserted": 16,
+        "reassigned": 4,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    }
+  ],
+  "totals": {
+    "control": {
+      "orders": 720,
+      "actual": 224,
+      "firstLoad": 271,
+      "missed300": 409,
+      "inserted": 93,
+      "reassigned": 20
+    },
+    "on": {
+      "orders": 720,
+      "actual": 224,
+      "firstLoad": 271,
+      "missed300": 409,
+      "inserted": 93,
+      "reassigned": 20
+    }
+  },
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "changedFlag": "coordinationStableStraight",
+  "interpretation": "历史三条原带，当前初态和逻辑预算，同可恢复联合配置。跨臂逐单零差，没有转向或采用计数，不能声称重现旧收益或证明普遍无效。"
+}

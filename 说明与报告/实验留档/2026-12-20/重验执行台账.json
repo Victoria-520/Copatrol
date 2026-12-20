@@ -1330,6 +1330,27 @@
         0
       ],
       "netWork": "not_measured"
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P6-rev06直行稳定历史三原带",
+      "file": "【新】P6-rev06直行稳定历史三原带.json",
+      "arms": 6,
+      "seeds": 3,
+      "actualOut": [
+        224,
+        224
+      ],
+      "missed300": [
+        409,
+        409
+      ],
+      "diffOrders": [
+        0,
+        0,
+        0
+      ],
+      "adoption": "unconfirmed"
     }
   ],
   "originalRawRetained": true,
@@ -1375,14 +1396,14 @@
     "latestRunEndedBeijing": "2026-12-20T11:34:02+08:00"
   },
   "currentWork": {
-    "asOf": "2026-12-20T14:15:00+08:00",
+    "asOf": "2026-12-20T14:31:00+08:00",
     "status": "RESUMED_CLOUD_ONLY_SERIAL",
     "primaryAccepted": 140,
     "primaryExecuted": 145,
     "formalProgramChanged": false,
     "historicalOld37QueuedPairs": 30,
-    "historicalOld37CompletePairs": 9,
-    "historicalOld37Current": "rev06"
+    "historicalOld37CompletePairs": 12,
+    "historicalOld37Current": "rev05"
   },
   "pendingEvidence": [
     {
