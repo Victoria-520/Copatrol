@@ -16,7 +16,7 @@
     },
     {
       "id": "P2",
-      "status": "NORMAL_MATRIX_115_OF_145_COMPLETE",
+      "status": "NORMAL_MATRIX_119_OF_145_ACCEPTED_ONE_HOMES_AUDIT_MISMATCH",
       "scope": "37旧单项，15中期条目含16冻结带，分实际开关拆解04、ETA2A/2B、旧5、09、RT；不把新初态冒充旧初态"
     },
     {
@@ -1043,6 +1043,17 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE115_OF145_COMPLETE_CERTIFIED_HOMES_RUNNING"
-  }
+    "status": "NORMAL_FEATURE119_OF145_ACCEPTED_ONE_HOMES_AUDIT_MISMATCH_JOINT_TREE_RUNNING"
+  },
+  "pendingAuditDiagnostics": [
+    {
+      "marker": "【未验收】",
+      "key": "P2-普通8档认证归位点审计差异",
+      "file": "【未验收】P2-普通8档认证归位点-审计差异.json",
+      "arms": 5,
+      "validArms": 4,
+      "seedExcluded": 1374740261,
+      "reason": "audit order record not exact: two time fields on IN03-0013 differ by ~2.27e-13 seconds; all audit safety counts zero; no threshold waived"
+    }
+  ]
 }

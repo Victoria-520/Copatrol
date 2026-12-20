@@ -1,0 +1,146 @@
+{
+  "marker": "【未验收】",
+  "key": "P2-普通8档认证归位点审计差异",
+  "file": "【未验收】P2-普通8档认证归位点-审计差异.json",
+  "arms": 5,
+  "validArms": 4,
+  "seedExcluded": 1374740261,
+  "reason": "audit order record not exact: two time fields on IN03-0013 differ by ~2.27e-13 seconds; all audit safety counts zero; no threshold waived",
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "physicalWindowSeconds": 40,
+  "logicalBudgetMsEquivalent": 200,
+  "scope": "普通8档联合+04+2B，只隔离改coordinationCertifiedHomes。同带同初态，无一臂安全违规；此文件只是完整性问题与四条通过证据，不能作为五独立组收益结论。不改正式默认。",
+  "orderDiffRows": [
+    {
+      "seed": 1058060526,
+      "controlReceiptSha256": "8779e2d853a8c26cd484d2a22992a9ba63668336f4ceae782b747debbf9aa4aa",
+      "treatmentReceiptSha256": "fea44546002fd2fc5bf54c09bcced13191818f99b70df3715ed0adea9123f453",
+      "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "initialStateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+      "accepted": true,
+      "actualOut": [
+        24,
+        98
+      ],
+      "missed300": [
+        176,
+        138
+      ],
+      "firstLoaded": [
+        36,
+        107
+      ],
+      "diffOrders": 97,
+      "auditDiff": []
+    },
+    {
+      "seed": 1275999677,
+      "controlReceiptSha256": "c6226721e17afe1744c014da7e3688571aa44bc9180524404581f170dc3b655a",
+      "treatmentReceiptSha256": "547cebffacf0a8b1abcd428c183714b279f9129ee8192b7b532731a1f67a75ec",
+      "orderSha256": "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108",
+      "initialStateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+      "accepted": true,
+      "actualOut": [
+        29,
+        54
+      ],
+      "missed300": [
+        171,
+        153
+      ],
+      "firstLoaded": [
+        33,
+        62
+      ],
+      "diffOrders": 53,
+      "auditDiff": []
+    },
+    {
+      "seed": 1374740261,
+      "controlReceiptSha256": "894e828caf0a51c56c5c84a387bf2ddfefca0c48a35f3d27fd811605e64ac4cb",
+      "treatmentReceiptSha256": "65546141db5c9a97c17ad999af79e3390921f3d21ec8f7736496c4e944fa6def",
+      "orderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+      "initialStateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+      "accepted": false,
+      "actualOut": [
+        72,
+        151
+      ],
+      "missed300": [
+        137,
+        88
+      ],
+      "firstLoaded": [
+        88,
+        162
+      ],
+      "diffOrders": 153,
+      "auditDiff": [
+        {
+          "plain": {
+            "id": "IN03-0013",
+            "releaseAtS": 961.392447,
+            "pickupS": 2,
+            "firstPickupStartS": 1402.7473060077195,
+            "firstLoadCompleteS": 1404.7473060077195,
+            "deliveredAtS": 1484.7118747078075,
+            "lastStatus": "delivered"
+          },
+          "audit": {
+            "id": "IN03-0013",
+            "releaseAtS": 961.392447,
+            "pickupS": 2,
+            "firstPickupStartS": 1402.7473060077198,
+            "firstLoadCompleteS": 1404.7473060077198,
+            "deliveredAtS": 1484.7118747078075,
+            "lastStatus": "delivered"
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1438771130,
+      "controlReceiptSha256": "aaad62fa8f303a7cc7b27401c692b4fcbb1766528e53f2f956dbb3232d5f4c60",
+      "treatmentReceiptSha256": "8c5bce16892a465814cf2efe71b4c814e3685de7ea330af08ca432eb352561ed",
+      "orderSha256": "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad",
+      "initialStateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+      "accepted": true,
+      "actualOut": [
+        81,
+        88
+      ],
+      "missed300": [
+        125,
+        115
+      ],
+      "firstLoaded": [
+        85,
+        95
+      ],
+      "diffOrders": 88,
+      "auditDiff": []
+    },
+    {
+      "seed": 1497933716,
+      "controlReceiptSha256": "f11ccc5f89716a69c02732a32643e7daee1d502b2f2d1d40275f1291f34e1a2c",
+      "treatmentReceiptSha256": "b422cdf7be4733f4db60a3ea931970b910c36a02a1a5c803f3da13265047c467",
+      "orderSha256": "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a",
+      "initialStateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+      "accepted": true,
+      "actualOut": [
+        78,
+        45
+      ],
+      "missed300": [
+        144,
+        155
+      ],
+      "firstLoaded": [
+        87,
+        49
+      ],
+      "diffOrders": 85,
+      "auditDiff": []
+    }
+  ]
+}
