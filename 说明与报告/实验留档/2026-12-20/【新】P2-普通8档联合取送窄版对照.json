@@ -1,0 +1,127 @@
+{
+  "set": "normal8",
+  "arm": "safe-take-send-on",
+  "control": "joint-control",
+  "flags": {
+    "coordinationSafeTakeSend": true
+  },
+  "rows": [
+    {
+      "seed": 1058060526,
+      "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "orders": 240,
+      "result": {
+        "delivered": 24,
+        "missed300": 176,
+        "stateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+        "receiptSha256": "98cdcf50fd9d68d7bf0a83a4b5330f79185020aed8a3e9cf417b6ddeac98803a"
+      },
+      "control": {
+        "delivered": 24,
+        "missed300": 176,
+        "stateHash": "d5d95b19b4c2b4161ef84c9eb6cafeded81eb11191c037dea3e797277b3556ac",
+        "receiptSha256": "8779e2d853a8c26cd484d2a22992a9ba63668336f4ceae782b747debbf9aa4aa"
+      },
+      "diffOrders": 0
+    },
+    {
+      "seed": 1275999677,
+      "orderSha256": "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108",
+      "orders": 240,
+      "result": {
+        "delivered": 29,
+        "missed300": 171,
+        "stateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+        "receiptSha256": "ece41ffdc5039123e607f47c13ec12d2c5c18a2e11f3b95495b32e6745013df7"
+      },
+      "control": {
+        "delivered": 29,
+        "missed300": 171,
+        "stateHash": "54861599592d212ae6e5af64b73112a021f5fc4c88e4108d58fcde266d885e0e",
+        "receiptSha256": "c6226721e17afe1744c014da7e3688571aa44bc9180524404581f170dc3b655a"
+      },
+      "diffOrders": 0
+    },
+    {
+      "seed": 1374740261,
+      "orderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+      "orders": 240,
+      "result": {
+        "delivered": 72,
+        "missed300": 137,
+        "stateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+        "receiptSha256": "42313ccac6977e41f068cb65ecb791869b556403601845b116292a2cd6b8ec76"
+      },
+      "control": {
+        "delivered": 72,
+        "missed300": 137,
+        "stateHash": "908cd55ddb03863fc58e6c05ea9369d2dbf41790010e9ccb78e8f4b79c8a580a",
+        "receiptSha256": "894e828caf0a51c56c5c84a387bf2ddfefca0c48a35f3d27fd811605e64ac4cb"
+      },
+      "diffOrders": 0
+    },
+    {
+      "seed": 1438771130,
+      "orderSha256": "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad",
+      "orders": 240,
+      "result": {
+        "delivered": 81,
+        "missed300": 125,
+        "stateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+        "receiptSha256": "7b416bfbe57bd6b03df77242de3e2416e38123eb5da3643584d4a41950bc6b35"
+      },
+      "control": {
+        "delivered": 81,
+        "missed300": 125,
+        "stateHash": "c2992a8689293cef1ef8634ddd1597a152b2f82c321b57c4c1899f870f8a6ce7",
+        "receiptSha256": "aaad62fa8f303a7cc7b27401c692b4fcbb1766528e53f2f956dbb3232d5f4c60"
+      },
+      "diffOrders": 0
+    },
+    {
+      "seed": 1497933716,
+      "orderSha256": "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a",
+      "orders": 240,
+      "result": {
+        "delivered": 78,
+        "missed300": 144,
+        "stateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+        "receiptSha256": "9eecc46e06b8c391d3f7845e00da2c816a4881ad1d3a4386bd8acd0719633bf2"
+      },
+      "control": {
+        "delivered": 78,
+        "missed300": 144,
+        "stateHash": "647eb09678677aaeaea5eaec567913fbd7bc9b820b8ce55da5862e06c17fd2c8",
+        "receiptSha256": "f11ccc5f89716a69c02732a32643e7daee1d502b2f2d1d40275f1291f34e1a2c"
+      },
+      "diffOrders": 0
+    }
+  ],
+  "marker": "【新】",
+  "key": "P2-普通8档联合取送窄版对照",
+  "file": "【新】P2-普通8档联合取送窄版对照.json",
+  "arms": 5,
+  "seeds": 5,
+  "delivered": [
+    284,
+    284
+  ],
+  "missed300": [
+    753,
+    753
+  ],
+  "diffOrders": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "activationCount": null,
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "physicalWindowSeconds": 40,
+  "logicalBudgetMsEquivalent": 200,
+  "completeRunReplicatesPerArm": 2,
+  "independentSafetyAuditPass": true,
+  "scope": "40秒普通8档联合+04+2B，仅隔离打开联合取送coordinationSafeTakeSend，不是Task11区段补位或第五席。五组逐单相同，不确认自然采用或收益，不改正式默认。"
+}
