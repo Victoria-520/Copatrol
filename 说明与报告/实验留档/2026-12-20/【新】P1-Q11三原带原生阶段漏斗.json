@@ -1,0 +1,104 @@
+{
+  "marker": "【新】诊断",
+  "scope": "三条原订单带在当前初态逻辑40秒、同工量，观察实际原生分组与根候选、最终预测、执行计划；统计单位是载货可用车×轮，不是独立订单数。没有额外求路，不证明被略过有合法同窗路径，也不能以本批替代五种子A/B。",
+  "rows": [
+    {
+      "seed": 194578211,
+      "actualOut": 34,
+      "receiptSha256": "6e59b4cd9eb101be12e360c0885a306ba833fb88120233d7a9e2f5b24d0a361d",
+      "scope": "counts are rounds × loaded ready vehicles, not unique failed orders. No added routing or inferred legal omission. Root missing target OUT can still be legitimate partial movement. Reference exact required.",
+      "summary": {
+        "rows": 254,
+        "loadedReady": 1177,
+        "loadedNotSelected": 157,
+        "loadedSelectedWithoutRootTargetOut": 995,
+        "loadedSelectedRootTargetOut": 25,
+        "loadedSelectedResultTargetOut": 2,
+        "loadedSelectedPublishedAny": 21,
+        "loadedSelectedPublishedTargetOut": 4
+      },
+      "taxonomy": {
+        "selected-root-target-out": 25,
+        "selected-root-no-target-out": 693,
+        "selected-root-empty": 296,
+        "not-selected": 157,
+        "selected-no-root-callback": 6
+      },
+      "distinctOrdersByCategory": {
+        "selected-root-target-out": 5,
+        "selected-root-no-target-out": 15,
+        "selected-root-empty": 10,
+        "not-selected": 13,
+        "selected-no-root-callback": 5
+      },
+      "oldTimesSameTapeCurrentInitial": [
+        {
+          "t": 304.5,
+          "sameVehicleCurrentObs": [],
+          "selected": false
+        },
+        {
+          "t": 447,
+          "sameVehicleCurrentObs": [],
+          "selected": false
+        }
+      ]
+    },
+    {
+      "seed": 3654970570,
+      "actualOut": 14,
+      "receiptSha256": "557d25d9ce963d33a2c394cac7855e2bc4ec57e8e4f6f55ff70f00371e70e585",
+      "scope": "counts are rounds × loaded ready vehicles, not unique failed orders. No added routing or inferred legal omission. Root missing target OUT can still be legitimate partial movement. Reference exact required.",
+      "summary": {
+        "rows": 89,
+        "loadedReady": 116,
+        "loadedNotSelected": 0,
+        "loadedSelectedWithoutRootTargetOut": 110,
+        "loadedSelectedRootTargetOut": 6,
+        "loadedSelectedResultTargetOut": 1,
+        "loadedSelectedPublishedAny": 13,
+        "loadedSelectedPublishedTargetOut": 1
+      },
+      "taxonomy": {
+        "selected-root-no-target-out": 104,
+        "selected-root-target-out": 6,
+        "selected-root-empty": 6
+      },
+      "distinctOrdersByCategory": {
+        "selected-root-no-target-out": 5,
+        "selected-root-target-out": 3,
+        "selected-root-empty": 2
+      }
+    },
+    {
+      "seed": 845846813,
+      "actualOut": 45,
+      "receiptSha256": "91a08612b16ddf3f8a0fcd937d171653e9c536d706f14aedb8bafc28a2dcadb5",
+      "scope": "counts are rounds × loaded ready vehicles, not unique failed orders. No added routing or inferred legal omission. Root missing target OUT can still be legitimate partial movement. Reference exact required.",
+      "summary": {
+        "rows": 1130,
+        "loadedReady": 9213,
+        "loadedNotSelected": 4879,
+        "loadedSelectedWithoutRootTargetOut": 3920,
+        "loadedSelectedRootTargetOut": 414,
+        "loadedSelectedResultTargetOut": 1,
+        "loadedSelectedPublishedAny": 39,
+        "loadedSelectedPublishedTargetOut": 2
+      },
+      "taxonomy": {
+        "selected-root-target-out": 414,
+        "selected-root-empty": 1819,
+        "selected-root-no-target-out": 2096,
+        "selected-no-root-callback": 5,
+        "not-selected": 4879
+      },
+      "distinctOrdersByCategory": {
+        "selected-root-target-out": 15,
+        "selected-root-empty": 20,
+        "selected-root-no-target-out": 27,
+        "selected-no-root-callback": 8,
+        "not-selected": 25
+      }
+    }
+  ]
+}

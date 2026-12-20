@@ -1250,6 +1250,19 @@
       ],
       "remaining": 0,
       "selectedReplacement": 0
+    },
+    {
+      "marker": "【新】诊断",
+      "key": "P1-Q11三原带原生阶段漏斗",
+      "file": "【新】P1-Q11三原带原生阶段漏斗.json",
+      "seeds": 3,
+      "actualOut": [
+        34,
+        14,
+        45
+      ],
+      "referenceExact": true,
+      "claimOfMissedLegalRoute": false
     }
   ],
   "originalRawRetained": true,
