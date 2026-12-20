@@ -1437,6 +1437,29 @@
         0,
         0
       ]
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P2-普通12档同站换序自然事件补验五组",
+      "file": "【新】P2-普通12档同站换序自然事件补验五组.json",
+      "arms": 10,
+      "seeds": 5,
+      "actualOut": [
+        1544,
+        1544
+      ],
+      "missed300": [
+        235,
+        235
+      ],
+      "diffOrders": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "primaryVerdictUnchanged": true
     }
   ],
   "originalRawRetained": true,
@@ -1489,7 +1512,7 @@
     "latestRunEndedBeijing": "2026-12-20T11:34:02+08:00"
   },
   "currentWork": {
-    "asOf": "2026-12-20T15:33:00+08:00",
+    "asOf": "2026-12-20T16:27:30+08:00",
     "status": "RESUMED_CLOUD_ONLY_SERIAL",
     "primaryAccepted": 140,
     "primaryExecuted": 145,
@@ -1501,7 +1524,8 @@
       "executed": 3,
       "strictAccepted": 2,
       "strictAuditMismatch": 1
-    }
+    },
+    "sameOut12ProvisionalAccepted": 10
   },
   "pendingEvidence": [
     {
