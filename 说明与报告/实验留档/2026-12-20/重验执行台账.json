@@ -1232,6 +1232,24 @@
         0
       ],
       "adoption": "unconfirmed_no_fault_release"
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P4退潮旧账完成退出五组",
+      "file": "【新】P4-退潮旧账完成实际退出五组.json",
+      "arms": 10,
+      "seeds": 5,
+      "actualOut": [
+        161,
+        161
+      ],
+      "exitPositive": 5,
+      "keepCalls": [
+        140,
+        36
+      ],
+      "remaining": 0,
+      "selectedReplacement": 0
     }
   ],
   "originalRawRetained": true,

@@ -1,0 +1,181 @@
+{
+  "marker": "【新】隔离",
+  "scope": "Positive natural ebb ledger completion coverage, low-rate short burst chosen before results, not historical replay or proof of late rescue. Five seed A/B exit flag only; strict600 and grace3 remain enabled both. Full actual OUT and first-load END ledger.",
+  "rows": [
+    {
+      "seed": 20261111,
+      "orderSha": "3381d9a9fa8b2cbf72fa73aab5d12387bb5573bed02855a5ee7906f8c2c45576",
+      "orders": 39,
+      "initialStateHash": "fc921eac0763698c18c1a843b7e76f8ccffdccd06b787d84b4b04a840d38d3f4",
+      "receiptSha": [
+        "8c0d9c32c62be69533b5fce78348d2af20e3a8e591abaa87a1e6c87b0df65cae",
+        "26c7023f0c7563b392782552e26dc08b37765b8ef2351842a2d63a4399546d76"
+      ],
+      "actualOut": [
+        32,
+        32
+      ],
+      "diffOrders": 0,
+      "frozen": 8,
+      "completeAt": 93.45012287138115,
+      "remaining": [],
+      "activeAfterExitCallbacks": [
+        5706,
+        0
+      ],
+      "gates": [
+        {
+          "prepared-keep": 30
+        },
+        {
+          "prepared-keep": 6
+        }
+      ]
+    },
+    {
+      "seed": 20261112,
+      "orderSha": "d9bdd8709c1206f7c232401ef4e837535a7a911c90f97468c8825a9ef3ade4e8",
+      "orders": 40,
+      "initialStateHash": "9d13306d2a9485456a6ab8b8e38bd970451f822827ddcbefbafe16bf62b5bfd4",
+      "receiptSha": [
+        "be5c02e733d7d16c6b1be5832a37fe2048f7d13810dbe573950294ac6fb4f6ef",
+        "525c55bcb6af0e4cc3c0c84441e79e39c57188e95cc5f9e538516360647046ff"
+      ],
+      "actualOut": [
+        34,
+        34
+      ],
+      "diffOrders": 0,
+      "frozen": 11,
+      "completeAt": 189.31273866480166,
+      "remaining": [],
+      "activeAfterExitCallbacks": [
+        4501,
+        0
+      ],
+      "gates": [
+        {
+          "prepared-keep": 28
+        },
+        {
+          "prepared-keep": 15
+        }
+      ]
+    },
+    {
+      "seed": 20261113,
+      "orderSha": "9537418151bc957d6d0e7e36e21a156e06fca38323692154ae9ce945dd0de6df",
+      "orders": 39,
+      "initialStateHash": "1698f4bc059510c417b0c5974934203f2e93c1296927cd10085dbebf33c34a7b",
+      "receiptSha": [
+        "a990f1262e1beb3b8fc2863efbd7fc736b251fe9c060718ba90c51547fc82b8f",
+        "7ea0368c73b6befbb9592671a5f0f9f28b48507def9729d022acc11a479972a6"
+      ],
+      "actualOut": [
+        32,
+        32
+      ],
+      "diffOrders": 0,
+      "frozen": 11,
+      "completeAt": 108.1474488714114,
+      "remaining": [],
+      "activeAfterExitCallbacks": [
+        5348,
+        0
+      ],
+      "gates": [
+        {
+          "prepared-keep": 28
+        },
+        {
+          "prepared-keep": 8
+        }
+      ]
+    },
+    {
+      "seed": 20261114,
+      "orderSha": "38ed991d2b04aa5ede5080cb89bc41cf0cd8cb78cc46e5953284b71d3e7aba80",
+      "orders": 39,
+      "initialStateHash": "6b93ad5a718e74e063767887ecbe8f6e6752d6081213d24a02ee4d9e4725d7a2",
+      "receiptSha": [
+        "f742c35397ebd023ca33803f2515e3937aa9bc3c45d324c1fa0d7a01b986959a",
+        "1a8b8ec942a6ea3aa7b1a9e5404ff88743a05b5e8cb4b32b14c45666f3c63639"
+      ],
+      "actualOut": [
+        32,
+        32
+      ],
+      "diffOrders": 0,
+      "frozen": 10,
+      "completeAt": 61.502968833052655,
+      "remaining": [],
+      "activeAfterExitCallbacks": [
+        6185,
+        0
+      ],
+      "gates": [
+        {
+          "prepared-keep": 28
+        },
+        {
+          "prepared-keep": 3
+        }
+      ]
+    },
+    {
+      "seed": 20261115,
+      "orderSha": "952f1cc4e778658eff8dc06108e13a5ee4737307a655652fdeb8c6d11ba2a941",
+      "orders": 36,
+      "initialStateHash": "c9ffa761521896e94d82094091ea7117d23636c51f851279074acea38965936f",
+      "receiptSha": [
+        "35712dede77daa617e6b66bcd168a7a5b164feac251a41139ca6cc6770afba8e",
+        "8afb32245385881f81846e357db7aa465b960ebd0218bb675e859c4f459685fe"
+      ],
+      "actualOut": [
+        31,
+        31
+      ],
+      "diffOrders": 0,
+      "frozen": 10,
+      "completeAt": 75.96780401280418,
+      "remaining": [],
+      "activeAfterExitCallbacks": [
+        5516,
+        0
+      ],
+      "gates": [
+        {
+          "prepared-keep": 26
+        },
+        {
+          "prepared-keep": 4
+        }
+      ]
+    }
+  ],
+  "fixture": {
+    "scope": "Positive natural ebb ledger completion coverage, low-rate short burst chosen before results, not historical replay or proof of late rescue. Five seed A/B exit flag only; strict600 and grace3 remain enabled both. Full actual OUT and first-load END ledger.",
+    "seeds": [
+      20261111,
+      20261112,
+      20261113,
+      20261114,
+      20261115
+    ],
+    "stop": 420,
+    "warmup": 135,
+    "rate": 4,
+    "burst": {
+      "from": 5,
+      "to": 15
+    }
+  },
+  "totalOut": [
+    161,
+    161
+  ],
+  "totalKeep": [
+    140,
+    36
+  ]
+}
