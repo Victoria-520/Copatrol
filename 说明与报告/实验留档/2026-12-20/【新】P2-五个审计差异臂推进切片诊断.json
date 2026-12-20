@@ -1,0 +1,922 @@
+{
+  "marker": "【新】",
+  "scope": "same pinned c46 engine; original exact-identity acceptance unchanged; these are separately registered diagnostics",
+  "diagnosticRuns": 15,
+  "rows": [
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 1.5,
+      "chunkOnly": false,
+      "set": "normal12",
+      "name": "direct-control",
+      "seed": 3859723979,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "11dc5066d933dccd9f38214ff7aec6908fc8841d8c75ca6c5e06f74e12524bd1",
+      "referenceAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "referencePlainSha": "0166cf94075142b7f655c7790d5ae6f303a9edd3de831a24953d0843c1c5171f",
+      "newAuditSha": "0166cf94075142b7f655c7790d5ae6f303a9edd3de831a24953d0843c1c5171f",
+      "differences": [],
+      "sameAsOriginalAudit": false,
+      "independentlySafe": true,
+      "actualOut": 305,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "db97d1fe05e02eb4ea8637b22700578348bff87b0e516df2137031949550d3cd"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": false,
+      "set": "normal12",
+      "name": "direct-control",
+      "seed": 3859723979,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "11dc5066d933dccd9f38214ff7aec6908fc8841d8c75ca6c5e06f74e12524bd1",
+      "referenceAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "referencePlainSha": "0166cf94075142b7f655c7790d5ae6f303a9edd3de831a24953d0843c1c5171f",
+      "newAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "differences": [
+        {
+          "before": {
+            "id": "IN04-0049",
+            "releaseAtS": 1451.085646,
+            "pickupS": 2,
+            "firstPickupStartS": 1658.8202351951356,
+            "firstLoadCompleteS": 1660.8202351951356,
+            "deliveredAtS": 1721.8637626935692,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN04-0049",
+            "releaseAtS": 1451.085646,
+            "pickupS": 2,
+            "firstPickupStartS": 1658.8202351951354,
+            "firstLoadCompleteS": 1660.8202351951354,
+            "deliveredAtS": 1721.863762693569,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": true,
+      "actualOut": 305,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "ee870222ca7a3cbe80ae15f32161c87bfd1eba589f42657d1d9a2d2799ebd7c9"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": true,
+      "set": "normal12",
+      "name": "direct-control",
+      "seed": 3859723979,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "11dc5066d933dccd9f38214ff7aec6908fc8841d8c75ca6c5e06f74e12524bd1",
+      "referenceAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "referencePlainSha": "0166cf94075142b7f655c7790d5ae6f303a9edd3de831a24953d0843c1c5171f",
+      "newAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "differences": [
+        {
+          "before": {
+            "id": "IN04-0049",
+            "releaseAtS": 1451.085646,
+            "pickupS": 2,
+            "firstPickupStartS": 1658.8202351951356,
+            "firstLoadCompleteS": 1660.8202351951356,
+            "deliveredAtS": 1721.8637626935692,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN04-0049",
+            "releaseAtS": 1451.085646,
+            "pickupS": 2,
+            "firstPickupStartS": 1658.8202351951354,
+            "firstLoadCompleteS": 1660.8202351951354,
+            "deliveredAtS": 1721.863762693569,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": false,
+      "actualOut": 305,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "3bd41598f5882cfeb80378ef34d51f1164a1eed237a055a96314c20b570760f6"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 1.5,
+      "chunkOnly": false,
+      "set": "normal12",
+      "name": "direct-control",
+      "seed": 580613695,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "de000e9b108e29cf0682abab204ecc9c9d0489baa445fb3f7128d79aab992029",
+      "referenceAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "referencePlainSha": "ce435696bbc9738b06ed0846be0a15b1c2b844228a8c3d64564ffc9c3dc12e34",
+      "newAuditSha": "ce435696bbc9738b06ed0846be0a15b1c2b844228a8c3d64564ffc9c3dc12e34",
+      "differences": [],
+      "sameAsOriginalAudit": false,
+      "independentlySafe": true,
+      "actualOut": 308,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "d21fbf0cca4884852056d0b7adff032e58ccc3043271c09953797e8506d92582"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": false,
+      "set": "normal12",
+      "name": "direct-control",
+      "seed": 580613695,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "de000e9b108e29cf0682abab204ecc9c9d0489baa445fb3f7128d79aab992029",
+      "referenceAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "referencePlainSha": "ce435696bbc9738b06ed0846be0a15b1c2b844228a8c3d64564ffc9c3dc12e34",
+      "newAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "differences": [
+        {
+          "before": {
+            "id": "IN10-0031",
+            "releaseAtS": 1565.11541,
+            "pickupS": 6,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN10-0031",
+            "releaseAtS": 1565.11541,
+            "pickupS": 6,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "waiting"
+          }
+        },
+        {
+          "before": {
+            "id": "IN09-0028",
+            "releaseAtS": 1642.863305,
+            "pickupS": 3,
+            "firstPickupStartS": 1679.381900969255,
+            "firstLoadCompleteS": 1682.381900969255,
+            "deliveredAtS": 1740.4087618010217,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN09-0028",
+            "releaseAtS": 1642.863305,
+            "pickupS": 3,
+            "firstPickupStartS": 1679.0833779352633,
+            "firstLoadCompleteS": 1682.0833779352633,
+            "deliveredAtS": 1740.11023876703,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "before": {
+            "id": "IN10-0033",
+            "releaseAtS": 1659.656173,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN10-0033",
+            "releaseAtS": 1659.656173,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "waiting"
+          }
+        },
+        {
+          "before": {
+            "id": "IN02-0049",
+            "releaseAtS": 1675.426121,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN02-0049",
+            "releaseAtS": 1675.426121,
+            "pickupS": 2,
+            "firstPickupStartS": 1798.8450199528052,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": true,
+      "actualOut": 308,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "9159f649ed3b18a1ec910df0683174e5739f03a76df713b978fdb526e1c9ca8f"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": true,
+      "set": "normal12",
+      "name": "direct-control",
+      "seed": 580613695,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "de000e9b108e29cf0682abab204ecc9c9d0489baa445fb3f7128d79aab992029",
+      "referenceAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "referencePlainSha": "ce435696bbc9738b06ed0846be0a15b1c2b844228a8c3d64564ffc9c3dc12e34",
+      "newAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "differences": [
+        {
+          "before": {
+            "id": "IN10-0031",
+            "releaseAtS": 1565.11541,
+            "pickupS": 6,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN10-0031",
+            "releaseAtS": 1565.11541,
+            "pickupS": 6,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "waiting"
+          }
+        },
+        {
+          "before": {
+            "id": "IN09-0028",
+            "releaseAtS": 1642.863305,
+            "pickupS": 3,
+            "firstPickupStartS": 1679.381900969255,
+            "firstLoadCompleteS": 1682.381900969255,
+            "deliveredAtS": 1740.4087618010217,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN09-0028",
+            "releaseAtS": 1642.863305,
+            "pickupS": 3,
+            "firstPickupStartS": 1679.0833779352633,
+            "firstLoadCompleteS": 1682.0833779352633,
+            "deliveredAtS": 1740.11023876703,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "before": {
+            "id": "IN10-0033",
+            "releaseAtS": 1659.656173,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN10-0033",
+            "releaseAtS": 1659.656173,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "waiting"
+          }
+        },
+        {
+          "before": {
+            "id": "IN02-0049",
+            "releaseAtS": 1675.426121,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN02-0049",
+            "releaseAtS": 1675.426121,
+            "pickupS": 2,
+            "firstPickupStartS": 1798.8450199528052,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": false,
+      "actualOut": 308,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "36fda340a4341919c028b7d811bb518d7be20b8415e097b14ba286bac751f567"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 1.5,
+      "chunkOnly": false,
+      "set": "normal12",
+      "name": "same-out-off",
+      "seed": 3859723979,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "d91ba848186d666f76518fac2d54d820c5bf1abbaa9f67d1a27c92fa6ad6d25d",
+      "referenceAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "referencePlainSha": "0166cf94075142b7f655c7790d5ae6f303a9edd3de831a24953d0843c1c5171f",
+      "newAuditSha": "0166cf94075142b7f655c7790d5ae6f303a9edd3de831a24953d0843c1c5171f",
+      "differences": [],
+      "sameAsOriginalAudit": false,
+      "independentlySafe": true,
+      "actualOut": 305,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "a7c33039ee1345f14d670cac78c80f629c1def4d247f0dd0dea3ee2d548e0153"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": false,
+      "set": "normal12",
+      "name": "same-out-off",
+      "seed": 3859723979,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "d91ba848186d666f76518fac2d54d820c5bf1abbaa9f67d1a27c92fa6ad6d25d",
+      "referenceAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "referencePlainSha": "0166cf94075142b7f655c7790d5ae6f303a9edd3de831a24953d0843c1c5171f",
+      "newAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "differences": [
+        {
+          "before": {
+            "id": "IN04-0049",
+            "releaseAtS": 1451.085646,
+            "pickupS": 2,
+            "firstPickupStartS": 1658.8202351951356,
+            "firstLoadCompleteS": 1660.8202351951356,
+            "deliveredAtS": 1721.8637626935692,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN04-0049",
+            "releaseAtS": 1451.085646,
+            "pickupS": 2,
+            "firstPickupStartS": 1658.8202351951354,
+            "firstLoadCompleteS": 1660.8202351951354,
+            "deliveredAtS": 1721.863762693569,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": true,
+      "actualOut": 305,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "4cfcd92261a696319b54dc17bb6637a8383a9219b525c7cc88e9831638e7c8e5"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": true,
+      "set": "normal12",
+      "name": "same-out-off",
+      "seed": 3859723979,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "d91ba848186d666f76518fac2d54d820c5bf1abbaa9f67d1a27c92fa6ad6d25d",
+      "referenceAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "referencePlainSha": "0166cf94075142b7f655c7790d5ae6f303a9edd3de831a24953d0843c1c5171f",
+      "newAuditSha": "f9c4ab9e75560af11199eb730d110880b15f3c0e6f59eaff48fe87d0576f6581",
+      "differences": [
+        {
+          "before": {
+            "id": "IN04-0049",
+            "releaseAtS": 1451.085646,
+            "pickupS": 2,
+            "firstPickupStartS": 1658.8202351951356,
+            "firstLoadCompleteS": 1660.8202351951356,
+            "deliveredAtS": 1721.8637626935692,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN04-0049",
+            "releaseAtS": 1451.085646,
+            "pickupS": 2,
+            "firstPickupStartS": 1658.8202351951354,
+            "firstLoadCompleteS": 1660.8202351951354,
+            "deliveredAtS": 1721.863762693569,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": false,
+      "actualOut": 305,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "51b36c5b4cdc0ef236862eb693af398a443358a2077f3a1b6e432defc18c2dbd"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 1.5,
+      "chunkOnly": false,
+      "set": "normal12",
+      "name": "same-out-off",
+      "seed": 580613695,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "122d5fc5565d9e3ce9555049596efa2c311e73abd0ca66d4dac25a82e182c379",
+      "referenceAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "referencePlainSha": "ce435696bbc9738b06ed0846be0a15b1c2b844228a8c3d64564ffc9c3dc12e34",
+      "newAuditSha": "ce435696bbc9738b06ed0846be0a15b1c2b844228a8c3d64564ffc9c3dc12e34",
+      "differences": [],
+      "sameAsOriginalAudit": false,
+      "independentlySafe": true,
+      "actualOut": 308,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "862b3e0a051a2aac8d744ea3fcfbcf6dd6b097229e6e06755bff240066ee8543"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": false,
+      "set": "normal12",
+      "name": "same-out-off",
+      "seed": 580613695,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "122d5fc5565d9e3ce9555049596efa2c311e73abd0ca66d4dac25a82e182c379",
+      "referenceAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "referencePlainSha": "ce435696bbc9738b06ed0846be0a15b1c2b844228a8c3d64564ffc9c3dc12e34",
+      "newAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "differences": [
+        {
+          "before": {
+            "id": "IN10-0031",
+            "releaseAtS": 1565.11541,
+            "pickupS": 6,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN10-0031",
+            "releaseAtS": 1565.11541,
+            "pickupS": 6,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "waiting"
+          }
+        },
+        {
+          "before": {
+            "id": "IN09-0028",
+            "releaseAtS": 1642.863305,
+            "pickupS": 3,
+            "firstPickupStartS": 1679.381900969255,
+            "firstLoadCompleteS": 1682.381900969255,
+            "deliveredAtS": 1740.4087618010217,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN09-0028",
+            "releaseAtS": 1642.863305,
+            "pickupS": 3,
+            "firstPickupStartS": 1679.0833779352633,
+            "firstLoadCompleteS": 1682.0833779352633,
+            "deliveredAtS": 1740.11023876703,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "before": {
+            "id": "IN10-0033",
+            "releaseAtS": 1659.656173,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN10-0033",
+            "releaseAtS": 1659.656173,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "waiting"
+          }
+        },
+        {
+          "before": {
+            "id": "IN02-0049",
+            "releaseAtS": 1675.426121,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN02-0049",
+            "releaseAtS": 1675.426121,
+            "pickupS": 2,
+            "firstPickupStartS": 1798.8450199528052,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": true,
+      "actualOut": 308,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "b6769d47d441f897704c0cfb784e9ddc6244a444892b1b26f4be4b67bd8f2c95"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": true,
+      "set": "normal12",
+      "name": "same-out-off",
+      "seed": 580613695,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "122d5fc5565d9e3ce9555049596efa2c311e73abd0ca66d4dac25a82e182c379",
+      "referenceAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "referencePlainSha": "ce435696bbc9738b06ed0846be0a15b1c2b844228a8c3d64564ffc9c3dc12e34",
+      "newAuditSha": "508bccaca7c553ec6edfcb715681192ac2ed526866403a5aa74c109aae944593",
+      "differences": [
+        {
+          "before": {
+            "id": "IN10-0031",
+            "releaseAtS": 1565.11541,
+            "pickupS": 6,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN10-0031",
+            "releaseAtS": 1565.11541,
+            "pickupS": 6,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "waiting"
+          }
+        },
+        {
+          "before": {
+            "id": "IN09-0028",
+            "releaseAtS": 1642.863305,
+            "pickupS": 3,
+            "firstPickupStartS": 1679.381900969255,
+            "firstLoadCompleteS": 1682.381900969255,
+            "deliveredAtS": 1740.4087618010217,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN09-0028",
+            "releaseAtS": 1642.863305,
+            "pickupS": 3,
+            "firstPickupStartS": 1679.0833779352633,
+            "firstLoadCompleteS": 1682.0833779352633,
+            "deliveredAtS": 1740.11023876703,
+            "lastStatus": "delivered"
+          }
+        },
+        {
+          "before": {
+            "id": "IN10-0033",
+            "releaseAtS": 1659.656173,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN10-0033",
+            "releaseAtS": 1659.656173,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "waiting"
+          }
+        },
+        {
+          "before": {
+            "id": "IN02-0049",
+            "releaseAtS": 1675.426121,
+            "pickupS": 2,
+            "firstPickupStartS": null,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          },
+          "after": {
+            "id": "IN02-0049",
+            "releaseAtS": 1675.426121,
+            "pickupS": 2,
+            "firstPickupStartS": 1798.8450199528052,
+            "firstLoadCompleteS": null,
+            "deliveredAtS": null,
+            "lastStatus": "reserved"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": false,
+      "actualOut": 308,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "3464ec404ec95dcaebbf220d3f909d7589c9a4afa2119b67ed145932fb7376e3"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 1.5,
+      "chunkOnly": false,
+      "set": "normal8",
+      "name": "certified-homes-on",
+      "seed": 1374740261,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "65546141db5c9a97c17ad999af79e3390921f3d21ec8f7736496c4e944fa6def",
+      "referenceAuditSha": "cbad7bcda6568a17ff6cba39204a8c20d7f0f68386906f241322fe2198380ba9",
+      "referencePlainSha": "112b7a667e537655dcfe95d1a461e3c3ef4ded7fdf21407008a5dc0a908c9e0c",
+      "newAuditSha": "112b7a667e537655dcfe95d1a461e3c3ef4ded7fdf21407008a5dc0a908c9e0c",
+      "differences": [],
+      "sameAsOriginalAudit": false,
+      "independentlySafe": true,
+      "actualOut": 151,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "33d3a1669b0280eaf521bc909a1a7062f90578978f69660c1106a903ad27e2fa"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": false,
+      "set": "normal8",
+      "name": "certified-homes-on",
+      "seed": 1374740261,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "65546141db5c9a97c17ad999af79e3390921f3d21ec8f7736496c4e944fa6def",
+      "referenceAuditSha": "cbad7bcda6568a17ff6cba39204a8c20d7f0f68386906f241322fe2198380ba9",
+      "referencePlainSha": "112b7a667e537655dcfe95d1a461e3c3ef4ded7fdf21407008a5dc0a908c9e0c",
+      "newAuditSha": "cbad7bcda6568a17ff6cba39204a8c20d7f0f68386906f241322fe2198380ba9",
+      "differences": [
+        {
+          "before": {
+            "id": "IN03-0013",
+            "releaseAtS": 961.392447,
+            "pickupS": 2,
+            "firstPickupStartS": 1402.7473060077195,
+            "firstLoadCompleteS": 1404.7473060077195,
+            "deliveredAtS": 1484.7118747078075,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN03-0013",
+            "releaseAtS": 961.392447,
+            "pickupS": 2,
+            "firstPickupStartS": 1402.7473060077198,
+            "firstLoadCompleteS": 1404.7473060077198,
+            "deliveredAtS": 1484.7118747078075,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": true,
+      "actualOut": 151,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "actions-and-periodic-snapshots",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "9802f8b7061f115a9796c19c09ec3a7427263bd3dc877a6d3fe2840170b80ede"
+    },
+    {
+      "schema": "copatrol-matrix-audit-diagnosis-v1",
+      "scope": "diagnostic only; original 2s exact equality still decides acceptance, never overwrite original receipt",
+      "step": 2,
+      "chunkOnly": true,
+      "set": "normal8",
+      "name": "certified-homes-on",
+      "seed": 1374740261,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "65546141db5c9a97c17ad999af79e3390921f3d21ec8f7736496c4e944fa6def",
+      "referenceAuditSha": "cbad7bcda6568a17ff6cba39204a8c20d7f0f68386906f241322fe2198380ba9",
+      "referencePlainSha": "112b7a667e537655dcfe95d1a461e3c3ef4ded7fdf21407008a5dc0a908c9e0c",
+      "newAuditSha": "cbad7bcda6568a17ff6cba39204a8c20d7f0f68386906f241322fe2198380ba9",
+      "differences": [
+        {
+          "before": {
+            "id": "IN03-0013",
+            "releaseAtS": 961.392447,
+            "pickupS": 2,
+            "firstPickupStartS": 1402.7473060077195,
+            "firstLoadCompleteS": 1404.7473060077195,
+            "deliveredAtS": 1484.7118747078075,
+            "lastStatus": "delivered"
+          },
+          "after": {
+            "id": "IN03-0013",
+            "releaseAtS": 961.392447,
+            "pickupS": 2,
+            "firstPickupStartS": 1402.7473060077198,
+            "firstLoadCompleteS": 1404.7473060077198,
+            "deliveredAtS": 1484.7118747078075,
+            "lastStatus": "delivered"
+          }
+        }
+      ],
+      "sameAsOriginalAudit": true,
+      "independentlySafe": false,
+      "actualOut": 151,
+      "audit": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "diagnosticReceiptSha256": "b6f27bdb5b9c622bd05a444b15dea662eb622a8f4413601452aaacdb4ca32261"
+    }
+  ]
+}

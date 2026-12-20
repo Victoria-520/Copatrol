@@ -1109,6 +1109,17 @@
       "historicalRowsMatched": 246,
       "independentVariants": 31,
       "nonWallDiff": 0
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-五个审计差异臂推进切片诊断",
+      "file": "【新】P2-五个审计差异臂推进切片诊断.json",
+      "diagnosticRuns": 15,
+      "pairs": 5,
+      "replicatedOriginalMismatch": 5,
+      "chunkOnlyReplicated": 5,
+      "onePointFiveExact": 5,
+      "originalAcceptanceChanged": false
     }
   ],
   "originalRawRetained": true,
@@ -1130,7 +1141,7 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE145_EXECUTED_140_ACCEPTED_5_AUDIT_DIAGNOSTICS_PENDING"
+    "status": "NORMAL_FEATURE145_EXECUTED_140_ACCEPTED_5_ORIGINAL_AUDIT_MISMATCH_CHUNK_EFFECT_DIAGNOSED"
   },
   "pendingAuditDiagnostics": [
     {
