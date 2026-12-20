@@ -21,7 +21,7 @@
     },
     {
       "id": "P3",
-      "status": "246_HISTORICAL_ROWS_REPLICATED_FIVE_SEED_EXPANSION_QUEUED",
+      "status": "EXPANDED_31_VARIANTS_472_ROWS_REPEATED_EXACT_NON_WALL",
       "scope": "31早期独立机制、246条旧结果，逻辑预算全套 test + bench；计时串行分离"
     },
     {
@@ -1091,6 +1091,24 @@
         75
       ],
       "activationCount": null
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-09跨轮原生命中见证",
+      "file": "【新】P2-普通8档09跨轮原生命中见证.json",
+      "seeds": 5,
+      "hits": 3670,
+      "exact": true,
+      "safety": true
+    },
+    {
+      "marker": "【新】",
+      "key": "P3-早期扩样472行复跑与对照",
+      "file": "【新】P3-早期扩样472行复跑与对照.json",
+      "rows": 472,
+      "historicalRowsMatched": 246,
+      "independentVariants": 31,
+      "nonWallDiff": 0
     }
   ],
   "originalRawRetained": true,

@@ -1,0 +1,749 @@
+{
+  "marker": "【新】",
+  "scope": "只扩种子选择的隔离早期小算例，不是当前Node整仓生产机制。两个真实复跑排除墙钟字段后472行全同。",
+  "reproducibility": {
+    "schema": "copatrol-P3-expanded-aa-v1",
+    "rows": 472,
+    "wallOnlyExcluded": [
+      "decision_p95_ms",
+      "elapsed_ms",
+      "first_result_ms",
+      "init_ms",
+      "p95_planning_ms",
+      "search_ms",
+      "total_planning_ms",
+      "wall_ms",
+      "warm_median_ms",
+      "warm_p95_ms"
+    ],
+    "v1Sha256": "186a47015f623a3826c28f2156a4de510d0c290369e0c26c67179cc0208d3707",
+    "v2Sha256": "ca823dd6dec01a3f2e4e7aa29468a62844dfd188f52873261f2570e60a47a84c",
+    "different": [],
+    "passed": true
+  },
+  "oldRowsAllMatched": 246,
+  "incrementalRows": 226,
+  "byVariant": {
+    "sweep_2opt": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "sweep_oropt": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "sweep_alternate": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "savings_2opt": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "sweep_savings": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "pair_insert": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "roulette_rrt": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "ucb_rrt": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "roulette_sa": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "ucb_sa": {
+      "steady": 5,
+      "busy": 5,
+      "sustained": 5
+    },
+    "fault_local": {
+      "fault_steady": 5,
+      "fault_busy": 5,
+      "fault_sustained": 5
+    },
+    "fault_sisr": {
+      "fault_steady": 5,
+      "fault_busy": 5,
+      "fault_sustained": 5
+    },
+    "dijkstra_dstar": {
+      "static_many_starts": 5,
+      "gate_repair": 5,
+      "large_warehouse": 5
+    },
+    "dstar_lite": {
+      "static_many_starts": 5,
+      "gate_repair": 5,
+      "large_warehouse": 5
+    },
+    "fixed_priority": {
+      "narrow_yield": 5,
+      "committed_move": 5,
+      "wide_two_blockers": 5,
+      "wide_multistep_escape": 5,
+      "different_speeds": 5,
+      "disabled_blocks_aisle": 5
+    },
+    "lazy_cpbs": {
+      "narrow_yield": 5,
+      "committed_move": 5,
+      "wide_two_blockers": 5,
+      "wide_multistep_escape": 5,
+      "different_speeds": 5,
+      "disabled_blocks_aisle": 5
+    },
+    "async_joint": {
+      "narrow_yield": 5,
+      "committed_move": 5,
+      "wide_two_blockers": 5,
+      "wide_multistep_escape": 5,
+      "different_speeds": 5,
+      "disabled_blocks_aisle": 5
+    },
+    "multi_footprint": {
+      "narrow_yield": 5,
+      "committed_move": 5,
+      "wide_two_blockers": 5,
+      "wide_multistep_escape": 5,
+      "different_speeds": 5,
+      "disabled_blocks_aisle": 5
+    },
+    "calendar_greedy": {
+      "tight_windows": 1,
+      "station_surge": 5
+    },
+    "calendar_exact": {
+      "tight_windows": 1,
+      "station_surge": 5
+    },
+    "borrow_reactive": {
+      "persistent_hotspot": 5,
+      "moving_hotspot": 5,
+      "overloaded": 5
+    },
+    "rebalance_flow": {
+      "persistent_hotspot": 5,
+      "moving_hotspot": 5,
+      "overloaded": 5
+    },
+    "tpg_fixed": {
+      "late_approach": 5,
+      "nominal": 5,
+      "overlapping_dependencies": 5
+    },
+    "switchable_precedence": {
+      "late_approach": 5,
+      "nominal": 5,
+      "overlapping_dependencies": 5
+    },
+    "eta_base": {
+      "normal": 5,
+      "shifted_hotspot": 5
+    },
+    "eta_rolling": {
+      "normal": 5,
+      "shifted_hotspot": 5
+    },
+    "eta_boosted": {
+      "normal": 5,
+      "shifted_hotspot": 5
+    },
+    "depart_now": {
+      "regular": 5,
+      "long_circuit": 5
+    },
+    "depart_bounded": {
+      "regular": 5,
+      "long_circuit": 5
+    },
+    "direct_only": {
+      "regular": 5,
+      "long_circuit": 5
+    },
+    "relay_optional": {
+      "regular": 5,
+      "long_circuit": 5
+    }
+  },
+  "pairs": [
+    {
+      "control": "sweep_savings",
+      "treatment": "pair_insert",
+      "metric": "delivered",
+      "rows": [
+        {
+          "scenario": "busy",
+          "seed": 23,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "busy",
+          "seed": 41,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "busy",
+          "seed": 59,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "busy",
+          "seed": 71,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "busy",
+          "seed": 89,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "steady",
+          "seed": 23,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "steady",
+          "seed": 41,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "steady",
+          "seed": 59,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "steady",
+          "seed": 71,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "steady",
+          "seed": 89,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "sustained",
+          "seed": 23,
+          "control": 54,
+          "treatment": 53
+        },
+        {
+          "scenario": "sustained",
+          "seed": 41,
+          "control": 55,
+          "treatment": 55
+        },
+        {
+          "scenario": "sustained",
+          "seed": 59,
+          "control": 55,
+          "treatment": 54
+        },
+        {
+          "scenario": "sustained",
+          "seed": 71,
+          "control": 54,
+          "treatment": 53
+        },
+        {
+          "scenario": "sustained",
+          "seed": 89,
+          "control": 54,
+          "treatment": 53
+        }
+      ],
+      "totals": [
+        477,
+        473
+      ],
+      "more": 0,
+      "less": 4
+    },
+    {
+      "control": "fault_local",
+      "treatment": "fault_sisr",
+      "metric": "delivered",
+      "rows": [
+        {
+          "scenario": "fault_busy",
+          "seed": 23,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "fault_busy",
+          "seed": 41,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "fault_busy",
+          "seed": 59,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "fault_busy",
+          "seed": 71,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "fault_busy",
+          "seed": 89,
+          "control": 24,
+          "treatment": 24
+        },
+        {
+          "scenario": "fault_steady",
+          "seed": 23,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "fault_steady",
+          "seed": 41,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "fault_steady",
+          "seed": 59,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "fault_steady",
+          "seed": 71,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "fault_steady",
+          "seed": 89,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "fault_sustained",
+          "seed": 23,
+          "control": 52,
+          "treatment": 52
+        },
+        {
+          "scenario": "fault_sustained",
+          "seed": 41,
+          "control": 54,
+          "treatment": 54
+        },
+        {
+          "scenario": "fault_sustained",
+          "seed": 59,
+          "control": 53,
+          "treatment": 53
+        },
+        {
+          "scenario": "fault_sustained",
+          "seed": 71,
+          "control": 53,
+          "treatment": 50
+        },
+        {
+          "scenario": "fault_sustained",
+          "seed": 89,
+          "control": 53,
+          "treatment": 53
+        }
+      ],
+      "totals": [
+        470,
+        467
+      ],
+      "more": 0,
+      "less": 1
+    },
+    {
+      "control": "eta_base",
+      "treatment": "eta_rolling",
+      "metric": "delivered",
+      "rows": [
+        {
+          "scenario": "normal",
+          "seed": 11,
+          "control": 99,
+          "treatment": 100
+        },
+        {
+          "scenario": "normal",
+          "seed": 29,
+          "control": 108,
+          "treatment": 107
+        },
+        {
+          "scenario": "normal",
+          "seed": 43,
+          "control": 108,
+          "treatment": 109
+        },
+        {
+          "scenario": "normal",
+          "seed": 61,
+          "control": 108,
+          "treatment": 108
+        },
+        {
+          "scenario": "normal",
+          "seed": 79,
+          "control": 91,
+          "treatment": 92
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 11,
+          "control": 99,
+          "treatment": 100
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 29,
+          "control": 99,
+          "treatment": 103
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 43,
+          "control": 107,
+          "treatment": 107
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 61,
+          "control": 108,
+          "treatment": 108
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 79,
+          "control": 91,
+          "treatment": 91
+        }
+      ],
+      "totals": [
+        1018,
+        1025
+      ],
+      "more": 5,
+      "less": 1
+    },
+    {
+      "control": "eta_base",
+      "treatment": "eta_boosted",
+      "metric": "delivered",
+      "rows": [
+        {
+          "scenario": "normal",
+          "seed": 11,
+          "control": 99,
+          "treatment": 98
+        },
+        {
+          "scenario": "normal",
+          "seed": 29,
+          "control": 108,
+          "treatment": 107
+        },
+        {
+          "scenario": "normal",
+          "seed": 43,
+          "control": 108,
+          "treatment": 108
+        },
+        {
+          "scenario": "normal",
+          "seed": 61,
+          "control": 108,
+          "treatment": 107
+        },
+        {
+          "scenario": "normal",
+          "seed": 79,
+          "control": 91,
+          "treatment": 92
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 11,
+          "control": 99,
+          "treatment": 98
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 29,
+          "control": 99,
+          "treatment": 94
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 43,
+          "control": 107,
+          "treatment": 103
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 61,
+          "control": 108,
+          "treatment": 100
+        },
+        {
+          "scenario": "shifted_hotspot",
+          "seed": 79,
+          "control": 91,
+          "treatment": 88
+        }
+      ],
+      "totals": [
+        1018,
+        995
+      ],
+      "more": 1,
+      "less": 8
+    },
+    {
+      "control": "depart_now",
+      "treatment": "depart_bounded",
+      "metric": "delivered",
+      "rows": [
+        {
+          "scenario": "long_circuit",
+          "seed": 11,
+          "control": 7,
+          "treatment": 10
+        },
+        {
+          "scenario": "long_circuit",
+          "seed": 29,
+          "control": 6,
+          "treatment": 7
+        },
+        {
+          "scenario": "long_circuit",
+          "seed": 43,
+          "control": 6,
+          "treatment": 8
+        },
+        {
+          "scenario": "long_circuit",
+          "seed": 61,
+          "control": 6,
+          "treatment": 8
+        },
+        {
+          "scenario": "long_circuit",
+          "seed": 79,
+          "control": 6,
+          "treatment": 9
+        },
+        {
+          "scenario": "regular",
+          "seed": 11,
+          "control": 17,
+          "treatment": 22
+        },
+        {
+          "scenario": "regular",
+          "seed": 29,
+          "control": 15,
+          "treatment": 18
+        },
+        {
+          "scenario": "regular",
+          "seed": 43,
+          "control": 16,
+          "treatment": 20
+        },
+        {
+          "scenario": "regular",
+          "seed": 61,
+          "control": 17,
+          "treatment": 17
+        },
+        {
+          "scenario": "regular",
+          "seed": 79,
+          "control": 19,
+          "treatment": 21
+        }
+      ],
+      "totals": [
+        115,
+        140
+      ],
+      "more": 9,
+      "less": 0
+    },
+    {
+      "control": "direct_only",
+      "treatment": "relay_optional",
+      "metric": "delivered",
+      "rows": [
+        {
+          "scenario": "long_circuit",
+          "seed": 11,
+          "control": 6,
+          "treatment": 6
+        },
+        {
+          "scenario": "long_circuit",
+          "seed": 29,
+          "control": 6,
+          "treatment": 6
+        },
+        {
+          "scenario": "long_circuit",
+          "seed": 43,
+          "control": 6,
+          "treatment": 6
+        },
+        {
+          "scenario": "long_circuit",
+          "seed": 61,
+          "control": 6,
+          "treatment": 6
+        },
+        {
+          "scenario": "long_circuit",
+          "seed": 79,
+          "control": 6,
+          "treatment": 6
+        },
+        {
+          "scenario": "regular",
+          "seed": 11,
+          "control": 13,
+          "treatment": 13
+        },
+        {
+          "scenario": "regular",
+          "seed": 29,
+          "control": 13,
+          "treatment": 13
+        },
+        {
+          "scenario": "regular",
+          "seed": 43,
+          "control": 13,
+          "treatment": 13
+        },
+        {
+          "scenario": "regular",
+          "seed": 61,
+          "control": 13,
+          "treatment": 13
+        },
+        {
+          "scenario": "regular",
+          "seed": 79,
+          "control": 13,
+          "treatment": 13
+        }
+      ],
+      "totals": [
+        95,
+        95
+      ],
+      "more": 0,
+      "less": 0
+    },
+    {
+      "control": "calendar_greedy",
+      "treatment": "calendar_exact",
+      "metric": "accepted",
+      "rows": [
+        {
+          "scenario": "station_surge",
+          "seed": 11,
+          "control": 6,
+          "treatment": 6
+        },
+        {
+          "scenario": "station_surge",
+          "seed": 29,
+          "control": 6,
+          "treatment": 7
+        },
+        {
+          "scenario": "station_surge",
+          "seed": 43,
+          "control": 6,
+          "treatment": 7
+        },
+        {
+          "scenario": "station_surge",
+          "seed": 61,
+          "control": 5,
+          "treatment": 6
+        },
+        {
+          "scenario": "station_surge",
+          "seed": 79,
+          "control": 7,
+          "treatment": 7
+        },
+        {
+          "scenario": "tight_windows",
+          "seed": 0,
+          "control": 1,
+          "treatment": 2
+        }
+      ],
+      "totals": [
+        31,
+        35
+      ],
+      "more": 4,
+      "less": 0
+    }
+  ],
+  "oracle": {
+    "dijkstra_dstar": {
+      "queries": 205,
+      "matched": 205
+    },
+    "dstar_lite": {
+      "queries": 205,
+      "matched": 205
+    }
+  },
+  "faultSisr": {
+    "strands": 88,
+    "improvements": 5
+  }
+}

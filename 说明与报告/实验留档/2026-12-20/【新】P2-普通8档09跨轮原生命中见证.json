@@ -1,0 +1,67 @@
+{
+  "marker": "【新】",
+  "scope": "当前普通8档1800s五条原订单带，实际原生计数是复用命中次数，不等于订单或净省时。观察轨逐单与已验原臂一致，独立安全审计通过。",
+  "rows": [
+    {
+      "seed": 1058060526,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "1b7c3dce9d340c0d597cac32b81bf3cc82690b6a5d171e725e1c67fcb1514eb1",
+      "knownBlockerMemoHits": 1355,
+      "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "orderRecordSha": "9cf28ccc1f6198d6bb798bea149000fc17d89f21debd2c7f722536144709aa43",
+      "exact": true,
+      "independentPass": true,
+      "delivered": 24,
+      "receiptSha256": "d0e3aef6b3b15e6357741da8a82e70d6e62ea303c7a83b3391e4872aa1fdb8cf"
+    },
+    {
+      "seed": 1275999677,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "ff6dc5171bf570525c0bae4342a8449466d68e86b7ac3345ac05c91fa33d0ee9",
+      "knownBlockerMemoHits": 40,
+      "orderSha256": "3f54883b228782d0ba02d55bb3ce3ed04ab57859033a0a942e46f2ec6df97108",
+      "orderRecordSha": "c46aed7494858bb194b2f34dde7d6132e992839ca7c19ae07755ece2f7d0cba6",
+      "exact": true,
+      "independentPass": true,
+      "delivered": 29,
+      "receiptSha256": "380917883f8e4aab01f8db2bff02c529b8c5e69b43baff3d941e30ce557e6664"
+    },
+    {
+      "seed": 1374740261,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "18fd9aa087bcb8f75ab44e2daa131756221605b3d699a09063ce5c21f5e0b58c",
+      "knownBlockerMemoHits": 1120,
+      "orderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+      "orderRecordSha": "1e03d6c617c80a701f67b96eb0016ecb2488312f523f928ea497f0d8272a22cc",
+      "exact": true,
+      "independentPass": true,
+      "delivered": 72,
+      "receiptSha256": "900135f0e24785e063be45d6d9ccdc537d4c3a09244b90eae95bc8ae5ccb0f7a"
+    },
+    {
+      "seed": 1438771130,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "b29a78ec663b9ad4ba644576a6b0c4ef2b622c9d5c206937f1faf81b902d5535",
+      "knownBlockerMemoHits": 325,
+      "orderSha256": "9a270e815dcb2a6787be8b79e3278c2a597324820e6bff425825d137c63f00ad",
+      "orderRecordSha": "9d35a5bf5c858ad80c3198260848a4e78bc0a5801ff491e9114b287b7426f3ad",
+      "exact": true,
+      "independentPass": true,
+      "delivered": 81,
+      "receiptSha256": "8259437ea8dabff1355fa8468eb35c0b3be35df50632774f9e60b12cad375a20"
+    },
+    {
+      "seed": 1497933716,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "3a726be734e54d593685b875c61807b7704e008ca8b1b61b3927334e8abf6fb6",
+      "knownBlockerMemoHits": 830,
+      "orderSha256": "e2d870a0873a25bceee4bb63424ddb615f138f57460925d9f51637858644db0a",
+      "orderRecordSha": "d847d84f57a854e286fc666ef63ad5be2e8110173a49a5d3969838ee78cdac7b",
+      "exact": true,
+      "independentPass": true,
+      "delivered": 78,
+      "receiptSha256": "1c360db86ffa1ecd94e591f34b4ef754a9769f1f1184b2038ea38399c70c70fe"
+    }
+  ],
+  "totalNativeHits": 3670
+}
