@@ -1285,6 +1285,30 @@
       "file": "【新】P4-600选择器七个边界固定例.json",
       "fixedCases": 7,
       "realAdoption": false
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P6-rev03合法充电等待历史六原带",
+      "file": "【新】P6-rev03合法充电等待历史六原带.json",
+      "arms": 12,
+      "seeds": 6,
+      "actualOut": [
+        490,
+        490
+      ],
+      "missed300": [
+        800,
+        800
+      ],
+      "diffOrders": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "adoption": "unconfirmed"
     }
   ],
   "originalRawRetained": true,
@@ -1330,11 +1354,14 @@
     "latestRunEndedBeijing": "2026-12-20T11:34:02+08:00"
   },
   "currentWork": {
-    "asOf": "2026-12-20T13:01:02+08:00",
+    "asOf": "2026-12-20T14:00:48+08:00",
     "status": "RESUMED_CLOUD_ONLY_SERIAL",
     "primaryAccepted": 140,
     "primaryExecuted": 145,
-    "formalProgramChanged": false
+    "formalProgramChanged": false,
+    "historicalOld37QueuedPairs": 30,
+    "historicalOld37CompletePairs": 6,
+    "historicalOld37Current": "rev07"
   },
   "pendingEvidence": [
     {
