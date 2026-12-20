@@ -1263,6 +1263,21 @@
       ],
       "referenceExact": true,
       "claimOfMissedLegalRoute": false
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P6历史云117与119原带当前复验",
+      "file": "【新】P6-历史云117与119冻结带当前重验.json",
+      "arms": 4,
+      "originalBinaryReproduced": false,
+      "cloud117Actual": [
+        215,
+        48
+      ],
+      "cloud119Actual": [
+        66,
+        90
+      ]
     }
   ],
   "originalRawRetained": true,

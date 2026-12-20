@@ -1,0 +1,66 @@
+{
+  "marker": "【新】隔离",
+  "scope": "current c46 engine on valid old cloud 117 and119 order arrays with equivalent listed switches; not exact old binary/initial state; 119 different pickup service durations intentional. Never mix with missing external 117/119.",
+  "rows": [
+    {
+      "group": "117",
+      "arm": "D",
+      "orders": 240,
+      "orderSha256": "d4f6e16b07cb55d774cf2dffc1487a8d462149cf954dc6e4336636550be21438",
+      "source36Sha256": "984ab3c43b398b9a9717ef1380e6110ba3c030c218fc80cd65fe039ed0305853",
+      "historicNativeReceiptSha256": "df7744b4c1983c2920a27e14f3ddb84b1d61b654a03209fc0c927210916d45f9",
+      "currentReceiptSha256": "058d2d56adc499fb0267d671a89992d705a0ca723f21e524ecc29a3c079e33ad",
+      "oldActual": 216,
+      "actual": 215,
+      "firstLoad": 225,
+      "missed300": 7,
+      "naturalAuditExact": true
+    },
+    {
+      "group": "117",
+      "arm": "A",
+      "orders": 240,
+      "orderSha256": "d4f6e16b07cb55d774cf2dffc1487a8d462149cf954dc6e4336636550be21438",
+      "source36Sha256": "984ab3c43b398b9a9717ef1380e6110ba3c030c218fc80cd65fe039ed0305853",
+      "historicNativeReceiptSha256": "8d5f8ea032d650f450712b6c0601ed0e0bbf6a93fc5c4613e4a8aecc54beb01d",
+      "currentReceiptSha256": "38795d718623deb0ae24ab40fdb75a6c3d916b1f08750bacc195e36f683b0fc1",
+      "oldActual": 144,
+      "actual": 48,
+      "firstLoad": 72,
+      "missed300": 152,
+      "naturalAuditExact": true
+    },
+    {
+      "group": "119",
+      "arm": "A",
+      "orders": 300,
+      "orderSha256": "1fc79ed00eefad5a8ab7cfab1f38d033fb301c63c83eaee64ebc15a743768bd4",
+      "source36Sha256": "984ab3c43b398b9a9717ef1380e6110ba3c030c218fc80cd65fe039ed0305853",
+      "historicNativeReceiptSha256": "d8d88b63a930ecb2bb019f7a933621779eac6bf80f699945810164a9163f515c",
+      "currentReceiptSha256": "87672e46ffcdaa30f3e5315a8b1ddaf543da50f81526259d1cc99e64f1cf4877",
+      "oldActual": 76,
+      "actual": 66,
+      "firstLoad": 73,
+      "missed300": 207,
+      "naturalAuditExact": true
+    },
+    {
+      "group": "119",
+      "arm": "B",
+      "orders": 300,
+      "orderSha256": "e755f1d262a88bb5dc31357c19301e423828ec50dab3d1fb9faf61b1cdda1007",
+      "source36Sha256": "984ab3c43b398b9a9717ef1380e6110ba3c030c218fc80cd65fe039ed0305853",
+      "historicNativeReceiptSha256": "3dde5a6c036e4fb7a05f6478350bad401984c5067c09eb7d2a2544bdf2337b10",
+      "currentReceiptSha256": "9db1da95a90cbe0d5b064612937b0d2c40ee4876f1879cb4c3d6768c7c85c43a",
+      "oldActual": 77,
+      "actual": 90,
+      "firstLoad": 98,
+      "missed300": 187,
+      "naturalAuditExact": true
+    }
+  ],
+  "119InputChangedFields": [
+    "pickupS"
+  ],
+  "119PickupChangedOrders": 300
+}
