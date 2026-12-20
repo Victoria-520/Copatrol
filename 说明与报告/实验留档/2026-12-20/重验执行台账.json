@@ -1469,6 +1469,13 @@
       "validArms": 4,
       "seedExcluded": 1374740261,
       "reason": "audit order record not exact: two time fields on IN03-0013 differ by ~2.27e-13 seconds; all audit safety counts zero; no threshold waived"
+    },
+    {
+      "marker": "【未验收】",
+      "key": "P1-夜间旧AA原带3701888254",
+      "file": "【新】P1-夜间三原带逻辑复跑与审计.json",
+      "seeds": 1,
+      "reason": "two normal runs exact at 405; periodic audit 404 and 17 order records differ; zero safety violations, retain original gate"
     }
   ],
   "stageReadout": {
@@ -1482,14 +1489,19 @@
     "latestRunEndedBeijing": "2026-12-20T11:34:02+08:00"
   },
   "currentWork": {
-    "asOf": "2026-12-20T15:25:00+08:00",
+    "asOf": "2026-12-20T15:33:00+08:00",
     "status": "RESUMED_CLOUD_ONLY_SERIAL",
     "primaryAccepted": 140,
     "primaryExecuted": 145,
     "formalProgramChanged": false,
     "historicalOld37QueuedPairs": 30,
     "historicalOld37CompletePairs": 30,
-    "historicalOld37Current": "night-aa"
+    "historicalOld37Current": "same-out12-isolated",
+    "nightDirectAA": {
+      "executed": 3,
+      "strictAccepted": 2,
+      "strictAuditMismatch": 1
+    }
   },
   "pendingEvidence": [
     {

@@ -1,0 +1,215 @@
+{
+  "marker": "【新】诊断",
+  "scope": "同归档原带、当前原生直连逻辑初态；与原墙钟发布版及初态不混；无快路B收益断言。",
+  "rows": [
+    {
+      "seed": 2687977015,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "tapeSha256": "0f4db1972a1994bfdd3e75ee9e09f161208a4217184d2151ec55d439bf83ba85",
+      "receiptSha256": "d6eea037b97772dcfe6770846894362800677602a47ac7a7e7470234a10482c3",
+      "orders": 47,
+      "stopS": 240,
+      "actualOut": [
+        24,
+        24,
+        24
+      ],
+      "status": "complete",
+      "exactAA": true,
+      "exactAudit": true,
+      "safetyViolations": 0,
+      "auditDiff": {}
+    },
+    {
+      "seed": 1963044407,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "tapeSha256": "b71a6556a04b44a96eb36ab38e285cb3bda6f428ff48adfd59d8c85fb08edcda",
+      "receiptSha256": "8e31355cf7258f016c62c61575baf5814288ba2a9de4acfe4476d88a47695fb7",
+      "orders": 321,
+      "stopS": 960,
+      "actualOut": [
+        185,
+        185,
+        185
+      ],
+      "status": "complete",
+      "exactAA": true,
+      "exactAudit": true,
+      "safetyViolations": 0,
+      "auditDiff": {}
+    },
+    {
+      "seed": 3701888254,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "tapeSha256": "c843476da1feedde0179f2a0c5ccf60018d231fb0a04533cc1aae88f8d42e981",
+      "receiptSha256": "621b0fcc9b7615a007f600e6b59a0372c59ee1ec0ad4f91883dad3749fc4dacf",
+      "orders": 487,
+      "stopS": 1800,
+      "actualOut": [
+        405,
+        405,
+        404
+      ],
+      "status": "INVALID_OR_NONDETERMINISTIC",
+      "exactAA": true,
+      "exactAudit": false,
+      "safetyViolations": 0,
+      "auditDiff": {
+        "IN04-0012": {
+          "firstPickupStartS": [
+            1525.0244887045246,
+            1525.0244887045244
+          ],
+          "firstLoadCompleteS": [
+            1529.0244887045246,
+            1529.0244887045244
+          ],
+          "deliveredAtS": [
+            1637.3427237885655,
+            1637.3427237885653
+          ]
+        },
+        "IN04-0016": {
+          "firstPickupStartS": [
+            1529.0244887045246,
+            1529.0244887045244
+          ],
+          "firstLoadCompleteS": [
+            1533.0244887045246,
+            1533.0244887045244
+          ],
+          "deliveredAtS": [
+            1641.95810840395,
+            1641.9581084039498
+          ]
+        },
+        "IN04-0019": {
+          "firstPickupStartS": [
+            1533.0244887045246,
+            1533.0244887045244
+          ],
+          "firstLoadCompleteS": [
+            1537.0244887045246,
+            1537.0244887045244
+          ],
+          "deliveredAtS": [
+            1646.5734930193348,
+            1646.5734930193344
+          ]
+        },
+        "IN04-0068": {
+          "lastStatus": [
+            "waiting",
+            "reserved"
+          ]
+        },
+        "IN05-0017": {
+          "firstPickupStartS": [
+            1791.8455675105083,
+            null
+          ],
+          "firstLoadCompleteS": [
+            1794.8455675105083,
+            null
+          ],
+          "lastStatus": [
+            "onboard",
+            "waiting"
+          ]
+        },
+        "IN04-0075": {
+          "lastStatus": [
+            "waiting",
+            "reserved"
+          ]
+        },
+        "IN07-0042": {
+          "lastStatus": [
+            "waiting",
+            "reserved"
+          ]
+        },
+        "IN01-0039": {
+          "lastStatus": [
+            "waiting",
+            "reserved"
+          ]
+        },
+        "IN05-0020": {
+          "firstPickupStartS": [
+            1794.8455675105083,
+            null
+          ],
+          "firstLoadCompleteS": [
+            1797.8455675105083,
+            null
+          ],
+          "lastStatus": [
+            "onboard",
+            "waiting"
+          ]
+        },
+        "IN07-0043": {
+          "lastStatus": [
+            "waiting",
+            "reserved"
+          ]
+        },
+        "IN04-0081": {
+          "lastStatus": [
+            "waiting",
+            "reserved"
+          ]
+        },
+        "IN03-0046": {
+          "lastStatus": [
+            "reserved",
+            "waiting"
+          ]
+        },
+        "IN07-0044": {
+          "lastStatus": [
+            "waiting",
+            "reserved"
+          ]
+        },
+        "IN01-0040": {
+          "lastStatus": [
+            "reserved",
+            "waiting"
+          ]
+        },
+        "IN09-0041": {
+          "firstPickupStartS": [
+            1758.3348316341685,
+            null
+          ],
+          "firstLoadCompleteS": [
+            1762.3348316341685,
+            null
+          ],
+          "deliveredAtS": [
+            1794.8116924659353,
+            null
+          ],
+          "lastStatus": [
+            "delivered",
+            "reserved"
+          ]
+        },
+        "IN07-0045": {
+          "lastStatus": [
+            "reserved",
+            "waiting"
+          ]
+        },
+        "IN03-0047": {
+          "lastStatus": [
+            "reserved",
+            "waiting"
+          ]
+        }
+      }
+    }
+  ]
+}
