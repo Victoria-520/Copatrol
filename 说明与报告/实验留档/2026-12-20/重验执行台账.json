@@ -1149,6 +1149,26 @@
         116
       ],
       "sourceChangedInFormal": false
+    },
+    {
+      "marker": "【新】",
+      "key": "自然审计补故障牵引与退潮",
+      "file": "【新】原生事件审计-故障与退潮阳性对照.json",
+      "fixtures": 2,
+      "out": [
+        27,
+        103
+      ],
+      "towCommits": 1,
+      "snapshots": 522,
+      "exact": true
+    },
+    {
+      "marker": "【新】",
+      "key": "15原生等待扣电五固定例",
+      "file": "【新】15实际等待扣电-五个机制固定例.json",
+      "fixedCasesPassed": 5,
+      "profitClaim": false
     }
   ],
   "originalRawRetained": true,

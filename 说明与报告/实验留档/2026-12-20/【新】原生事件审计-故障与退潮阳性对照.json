@@ -1,0 +1,293 @@
+{
+  "marker": "【新】",
+  "scope": "孤立审计原型阳性覆盖，不是生产变更。故障牵引及爆单退潮各一个受控场景；同一程序、同一带、一次推进，不降低原验收。",
+  "fault": {
+    "plain": {
+      "schema": "copatrol-natural-audit-cross-scenario-v1",
+      "kind": "fault",
+      "mode": "plain",
+      "seed": 20261111,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "fixtureHash": "2dd970daab3023ba412b96ae69af14b3e9ac7f25d687b67ec3bdb0ec5b4f0fd1",
+      "orderHash": "bd422c11522cd697bb88f46811bc76e0c0ff64e2d8e8c274215ff88b57db85cf",
+      "map": {
+        "mapId": "warehouse-l60x38",
+        "mapSource": "builtin",
+        "mapPath": null,
+        "mapSha256": "fb8e500fccc590f5a84897955d63d973a8c75ff2abcb038b042594c637e754f1"
+      },
+      "config": {
+        "scenario": "normal",
+        "seed": 20261111,
+        "durationS": 260,
+        "drainS": 0,
+        "totalS": 260,
+        "rate": 12,
+        "budgetMode": "logical",
+        "armSpec": "baseline",
+        "coordinationVariant": "baseline",
+        "lateRecovery04": false,
+        "eta2b": false,
+        "coordinationRelay": false,
+        "coordinationTraffic": false,
+        "coordinationLocalGuidance": false,
+        "prefixHorizonS": null,
+        "coordinationBudgetMs": null,
+        "logicalUnitsPerMs": 250
+      },
+      "actualOut": 27,
+      "repairs": 1,
+      "charges": 0,
+      "final": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "actionAudit": null,
+      "observations": {
+        "samples": 0,
+        "addedUnits": 0,
+        "maxGapS": 0,
+        "lastS": null,
+        "invalidSnapshots": 0,
+        "violations": [],
+        "byFaultPhase": {},
+        "towMotionSamples": 0,
+        "chargedSamples": 0,
+        "byBurstPhase": {}
+      }
+    },
+    "natural": {
+      "schema": "copatrol-natural-audit-cross-scenario-v1",
+      "kind": "fault",
+      "mode": "natural",
+      "seed": 20261111,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "fixtureHash": "2dd970daab3023ba412b96ae69af14b3e9ac7f25d687b67ec3bdb0ec5b4f0fd1",
+      "orderHash": "bd422c11522cd697bb88f46811bc76e0c0ff64e2d8e8c274215ff88b57db85cf",
+      "map": {
+        "mapId": "warehouse-l60x38",
+        "mapSource": "builtin",
+        "mapPath": null,
+        "mapSha256": "fb8e500fccc590f5a84897955d63d973a8c75ff2abcb038b042594c637e754f1"
+      },
+      "config": {
+        "scenario": "normal",
+        "seed": 20261111,
+        "durationS": 260,
+        "drainS": 0,
+        "totalS": 260,
+        "rate": 12,
+        "budgetMode": "logical",
+        "armSpec": "baseline",
+        "coordinationVariant": "baseline",
+        "lateRecovery04": false,
+        "eta2b": false,
+        "coordinationRelay": false,
+        "coordinationTraffic": false,
+        "coordinationLocalGuidance": false,
+        "prefixHorizonS": null,
+        "coordinationBudgetMs": null,
+        "logicalUnitsPerMs": 250
+      },
+      "actualOut": 27,
+      "repairs": 1,
+      "charges": 0,
+      "final": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "actionAudit": {
+        "commits": 48,
+        "towCommits": 1,
+        "entries": 11859,
+        "intervalChecks": 300273,
+        "pickups": 31,
+        "deliveries": 27
+      },
+      "observations": {
+        "samples": 131,
+        "addedUnits": 0,
+        "maxGapS": 3,
+        "lastS": 260,
+        "invalidSnapshots": 0,
+        "violations": [],
+        "byFaultPhase": {
+          "none": 3,
+          "scheduled": 48,
+          "repair": 7,
+          "done": 73
+        },
+        "towMotionSamples": 15,
+        "chargedSamples": 0,
+        "byBurstPhase": {
+          "0": 131
+        }
+      },
+      "exactAgainstPlain": true,
+      "positive": true,
+      "passed": true
+    }
+  },
+  "ebb": {
+    "plain": {
+      "schema": "copatrol-natural-audit-cross-scenario-v1",
+      "kind": "ebb",
+      "mode": "plain",
+      "seed": 20261111,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "fixtureHash": "a72d385da01712c345cf56ae4d043aa2b8c99436462f92a3f894042797c4af3b",
+      "orderHash": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+      "map": {
+        "mapId": "warehouse-l60x38",
+        "mapSource": "builtin",
+        "mapPath": null,
+        "mapSha256": "fb8e500fccc590f5a84897955d63d973a8c75ff2abcb038b042594c637e754f1"
+      },
+      "config": {
+        "scenario": "double11",
+        "seed": 20261111,
+        "durationS": 660,
+        "drainS": 120,
+        "totalS": 780,
+        "rate": 12,
+        "budgetMode": "logical",
+        "armSpec": "combined+04+eta2b+ph40",
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": true,
+        "coordinationRelay": false,
+        "coordinationTraffic": true,
+        "coordinationLocalGuidance": true,
+        "prefixHorizonS": 40,
+        "coordinationBudgetMs": 200,
+        "logicalUnitsPerMs": 250
+      },
+      "actualOut": 103,
+      "repairs": 0,
+      "charges": 0,
+      "final": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "actionAudit": null,
+      "observations": {
+        "samples": 0,
+        "addedUnits": 0,
+        "maxGapS": 0,
+        "lastS": null,
+        "invalidSnapshots": 0,
+        "violations": [],
+        "byFaultPhase": {},
+        "towMotionSamples": 0,
+        "chargedSamples": 0,
+        "byBurstPhase": {}
+      }
+    },
+    "natural": {
+      "schema": "copatrol-natural-audit-cross-scenario-v1",
+      "kind": "ebb",
+      "mode": "natural",
+      "seed": 20261111,
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "fixtureHash": "a72d385da01712c345cf56ae4d043aa2b8c99436462f92a3f894042797c4af3b",
+      "orderHash": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f",
+      "map": {
+        "mapId": "warehouse-l60x38",
+        "mapSource": "builtin",
+        "mapPath": null,
+        "mapSha256": "fb8e500fccc590f5a84897955d63d973a8c75ff2abcb038b042594c637e754f1"
+      },
+      "config": {
+        "scenario": "double11",
+        "seed": 20261111,
+        "durationS": 660,
+        "drainS": 120,
+        "totalS": 780,
+        "rate": 12,
+        "budgetMode": "logical",
+        "armSpec": "combined+04+eta2b+ph40",
+        "coordinationVariant": "combined",
+        "lateRecovery04": true,
+        "eta2b": true,
+        "coordinationRelay": false,
+        "coordinationTraffic": true,
+        "coordinationLocalGuidance": true,
+        "prefixHorizonS": 40,
+        "coordinationBudgetMs": 200,
+        "logicalUnitsPerMs": 250
+      },
+      "actualOut": 103,
+      "repairs": 0,
+      "charges": 0,
+      "final": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "actionAudit": {
+        "commits": 508,
+        "towCommits": 0,
+        "entries": 27248,
+        "intervalChecks": 74408,
+        "pickups": 119,
+        "deliveries": 103
+      },
+      "observations": {
+        "samples": 391,
+        "addedUnits": 0,
+        "maxGapS": 2.7672000000000025,
+        "lastS": 780,
+        "invalidSnapshots": 0,
+        "violations": [],
+        "byFaultPhase": {
+          "none": 391
+        },
+        "towMotionSamples": 0,
+        "chargedSamples": 0,
+        "byBurstPhase": {
+          "0": 43,
+          "1": 127,
+          "2": 221
+        }
+      },
+      "exactAgainstPlain": true,
+      "positive": true,
+      "passed": true
+    }
+  },
+  "detectorTests": {
+    "passed": 2,
+    "scope": "isolated existing shape, injected overlap/energy/overload/cargo fixture and actual fault/tow repair lifecycle. Not validation of snapshot coverage for every short transient."
+  }
+}
