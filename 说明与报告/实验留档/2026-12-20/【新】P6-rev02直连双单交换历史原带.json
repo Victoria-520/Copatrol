@@ -1,0 +1,444 @@
+{
+  "marker": "【新】隔离",
+  "caseSha256": "7637aede1b32ebc9c3664adf2bfd42f4fd3749c8f4024cea69044e8b55208cb7",
+  "scope": "原旧单项归档订单带、当前同初态、原可恢复组合与逻辑工量；非历史精确复现。自然事件辅助审计不替代原正式标准。",
+  "rows": [
+    {
+      "seed": 1660144325,
+      "tapeSha256": "f516913019f120b068266dc4ff141e822526788a8f5b95ceae67f813d866b5a2",
+      "control": {
+        "receiptSha256": "3374f22985cf15a8d3dc3a63db2a9195daa59c64da30759ffdbf489be50e4468",
+        "identity": "f84a36395160f643bfcb4279c0969ef54fefb535dccb37a829742f113a3ed41d",
+        "orders": 240,
+        "actual": 217,
+        "firstLoad": 227,
+        "missed300": 7,
+        "phase": {
+          "delivered": 217,
+          "onboard": 10,
+          "reserved": 13
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "c423152f7a7dbdaa985f174430f92d1202b50557a969b6c72c1ecdcc4496c5b6",
+        "identity": "f84a36395160f643bfcb4279c0969ef54fefb535dccb37a829742f113a3ed41d",
+        "orders": 240,
+        "actual": 217,
+        "firstLoad": 227,
+        "missed300": 7,
+        "phase": {
+          "delivered": 217,
+          "onboard": 10,
+          "reserved": 13
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 1701280208,
+      "tapeSha256": "2d254623e4ef298f04d89109e4e9c626ab62fc648140503daf7d1dff6c8165b2",
+      "control": {
+        "receiptSha256": "a2291fae346a173b8734d2544d4053e1b988c038511cf39ef1af0034c4324ad3",
+        "identity": "152f10778e378d5bfc35b7ca5d20f793c4c40e5c5af41b6c18534eb593bfdac6",
+        "orders": 240,
+        "actual": 217,
+        "firstLoad": 224,
+        "missed300": 4,
+        "phase": {
+          "delivered": 217,
+          "onboard": 7,
+          "reserved": 16
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "b9b07616479095d54d6e96e4166e231a1509366624071c972fc87fa8e7a7c55d",
+        "identity": "152f10778e378d5bfc35b7ca5d20f793c4c40e5c5af41b6c18534eb593bfdac6",
+        "orders": 240,
+        "actual": 217,
+        "firstLoad": 224,
+        "missed300": 4,
+        "phase": {
+          "delivered": 217,
+          "onboard": 7,
+          "reserved": 16
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 1959793855,
+      "tapeSha256": "dd3586795b67381c8baae6dc25a5922faffd6e0bef30f73811662c1e60235c25",
+      "control": {
+        "receiptSha256": "fda8897243f7a8465f7f1748fee4482a503b0738d3f1c911df6a10cb6073e99d",
+        "identity": "270fc89d1e5874e65ef5ac6b5b6ff3bb6d406602b32fc6f9480dfd11301422c3",
+        "orders": 240,
+        "actual": 216,
+        "firstLoad": 224,
+        "missed300": 5,
+        "phase": {
+          "delivered": 216,
+          "onboard": 8,
+          "reserved": 16
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "e273b6ceb421fb5d0e6a924a6fc06647134838c210e3565663880c796bc348a1",
+        "identity": "270fc89d1e5874e65ef5ac6b5b6ff3bb6d406602b32fc6f9480dfd11301422c3",
+        "orders": 240,
+        "actual": 216,
+        "firstLoad": 224,
+        "missed300": 5,
+        "phase": {
+          "delivered": 216,
+          "onboard": 8,
+          "reserved": 16
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 2803575912,
+      "tapeSha256": "c06f52aa40a2c876fa7e957e019ff7c46884a8501a9ea755255a7fe39fef59bb",
+      "control": {
+        "receiptSha256": "86124f967230acec7ce968f2d7257992c8f3621d948563a363351318dfff831a",
+        "identity": "22c18e43fd13517a261bcb56b9534ae62a6c1f73daccee8887f32b0f54fb0d8f",
+        "orders": 240,
+        "actual": 218,
+        "firstLoad": 225,
+        "missed300": 1,
+        "phase": {
+          "delivered": 218,
+          "onboard": 7,
+          "reserved": 14,
+          "waiting": 1
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "38ce3df7f966d69e1405c38daa2db4aa6281d4e832878c45c392b31c8269494c",
+        "identity": "22c18e43fd13517a261bcb56b9534ae62a6c1f73daccee8887f32b0f54fb0d8f",
+        "orders": 240,
+        "actual": 218,
+        "firstLoad": 225,
+        "missed300": 1,
+        "phase": {
+          "delivered": 218,
+          "onboard": 7,
+          "reserved": 14,
+          "waiting": 1
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 3410383908,
+      "tapeSha256": "230539c71c457627534c45428f0cb9d5dd438645bcc17d2ea9dbba9efa0689dd",
+      "control": {
+        "receiptSha256": "9cf911b6430618707e0875c940cc83499de3ae4094c00f099e906eb35c59923f",
+        "identity": "d06e7908365d325a3592f350e18413dd0451e5509645693180619a47c6a41ecb",
+        "orders": 240,
+        "actual": 215,
+        "firstLoad": 221,
+        "missed300": 9,
+        "phase": {
+          "delivered": 215,
+          "onboard": 6,
+          "reserved": 19
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "eb6574dc482a3d468d8c094f4500f10492dc0bba5dd8df091d9dc41a458d9e91",
+        "identity": "d06e7908365d325a3592f350e18413dd0451e5509645693180619a47c6a41ecb",
+        "orders": 240,
+        "actual": 215,
+        "firstLoad": 221,
+        "missed300": 9,
+        "phase": {
+          "delivered": 215,
+          "onboard": 6,
+          "reserved": 19
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 3566723424,
+      "tapeSha256": "cc1ec2a32ea2750bc48ab7dc71e66bdb7ab1e2726608276c0d601e32a4c5a04e",
+      "control": {
+        "receiptSha256": "3fb01a68c2822ebca0cd582a2d7cb9b9cdacde7a0a6e397c19f6c49f21e074cd",
+        "identity": "46650d7a018d7e9a0d45dd09cb6b0b0b0d60e19fc988c29a04748af14537e9d5",
+        "orders": 240,
+        "actual": 217,
+        "firstLoad": 225,
+        "missed300": 6,
+        "phase": {
+          "delivered": 217,
+          "reserved": 14,
+          "onboard": 8,
+          "waiting": 1
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "0c173da9ec6f7be4941e70d91738aa3da911cbba28e3ee4046c3920a99ba378a",
+        "identity": "46650d7a018d7e9a0d45dd09cb6b0b0b0d60e19fc988c29a04748af14537e9d5",
+        "orders": 240,
+        "actual": 217,
+        "firstLoad": 225,
+        "missed300": 6,
+        "phase": {
+          "delivered": 217,
+          "reserved": 14,
+          "onboard": 8,
+          "waiting": 1
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 3720225155,
+      "tapeSha256": "b5d8542f291e7db578117629f4f05ee32a70412d3eb809a59dfe27d51b4cc212",
+      "control": {
+        "receiptSha256": "e017099b2086d2d84661308e5ddbb5beeb6313a5e234e53f1aa6c83d1ab29fd0",
+        "identity": "4df24e7ea5f5445e47be2498d092bf849bf4c2c026b32d06fbb206281808a090",
+        "orders": 240,
+        "actual": 220,
+        "firstLoad": 227,
+        "missed300": 4,
+        "phase": {
+          "delivered": 220,
+          "reserved": 12,
+          "onboard": 7,
+          "waiting": 1
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "0874c0e819f771846bdd3224cc8885ecae4b18f34c71387653ad63faa67d7811",
+        "identity": "4df24e7ea5f5445e47be2498d092bf849bf4c2c026b32d06fbb206281808a090",
+        "orders": 240,
+        "actual": 220,
+        "firstLoad": 227,
+        "missed300": 4,
+        "phase": {
+          "delivered": 220,
+          "reserved": 12,
+          "onboard": 7,
+          "waiting": 1
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 481574144,
+      "tapeSha256": "d5edcaeee20b4fa66a533192c80d1acf87f67e3ef515403041c44fc5fdcc7b6e",
+      "control": {
+        "receiptSha256": "c6e860179e0457e2e96a976b84f347252a08511161dca9b730c0d802506e7d8d",
+        "identity": "4d896cf6427bc465daefc6c32bd3f66ef9981187b4722cef5cf69bb843baab24",
+        "orders": 240,
+        "actual": 216,
+        "firstLoad": 225,
+        "missed300": 1,
+        "phase": {
+          "delivered": 216,
+          "onboard": 9,
+          "reserved": 15
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "8b6f7881517b3719f0e2456f2afb0a8a9d17f9378712a71979a27b11d616b149",
+        "identity": "4d896cf6427bc465daefc6c32bd3f66ef9981187b4722cef5cf69bb843baab24",
+        "orders": 240,
+        "actual": 216,
+        "firstLoad": 225,
+        "missed300": 1,
+        "phase": {
+          "delivered": 216,
+          "onboard": 9,
+          "reserved": 15
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 503775844,
+      "tapeSha256": "dc4e1d01897897385ea2034abc1e797b41855e3278a7507d7e36e3b97fa463ea",
+      "control": {
+        "receiptSha256": "dd00b3eef3115e55bd1761bf07c476e220463590c1ae23acb6382eff9dc4ebdb",
+        "identity": "28c4f643d2a4165582eb6efe7d77e36d27917b4898ac5811504f7b19a9aa67ee",
+        "orders": 240,
+        "actual": 215,
+        "firstLoad": 226,
+        "missed300": 3,
+        "phase": {
+          "delivered": 215,
+          "onboard": 11,
+          "reserved": 14
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "5ad6232663efcc9837c42294bcceb4a2ff00d11fb76b18d681d6e5ec4868bca0",
+        "identity": "28c4f643d2a4165582eb6efe7d77e36d27917b4898ac5811504f7b19a9aa67ee",
+        "orders": 240,
+        "actual": 215,
+        "firstLoad": 226,
+        "missed300": 3,
+        "phase": {
+          "delivered": 215,
+          "onboard": 11,
+          "reserved": 14
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    },
+    {
+      "seed": 748975927,
+      "tapeSha256": "3c476439a93ca4e6e36e04acc89f3afd0dea2751c0416ffd1c638a897a1596d8",
+      "control": {
+        "receiptSha256": "c5c3aecf921d758480d139b402f9195a2f23399ba7fbdebe348de9a6804c8887",
+        "identity": "af8010ba1af156fe49e4be5573064348406b78a758f12658aa868e203ff886f5",
+        "orders": 240,
+        "actual": 219,
+        "firstLoad": 227,
+        "missed300": 4,
+        "phase": {
+          "delivered": 219,
+          "onboard": 8,
+          "reserved": 13
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "789cb9d9ab008a43f051c8077c1e7509c26392f14286dea3dc67b3fb9857d3cd",
+        "identity": "af8010ba1af156fe49e4be5573064348406b78a758f12658aa868e203ff886f5",
+        "orders": 240,
+        "actual": 219,
+        "firstLoad": 227,
+        "missed300": 4,
+        "phase": {
+          "delivered": 219,
+          "onboard": 8,
+          "reserved": 13
+        },
+        "inserted": 0,
+        "reassigned": 0,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    }
+  ],
+  "totals": {
+    "control": {
+      "orders": 2400,
+      "actual": 2170,
+      "firstLoad": 2251,
+      "missed300": 44,
+      "inserted": 0,
+      "reassigned": 0
+    },
+    "on": {
+      "orders": 2400,
+      "actual": 2170,
+      "firstLoad": 2251,
+      "missed300": 44,
+      "inserted": 0,
+      "reassigned": 0
+    }
+  },
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "changedFlag": "directTwoOrderSwap",
+  "interpretation": "十个原种子逐单零差，未单独见证真实交换或净工量，维持隔离，不判普遍无效。至此旧37中30组补跑共60臂全部通过隔离验收，另5组rev01已由普通主批覆盖，剩2个rev11原登记连续进件并无真实退潮，不能补写为退潮阳性。旧源码/历史初态不冒称精确复现，正式版本及主批140/145不变。"
+}

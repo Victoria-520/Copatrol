@@ -1410,6 +1410,33 @@
         232,
         231
       ]
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P6-rev02直连双单交换历史原带",
+      "file": "【新】P6-rev02直连双单交换历史原带.json",
+      "arms": 20,
+      "seeds": 10,
+      "actualOut": [
+        2170,
+        2170
+      ],
+      "missed300": [
+        44,
+        44
+      ],
+      "diffOrders": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
     }
   ],
   "originalRawRetained": true,
@@ -1455,14 +1482,14 @@
     "latestRunEndedBeijing": "2026-12-20T11:34:02+08:00"
   },
   "currentWork": {
-    "asOf": "2026-12-20T15:03:00+08:00",
+    "asOf": "2026-12-20T15:25:00+08:00",
     "status": "RESUMED_CLOUD_ONLY_SERIAL",
     "primaryAccepted": 140,
     "primaryExecuted": 145,
     "formalProgramChanged": false,
     "historicalOld37QueuedPairs": 30,
-    "historicalOld37CompletePairs": 20,
-    "historicalOld37Current": "rev02"
+    "historicalOld37CompletePairs": 30,
+    "historicalOld37Current": "night-aa"
   },
   "pendingEvidence": [
     {
