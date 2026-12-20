@@ -1190,6 +1190,24 @@
       ],
       "nativeInsertCommitted": 149,
       "nativeReassignCommitted": 23
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "在线派单12档659604278停滞反例追踪",
+      "file": "【新】在线派单12档659604278停滞反例追踪.json",
+      "seed": 659604278,
+      "actualOut": [
+        127,
+        72
+      ],
+      "lastCommittedRound": [
+        1455,
+        789
+      ],
+      "firstCensusWithFinalOut": [
+        1272,
+        817.5
+      ]
     }
   ],
   "originalRawRetained": true,
@@ -1235,8 +1253,8 @@
     "latestRunEndedBeijing": "2026-12-20T11:34:02+08:00"
   },
   "currentWork": {
-    "asOf": "2026-12-20T12:57:00+08:00",
-    "status": "NEW_VALIDATION_PAUSED_OPTIMIZATION_IDEAS_ONLY",
+    "asOf": "2026-12-20T13:01:02+08:00",
+    "status": "RESUMED_CLOUD_ONLY_SERIAL",
     "primaryAccepted": 140,
     "primaryExecuted": 145,
     "formalProgramChanged": false

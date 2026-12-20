@@ -1,0 +1,255 @@
+{
+  "marker": "【新】隔离",
+  "seed": 659604278,
+  "scope": "actual traced full result same as reference; end-of-round censuses not exact unload timestamps; no causal inference from one case",
+  "traces": [
+    {
+      "name": "joint-base",
+      "receiptSha256": "db60742280b2bb4a52ce1c8f55c2be99544d7901a8419198cc40869990cc1e78",
+      "rounds": 1201,
+      "totals": {
+        "proposed": 0,
+        "inserted": 0,
+        "reassigned": 0
+      },
+      "out": 127,
+      "firstCensusWithFinalOut": 1272,
+      "lastCommittedRound": 1455,
+      "lastEditRound": null,
+      "snapshots": [
+        {
+          "t": 300,
+          "before": {
+            "ds": {
+              "waiting": 15,
+              "reserved": 2,
+              "onboard": 16,
+              "delivered": 27,
+              "notReleased": 297
+            },
+            "loaded": 0,
+            "ready": 38,
+            "loadedWaiting": 5,
+            "activeMissions": 17,
+            "fullOrderStateSha": "7e5d81992856abcaa99008305d07f634b0c6ebcd8ec2c095c926df417d6f37f6",
+            "fullVehicleStateSha": "cf71ac479c56187f271ab25cda18075c798fb6e12428ce9f48409833add84b1d"
+          }
+        },
+        {
+          "t": 600,
+          "before": {
+            "ds": {
+              "waiting": 54,
+              "reserved": 1,
+              "onboard": 18,
+              "delivered": 48,
+              "notReleased": 236
+            },
+            "loaded": 0,
+            "ready": 41,
+            "loadedWaiting": 6,
+            "activeMissions": 14,
+            "fullOrderStateSha": "2809e9850303611412e58650f27b19d5c89f2de2a7798fc2c407d97b1c644714",
+            "fullVehicleStateSha": "9e4879913f33d109a6f498971b279dcc76f5792c0b198dd8e4d4bbdcc43112ce"
+          }
+        },
+        {
+          "t": 900,
+          "before": {
+            "ds": {
+              "waiting": 79,
+              "reserved": 9,
+              "onboard": 12,
+              "delivered": 81,
+              "notReleased": 176
+            },
+            "loaded": 0,
+            "ready": 37,
+            "loadedWaiting": 3,
+            "activeMissions": 16,
+            "fullOrderStateSha": "fc2a8bd601df5e76881d8be9ea185648155c3c899fa8a1dd58f9c0a32de4ad08",
+            "fullVehicleStateSha": "fc19c00276ab5568180c4e668d231f4a4c82e2975032bf1a244d29c4bed321ec"
+          }
+        },
+        {
+          "t": 1200,
+          "before": {
+            "ds": {
+              "waiting": 97,
+              "reserved": 2,
+              "onboard": 26,
+              "delivered": 116,
+              "notReleased": 116
+            },
+            "loaded": 0,
+            "ready": 40,
+            "loadedWaiting": 5,
+            "activeMissions": 15,
+            "fullOrderStateSha": "c1514de8618dfe1eb178b695863f631d93501fae593c9ec54971edfec2108ee2",
+            "fullVehicleStateSha": "13beaf512144430dd0fa19d584e0f363c6d7d20a9eb91b3b279e090874e0d220"
+          }
+        },
+        {
+          "t": 1500,
+          "before": {
+            "ds": {
+              "waiting": 158,
+              "reserved": 2,
+              "onboard": 15,
+              "delivered": 127,
+              "notReleased": 55
+            },
+            "loaded": 0,
+            "ready": 50,
+            "loadedWaiting": 8,
+            "activeMissions": 9,
+            "fullOrderStateSha": "f8180947ee9cf1a3e7c9c60715abb4108b7b70083c631c261576cbb742649e58",
+            "fullVehicleStateSha": "da6a39e4c8258721ce3fad96624deb2a782e5ac88a531226a2ea5cc2c459f043"
+          }
+        },
+        {
+          "t": 1798.5,
+          "before": {
+            "ds": {
+              "waiting": 212,
+              "reserved": 2,
+              "onboard": 15,
+              "delivered": 127,
+              "notReleased": 1
+            },
+            "loaded": 0,
+            "ready": 50,
+            "loadedWaiting": 8,
+            "activeMissions": 9,
+            "fullOrderStateSha": "4567ffe9022232441cff46f857eff0ee464795d34ca50d11a0471e091776d240",
+            "fullVehicleStateSha": "9defb673aff57b9fe50dde9ea73e60478af42cd05105849553cbc61a34c2ce91"
+          }
+        }
+      ]
+    },
+    {
+      "name": "online-on",
+      "receiptSha256": "6f5dc30ad04d750d929397bdf2bdd97b35ee4e8b17d83a5e652e5916ba780e86",
+      "rounds": 1201,
+      "totals": {
+        "proposed": 178,
+        "inserted": 43,
+        "reassigned": 6
+      },
+      "out": 72,
+      "firstCensusWithFinalOut": 817.5,
+      "lastCommittedRound": 789,
+      "lastEditRound": 643.5,
+      "snapshots": [
+        {
+          "t": 300,
+          "before": {
+            "ds": {
+              "waiting": 2,
+              "reserved": 8,
+              "onboard": 18,
+              "delivered": 32,
+              "notReleased": 297
+            },
+            "loaded": 0,
+            "ready": 38,
+            "loadedWaiting": 5,
+            "activeMissions": 18,
+            "fullOrderStateSha": "94d8b7427e7a1d6bf1208089fbd9e12f1877f6ce16fb000f91477f9f5df8d1f8",
+            "fullVehicleStateSha": "296462c926c4a1351e5e7aceae267e52be31f6dec87c53d0e1f13effd495f12f"
+          }
+        },
+        {
+          "t": 600,
+          "before": {
+            "ds": {
+              "waiting": 19,
+              "reserved": 6,
+              "onboard": 33,
+              "delivered": 63,
+              "notReleased": 236
+            },
+            "loaded": 0,
+            "ready": 37,
+            "loadedWaiting": 5,
+            "activeMissions": 18,
+            "fullOrderStateSha": "e7af12a96062139798a749c8ea140e1c935c9f5a98380bfbce7aa62777731f5e",
+            "fullVehicleStateSha": "ab109d619a31300252263326a4e159d79e3ced041b89b14f6ae52a647d967695"
+          }
+        },
+        {
+          "t": 900,
+          "before": {
+            "ds": {
+              "waiting": 75,
+              "reserved": 0,
+              "onboard": 34,
+              "delivered": 72,
+              "notReleased": 176
+            },
+            "loaded": 0,
+            "ready": 50,
+            "loadedWaiting": 15,
+            "activeMissions": 15,
+            "fullOrderStateSha": "8e12dfb59e20d136cec990ab7e01b8407199889a82f791afeb60180caea47113",
+            "fullVehicleStateSha": "eb9adaea8e19ac4cfaf537cddf35320647368c4ae0835a71c0ddc8268de89e21"
+          }
+        },
+        {
+          "t": 1200,
+          "before": {
+            "ds": {
+              "waiting": 135,
+              "reserved": 0,
+              "onboard": 34,
+              "delivered": 72,
+              "notReleased": 116
+            },
+            "loaded": 0,
+            "ready": 50,
+            "loadedWaiting": 15,
+            "activeMissions": 15,
+            "fullOrderStateSha": "b9778d2ec1fd3a4e34d94b8feb606416eb0773ec7fa9fd261fdafc15a46d9e4f",
+            "fullVehicleStateSha": "b81cbfd9f766f7be8ad6a6efe56d2aedb2b01414774860f89d014cd9e8f9aefc"
+          }
+        },
+        {
+          "t": 1500,
+          "before": {
+            "ds": {
+              "waiting": 196,
+              "reserved": 0,
+              "onboard": 34,
+              "delivered": 72,
+              "notReleased": 55
+            },
+            "loaded": 0,
+            "ready": 50,
+            "loadedWaiting": 15,
+            "activeMissions": 15,
+            "fullOrderStateSha": "ee37d185f1efc243236915be291e5375e47b1b3fbf80d37c112dd316aee63e10",
+            "fullVehicleStateSha": "60b630eea29a1c500bd54333956b32ad1b7cc45736004ffa3e4462cf25b3246a"
+          }
+        },
+        {
+          "t": 1798.5,
+          "before": {
+            "ds": {
+              "waiting": 250,
+              "reserved": 0,
+              "onboard": 34,
+              "delivered": 72,
+              "notReleased": 1
+            },
+            "loaded": 0,
+            "ready": 50,
+            "loadedWaiting": 15,
+            "activeMissions": 15,
+            "fullOrderStateSha": "20ad9331b1f680ae40f64f8de0b4756330ce0cda9f4f3a8b3776763a04a4ca67",
+            "fullVehicleStateSha": "9249ef35c1f10818579609bd1650dbb89b2a94512d1858b084b6cf72f6bae6fb"
+          }
+        }
+      ]
+    }
+  ]
+}
