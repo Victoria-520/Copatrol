@@ -1,0 +1,71 @@
+{
+  "marker": "【新】隔离",
+  "caseSha256": "7637aede1b32ebc9c3664adf2bfd42f4fd3749c8f4024cea69044e8b55208cb7",
+  "scope": "原旧单项归档订单带、当前同初态、原可恢复组合与逻辑工量；非历史精确复现。自然事件辅助审计不替代原正式标准。",
+  "rows": [
+    {
+      "seed": 3180292608,
+      "tapeSha256": "820cf403cb3fff9d6f77a7e404b3218f944c7625328a51e08846e09421c32aae",
+      "control": {
+        "receiptSha256": "a7929a92c82394178ba6e57812ff8acbe92dd80b151cfcae091a37e0392754e0",
+        "identity": "5afc664c76aea5e1ee858cbe3f7537c60155ccfcc832e26dcf3c2f1eaa90e63e",
+        "orders": 240,
+        "actual": 105,
+        "firstLoad": 118,
+        "missed300": 116,
+        "phase": {
+          "delivered": 105,
+          "onboard": 13,
+          "reserved": 2,
+          "waiting": 120
+        },
+        "inserted": 44,
+        "reassigned": 5,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "on": {
+        "receiptSha256": "e427c4e82edab6ab341217564befad05f4928983c6bea121d17c76093e1b2228",
+        "identity": "5afc664c76aea5e1ee858cbe3f7537c60155ccfcc832e26dcf3c2f1eaa90e63e",
+        "orders": 240,
+        "actual": 105,
+        "firstLoad": 118,
+        "missed300": 116,
+        "phase": {
+          "delivered": 105,
+          "onboard": 13,
+          "reserved": 2,
+          "waiting": 120
+        },
+        "inserted": 44,
+        "reassigned": 5,
+        "naturalSamples": 901,
+        "safetyPassed": true
+      },
+      "diffOrders": 0,
+      "lost": {},
+      "gained": {}
+    }
+  ],
+  "totals": {
+    "control": {
+      "orders": 240,
+      "actual": 105,
+      "firstLoad": 118,
+      "missed300": 116,
+      "inserted": 44,
+      "reassigned": 5
+    },
+    "on": {
+      "orders": 240,
+      "actual": 105,
+      "firstLoad": 118,
+      "missed300": 116,
+      "inserted": 44,
+      "reassigned": 5
+    }
+  },
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "changedFlag": "coordinationSafeTakeSend",
+  "interpretation": "当年只归档一个可比原种子，本次沿用恢复出的8件档和共同联合组合，逐单零差；未单独见证合法取送替代实际采用，不评整仓普遍收益。"
+}
