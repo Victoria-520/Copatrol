@@ -16,7 +16,7 @@
     },
     {
       "id": "P2",
-      "status": "NORMAL_MATRIX_100_OF_145_COMPLETE",
+      "status": "NORMAL_MATRIX_105_OF_145_COMPLETE",
       "scope": "37旧单项，15中期条目含16冻结带，分实际开关拆解04、ETA2A/2B、旧5、09、RT；不把新初态冒充旧初态"
     },
     {
@@ -944,6 +944,38 @@
         74
       ],
       "activationCount": null
+    },
+    {
+      "marker": "【新】",
+      "key": "P2-普通8档联合在线派单对照",
+      "file": "【新】P2-普通8档联合在线派单对照.json",
+      "arms": 5,
+      "seeds": 5,
+      "delivered": [
+        284,
+        499
+      ],
+      "missed300": [
+        753,
+        597
+      ],
+      "diffOrders": [
+        154,
+        103,
+        115,
+        96,
+        90
+      ],
+      "activationCount": null,
+      "firstLoaded": [
+        329,
+        615
+      ],
+      "directComparator": {
+        "actualOut": 1087,
+        "missed300": 40,
+        "firstLoaded": 1130
+      }
     }
   ],
   "originalRawRetained": true,
@@ -965,6 +997,6 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE100_OF145_COMPLETE_ONLINE_DISPATCH_RUNNING"
+    "status": "NORMAL_FEATURE105_OF145_COMPLETE_STABLE_STRAIGHT_RUNNING"
   }
 }
