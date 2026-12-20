@@ -1,0 +1,47 @@
+{"t": 0, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 2.55, "resource": null, "order": null}
+{"t": 0, "id": 1, "event": "PARK"}
+{"t": 0, "id": 2, "event": "RESERVE", "x0": 4.0, "x1": 4.0, "resource": null, "order": null}
+{"t": 0, "id": 2, "event": "PARK"}
+{"t": 0, "id": 3, "event": "RESERVE", "x0": 11.5, "x1": 11.5, "resource": null, "order": null}
+{"t": 0, "id": 3, "event": "PARK"}
+{"t": 0, "id": 4, "event": "RESERVE", "x0": 19.0, "x1": 19.0, "resource": null, "order": null}
+{"t": 0, "id": 4, "event": "PARK"}
+{"t": 0.05, "id": 1, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK001"}
+{"t": 0.05, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 1.4, "resource": "C01", "order": null}
+{"t": 0.05, "id": 1, "event": "TO_CHARGER", "x": 2.5500000000000003, "soc": 19.9}
+{"t": 0.05, "id": 2, "event": "ARRIVE", "kg": 5, "litres": 27, "order": "PK002"}
+{"t": 0.05, "id": 2, "event": "RESERVE", "x0": 4.0, "x1": 5.28, "resource": "IN2", "order": "PK002"}
+{"t": 0.05, "id": 2, "event": "PICK", "x": 4.0, "soc": 88.0}
+{"t": 4.95, "id": 2, "event": "LIFT", "x": 5.268856672105344, "soc": 87.98508497497967}
+{"t": 5.65, "id": 1, "event": "RESERVE", "x0": 1.4, "x1": 1.4, "resource": "C01", "order": null}
+{"t": 5.65, "id": 1, "event": "CHARGING", "x": 1.411354876662533, "soc": 19.884666519810867}
+{"t": 8.25, "id": 2, "event": "RESERVE", "x0": 5.28, "x1": 9.85, "resource": "OUT2", "order": null}
+{"t": 8.25, "id": 2, "event": "CARRY", "x": 5.2700294927953335, "soc": 87.97775646257939}
+{"t": 10.2, "id": 2, "event": "FAIL_BRAKE", "x": 5.764171537179457, "soc": 87.97068547476557}
+{"t": 11.85, "id": 2, "event": "FAULT", "x": 6.103486578205175, "soc": 87.96517176048144}
+{"t": 11.85, "id": 3, "event": "APPROACH", "x": 11.5, "soc": 87.9808791045844}
+{"t": 14.05, "id": 1, "event": "RESERVE", "x0": 1.4, "x1": 2.55, "resource": "C01", "order": null}
+{"t": 14.05, "id": 1, "event": "LEAVE_CHARGER", "x": 1.4102005727192415, "soc": 20.2016033686293}
+{"t": 19.45, "id": 1, "event": "RESERVE", "x0": 2.55, "x1": 3.83, "resource": "IN1", "order": "PK001"}
+{"t": 19.45, "id": 1, "event": "PICK", "x": 2.538922177512485, "soc": 20.18664899919726}
+{"t": 22.75, "id": 3, "event": "LINK", "x": 7.205418067564273, "soc": 87.93960792271129}
+{"t": 23.55, "id": 2, "event": "TOWED", "x": 6.104456159463025, "soc": 87.946204394678}
+{"t": 23.55, "id": 3, "event": "TOW", "x": 7.204250538687134, "soc": 87.93830394376536}
+{"t": 24.4, "id": 1, "event": "LIFT", "x": 3.8184145191824377, "soc": 20.171593853844847}
+{"t": 27.7, "id": 1, "event": "RESERVE", "x0": 3.83, "x1": 8.5, "resource": "OUT1", "order": null}
+{"t": 27.7, "id": 1, "event": "CARRY", "x": 3.819651606302684, "soc": 20.16426491854877}
+{"t": 32.85, "id": 2, "event": "REPAIR", "x": 7.795576203350755, "soc": 87.91743567114682}
+{"t": 32.85, "id": 3, "event": "CLEAR", "x": 8.89537076123542, "soc": 87.91393856025475}
+{"t": 38.45, "id": 1, "event": "LOWER", "x": 8.493343355477665, "soc": 20.108982296111968}
+{"t": 41.8, "id": 1, "event": "UNLOADED", "x": 8.494929549628441, "soc": 20.1015724729931}
+{"t": 41.8, "id": 1, "event": "RESERVE", "x0": 8.5, "x1": 7.5, "resource": "OUT1", "order": null}
+{"t": 42.15, "id": 2, "event": "RESERVE", "x0": 7.797230734705287, "x1": 9.85, "resource": "OUT2", "order": null}
+{"t": 42.15, "id": 2, "event": "CARRY", "x": 7.797230734705287, "soc": 87.90235080048483}
+{"t": 42.15, "id": 3, "event": "STANDBY", "x": 11.988662906257181, "soc": 87.88186294543029}
+{"t": 46.75, "id": 1, "event": "RESERVE", "x0": 7.5, "x1": 7.5, "resource": null, "order": null}
+{"t": 46.75, "id": 1, "event": "DONE", "x": 7.512062581044231, "soc": 20.088149330827672}
+{"t": 48.55, "id": 2, "event": "LOWER", "x": 9.844204509132865, "soc": 87.87539779154856}
+{"t": 51.85, "id": 2, "event": "UNLOADED", "x": 9.845619158109464, "soc": 87.86807058560959}
+{"t": 51.85, "id": 2, "event": "RESERVE", "x0": 9.85, "x1": 8.85, "resource": "OUT2", "order": null}
+{"t": 56.8, "id": 2, "event": "RESERVE", "x0": 8.85, "x1": 8.85, "resource": null, "order": null}
+{"t": 56.8, "id": 2, "event": "DONE", "x": 8.862121698912453, "soc": 87.85464398683767}
