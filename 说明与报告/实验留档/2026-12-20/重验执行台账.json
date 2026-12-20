@@ -16,7 +16,7 @@
     },
     {
       "id": "P2",
-      "status": "NORMAL_MATRIX_134_OF_145_ACCEPTED_ONE_HOMES_AUDIT_MISMATCH",
+      "status": "MAIN_NORMAL_MATRIX_EXECUTED_140_ACCEPTED_5_AUDIT_MISMATCH_OTHER_SCOPES_PENDING",
       "scope": "37旧单项，15中期条目含16冻结带，分实际开关拆解04、ETA2A/2B、旧5、09、RT；不把新初态冒充旧初态"
     },
     {
@@ -1112,7 +1112,7 @@
       20261115
     ],
     "scope": "同带隔离机制、30/40秒物理窗口、固定逻辑预算；600s guard four arms extend stop to 960s; existing completed controls can be reused only if conditions match",
-    "status": "NORMAL_FEATURE134_OF145_ACCEPTED_ONE_HOMES_AUDIT_MISMATCH_NORMAL12_RUNNING"
+    "status": "NORMAL_FEATURE145_EXECUTED_140_ACCEPTED_5_AUDIT_DIAGNOSTICS_PENDING"
   },
   "pendingAuditDiagnostics": [
     {
@@ -1124,5 +1124,15 @@
       "seedExcluded": 1374740261,
       "reason": "audit order record not exact: two time fields on IN03-0013 differ by ~2.27e-13 seconds; all audit safety counts zero; no threshold waived"
     }
-  ]
+  ],
+  "stageReadout": {
+    "report": "【新】逻辑时钟重验阶段判断.md",
+    "data": "【新】普通工况145臂验收索引.json",
+    "final": false,
+    "acceptance": {
+      "complete": 140,
+      "INVALID_OR_NONDETERMINISTIC": 5
+    },
+    "latestRunEndedBeijing": "2026-12-20T11:34:02+08:00"
+  }
 }
