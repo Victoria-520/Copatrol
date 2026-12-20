@@ -1133,6 +1133,22 @@
       "addedLogicUnits": 0,
       "originalAcceptanceChanged": false,
       "formalProgramChanged": false
+    },
+    {
+      "marker": "【新】",
+      "key": "P0-2B零发布首处分叉诊断",
+      "file": "【新】P0-2B零发布首处分叉与逻辑工量反证.json",
+      "seed": 20261111,
+      "windowS": 40,
+      "firstObservedDivergenceS": 141,
+      "extraLogicalUnitsAtFork": 26,
+      "syntheticChargeReplicated": true,
+      "actualDeliveries": [
+        68,
+        103,
+        116
+      ],
+      "sourceChangedInFormal": false
     }
   ],
   "originalRawRetained": true,

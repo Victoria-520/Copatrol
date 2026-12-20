@@ -1,0 +1,155 @@
+{
+  "marker": "【新】",
+  "scope": "同带同逻辑工量设置的一个历史种子内诊断；受控改变当轮逻辑工量，不是算法收益或增加工量改版。只定位该样本第一处被观测的订单/车辆/预约差异，不说完整结果全部由26单位解释。",
+  "firstObservedPhysicalDivergenceS": 141,
+  "base": {
+    "record": {
+      "time": 141,
+      "before": {
+        "orders": "612931becbb5e6932fc4d4a6919e84f1c71ad67fee6c031af6046f7fbcb0833c",
+        "vehicles": "46e01f2c8370871082a56b20e8c5e79c3b0418e2c99b52efb84e5dc1dc050828",
+        "calendar": "9d4f7aa253d0a4133acb5b27cfeb716176fc8d0b806ad724075a12800ff08079"
+      },
+      "workStart": 3760253,
+      "stages": [],
+      "roundUnits": 56241,
+      "after": {
+        "orders": "69925fe5fc58eb7b47522be97c043d2354612d43eb478f563b01cee58fcbff75",
+        "vehicles": "9b3d1625e4deff066d927b21b3d7ca3f808b5e07af43c4385a7ccad80ec715a2",
+        "calendar": "6586b167dc709f5284843385044c3716eadd91bb9cc77e8c163df3bf65134ef9"
+      },
+      "twoBPublished": 0
+    },
+    "actualOut": 68,
+    "referenceSha256": "5225222ab98062981010f6f811f88f035f025bf1df1eb791d4ce0247e22bf703",
+    "traceSha256": "e0b0bd2e7ed4e6631be427db8549c62a16b84a2c0bf3abaacafec1ad23d0dd83",
+    "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+    "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f"
+  },
+  "eta2b": {
+    "record": {
+      "time": 141,
+      "before": {
+        "orders": "612931becbb5e6932fc4d4a6919e84f1c71ad67fee6c031af6046f7fbcb0833c",
+        "vehicles": "46e01f2c8370871082a56b20e8c5e79c3b0418e2c99b52efb84e5dc1dc050828",
+        "calendar": "9d4f7aa253d0a4133acb5b27cfeb716176fc8d0b806ad724075a12800ff08079"
+      },
+      "workStart": 3763384,
+      "stages": [
+        {
+          "name": "open",
+          "units": 26,
+          "returned": false
+        }
+      ],
+      "roundUnits": 56219,
+      "after": {
+        "orders": "78b52a8056707fa8c50882801a5d945df1b3edf4cc8f470328cfeb495c654c39",
+        "vehicles": "a6ba89d576f9ea953bbdf211abfacb9a2b4525246ec1080a72b04b2ed3923510",
+        "calendar": "e009db01801a757afb5745723d520bc95f9a5075725176df1f561583a713d6b5"
+      },
+      "twoBPublished": 0
+    },
+    "actualOut": 103,
+    "referenceSha256": "608a24d809a8443800d7069866548996387e11dbf29810f8fe9bb6c845d4ef50",
+    "traceSha256": "a0f25589784c4362a3d8cb932e393783d82d5f23ff3da4c7fc69118298c10616",
+    "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+    "orderSha256": "602f904afe6c706c6adc46b6a8862c88a43080cae322be390b80e6711909475f"
+  },
+  "counterfactuals": [
+    {
+      "schema": "copatrol-twoB-counterfactual-budget-v1",
+      "mode": "noop",
+      "seed": 20261111,
+      "isolation": {
+        "file": "整仓仿真/engine/coordination-world.js",
+        "old": "1f111d16199fa39034212df3f4d9b526b55a792e7419802b634b614f1abafe98",
+        "new": "74552e8a0ab43dcee76d168044d3d577b2ebf68a9985bde7793a41a44bc98ca1",
+        "seed": 20261111,
+        "physicalWindowS": 40,
+        "firstObservedTimeS": 141,
+        "units": 26
+      },
+      "firstABTime": 141,
+      "firstPhysicalAgainstA": null,
+      "firstPhysicalAgainstB": 141,
+      "at141": {
+        "beforeMatchesA": true,
+        "afterMatchesA": true,
+        "afterMatchesB": false,
+        "roundUnits": {
+          "A": 56241,
+          "B": 56219,
+          "C": 56241
+        }
+      },
+      "injectedTotal": 0,
+      "exactFinalOrdersVsControl": true,
+      "actualOut": 68,
+      "receiptSha256": "02af70d8d952a4cec47c368fa362273a3187f1bda24e1c7823ba67151453dddc"
+    },
+    {
+      "schema": "copatrol-twoB-counterfactual-budget-v1",
+      "mode": "round141",
+      "seed": 20261111,
+      "isolation": {
+        "file": "整仓仿真/engine/coordination-world.js",
+        "old": "1f111d16199fa39034212df3f4d9b526b55a792e7419802b634b614f1abafe98",
+        "new": "74552e8a0ab43dcee76d168044d3d577b2ebf68a9985bde7793a41a44bc98ca1",
+        "seed": 20261111,
+        "physicalWindowS": 40,
+        "firstObservedTimeS": 141,
+        "units": 26
+      },
+      "firstABTime": 141,
+      "firstPhysicalAgainstA": 141,
+      "firstPhysicalAgainstB": null,
+      "at141": {
+        "beforeMatchesA": true,
+        "afterMatchesA": false,
+        "afterMatchesB": true,
+        "roundUnits": {
+          "A": 56241,
+          "B": 56219,
+          "C": 56219
+        }
+      },
+      "injectedTotal": 26,
+      "exactFinalOrdersVsControl": false,
+      "actualOut": 116,
+      "receiptSha256": "04a7a3fa11a298687174161094e86b88af64ad5a8f78e060c9fb80b7d7d87f9b"
+    },
+    {
+      "schema": "copatrol-twoB-counterfactual-budget-v1",
+      "mode": "prefix141",
+      "seed": 20261111,
+      "isolation": {
+        "file": "整仓仿真/engine/coordination-world.js",
+        "old": "1f111d16199fa39034212df3f4d9b526b55a792e7419802b634b614f1abafe98",
+        "new": "74552e8a0ab43dcee76d168044d3d577b2ebf68a9985bde7793a41a44bc98ca1",
+        "seed": 20261111,
+        "physicalWindowS": 40,
+        "firstObservedTimeS": 141,
+        "units": 26
+      },
+      "firstABTime": 141,
+      "firstPhysicalAgainstA": 141,
+      "firstPhysicalAgainstB": null,
+      "at141": {
+        "beforeMatchesA": true,
+        "afterMatchesA": false,
+        "afterMatchesB": true,
+        "roundUnits": {
+          "A": 56241,
+          "B": 56219,
+          "C": 56219
+        }
+      },
+      "injectedTotal": 3271,
+      "exactFinalOrdersVsControl": false,
+      "actualOut": 116,
+      "receiptSha256": "ee01c4e4c5b76feff95aa30635d16783a5892b0e534bd0280b35ae16aa7f4333"
+    }
+  ],
+  "beforeAfterTraceIsLimitedToS": 158
+}
