@@ -1,0 +1,128 @@
+{
+  "marker": "【新】固定机制",
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "scope": "synthetic prepared quote boundary tests only; no natural native quote generation, actual reservation or actual adoption; no whole-warehouse gain claim",
+  "rows": [
+    {
+      "case": {
+        "name": "strict-end600",
+        "grace": 0,
+        "oldEnd": 604,
+        "newEnd": 600,
+        "expect": "selected",
+        "gate": "prepared-strict-selected"
+      },
+      "result": "selected",
+      "gateCounts": {
+        "prepared-strict-selected": 1
+      },
+      "budget": {
+        "checkMs": 0.08
+      }
+    },
+    {
+      "case": {
+        "name": "strict-reject-buffer602",
+        "grace": 0,
+        "oldEnd": 604,
+        "newEnd": 602,
+        "expect": "keep",
+        "gate": "prepared-keep"
+      },
+      "result": "keep",
+      "gateCounts": {
+        "prepared-keep": 1
+      },
+      "budget": {
+        "checkMs": 0.08
+      }
+    },
+    {
+      "case": {
+        "name": "buffer-end602",
+        "grace": 3,
+        "oldEnd": 604,
+        "newEnd": 602,
+        "expect": "selected",
+        "gate": "prepared-buffer-selected"
+      },
+      "result": "selected",
+      "gateCounts": {
+        "prepared-buffer-selected": 1
+      },
+      "budget": {
+        "checkMs": 0.08
+      }
+    },
+    {
+      "case": {
+        "name": "buffer-end603",
+        "grace": 3,
+        "oldEnd": 604,
+        "newEnd": 603,
+        "expect": "selected",
+        "gate": "prepared-buffer-selected"
+      },
+      "result": "selected",
+      "gateCounts": {
+        "prepared-buffer-selected": 1
+      },
+      "budget": {
+        "checkMs": 0.08
+      }
+    },
+    {
+      "case": {
+        "name": "buffer-reject-over603",
+        "grace": 3,
+        "oldEnd": 604,
+        "newEnd": 603.01,
+        "expect": "keep",
+        "gate": "prepared-keep"
+      },
+      "result": "keep",
+      "gateCounts": {
+        "prepared-keep": 1
+      },
+      "budget": {
+        "checkMs": 0.08
+      }
+    },
+    {
+      "case": {
+        "name": "reject-worsened-out",
+        "grace": 3,
+        "oldEnd": 604,
+        "newEnd": 600,
+        "newOut": 652,
+        "expect": "keep",
+        "gate": "prepared-keep"
+      },
+      "result": "keep",
+      "gateCounts": {
+        "prepared-keep": 1
+      },
+      "budget": {
+        "checkMs": 0.08
+      }
+    },
+    {
+      "case": {
+        "name": "reject-out-unknown",
+        "grace": 3,
+        "oldEnd": 604,
+        "newEnd": 600,
+        "newPort": "OUT02",
+        "expect": "keep",
+        "gate": "prepared-keep"
+      },
+      "result": "keep",
+      "gateCounts": {
+        "prepared-keep": 1
+      },
+      "budget": {
+        "checkMs": 0.08
+      }
+    }
+  ]
+}

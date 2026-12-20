@@ -1278,6 +1278,13 @@
         66,
         90
       ]
+    },
+    {
+      "marker": "【新】固定机制",
+      "key": "P4-600选择器七个边界固定例",
+      "file": "【新】P4-600选择器七个边界固定例.json",
+      "fixedCases": 7,
+      "realAdoption": false
     }
   ],
   "originalRawRetained": true,
@@ -1328,5 +1335,15 @@
     "primaryAccepted": 140,
     "primaryExecuted": 145,
     "formalProgramChanged": false
-  }
+  },
+  "pendingEvidence": [
+    {
+      "id": "10-3",
+      "scope": "当前隔离stage prepare-only仅短smoke；cases/positive.json未随正式包发布，旧隔离原快照未取得，不能将短smoke当三个收益例重验"
+    },
+    {
+      "id": "RT",
+      "scope": "当前正式引擎无可见原生RT tier生产/采用链；历史11664人工比较计数：312可能变化、均同分、无严格差。不证明自然ready或整仓收益。保持HOLD"
+    }
+  ]
 }
