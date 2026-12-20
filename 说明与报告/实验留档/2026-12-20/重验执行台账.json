@@ -1208,6 +1208,30 @@
         1272,
         817.5
       ]
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P6真实故障SISR五组",
+      "file": "【新】P6-真实故障SISR五组隔离对照.json",
+      "arms": 10,
+      "seeds": 5,
+      "actualOut": [
+        156,
+        156
+      ],
+      "towCommits": [
+        5,
+        5
+      ],
+      "repairs": [
+        5,
+        5
+      ],
+      "faultReleased": [
+        0,
+        0
+      ],
+      "adoption": "unconfirmed_no_fault_release"
     }
   ],
   "originalRawRetained": true,

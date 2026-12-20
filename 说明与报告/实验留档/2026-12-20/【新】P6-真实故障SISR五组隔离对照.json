@@ -1,0 +1,164 @@
+{
+  "marker": "【新】隔离",
+  "scope": "five independent current generated ordinary 12/min tapes with fixed real R46 fault at 6s and identical fault settings in all arms. Only change native faultSisr. Do not claim positive reassignment if no affected assigned parcel. Provisional natural-event snapshot + action audit. No historical exact reproduction.",
+  "rows": [
+    {
+      "seed": 20261111,
+      "orderSha": "9233c79a3fdbec7c81c4d851e4677b9e79e221be1b511768d3a9c83f5074633c",
+      "orders": 85,
+      "initialStateHash": "a3acd92eef7fd7ebd34d017d19db68c46dcf5abd38340d2207930a584db7c440",
+      "receiptSha": [
+        "22eb1d4c501e03fc1d72db2cc0ada8ca4be6246c1d10326b255e8ca844500838",
+        "7eee1e877b08c2314f6c03e04d0182787a464b5a1fff9b2bfb074516c496f7f6"
+      ],
+      "actualOut": [
+        32,
+        32
+      ],
+      "diffOrders": 0,
+      "repairs": [
+        1,
+        1
+      ],
+      "towCommits": [
+        1,
+        1
+      ],
+      "faultReleased": [
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 20261112,
+      "orderSha": "dd4d6cee3e45e20f1fdc6ee40fb2147b675ebbb7f05a8498ab168a084c5719e5",
+      "orders": 88,
+      "initialStateHash": "a069049c9544550a34fcce21bd0c9b098605bfb4acc61f419920e337fc9219b3",
+      "receiptSha": [
+        "4bc76606c6b0be39b5b25451e823e3bf392163d51f9e859d475d6c9176972409",
+        "e2da4e21d0a804c8e3712f0c8b5aecdf1b0d372c99b1ffaf9aeed95acb3d4eb8"
+      ],
+      "actualOut": [
+        30,
+        30
+      ],
+      "diffOrders": 0,
+      "repairs": [
+        1,
+        1
+      ],
+      "towCommits": [
+        1,
+        1
+      ],
+      "faultReleased": [
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 20261113,
+      "orderSha": "7bac45c0906199ab4ec53acfe18fd314e4c2ae8cd75a9e34e45980b80b872745",
+      "orders": 85,
+      "initialStateHash": "79cdb2d63d8ae2a9b626efa25c6782d6188dce281de7ebee9cc2f9b718bf5172",
+      "receiptSha": [
+        "2d48832e1249927a13d8d7cd5b540991f28598714e78cb2f6a7fe115ef84a150",
+        "5ef5680854bcd2fa22853016d9a45bb38087552539619d288b2bbfee924c81be"
+      ],
+      "actualOut": [
+        33,
+        33
+      ],
+      "diffOrders": 0,
+      "repairs": [
+        1,
+        1
+      ],
+      "towCommits": [
+        1,
+        1
+      ],
+      "faultReleased": [
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 20261114,
+      "orderSha": "22701cc05eabf6d220eec34370f29d70805cf98571eaf38ec2cb59977f64b46c",
+      "orders": 85,
+      "initialStateHash": "513d04cb48311aa65687c8901b22b257f8663798472276f4fd1a312275aed3a9",
+      "receiptSha": [
+        "0e2e586aef41f3327fc62e41f3dc112a1efd8aee76aa6d44538a4a263b8f55cd",
+        "e891971ae161644583cd240e2be8be5932feb2f05682b02a85eb378c12740160"
+      ],
+      "actualOut": [
+        29,
+        29
+      ],
+      "diffOrders": 0,
+      "repairs": [
+        1,
+        1
+      ],
+      "towCommits": [
+        1,
+        1
+      ],
+      "faultReleased": [
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 20261115,
+      "orderSha": "b1e992a0f44b33e0286a4f79b52a56da4e51cdca7afcc69c7c76f36dd82af63d",
+      "orders": 83,
+      "initialStateHash": "a77a660c01d0f29754c9f766c5a4689acc65f0f9b1a729d361ad93192856f9c1",
+      "receiptSha": [
+        "bee0bc5fba4cde9398d17f6c0e66cd75e87fc357c55ae1161c8fbbee9f729945",
+        "7a84b969b23fce7ef303f283235c15fbeb9df7033c7f1e62b36eddff60f8dd94"
+      ],
+      "actualOut": [
+        32,
+        32
+      ],
+      "diffOrders": 0,
+      "repairs": [
+        1,
+        1
+      ],
+      "towCommits": [
+        1,
+        1
+      ],
+      "faultReleased": [
+        0,
+        0
+      ]
+    }
+  ],
+  "fixture": {
+    "scope": "five independent current generated ordinary 12/min tapes with fixed real R46 fault at 6s and identical fault settings in all arms. Only change native faultSisr. Do not claim positive reassignment if no affected assigned parcel. Provisional natural-event snapshot + action audit. No historical exact reproduction.",
+    "seeds": [
+      20261111,
+      20261112,
+      20261113,
+      20261114,
+      20261115
+    ],
+    "stop": 420,
+    "fault": {
+      "robotId": "R46",
+      "atS": 6,
+      "couplingS": 10,
+      "repairS": 14,
+      "repairIndex": 0
+    }
+  },
+  "totalOut": [
+    156,
+    156
+  ],
+  "loadedRecoveryAdoption": "unknown (no fault release observed, tow and repair positive)"
+}
