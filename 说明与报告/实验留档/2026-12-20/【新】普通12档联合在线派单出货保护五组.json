@@ -1,0 +1,605 @@
+{
+  "schema": "copatrol-out-veto-comparison-v1",
+  "marker": "【新】隔离",
+  "preregisteredSha256": "0a8131299d6e8709eacde79f30dfd95b6a5a0bb6f10e16354c619e1b131d34d4",
+  "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+  "scope": "Five previously recorded ordinary 12/min tapes, same current initial state, 1800s, PH40/200/250. Only the ON winner veto arm is newly executed. No broader causal claim and no upgrade of snapshot coverage.",
+  "ready": 5,
+  "pending": [],
+  "rows": [
+    {
+      "seed": 3859723979,
+      "tapeSha256": "8cca51c4d78eeda522a0ba059edaa53066ccefb3ab355da9ca422a2b3903f318",
+      "initialStateHash": "6cd4cf57683b1b40754313f0a8854dafe158920eacd0a7d57f45683da33149df",
+      "arms": {
+        "joint-base": {
+          "actual": 80,
+          "firstLoad": 100,
+          "missed300": 263,
+          "mature300": 295,
+          "phase": {
+            "delivered": 80,
+            "onboard": 20,
+            "reserved": 6,
+            "waiting": 251
+          },
+          "inserted": 0,
+          "reassigned": 0,
+          "receiptSha256": "ee605f0baf88ad5dd8ffbad6021879fdb29f6d5456b9e7e1fc003d7c40da9bff",
+          "orderCount": 357,
+          "actionAudit": {
+            "commits": 482,
+            "towCommits": 0,
+            "entries": 23714,
+            "intervalChecks": 38162,
+            "pickups": 100,
+            "deliveries": 80
+          }
+        },
+        "online-on": {
+          "actual": 72,
+          "firstLoad": 90,
+          "missed300": 248,
+          "mature300": 295,
+          "phase": {
+            "delivered": 72,
+            "onboard": 18,
+            "reserved": 4,
+            "waiting": 263
+          },
+          "inserted": 30,
+          "reassigned": 6,
+          "receiptSha256": "a476cc52a3daef65b88d8c950aa725009e96bd1aa9251d4f1c9b587ccdd03e74",
+          "orderCount": 357,
+          "actionAudit": {
+            "commits": 464,
+            "towCommits": 0,
+            "entries": 25061,
+            "intervalChecks": 55105,
+            "pickups": 90,
+            "deliveries": 72
+          }
+        },
+        "out-veto": {
+          "actual": 37,
+          "firstLoad": 46,
+          "missed300": 266,
+          "mature300": 295,
+          "phase": {
+            "delivered": 37,
+            "onboard": 9,
+            "reserved": 4,
+            "waiting": 307
+          },
+          "inserted": 2,
+          "reassigned": 1,
+          "receiptSha256": "3342bc9735af8129b4abe56f6478a51109bb6fbc5e991c6cbd60125231893023",
+          "orderCount": 357,
+          "actionAudit": {
+            "commits": 253,
+            "towCommits": 0,
+            "entries": 13367,
+            "intervalChecks": 24380,
+            "pickups": 46,
+            "deliveries": 37
+          },
+          "vetoes": 106,
+          "uniqueVetoNewOrders": 14,
+          "uniqueVetoVehicleOrderPairs": 21,
+          "offers": 502,
+          "firstVeto": {
+            "timeS": 87,
+            "vehicle": "R03",
+            "oldOrders": [
+              "IN02-0001"
+            ],
+            "oldOUT": "OUT04",
+            "newOrder": "IN10-0002",
+            "newIN": "IN10"
+          }
+        }
+      },
+      "againstNativeOn": {
+        "different": 85,
+        "lost": {
+          "onboard": 5,
+          "waiting": 33
+        },
+        "gained": {
+          "onboard": 1,
+          "waiting": 2
+        }
+      },
+      "againstOff": {
+        "different": 93,
+        "lost": {
+          "onboard": 4,
+          "waiting": 42
+        },
+        "gained": {
+          "onboard": 1,
+          "waiting": 2
+        }
+      }
+    },
+    {
+      "seed": 580613695,
+      "tapeSha256": "73e3dd786829ae4e5b4797f46af88f781c90adaf539fb64826aa3974d3c85721",
+      "initialStateHash": "e25f11b113282b219db437d757434a9dc1e0192323316434dd462d522538081f",
+      "arms": {
+        "joint-base": {
+          "actual": 44,
+          "firstLoad": 51,
+          "missed300": 258,
+          "mature300": 298,
+          "phase": {
+            "delivered": 44,
+            "onboard": 7,
+            "reserved": 3,
+            "waiting": 307
+          },
+          "inserted": 0,
+          "reassigned": 0,
+          "receiptSha256": "b9d035904d11e0ad0a3ad7351ebc8f96a9809751cce39646ee0f6a0f283b8b19",
+          "orderCount": 361,
+          "actionAudit": {
+            "commits": 333,
+            "towCommits": 0,
+            "entries": 15779,
+            "intervalChecks": 32312,
+            "pickups": 51,
+            "deliveries": 44
+          }
+        },
+        "online-on": {
+          "actual": 78,
+          "firstLoad": 89,
+          "missed300": 234,
+          "mature300": 298,
+          "phase": {
+            "delivered": 78,
+            "onboard": 11,
+            "reserved": 2,
+            "waiting": 270
+          },
+          "inserted": 30,
+          "reassigned": 3,
+          "receiptSha256": "721e2308ef8a4c725caa49d946e85eb5b3ec165b966b2fc10d8322c6e17c1521",
+          "orderCount": 361,
+          "actionAudit": {
+            "commits": 479,
+            "towCommits": 0,
+            "entries": 25360,
+            "intervalChecks": 65068,
+            "pickups": 89,
+            "deliveries": 78
+          }
+        },
+        "out-veto": {
+          "actual": 37,
+          "firstLoad": 57,
+          "missed300": 261,
+          "mature300": 298,
+          "phase": {
+            "delivered": 37,
+            "onboard": 20,
+            "reserved": 2,
+            "waiting": 302
+          },
+          "inserted": 3,
+          "reassigned": 1,
+          "receiptSha256": "4a29b83a6bc252837af299a1f3f787b5ca0d7bcc694e6614115dab41adb1fd7f",
+          "orderCount": 361,
+          "actionAudit": {
+            "commits": 248,
+            "towCommits": 0,
+            "entries": 13386,
+            "intervalChecks": 27315,
+            "pickups": 57,
+            "deliveries": 37
+          },
+          "vetoes": 214,
+          "uniqueVetoNewOrders": 25,
+          "uniqueVetoVehicleOrderPairs": 29,
+          "offers": 530,
+          "firstVeto": {
+            "timeS": 57,
+            "vehicle": "R07",
+            "oldOrders": [
+              "IN03-0001"
+            ],
+            "oldOUT": "OUT09",
+            "newOrder": "IN09-0001",
+            "newIN": "IN09"
+          }
+        }
+      },
+      "againstNativeOn": {
+        "different": 84,
+        "lost": {
+          "onboard": 17,
+          "waiting": 28
+        },
+        "gained": {
+          "onboard": 4
+        }
+      },
+      "againstOff": {
+        "different": 44,
+        "lost": {
+          "onboard": 11,
+          "waiting": 1
+        },
+        "gained": {
+          "onboard": 2,
+          "waiting": 3
+        }
+      }
+    },
+    {
+      "seed": 3135480837,
+      "tapeSha256": "acb7fce1faf40cb58ee040c04a3b98068cf5f7e9a4f2eb3c2317b8587cbd9968",
+      "initialStateHash": "b9d09514e793dcfeaee0e4bed83c1420d339cf4806d3a28e4f84e0e006990eb1",
+      "arms": {
+        "joint-base": {
+          "actual": 24,
+          "firstLoad": 39,
+          "missed300": 272,
+          "mature300": 296,
+          "phase": {
+            "delivered": 24,
+            "onboard": 15,
+            "waiting": 317
+          },
+          "inserted": 0,
+          "reassigned": 0,
+          "receiptSha256": "4e2ec3a3e9a9f6ed44f00530ef6b2fdb6f3e8cf2042b5174f133b04ae4757927",
+          "orderCount": 356,
+          "actionAudit": {
+            "commits": 146,
+            "towCommits": 0,
+            "entries": 7871,
+            "intervalChecks": 13975,
+            "pickups": 39,
+            "deliveries": 24
+          }
+        },
+        "online-on": {
+          "actual": 62,
+          "firstLoad": 72,
+          "missed300": 247,
+          "mature300": 296,
+          "phase": {
+            "delivered": 62,
+            "onboard": 10,
+            "reserved": 1,
+            "waiting": 283
+          },
+          "inserted": 22,
+          "reassigned": 4,
+          "receiptSha256": "82494f710af02b26541b148fa435ccedda648e770c15133154f9be56954eadc2",
+          "orderCount": 356,
+          "actionAudit": {
+            "commits": 433,
+            "towCommits": 0,
+            "entries": 22129,
+            "intervalChecks": 55283,
+            "pickups": 72,
+            "deliveries": 62
+          }
+        },
+        "out-veto": {
+          "actual": 27,
+          "firstLoad": 42,
+          "missed300": 269,
+          "mature300": 296,
+          "phase": {
+            "delivered": 27,
+            "onboard": 15,
+            "waiting": 314
+          },
+          "inserted": 1,
+          "reassigned": 0,
+          "receiptSha256": "bb436a15069dab056f00099d5f92d3d14997a558496335b06735ea41f1defbef",
+          "orderCount": 356,
+          "actionAudit": {
+            "commits": 191,
+            "towCommits": 0,
+            "entries": 10241,
+            "intervalChecks": 17321,
+            "pickups": 42,
+            "deliveries": 27
+          },
+          "vetoes": 145,
+          "uniqueVetoNewOrders": 19,
+          "uniqueVetoVehicleOrderPairs": 24,
+          "offers": 146,
+          "firstVeto": {
+            "timeS": 75,
+            "vehicle": "R03",
+            "oldOrders": [
+              "IN02-0001"
+            ],
+            "oldOUT": "OUT03",
+            "newOrder": "IN04-0003",
+            "newIN": "IN04"
+          }
+        }
+      },
+      "againstNativeOn": {
+        "different": 60,
+        "lost": {
+          "onboard": 9,
+          "waiting": 27
+        },
+        "gained": {
+          "onboard": 1
+        }
+      },
+      "againstOff": {
+        "different": 22,
+        "lost": {
+          "onboard": 1,
+          "waiting": 1
+        },
+        "gained": {
+          "onboard": 4,
+          "waiting": 1
+        }
+      }
+    },
+    {
+      "seed": 1045735936,
+      "tapeSha256": "0f548f3b09b53b1d18c34d22f89e296bf2f9c399317db01a81ff34b5e8c501ef",
+      "initialStateHash": "07a083027e266a4a78873e7397ac68fef41411674150240763637a2686a68195",
+      "arms": {
+        "joint-base": {
+          "actual": 38,
+          "firstLoad": 52,
+          "missed300": 261,
+          "mature300": 299,
+          "phase": {
+            "delivered": 38,
+            "onboard": 14,
+            "waiting": 311
+          },
+          "inserted": 0,
+          "reassigned": 0,
+          "receiptSha256": "28a4a8f0cf6a0292f343ff0d9bd2e48fca17328d8539d58205ac0eb1f98a851a",
+          "orderCount": 363,
+          "actionAudit": {
+            "commits": 290,
+            "towCommits": 0,
+            "entries": 14931,
+            "intervalChecks": 31856,
+            "pickups": 52,
+            "deliveries": 38
+          }
+        },
+        "online-on": {
+          "actual": 46,
+          "firstLoad": 70,
+          "missed300": 254,
+          "mature300": 299,
+          "phase": {
+            "delivered": 46,
+            "onboard": 24,
+            "reserved": 4,
+            "waiting": 289
+          },
+          "inserted": 24,
+          "reassigned": 4,
+          "receiptSha256": "ec5f473c8369ae82ebdee72bd3d1709a1c70dfadbbc4b5e4fe67aa975f321de6",
+          "orderCount": 363,
+          "actionAudit": {
+            "commits": 674,
+            "towCommits": 0,
+            "entries": 22788,
+            "intervalChecks": 39947,
+            "pickups": 70,
+            "deliveries": 46
+          }
+        },
+        "out-veto": {
+          "actual": 29,
+          "firstLoad": 43,
+          "missed300": 270,
+          "mature300": 299,
+          "phase": {
+            "delivered": 29,
+            "onboard": 14,
+            "reserved": 2,
+            "waiting": 318
+          },
+          "inserted": 2,
+          "reassigned": 1,
+          "receiptSha256": "7b98c7e87f80462a44eac119918e3ca77ef43b0a241e42672baacf877aa9cda1",
+          "orderCount": 363,
+          "actionAudit": {
+            "commits": 207,
+            "towCommits": 0,
+            "entries": 10518,
+            "intervalChecks": 23693,
+            "pickups": 43,
+            "deliveries": 29
+          },
+          "vetoes": 76,
+          "uniqueVetoNewOrders": 12,
+          "uniqueVetoVehicleOrderPairs": 13,
+          "offers": 103,
+          "firstVeto": {
+            "timeS": 97.5,
+            "vehicle": "R07",
+            "oldOrders": [
+              "IN03-0001"
+            ],
+            "oldOUT": "OUT03",
+            "newOrder": "IN01-0003",
+            "newIN": "IN01"
+          }
+        }
+      },
+      "againstNativeOn": {
+        "different": 62,
+        "lost": {
+          "onboard": 6,
+          "reserved": 1,
+          "waiting": 11
+        },
+        "gained": {
+          "onboard": 1
+        }
+      },
+      "againstOff": {
+        "different": 29,
+        "lost": {
+          "onboard": 7,
+          "reserved": 1,
+          "waiting": 2
+        },
+        "gained": {
+          "onboard": 1
+        }
+      }
+    },
+    {
+      "seed": 659604278,
+      "tapeSha256": "0c1323c7a4b5f1fd4e1623df1340c37694c4b1ae534935dfa1f8fe34f6048928",
+      "initialStateHash": "435693c1f1702ef874fb3bf5f9bfba610a251bed6a552022b25c930f87f20429",
+      "arms": {
+        "joint-base": {
+          "actual": 127,
+          "firstLoad": 142,
+          "missed300": 242,
+          "mature300": 302,
+          "phase": {
+            "delivered": 127,
+            "onboard": 15,
+            "reserved": 2,
+            "waiting": 213
+          },
+          "inserted": 0,
+          "reassigned": 0,
+          "receiptSha256": "2ddf06f1ca4fc5920722588214955a7434f1a5bb818e627b5750c3e3f3743767",
+          "orderCount": 357,
+          "actionAudit": {
+            "commits": 706,
+            "towCommits": 0,
+            "entries": 35461,
+            "intervalChecks": 87145,
+            "pickups": 142,
+            "deliveries": 127
+          }
+        },
+        "online-on": {
+          "actual": 72,
+          "firstLoad": 106,
+          "missed300": 237,
+          "mature300": 302,
+          "phase": {
+            "delivered": 72,
+            "onboard": 34,
+            "waiting": 251
+          },
+          "inserted": 43,
+          "reassigned": 6,
+          "receiptSha256": "e7c893e8b8d7bcd3e797d9e064fe6a3dcdd69982588640bab594ea2f27cd3979",
+          "orderCount": 357,
+          "actionAudit": {
+            "commits": 498,
+            "towCommits": 0,
+            "entries": 27186,
+            "intervalChecks": 70503,
+            "pickups": 106,
+            "deliveries": 72
+          }
+        },
+        "out-veto": {
+          "actual": 69,
+          "firstLoad": 88,
+          "missed300": 247,
+          "mature300": 302,
+          "phase": {
+            "delivered": 69,
+            "onboard": 19,
+            "waiting": 269
+          },
+          "inserted": 1,
+          "reassigned": 1,
+          "receiptSha256": "389a4fcdecb7fd7eb613df7834c9f365c92203cee795e44ab60cb84632ff5501",
+          "orderCount": 357,
+          "actionAudit": {
+            "commits": 391,
+            "towCommits": 0,
+            "entries": 21233,
+            "intervalChecks": 44603,
+            "pickups": 88,
+            "deliveries": 69
+          },
+          "vetoes": 156,
+          "uniqueVetoNewOrders": 18,
+          "uniqueVetoVehicleOrderPairs": 26,
+          "offers": 171,
+          "firstVeto": {
+            "timeS": 63,
+            "vehicle": "R03",
+            "oldOrders": [
+              "IN02-0001"
+            ],
+            "oldOUT": "OUT01",
+            "newOrder": "IN08-0002",
+            "newIN": "IN08"
+          }
+        }
+      },
+      "againstNativeOn": {
+        "different": 105,
+        "lost": {
+          "onboard": 3,
+          "waiting": 10
+        },
+        "gained": {
+          "onboard": 8,
+          "waiting": 2
+        }
+      },
+      "againstOff": {
+        "different": 123,
+        "lost": {
+          "onboard": 16,
+          "waiting": 44
+        },
+        "gained": {
+          "reserved": 2
+        }
+      }
+    }
+  ],
+  "totals": {
+    "joint-base": {
+      "actual": 313,
+      "firstLoad": 384,
+      "missed300": 1296,
+      "mature300": 1490,
+      "inserted": 0,
+      "reassigned": 0
+    },
+    "online-on": {
+      "actual": 330,
+      "firstLoad": 427,
+      "missed300": 1220,
+      "mature300": 1490,
+      "inserted": 149,
+      "reassigned": 23
+    },
+    "out-veto": {
+      "actual": 199,
+      "firstLoad": 276,
+      "missed300": 1313,
+      "mature300": 1490,
+      "inserted": 9,
+      "reassigned": 4,
+      "vetoes": 697
+    }
+  }
+}
