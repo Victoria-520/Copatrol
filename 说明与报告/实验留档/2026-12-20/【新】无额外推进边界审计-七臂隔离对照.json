@@ -1,0 +1,635 @@
+{
+  "marker": "【新】",
+  "status": "PASS_ISOLATED_NOT_FORMAL_ACCEPTANCE",
+  "oneAdvanceActions": [
+    {
+      "schema": "copatrol-one-advance-action-audit-probe-v1",
+      "scope": "action-audit hooks plus final snapshot, without extra advance cuts. Diagnostic only: not a replacement for independent periodic snapshot coverage and not counted as original acceptance.",
+      "seed": 3859723979,
+      "set": "normal12",
+      "name": "direct-control",
+      "flags": {
+        "etaSameOutRespectFixedStop": true
+      },
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "11dc5066d933dccd9f38214ff7aec6908fc8841d8c75ca6c5e06f74e12524bd1",
+      "probeSha256": "6e0e022f0396c168e190e4f22843c590dc9ef8b4014bd4572737f32a2a36b49f",
+      "orderSha256": "8cca51c4d78eeda522a0ba059edaa53066ccefb3ab355da9ca422a2b3903f318",
+      "actionAudit": {
+        "commits": 335,
+        "towCommits": 0,
+        "entries": 86536,
+        "intervalChecks": 5170816,
+        "pickups": 315,
+        "deliveries": 305
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 305,
+      "receiptSha256": "a3f636201734c62fb69bd79f07f35df1d1d88e60eba81d0d8b7362da06cddb2d"
+    },
+    {
+      "schema": "copatrol-one-advance-action-audit-probe-v1",
+      "scope": "action-audit hooks plus final snapshot, without extra advance cuts. Diagnostic only: not a replacement for independent periodic snapshot coverage and not counted as original acceptance.",
+      "seed": 580613695,
+      "set": "normal12",
+      "name": "direct-control",
+      "flags": {
+        "etaSameOutRespectFixedStop": true
+      },
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "de000e9b108e29cf0682abab204ecc9c9d0489baa445fb3f7128d79aab992029",
+      "probeSha256": "6e0e022f0396c168e190e4f22843c590dc9ef8b4014bd4572737f32a2a36b49f",
+      "orderSha256": "73e3dd786829ae4e5b4797f46af88f781c90adaf539fb64826aa3974d3c85721",
+      "actionAudit": {
+        "commits": 342,
+        "towCommits": 0,
+        "entries": 86299,
+        "intervalChecks": 5225725,
+        "pickups": 317,
+        "deliveries": 308
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 308,
+      "receiptSha256": "cee6fba2f0faa93ea4b7f8d7e93349e1b9d3275356e96eaac6fc7af27c8a16f3"
+    },
+    {
+      "schema": "copatrol-one-advance-action-audit-probe-v1",
+      "scope": "action-audit hooks plus final snapshot, without extra advance cuts. Diagnostic only: not a replacement for independent periodic snapshot coverage and not counted as original acceptance.",
+      "seed": 3859723979,
+      "set": "normal12",
+      "name": "same-out-off",
+      "flags": {
+        "etaSameOutRespectFixedStop": true,
+        "etaSameOutDeadlineRescue": false
+      },
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "d91ba848186d666f76518fac2d54d820c5bf1abbaa9f67d1a27c92fa6ad6d25d",
+      "probeSha256": "6e0e022f0396c168e190e4f22843c590dc9ef8b4014bd4572737f32a2a36b49f",
+      "orderSha256": "8cca51c4d78eeda522a0ba059edaa53066ccefb3ab355da9ca422a2b3903f318",
+      "actionAudit": {
+        "commits": 335,
+        "towCommits": 0,
+        "entries": 86536,
+        "intervalChecks": 5170816,
+        "pickups": 315,
+        "deliveries": 305
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 305,
+      "receiptSha256": "efc3ec8780f32aee9c09cb54c1029ec5533c6566a9c8f64532136a7649feaf5a"
+    },
+    {
+      "schema": "copatrol-one-advance-action-audit-probe-v1",
+      "scope": "action-audit hooks plus final snapshot, without extra advance cuts. Diagnostic only: not a replacement for independent periodic snapshot coverage and not counted as original acceptance.",
+      "seed": 580613695,
+      "set": "normal12",
+      "name": "same-out-off",
+      "flags": {
+        "etaSameOutRespectFixedStop": true,
+        "etaSameOutDeadlineRescue": false
+      },
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "122d5fc5565d9e3ce9555049596efa2c311e73abd0ca66d4dac25a82e182c379",
+      "probeSha256": "6e0e022f0396c168e190e4f22843c590dc9ef8b4014bd4572737f32a2a36b49f",
+      "orderSha256": "73e3dd786829ae4e5b4797f46af88f781c90adaf539fb64826aa3974d3c85721",
+      "actionAudit": {
+        "commits": 342,
+        "towCommits": 0,
+        "entries": 86299,
+        "intervalChecks": 5225725,
+        "pickups": 317,
+        "deliveries": 308
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 308,
+      "receiptSha256": "093377943606e559f0acba20073db61ef8031a434d33b07c8d878ea1ae411556"
+    },
+    {
+      "schema": "copatrol-one-advance-action-audit-probe-v1",
+      "scope": "action-audit hooks plus final snapshot, without extra advance cuts. Diagnostic only: not a replacement for independent periodic snapshot coverage and not counted as original acceptance.",
+      "seed": 1374740261,
+      "set": "normal8",
+      "name": "certified-homes-on",
+      "flags": {
+        "coordinationCertifiedHomes": true
+      },
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "65546141db5c9a97c17ad999af79e3390921f3d21ec8f7736496c4e944fa6def",
+      "probeSha256": "6e0e022f0396c168e190e4f22843c590dc9ef8b4014bd4572737f32a2a36b49f",
+      "orderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+      "actionAudit": {
+        "commits": 1024,
+        "towCommits": 0,
+        "entries": 52032,
+        "intervalChecks": 123075,
+        "pickups": 162,
+        "deliveries": 151
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 151,
+      "receiptSha256": "19be97be0eb29b19c30f6f0306968cc7b8560f37ef80a6dfcdd53c4c8603d1f3"
+    },
+    {
+      "schema": "copatrol-one-advance-action-audit-probe-v1",
+      "scope": "action-audit hooks plus final snapshot, without extra advance cuts. Diagnostic only: not a replacement for independent periodic snapshot coverage and not counted as original acceptance.",
+      "seed": 1058060526,
+      "set": "normal8",
+      "name": "direct-control",
+      "flags": {},
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "6cc0378f1c5f60e721642aa8e317d0846fa0320c4601c92e24aa2aa6eabe5c54",
+      "probeSha256": "6e0e022f0396c168e190e4f22843c590dc9ef8b4014bd4572737f32a2a36b49f",
+      "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "actionAudit": {
+        "commits": 241,
+        "towCommits": 0,
+        "entries": 64996,
+        "intervalChecks": 3249918,
+        "pickups": 226,
+        "deliveries": 216
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 216,
+      "receiptSha256": "2f4111e3db085d3d46e636015252751953defab09678a24bbc70deb22d2fb1ea"
+    },
+    {
+      "schema": "copatrol-one-advance-action-audit-probe-v1",
+      "scope": "action-audit hooks plus final snapshot, without extra advance cuts. Diagnostic only: not a replacement for independent periodic snapshot coverage and not counted as original acceptance.",
+      "seed": 1058060526,
+      "set": "normal8",
+      "name": "joint-control",
+      "flags": {},
+      "sourceCommit": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+      "referenceSha256": "8779e2d853a8c26cd484d2a22992a9ba63668336f4ceae782b747debbf9aa4aa",
+      "probeSha256": "6e0e022f0396c168e190e4f22843c590dc9ef8b4014bd4572737f32a2a36b49f",
+      "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "actionAudit": {
+        "commits": 177,
+        "towCommits": 0,
+        "entries": 9927,
+        "intervalChecks": 18116,
+        "pickups": 36,
+        "deliveries": 24
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 24,
+      "receiptSha256": "49903406eeb9c2816a908c7d11175b884363600007b67b568a9c3f427f81d59a"
+    }
+  ],
+  "naturalSnapshots": [
+    {
+      "schema": "copatrol-natural-event-audit-probe-v1",
+      "scope": "isolated prototype, native event boundaries only, no extra advance. Not replacement until independent review and coverage.",
+      "seed": 3859723979,
+      "set": "normal12",
+      "name": "direct-control",
+      "flags": {
+        "etaSameOutRespectFixedStop": true
+      },
+      "isolated": {
+        "pinnedSource": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+        "changedOnly": "整仓仿真/engine/simulation.js",
+        "originalEngineSha256": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+        "isolatedEngineSha256": "e9af773efca09ef6843efc40cc8e05f040bb3760a4d09b4aa457045c068aef8a",
+        "sampleRule": "read-only snapshot at first existing natural boundary on or after each due time, no additional advancement"
+      },
+      "referenceSha256": "11dc5066d933dccd9f38214ff7aec6908fc8841d8c75ca6c5e06f74e12524bd1",
+      "probeSha256": "761af9d8d6ce487ceceadb7a634b5ba90b0b72a7cece9f827f79e48959d5cb0a",
+      "orderSha256": "8cca51c4d78eeda522a0ba059edaa53066ccefb3ab355da9ca422a2b3903f318",
+      "actionAudit": {
+        "commits": 335,
+        "towCommits": 0,
+        "entries": 86536,
+        "intervalChecks": 5170816,
+        "pickups": 315,
+        "deliveries": 305
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "snapshots": 901,
+      "lastS": 1800,
+      "maxGapS": 3,
+      "addedUnits": 0,
+      "snapshotViolations": 0,
+      "violationSamples": [],
+      "errors": [],
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 305,
+      "receiptSha256": "0b0adc331221dbf9a44d9787682f5c668ee2c2e4e78fd7ddf648c41ff6af2bdc"
+    },
+    {
+      "schema": "copatrol-natural-event-audit-probe-v1",
+      "scope": "isolated prototype, native event boundaries only, no extra advance. Not replacement until independent review and coverage.",
+      "seed": 580613695,
+      "set": "normal12",
+      "name": "direct-control",
+      "flags": {
+        "etaSameOutRespectFixedStop": true
+      },
+      "isolated": {
+        "pinnedSource": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+        "changedOnly": "整仓仿真/engine/simulation.js",
+        "originalEngineSha256": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+        "isolatedEngineSha256": "e9af773efca09ef6843efc40cc8e05f040bb3760a4d09b4aa457045c068aef8a",
+        "sampleRule": "read-only snapshot at first existing natural boundary on or after each due time, no additional advancement"
+      },
+      "referenceSha256": "de000e9b108e29cf0682abab204ecc9c9d0489baa445fb3f7128d79aab992029",
+      "probeSha256": "761af9d8d6ce487ceceadb7a634b5ba90b0b72a7cece9f827f79e48959d5cb0a",
+      "orderSha256": "73e3dd786829ae4e5b4797f46af88f781c90adaf539fb64826aa3974d3c85721",
+      "actionAudit": {
+        "commits": 342,
+        "towCommits": 0,
+        "entries": 86299,
+        "intervalChecks": 5225725,
+        "pickups": 317,
+        "deliveries": 308
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "snapshots": 901,
+      "lastS": 1800,
+      "maxGapS": 3,
+      "addedUnits": 0,
+      "snapshotViolations": 0,
+      "violationSamples": [],
+      "errors": [],
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 308,
+      "receiptSha256": "a75203cbf2078a6e657ef99c6f0fffa1aa4cf6c8af988212b7e8d30c77893bc0"
+    },
+    {
+      "schema": "copatrol-natural-event-audit-probe-v1",
+      "scope": "isolated prototype, native event boundaries only, no extra advance. Not replacement until independent review and coverage.",
+      "seed": 3859723979,
+      "set": "normal12",
+      "name": "same-out-off",
+      "flags": {
+        "etaSameOutRespectFixedStop": true,
+        "etaSameOutDeadlineRescue": false
+      },
+      "isolated": {
+        "pinnedSource": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+        "changedOnly": "整仓仿真/engine/simulation.js",
+        "originalEngineSha256": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+        "isolatedEngineSha256": "e9af773efca09ef6843efc40cc8e05f040bb3760a4d09b4aa457045c068aef8a",
+        "sampleRule": "read-only snapshot at first existing natural boundary on or after each due time, no additional advancement"
+      },
+      "referenceSha256": "d91ba848186d666f76518fac2d54d820c5bf1abbaa9f67d1a27c92fa6ad6d25d",
+      "probeSha256": "761af9d8d6ce487ceceadb7a634b5ba90b0b72a7cece9f827f79e48959d5cb0a",
+      "orderSha256": "8cca51c4d78eeda522a0ba059edaa53066ccefb3ab355da9ca422a2b3903f318",
+      "actionAudit": {
+        "commits": 335,
+        "towCommits": 0,
+        "entries": 86536,
+        "intervalChecks": 5170816,
+        "pickups": 315,
+        "deliveries": 305
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "snapshots": 901,
+      "lastS": 1800,
+      "maxGapS": 3,
+      "addedUnits": 0,
+      "snapshotViolations": 0,
+      "violationSamples": [],
+      "errors": [],
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 305,
+      "receiptSha256": "816298eb79643e2cc1a2174f97fe89ab0675469b4a1f40ea0e9a8fcbdbc4d0ec"
+    },
+    {
+      "schema": "copatrol-natural-event-audit-probe-v1",
+      "scope": "isolated prototype, native event boundaries only, no extra advance. Not replacement until independent review and coverage.",
+      "seed": 580613695,
+      "set": "normal12",
+      "name": "same-out-off",
+      "flags": {
+        "etaSameOutRespectFixedStop": true,
+        "etaSameOutDeadlineRescue": false
+      },
+      "isolated": {
+        "pinnedSource": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+        "changedOnly": "整仓仿真/engine/simulation.js",
+        "originalEngineSha256": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+        "isolatedEngineSha256": "e9af773efca09ef6843efc40cc8e05f040bb3760a4d09b4aa457045c068aef8a",
+        "sampleRule": "read-only snapshot at first existing natural boundary on or after each due time, no additional advancement"
+      },
+      "referenceSha256": "122d5fc5565d9e3ce9555049596efa2c311e73abd0ca66d4dac25a82e182c379",
+      "probeSha256": "761af9d8d6ce487ceceadb7a634b5ba90b0b72a7cece9f827f79e48959d5cb0a",
+      "orderSha256": "73e3dd786829ae4e5b4797f46af88f781c90adaf539fb64826aa3974d3c85721",
+      "actionAudit": {
+        "commits": 342,
+        "towCommits": 0,
+        "entries": 86299,
+        "intervalChecks": 5225725,
+        "pickups": 317,
+        "deliveries": 308
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "snapshots": 901,
+      "lastS": 1800,
+      "maxGapS": 3,
+      "addedUnits": 0,
+      "snapshotViolations": 0,
+      "violationSamples": [],
+      "errors": [],
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 308,
+      "receiptSha256": "5cc14aeab1ad507a1b0023115c158f351f696d880e780098cbdfb4093f7cf5df"
+    },
+    {
+      "schema": "copatrol-natural-event-audit-probe-v1",
+      "scope": "isolated prototype, native event boundaries only, no extra advance. Not replacement until independent review and coverage.",
+      "seed": 1374740261,
+      "set": "normal8",
+      "name": "certified-homes-on",
+      "flags": {
+        "coordinationCertifiedHomes": true
+      },
+      "isolated": {
+        "pinnedSource": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+        "changedOnly": "整仓仿真/engine/simulation.js",
+        "originalEngineSha256": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+        "isolatedEngineSha256": "e9af773efca09ef6843efc40cc8e05f040bb3760a4d09b4aa457045c068aef8a",
+        "sampleRule": "read-only snapshot at first existing natural boundary on or after each due time, no additional advancement"
+      },
+      "referenceSha256": "65546141db5c9a97c17ad999af79e3390921f3d21ec8f7736496c4e944fa6def",
+      "probeSha256": "761af9d8d6ce487ceceadb7a634b5ba90b0b72a7cece9f827f79e48959d5cb0a",
+      "orderSha256": "5ef02e898659c482d98b02fd1e81ec1c1321e97602575bc07c139004babcc142",
+      "actionAudit": {
+        "commits": 1024,
+        "towCommits": 0,
+        "entries": 52032,
+        "intervalChecks": 123075,
+        "pickups": 162,
+        "deliveries": 151
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "snapshots": 901,
+      "lastS": 1800,
+      "maxGapS": 3,
+      "addedUnits": 0,
+      "snapshotViolations": 0,
+      "violationSamples": [],
+      "errors": [],
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 151,
+      "receiptSha256": "2344499627b6ef84f43f47cebf6931b5fc6ca6ae1809e2605f9e841a5962a475"
+    },
+    {
+      "schema": "copatrol-natural-event-audit-probe-v1",
+      "scope": "isolated prototype, native event boundaries only, no extra advance. Not replacement until independent review and coverage.",
+      "seed": 1058060526,
+      "set": "normal8",
+      "name": "direct-control",
+      "flags": {},
+      "isolated": {
+        "pinnedSource": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+        "changedOnly": "整仓仿真/engine/simulation.js",
+        "originalEngineSha256": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+        "isolatedEngineSha256": "e9af773efca09ef6843efc40cc8e05f040bb3760a4d09b4aa457045c068aef8a",
+        "sampleRule": "read-only snapshot at first existing natural boundary on or after each due time, no additional advancement"
+      },
+      "referenceSha256": "6cc0378f1c5f60e721642aa8e317d0846fa0320c4601c92e24aa2aa6eabe5c54",
+      "probeSha256": "761af9d8d6ce487ceceadb7a634b5ba90b0b72a7cece9f827f79e48959d5cb0a",
+      "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "actionAudit": {
+        "commits": 241,
+        "towCommits": 0,
+        "entries": 64996,
+        "intervalChecks": 3249918,
+        "pickups": 226,
+        "deliveries": 216
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "snapshots": 901,
+      "lastS": 1800,
+      "maxGapS": 2.95952,
+      "addedUnits": 0,
+      "snapshotViolations": 0,
+      "violationSamples": [],
+      "errors": [],
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 216,
+      "receiptSha256": "2f5694c10b1d52cc6ef7ab200ad9c93531d9401fcf308605755c7e427295bb50"
+    },
+    {
+      "schema": "copatrol-natural-event-audit-probe-v1",
+      "scope": "isolated prototype, native event boundaries only, no extra advance. Not replacement until independent review and coverage.",
+      "seed": 1058060526,
+      "set": "normal8",
+      "name": "joint-control",
+      "flags": {},
+      "isolated": {
+        "pinnedSource": "c46ef29de151d35fc73df8bcd5c38618099f3c43",
+        "changedOnly": "整仓仿真/engine/simulation.js",
+        "originalEngineSha256": "fe3093031b3b3c1b41e153f426861f62e742204fd4408413f04ded46d745c283",
+        "isolatedEngineSha256": "e9af773efca09ef6843efc40cc8e05f040bb3760a4d09b4aa457045c068aef8a",
+        "sampleRule": "read-only snapshot at first existing natural boundary on or after each due time, no additional advancement"
+      },
+      "referenceSha256": "8779e2d853a8c26cd484d2a22992a9ba63668336f4ceae782b747debbf9aa4aa",
+      "probeSha256": "761af9d8d6ce487ceceadb7a634b5ba90b0b72a7cece9f827f79e48959d5cb0a",
+      "orderSha256": "719934f53cf29f3c8c79c9b2950b59f2eeddebd3419e1dbad6a82f55a6764996",
+      "actionAudit": {
+        "commits": 177,
+        "towCommits": 0,
+        "entries": 9927,
+        "intervalChecks": 18116,
+        "pickups": 36,
+        "deliveries": 24
+      },
+      "finalSnapshot": {
+        "collisions": 0,
+        "overload": 0,
+        "lostCargo": 0,
+        "illegalReservations": 0,
+        "energyViolations": 0,
+        "narrowLaneViolations": 0,
+        "totalViolations": 0,
+        "passed": true,
+        "auditScope": "final-snapshot",
+        "audited": true
+      },
+      "snapshots": 901,
+      "lastS": 1800,
+      "maxGapS": 3,
+      "addedUnits": 0,
+      "snapshotViolations": 0,
+      "violationSamples": [],
+      "errors": [],
+      "exactAgainstPlain": true,
+      "diff": [],
+      "actualOut": 24,
+      "receiptSha256": "aa01de184dc0f358c0224800aacf682ca21d820d68a38fb9280c9aa6094ef3b1"
+    }
+  ],
+  "totals": {
+    "cases": 7,
+    "naturalSnapshots": 6307,
+    "logicUnitsFromSnapshots": 0,
+    "snapshotViolations": 0,
+    "maxSpacingS": 3
+  },
+  "scope": "动作审计与末态版本、原生事件取样版本均检查原普通轨。未执行故障、爆单、其它输入特殊路径；原正式登记140/145不变。"
+}
