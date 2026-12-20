@@ -1169,6 +1169,27 @@
       "file": "【新】15实际等待扣电-五个机制固定例.json",
       "fixedCasesPassed": 5,
       "profitClaim": false
+    },
+    {
+      "marker": "【新】隔离",
+      "key": "P2-普通12档联合在线派单隔离五组",
+      "file": "【新】P2-普通12档联合在线派单隔离五组.json",
+      "arms": 10,
+      "seeds": 5,
+      "actualOut": [
+        313,
+        330
+      ],
+      "missed300": [
+        1296,
+        1220
+      ],
+      "firstLoaded": [
+        384,
+        427
+      ],
+      "nativeInsertCommitted": 149,
+      "nativeReassignCommitted": 23
     }
   ],
   "originalRawRetained": true,
