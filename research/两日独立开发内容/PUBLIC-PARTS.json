@@ -1,0 +1,115 @@
+{
+  "format": "raw byte slicing; concatenate in listed order",
+  "parts": {
+    "20261223-24续研增量/CoPatrol-R436-R445-研究增量-20261224.zip": [
+      {
+        "file": "20261223-24续研增量/CoPatrol-R436-R445-研究增量-20261224.zip.part01",
+        "bytes": 5308416,
+        "sha256": "34427f810edf166e99fe57be7082034d2a69e5a648f98612e278f2928d79d4bf",
+        "git_blob_sha": "d37157b3920d031e5a822a4f7482ae2c6d2cfbf2"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R436-R445-研究增量-20261224.zip.part02",
+        "bytes": 851128,
+        "sha256": "f16dce397f31b24cab47afe459b2d5b85a9304e27972dab66551edd4e92a2349",
+        "git_blob_sha": "118b7cd3a03cb64734c935a8ce7466855ef791fa"
+      }
+    ],
+    "20261223-24续研增量/CoPatrol-R406-R425-研究增量-20261224.zip": [
+      {
+        "file": "20261223-24续研增量/CoPatrol-R406-R425-研究增量-20261224.zip.part01",
+        "bytes": 5308416,
+        "sha256": "0ccad494c5e94e64c820a4bc9a7d1f4b53754ecd765920c7e5a1e4ec692cae38",
+        "git_blob_sha": "c8829036d549e60d01087c725f0f45f6cd354dfe"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R406-R425-研究增量-20261224.zip.part02",
+        "bytes": 5308416,
+        "sha256": "bef53ba6eba94de6ea42258f4a5a462bba76f3246c4006366ef6707f11a5ec8f",
+        "git_blob_sha": "0f1b089714387fc19ebac5db82983c33bbf7f813"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R406-R425-研究增量-20261224.zip.part03",
+        "bytes": 47321,
+        "sha256": "7eb38971e79c9f55ba9b4cd5e4c69304ad38f2f5a43ebd3882f6f0b8cb55f51b",
+        "git_blob_sha": "24aa31d158ec627dac849b3ed2a0a61eaae1a425"
+      }
+    ],
+    "20261223-24续研增量/CoPatrol-R386-R405-研究增量-20261224.zip": [
+      {
+        "file": "20261223-24续研增量/CoPatrol-R386-R405-研究增量-20261224.zip.part01",
+        "bytes": 5308416,
+        "sha256": "0a197941d76407ee66be438b1cb13c9ebedd0b6613bc389fd7936f11f3f77c13",
+        "git_blob_sha": "9ac224be87e8845f52c6650f7712cda45277bcf6"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R386-R405-研究增量-20261224.zip.part02",
+        "bytes": 5308416,
+        "sha256": "97a9de93df40cdb84aa7992708dd0e9d93899648b7bfb3e3b19456c53ddda4d8",
+        "git_blob_sha": "84431b470ef8f85ce90d1fa4b1099ff92988550b"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R386-R405-研究增量-20261224.zip.part03",
+        "bytes": 979519,
+        "sha256": "18a9577c6f3f248e1614ca74d3346f5756c3d1b5336a1e42dc321b449e7f2800",
+        "git_blob_sha": "0e72e4ade66ce725f92c7893d7b674f48388be89"
+      }
+    ],
+    "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip": [
+      {
+        "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip.part01",
+        "bytes": 5308416,
+        "sha256": "72372953ef7b112ea4219c1237d9bc079a304aba38a3d2aba3c2a167b6499969",
+        "git_blob_sha": "ad16b52ea733a31ffaf65ccd1b43c2d9641fda6f"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip.part02",
+        "bytes": 5308416,
+        "sha256": "7c5b0f79b0af295c9eb68356dc1835ce17e3f2719e10385697e417e89b396ad5",
+        "git_blob_sha": "b089496c703a65b8a8065da0faed0158142cfce2"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip.part03",
+        "bytes": 5308416,
+        "sha256": "19fd54a3b4de2394cb4411592203111a199f330d7b6e7d705114e66b91cd5db8",
+        "git_blob_sha": "5931d62675d4ee805ec4d2c9f29990fa8ac995ac"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip.part04",
+        "bytes": 5308416,
+        "sha256": "ca0f63e70e4c815126a635fb49bb573db8ee6a152cb73a8e397a999cca6641c4",
+        "git_blob_sha": "1aa8af3bb74b16a2ddd90b3fed9b87a126779beb"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip.part05",
+        "bytes": 5308416,
+        "sha256": "a8c096f3dbcc6e73e711ec44876235c952963e45de238d5f796ecf173293d6d1",
+        "git_blob_sha": "e984ff7320dcc8b57a5c96f43040d2103b69bbb8"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip.part06",
+        "bytes": 5308416,
+        "sha256": "a680211d444832e0eb1489923bf6b32d9b9e0236b6bc2c68872871dcff033b8b",
+        "git_blob_sha": "cdddf4eaec59813d62cc45f40864a7304a6c881f"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip.part07",
+        "bytes": 5308416,
+        "sha256": "410cfb888b10543068cfb5d181771c9f9e4bc6c5b9d8a8d47b53a5c13cad65d9",
+        "git_blob_sha": "21222dc82548156f60da43fc0ade01d6a5960cd3"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip.part08",
+        "bytes": 5308416,
+        "sha256": "0222fa9d8774360632cbdbb7459dd9f9369604bfdf9272363587f6ce9f672871",
+        "git_blob_sha": "33019df7dcd0e51ff4a9f0a8854ada7590630e55"
+      },
+      {
+        "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip.part09",
+        "bytes": 2328817,
+        "sha256": "a8d3f5bb833020ec7bdf9a5e98fd189418b03a8ab64abe6b5180ffa8ad18b1db",
+        "git_blob_sha": "511173c8909dbfaca46d316a75f5867589df575c"
+      }
+    ]
+  }
+}
