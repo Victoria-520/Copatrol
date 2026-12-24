@@ -1,0 +1,307 @@
+--- a/整仓仿真/engine/simulation.js
++++ b/整仓仿真/engine/simulation.js
+@@ -715,12 +715,34 @@
+           !["rank","duo"].includes(scenario.experimentalDuo))throw Error("双车试验须开启原生错峰直连，且不可叠加历史换单");
+       this.duo={ranked:0,trials:0,swaps:0,reverse:0,rescues:0,skipped:{},last:null};
+     }
++    if(scenario.experimentalWaveClearFlow===true&&scenario.experimentalSunkMissBatch===true)
++      throw Error("waveclear and sunkmiss are independent alternatives; cannot combine");
++    // Isolated fixed F10 ordinary compact18 experiment; no change with flag absent.
++    if(scenario.experimentalSunkMissBatch===true){
++      if(scenario.budgetMode!=="logical"||scenario.id!=="normal"||scenario.inputRate!==14||
++        D.mapId!=="warehouse-compact"||D.fleet.length!==18||scenario.burst||scenario.fault||
++        scenario.faults?.length||scenario.relay||scenario.coordinationRelay||scenario.experimentalDuo||
++        scenario.experimentalOnTimeCount||scenario.directTwoOrderSwap||
++        scenario.experimentalFlow?.limitS!==10||scenario.experimentalFlow?.retime!==true||
++        (scenario.coordinationVariant??"baseline")!=="baseline")throw Error("sunkmiss requires isolated logical ordinary compact18 F10 rate14");
++      this.sunkMissBatchStats={probeUnits:0,adoptions:0};
++    }
+     // Official Task 10 policy: native burst mode only; explicit opt-out remains supported.
+     // Keep ordinary and combined scenarios byte-for-byte unchanged.
+     if(scenario.burst&&(scenario.coordinationVariant??"baseline")==="baseline"&&scenario.commitWindowS==null){
+       scenario={...scenario,burstFirstLoad600:scenario.burstFirstLoad600??true,
+         burstFirstLoadExit:scenario.burstFirstLoadExit??true,burstFirstLoadGraceS:scenario.burstFirstLoadGraceS??3};
+     }
++    if(scenario.experimentalWaveClearFlow===true){
++      if(scenario.budgetMode!=="logical"||scenario.id!=="double11"||scenario.inputRate!==14||
++        D.mapId!=="warehouse-compact"||D.fleet.length!==18||scenario.burst?.from!==85||scenario.burst?.to!==340||scenario.fault||scenario.faults||scenario.relay||scenario.coordinationRelay||
++        scenario.experimentalDuo||scenario.experimentalOnTimeCount||scenario.directTwoOrderSwap||
++        (scenario.coordinationVariant??"baseline")!=="baseline"||scenario.commitWindowS!=null||
++        scenario.experimentalFlow?.limitS!==30||scenario.experimentalFlow?.retime!==true)
++        throw Error("waveclear 只供单波次、无故障接力的原生直连 flow30 对照");
++      // experimentalFlow was copied above; never mutate the caller's shared scenario.
++      this.waveClearFlow={remaining:null,count:0,frozenAt:null,lastOut:null,switchAt:null,units:0};
++    }
+     this.scenario=scenario;
+     this.budgetClock=globalThis.WarehouseBudgetClock
+       ?globalThis.WarehouseBudgetClock.createBudgetClock(this.scenario)
+@@ -1838,6 +1860,21 @@
+   }
+   schedule(){
+     return withWorldClock(this,()=>{
++    // An actual delivered cohort, not elapsed time, is the only transition trigger.
++    const wave=this.waveClearFlow;
++    if(wave&&this.burstPhase===2&&wave.switchAt===null){
++      if(wave.remaining===null){
++        const known=this.orders.slice(0,this.orderIndex).filter(o=>o.releaseAtS<this.scenario.burst.to);
++        wave.remaining=new Set(known.filter(o=>o.status!=="delivered").map(o=>o.id));
++        wave.count=known.length;wave.frozenAt=this.time;
++        const cost=this.orderIndex+known.length+2;
++        this.budgetClock.tick(cost);wave.units+=cost;
++      }
++      this.budgetClock.tick(1);wave.units++;
++      if(wave.remaining.size===0){
++        wave.switchAt=this.time;this.scenario.experimentalFlow.limitS=10;
++      }
++    }
+     this.bookings.cleanup(this.time);
+     if(this.scenario.checkoutS&&this.time<this.scenario.checkoutS){
+       for(const v of this.robots)if(!v.plan&&v.phase==="idle"&&!this.metrics.checkout.has(v.id))this.checkout(v);
+@@ -2296,6 +2333,54 @@
+       return pick;
+     }finally{budget.checkMs+=budgetNow(this)-clock}
+   }
++  // Compare ONLY existing native complete quotes from one dispatch. No extra path
++  // search, seat, candidate, physical wait allowance or prior-round cache.
++  #chooseSunkMissBatch(v,best,a){
++    if(!a||a.quotes.length<2||a.rev!==this.bookings.revision)return best;
++    const stats=this.sunkMissBatchStats;
++    const tick=n=>{this.budgetClock.tick(n);stats.probeUnits+=n};
++    const facts=q=>{
++      const {trip,booking,batch}=q;
++      const pick=trip.events.filter(e=>e.done?.kind==="pickup"),out=trip.events.filter(e=>e.done?.kind==="delivery");
++      if(pick.length!==batch.length||out.length!==batch.length)return null;
++      const miss=e=>booking.start+e.t0>e.done.order.releaseAtS+D.pickupLimitS+M.EPS;
++      const already=e=>this.time>e.done.order.releaseAtS+D.pickupLimitS+M.EPS;
++      const items=Object.fromEntries(batch.map(o=>[o.id,{release:o.releaseAtS,target:o.deliveryPortId}]));
++      for(const e of pick)if(items[e.done.order.id])items[e.done.order.id].load=booking.start+e.t1;
++      for(const e of out)if(items[e.done.order.id]&&e.done.port===items[e.done.order.id].target)items[e.done.order.id].out=booking.start+e.t1;
++      if(Object.values(items).some(o=>!Number.isFinite(o.load)||!Number.isFinite(o.out)))return null;
++      return {items,ready:booking.start+trip.seconds,finish:booking.start+out[0].t1,
++        miss:pick.filter(miss).length,newMiss:pick.filter(e=>miss(e)&&!already(e)).length};
++    };
++    tick(2+a.quotes.length);
++    if(best.batch.some(o=>o._faultReleased)||!best.batch.every(o=>o.status==="waiting"&&!o.carrier&&o.eligibleTypes.includes(v.type)))return best;
++    tick(best.trip.events.length+best.batch.length);
++    const base=facts(best);if(!base)return best;
++    const oldA=Object.values(base.items).map(x=>x.release).sort((u,w)=>u-w);
++    for(const q of a.quotes){
++      if(q.rev!==this.bookings.revision||q.trip===best.trip||q.batch.length<=best.batch.length)continue;
++      tick(q.trip.events.length+q.batch.length+2);
++      if(!q.batch.every(o=>o.status==="waiting"&&!o.carrier&&!o._faultReleased&&
++        this.pending.get(o.pickupPortId)?.includes(o)&&o.eligibleTypes.includes(v.type))||
++        !D.cargoFits(D.transportProfiles[v.type],q.batch))continue;
++      const f=facts(q);if(!f)continue;
++      const age=Object.values(f.items).map(x=>x.release).sort((u,w)=>u-w);
++      if(!(age[0]<oldA[0]&&oldA.every((x,i)=>age[i]<=x)&&f.ready<base.ready-M.EPS&&
++        f.miss>base.miss&&f.newMiss<=base.newMiss))continue;
++      if(Object.keys(base.items).some(id=>f.items[id]&&
++        (f.items[id].load>base.items[id].load+M.EPS||f.items[id].out>base.items[id].out+M.EPS)))continue;
++      const w=this.bookings,wait=w.blocks([M.footprint(v.type,v.at,v.heading)],[],0,Math.max(0,q.booking.start-this.time));
++      const before=this.budgetClock.snapshot().units;
++      const blocked=w.overlappingOwners(wait,this.time,v.id).size||
++        w.overlappingOwners([...q.booking.pathEntries,...q.booking.parking],q.booking.start,v.id).size;
++      stats.probeUnits+=this.budgetClock.snapshot().units-before;if(blocked)continue;
++      let energy=null;try{energy=this.predictBattery(v,q.trip,q.booking.start-this.time)}catch{}
++      if(!Number.isFinite(energy)||energy<WarehousePower.policy.reserve)continue;
++      stats.adoptions++;
++      return {...best,trip:q.trip,booking:q.booking,batch:q.batch,finish:f.finish,projectedMisses:f.miss};
++    }
++    return best;
++  }
+   dispatch(v,choices,firstRound,pair,old5Second=false,duo=null){
+     return withWorldClock(this,()=>{
+     // Shared by all vehicles in one schedule pass: at most eight full quotes
+@@ -2304,6 +2389,8 @@
+     const rescue=!pair&&this.firstLoadRescuePass?.quotesLeft>0?this.firstLoadRescuePass:null;
+     const prepared=rescue?[]:null;
+     let best=null, needsEnergy=false;
++    const sunk=this.sunkMissBatchStats&&!pair&&!duo&&!old5Second&&!this.coordination&&!this.relay&&
++      !v.plan&&!v.cargo.length&&!v.orderIds.length?{quotes:[],rev:this.bookings.revision}:null;
+     const planned=old5Second&&this.scenario.old5SecondPenQuote!==false&&!this.relay&&!this.coordination&&
+       this.coordinationVariant==="baseline"?[]:null;
+     const holdOpts=!pair?{freeIdleCount:this.freeIdleRobotCount(),held:false}:null;
+@@ -2319,6 +2406,7 @@
+       const plan=this.planDeliveryEnd(v,base,baseEnergy,firstRound,waitLimit,batch);
+       if(!plan)continue;
+       const {trip,booking}=plan;
++      if(sunk)sunk.quotes.push({trip,booking,batch:batch.slice(),rev:this.bookings.revision});
+       const planUnload=trip.events.find(e=>e.done?.kind==="delivery")?.t1??firstUnload;
+       const finish=booking.start+planUnload;
+       const projectedMisses=trip.events.filter(event=>event.done?.kind==="pickup"&&
+@@ -2339,6 +2427,7 @@
+     if(pair&&this.#tryPublishDirectTwoOrder(v,pair.second,best,{...pair,firstRound,deadlineMs:budgetNow(this)+pair.budgetMs}))return true;
+     if(planned)best=this.chooseOld5Prepared(v,best,planned,this.scenario.old5OutLimitS??300);
+     if(prepared?.length&&rescue.checkMs<1)best=this.chooseBurstFirstLoad600(best,prepared,rescue);
++    if(sunk)best=this.#chooseSunkMissBatch(v,best,sunk);
+     if(this.burstQueueRecoveryAtS!==undefined)this.preferBurstBacklog(v,best.trip,best.booking);
+     // Keep the chosen feasible booking until a strictly checked pair is ready.
+     // cap 250k work units at the standard logical scale, 60ms cooperative on wall.
+@@ -2504,6 +2593,11 @@
+       v.lastDeliveryPort=done.port;
+       this.deliveryTimes.push(this.time);
+       this.note(v,"送达",o.id+" → "+done.port);
++      const wave=this.waveClearFlow;
++      if(wave&&wave.remaining!==null&&wave.switchAt===null){
++        this.budgetClock.tick(1);wave.units++;
++        if(wave.remaining.delete(o.id))wave.lastOut=Math.max(this.time,eventAt??this.time);
++      }
+       return;
+     }
+     if(done.kind==="charge"){
+@@ -2605,7 +2699,7 @@
+       this.pending.get(job.pickupPortId).push(job);this.metrics.released++;
+     }
+   }
+-  advance(until,includeSummary=true){
++  advance(until,includeSummary=true,observeBoundary){
+     return withWorldClock(this,()=>{
+     while(this.time<until-M.EPS||this.nextSchedule<=this.time+M.EPS){
+       const ends=this.vehicles.map(v=>v.plan&&this.time<v.plan.start-M.EPS?v.plan.start:
+@@ -2693,6 +2787,7 @@
+         return e&&this.time>=v.plan.start&&M.distance(e.from,e.to)>M.EPS;
+       }).length;
+       this.metrics.peakMoving=Math.max(this.metrics.peakMoving,moving);
++      observeBoundary?.(this);
+       if(this.time>=until-M.EPS)break;
+     }
+     return includeSummary?this.summary():undefined;
+--- a/整仓仿真/cli/experiment-runner.cjs
++++ b/整仓仿真/cli/experiment-runner.cjs
+@@ -229,6 +229,14 @@
+       const limitS=Number(token.replace(/^[a-z]+/,""));
+       assert(limitS>=5&&limitS<=120,"Delivery wait search limit must be 5 to 120 seconds");
+       cfg.experimentalFlow={limitS,retime:token.startsWith("flow")};
++    } else if (token === "waveclear") {
++      assert(!combined&&!cfg.experimentalWaveClearFlow&&cfg.experimentalFlow?.retime&&cfg.experimentalFlow.limitS===30,
++        "waveclear requires baseline+flow30");
++      cfg.experimentalWaveClearFlow=true;
++    } else if (token === "sunkmiss") {
++      assert(!combined&&!cfg.experimentalSunkMissBatch&&cfg.experimentalFlow?.limitS===10&&
++        cfg.experimentalFlow?.retime===true,"sunkmiss requires baseline+flow10");
++      cfg.experimentalSunkMissBatch=true;
+     } else if (token === "local" || token === "solo") {
+       assert(combined&&!cfg.prefixPolicy,"Choose one combined prefix policy");
+       cfg.prefixPolicy=token;
+@@ -278,6 +286,11 @@
+     }
+   }
+ 
++  if(cfg.experimentalWaveClearFlow||cfg.experimentalSunkMissBatch){
++    assert(!(cfg.experimentalWaveClearFlow&&cfg.experimentalSunkMissBatch)&&
++      raw===(cfg.experimentalWaveClearFlow?"baseline+flow30+waveclear":"baseline+flow10+sunkmiss"),
++      "These verified research options are independent and must use the exact opt-in arm");
++  }
+   if(cfg.prefixPolicy)assert(!cfg.lateRecovery04&&!cfg.eta2b&&!cfg.coordinationRelay,"Prefix experiment requires an isolated policy");
+   return cfg;
+ }
+@@ -285,6 +298,10 @@
+ function buildWorldConfig({scenario, orders, durationS, drainS, seed, rate, budgetMode, armConfig}) {
+   const totalS = durationS + drainS;
+   const combined = armConfig.coordinationVariant === "combined";
++  if(armConfig.experimentalWaveClearFlow)assert(budgetMode==="logical"&&scenario.id==="double11"&&rate===14&&
++    scenario.burst?.from===85&&scenario.burst?.to===340&&!scenario.fault&&!scenario.faults&&!scenario.relay,
++    "waveclear requires logical clock, native compact high14 single burst");
++  if(armConfig.experimentalWaveClearFlow&&armConfig.experimentalSunkMissBatch)throw Error("independent options cannot combine");
+   if(armConfig.experimentalOnTimeCount)assert(!combined&&scenario.id==="normal"&&
+     !scenario.burst&&!scenario.fault&&!scenario.faults&&!scenario.relay&&[12,20,28].includes(rate)&&
+     totalS>=scenario.durationS,"Count trial needs eligible normal rates, no faults, and a fixed observation end");
+@@ -313,6 +330,8 @@
+       ...(armConfig.lateRecovery04 ? {lateRecovery04: true} : {lateRecovery04: false}),
+       ...(armConfig.eta2b ? {eta2b: true, eta2bPreTailReject: true} : {eta2b: false})
+     } : {
++      ...(armConfig.experimentalWaveClearFlow?{experimentalWaveClearFlow:true}:{}),
++      ...(armConfig.experimentalSunkMissBatch?{experimentalSunkMissBatch:true}:{}),
+       ...(armConfig.experimentalOnTimeCount?{experimentalOnTimeCount:true,etaSameOutRespectFixedStop:true}:{}),
+       ...(armConfig.experimentalDuo?{experimentalDuo:armConfig.experimentalDuo}:{}),
+       ...(armConfig.experimentalFlow?{experimentalFlow:{...armConfig.experimentalFlow}}:{}),
+--- /dev/null
++++ b/整仓仿真/tests/test-wave-clear-flow.cjs
+@@ -0,0 +1,32 @@
++// Narrow experimental entry only. Actual effect is independently replayed on long tapes.
++"use strict";
++const assert=require("node:assert/strict");
++const {test}=require("node:test");
++const R=require("../cli/experiment-runner.cjs");
++R.reloadEngineForMap("warehouse-compact");
++const scenario=R.loadScenario("double11");
++const {World}=WarehouseSimulation;
++function config(arm="baseline+flow30+waveclear",mode="logical",scen=scenario){
++ return R.buildWorldConfig({scenario:scen,orders:[],durationS:660,drainS:0,seed:62001,rate:14,budgetMode:mode,armConfig:R.parseArmSpec(arm,{logicalUnitsPerMs:250})});
++}
++test("waveclear entry is explicit, H30 direct and logical only",()=>{
++ assert.throws(()=>R.parseArmSpec("baseline+flow10+waveclear"));
++ assert.throws(()=>R.parseArmSpec("baseline+cap30+waveclear"));
++ assert.throws(()=>R.parseArmSpec("baseline+flow30+waveclear+duo"));
++ assert.throws(()=>config("baseline+flow30+waveclear","wall"));
++ assert.throws(()=>config("baseline+flow30+waveclear","logical",R.loadScenario("normal")));
++});
++test("empty wave switches only after real ebb; configuration and independent World are intact",()=>{
++ const cfg=config(),w=new World(cfg),second=new World(cfg);
++ assert.equal(w.scenario.experimentalFlow.limitS,30);
++ assert.equal(second.scenario.experimentalFlow.limitS,30);
++ w.advance(339,false);assert.equal(w.scenario.experimentalFlow.limitS,30);
++ w.advance(342,false);assert.equal(w.scenario.experimentalFlow.limitS,10);
++ assert.equal(w.waveClearFlow.count,0);
++ assert.equal(w.waveClearFlow.remaining.size,0);
++ assert.ok(w.waveClearFlow.switchAt>=340);
++ assert.equal(cfg.experimentalFlow.limitS,30);
++ assert.equal(second.scenario.experimentalFlow.limitS,30);
++ const off=new World(config("baseline+flow30"));off.advance(342,false);
++ assert.equal(off.waveClearFlow,undefined);assert.equal(off.scenario.experimentalFlow.limitS,30);
++});
+--- /dev/null
++++ b/整仓仿真/tests/test-sunk-miss-batch.cjs
+@@ -0,0 +1,25 @@
++// Narrow experiment gate, not an effect claim. Effect verified by whole warehouse exact replay.
++"use strict";
++const assert=require("node:assert/strict"),{test}=require("node:test"),R=require("../cli/experiment-runner.cjs");
++R.reloadEngineForMap("warehouse-compact");
++const normal=R.loadScenario("normal"),{World}=WarehouseSimulation;
++function cfg(arm="baseline+flow10+sunkmiss",mode="logical",scen=normal,rate=14){
++  return R.buildWorldConfig({scenario:scen,orders:[],durationS:660,drainS:0,seed:62201,rate,budgetMode:mode,armConfig:R.parseArmSpec(arm,{logicalUnitsPerMs:250})});
++}
++test("sunkmiss requires isolated native flow10 and refuses conflicts",()=>{
++  for(const spec of ["baseline+flow30+sunkmiss","baseline+cap10+sunkmiss","baseline+flow10+sunkmiss+duo","baseline+flow10+sunkmiss+count","baseline+flow10+sunkmiss+sunkmiss"])
++    assert.throws(()=>R.parseArmSpec(spec));
++  assert.throws(()=>new World(cfg("baseline+flow10+sunkmiss","wall")));
++  assert.throws(()=>new World(cfg("baseline+flow10+sunkmiss","logical",R.loadScenario("double11"))));
++  assert.throws(()=>new World(cfg("baseline+flow10+sunkmiss","logical",normal,8)));
++});
++test("off has no stats; enabled state is per-World; without orders no candidate adopted",()=>{
++  const c=cfg(),first=new World(c),second=new World(c);
++  assert.notEqual(first.sunkMissBatchStats,second.sunkMissBatchStats);
++  assert.deepEqual(first.sunkMissBatchStats,{probeUnits:0,adoptions:0});
++  first.advance(3,false);
++  assert.deepEqual(first.sunkMissBatchStats,{probeUnits:0,adoptions:0});
++  assert.deepEqual(second.sunkMissBatchStats,{probeUnits:0,adoptions:0});
++  const off=new World(cfg("baseline+flow10"));off.advance(3,false);
++  assert.equal(off.sunkMissBatchStats,undefined);
++});
+--- /dev/null
++++ b/整仓仿真/tests/test-independent-choices.cjs
+@@ -0,0 +1,24 @@
++"use strict";
++const assert=require("node:assert/strict"),{test}=require("node:test"),R=require("../cli/experiment-runner.cjs");
++R.reloadEngineForMap("warehouse-compact");const {World}=WarehouseSimulation;
++const burst=R.loadScenario("double11"),normal=R.loadScenario("normal");
++function cfg(arm,sc=normal,rate=14,mode="logical"){return R.buildWorldConfig({scenario:sc,orders:[],durationS:660,drainS:0,seed:62003,rate,budgetMode:mode,armConfig:R.parseArmSpec(arm,{logicalUnitsPerMs:250})})}
++test("new options are exact mutually exclusive opt-ins; legacy H/F/duo parse unchanged",()=>{
++ for(const spec of ["baseline+flow30+waveclear+sunkmiss","baseline+flow10+sunkmiss+waveclear","baseline+flow30+waveclear+old5","baseline+flow10+sunkmiss+duo"])
++  assert.throws(()=>R.parseArmSpec(spec));
++ for(const a of ["baseline","baseline+flow30","baseline+flow10","baseline+flow30+duo"])
++  assert.doesNotThrow(()=>R.parseArmSpec(a));
++ assert.throws(()=>new World({...cfg("baseline+flow30",burst),experimentalWaveClearFlow:true,experimentalSunkMissBatch:true}));
++ assert.throws(()=>new World(cfg("baseline+flow30+waveclear",burst,8)));
++ assert.throws(()=>new World(cfg("baseline+flow30+waveclear",normal,14)));
++ assert.throws(()=>new World(cfg("baseline+flow10+sunkmiss",burst,14)));
++ assert.throws(()=>new World({...cfg("baseline+flow30",burst),experimentalWaveClearFlow:true,burst:{from:85,to:350}}));
++});
++test("both default paths retain no experimental selector state; each explicit mode only instantiates itself",()=>{
++ const h=new World(cfg("baseline+flow30",burst)),f=new World(cfg("baseline+flow10",normal));
++ assert.equal(h.waveClearFlow,undefined);assert.equal(h.sunkMissBatchStats,undefined);
++ assert.equal(f.waveClearFlow,undefined);assert.equal(f.sunkMissBatchStats,undefined);
++ const wave=new World(cfg("baseline+flow30+waveclear",burst)),sunk=new World(cfg("baseline+flow10+sunkmiss",normal));
++ assert.ok(wave.waveClearFlow);assert.equal(wave.sunkMissBatchStats,undefined);
++ assert.ok(sunk.sunkMissBatchStats);assert.equal(sunk.waveClearFlow,undefined);
++});
