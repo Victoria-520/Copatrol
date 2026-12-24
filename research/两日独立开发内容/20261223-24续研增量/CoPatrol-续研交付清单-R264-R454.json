@@ -1,0 +1,95 @@
+{
+  "范围": "R264–R454，2026-12-24 09:32快照；R451尚在运行，保两有效stock/sham，不声称整体结果",
+  "用途": "在原两日独立开发内容下追加续研，不覆盖原七文件。研究归档与默认关独立验核补丁分开，不操作正式Git。",
+  "文件": [
+    {
+      "filename": "CoPatrol-R264-385-研究复验检查点-20261223.zip",
+      "bytes": 44796145,
+      "sha256": "8507660d8049492f843066777ddddb439c500bd8e2cde4696cd20a011984bcbf",
+      "type": "研究记录/索引",
+      "original_sha256": "692c9f7bd00990abeca692b19c53d3749c0cee6b16385a91c657acc019d1dd69",
+      "original_bytes": 47015308
+    },
+    {
+      "filename": "CoPatrol-R386-R405-研究增量-20261224.zip",
+      "bytes": 11596351,
+      "sha256": "a30a96deec79ab64cfddb79ab1903f4a41aea173e73237b89630009837ac38e2",
+      "type": "研究记录/索引",
+      "original_sha256": "2b533b6b8b553e63e624f87252c1636793e6e32c5634aae6c241e0b1ae6ce1c8",
+      "original_bytes": 10910904
+    },
+    {
+      "filename": "CoPatrol-R406-R425-研究增量-20261224.zip",
+      "bytes": 10664153,
+      "sha256": "d047f5ea64c08a9fc10c54ceaa2d4a6d7c71b3fc851842397e75c099a2ed280e",
+      "type": "研究记录/索引",
+      "original_sha256": "7ea8b43bc21d35f7f160d3e90a22340b670683a5eea4f4b4a7f5601f2477735a",
+      "original_bytes": 10034341
+    },
+    {
+      "filename": "CoPatrol-R426-R435-研究增量-20261224.zip",
+      "bytes": 5084742,
+      "sha256": "7dbbcb4d5609c146d2ac89696d70a8f029b1ccbfae34f673517fbd0cc93dd7d1",
+      "type": "研究记录/索引",
+      "original_sha256": "8d23f317c1f862839e86d98817d727cfa3d00120fc53455c81529c7d00eb53fa",
+      "original_bytes": 4764293
+    },
+    {
+      "filename": "CoPatrol-R436-R445-研究增量-20261224.zip",
+      "bytes": 6159544,
+      "sha256": "4726fff3b2496394bb4820eaec0af88b7e1589f4080c29f0db9c88f017b5d3b9",
+      "type": "研究记录/索引",
+      "original_sha256": "021f60678e7b320a77406011b9d109511b926a267a9ab6a1d281e7884d135241",
+      "original_bytes": 5796119
+    },
+    {
+      "filename": "CoPatrol-R446-R450-研究增量-20261224.zip",
+      "bytes": 3467324,
+      "sha256": "a53c8e8e4adafea9a3c7d2ceadf99237605ff43cc46739998e6abef477b48bd7",
+      "type": "研究记录/索引",
+      "original_sha256": "d02f1ab159ed706573d59b731ddc99be54e09a4e350454ceab7fd7ea3d02777f",
+      "original_bytes": 3288686
+    },
+    {
+      "filename": "CoPatrol-M8-真实波次清空-隔离复验补丁-R442.zip",
+      "bytes": 3073270,
+      "sha256": "69de54f0eaa5e2ef5f78036d30498e3f9fcb85fd62a745a3bdfce60b49112fee",
+      "type": "独立外验候选 默认关",
+      "original_sha256": "f900519aa2cbe73d6c02a2b4fac914f4b53800033fb4801f5a2fe14803aceffe",
+      "original_bytes": 2887778
+    },
+    {
+      "filename": "CoPatrol-旧单评分修正-隔离复验补丁-R449.zip",
+      "bytes": 2644944,
+      "sha256": "651d26405f3ebeffe53e33bf064918e2fd333d4a8885c1da27cd0d88885deaed",
+      "type": "独立外验候选 默认关",
+      "original_sha256": "67a240e378f5662512c03c83e5054be31935d566185734174c2dae7ddda75338",
+      "original_bytes": 2490670
+    },
+    {
+      "filename": "CoPatrol-两日独立开发-续篇-R264-R454-20261224.md",
+      "bytes": 15240,
+      "sha256": "e4e386d061cadc9f4f9e673d2879398c05ddb3de0fb9d5406d99c7253fb1ef55",
+      "type": "研究记录/索引",
+      "original_sha256": "e4e386d061cadc9f4f9e673d2879398c05ddb3de0fb9d5406d99c7253fb1ef55",
+      "original_bytes": 15240
+    },
+    {
+      "filename": "CoPatrol-开发与验核任务表-R01-R454-20261224.md",
+      "bytes": 119484,
+      "sha256": "f551a23e75551fbbdefb4ba2622515fa590adec5e12b062f605b550115770599",
+      "type": "研究记录/索引",
+      "original_sha256": "f551a23e75551fbbdefb4ba2622515fa590adec5e12b062f605b550115770599",
+      "original_bytes": 119484
+    },
+    {
+      "filename": "CoPatrol-R451-R454-阶段补充-20261224.zip",
+      "bytes": 364111,
+      "sha256": "5a68515477d392dd855f03273c05d14b5b1c10f758f2a4c1ba69457c0d53bb93",
+      "type": "研究记录/索引",
+      "original_sha256": "8be550d9ee0fdd714179bd28f274c0ef4b4b44be96f5f2fb63b64a9c2dd16c8e",
+      "original_bytes": 340871
+    }
+  ],
+  "公开归档说明": "仅公开安全副本；原私有材料与原冻结证据不变；公开字节校验以总清单及包内PUBLIC-SHA256SUMS为准。"
+}

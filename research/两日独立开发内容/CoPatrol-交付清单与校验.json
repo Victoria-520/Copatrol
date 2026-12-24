@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-22",
+  "raw_files": 1403,
+  "raw_evidence": 1086,
+  "frozen_tapes": 75,
+  "frozen_manifests": 242,
+  "notes_md": 65,
+  "files": [
+    {
+      "file": "CoPatrol-两日完整研究记录与候选补丁.zip",
+      "size": 264560,
+      "sha256": "ae2d79b4ef841209eb56125ba286b3154760e7a5ad7ecd8e1bc3f476eb89b7d0",
+      "members": 75,
+      "original_sha256": "ae2d79b4ef841209eb56125ba286b3154760e7a5ad7ecd8e1bc3f476eb89b7d0",
+      "original_bytes": 264560
+    },
+    {
+      "file": "CoPatrol-两日原始数据-01of04.zip",
+      "size": 4390719,
+      "sha256": "cb781ea3f1b5db05cf48ba6ca370213a72a629ce6ecc4469838d27a2773cd401",
+      "members": 385,
+      "original_sha256": "805b699e9876a1630ff44fb7910174b92af50857cecd18937e75fb5d65574e1b",
+      "original_bytes": 4684538
+    },
+    {
+      "file": "CoPatrol-两日原始数据-02of04.zip",
+      "size": 4735931,
+      "sha256": "f55501edd3f6d1177c79e5af7a43eefe04f96aaa65ce9197a0da9cf1f2a2c1fb",
+      "members": 295,
+      "original_sha256": "c5c502bd95d0ab4f37822746ba01f8e41812fe1fa91cf397b2ed557734470cdb",
+      "original_bytes": 5161420
+    },
+    {
+      "file": "CoPatrol-两日原始数据-03of04.zip",
+      "size": 3187871,
+      "sha256": "39c457dbdca7837747b8e8a6d4181ec1f260017aef48bda5ace177976e45e38c",
+      "members": 191,
+      "original_sha256": "de77da3c4b03774485fc80c3317be5eb4520a95b8a06affc73ced27451c4b449",
+      "original_bytes": 3506013
+    },
+    {
+      "file": "CoPatrol-两日原始数据-04of04.zip",
+      "size": 3767811,
+      "sha256": "b1a8d97214fde673efbc91fbe9c44c29a0984d68e201fca18c287d791621138c",
+      "members": 532,
+      "original_sha256": "91bf01170dad8dffe2dd525127ca7c15737ebd841b425b20265768ceef24f19f",
+      "original_bytes": 3877930
+    }
+  ],
+  "report_sha256": "c9174e7d68011b7a263f5d91df094e9802a8e0f43f674bfc22358d64d084c110",
+  "公开归档说明": "仅公开安全副本；原私有材料与原冻结证据不变；公开字节校验以总清单及包内PUBLIC-SHA256SUMS为准。"
+}

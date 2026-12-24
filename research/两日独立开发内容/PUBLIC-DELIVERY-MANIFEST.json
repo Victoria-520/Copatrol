@@ -1,0 +1,171 @@
+{
+  "scope": "R01–R454；R451仅09:32阶段快照，有效stock+sham，不声称整体完成",
+  "files": [
+    {
+      "file": "20261223-24续研增量/CoPatrol-M8-真实波次清空-隔离复验补丁-R442.zip",
+      "original_bytes": 2887778,
+      "original_sha256": "f900519aa2cbe73d6c02a2b4fac914f4b53800033fb4801f5a2fe14803aceffe",
+      "public_bytes": 3073270,
+      "public_sha256": "69de54f0eaa5e2ef5f78036d30498e3f9fcb85fd62a745a3bdfce60b49112fee",
+      "redacted_members": 6,
+      "members_original": 215
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-R264-385-研究复验检查点-20261223.zip",
+      "original_bytes": 47015308,
+      "original_sha256": "692c9f7bd00990abeca692b19c53d3749c0cee6b16385a91c657acc019d1dd69",
+      "public_bytes": 44796145,
+      "public_sha256": "8507660d8049492f843066777ddddb439c500bd8e2cde4696cd20a011984bcbf",
+      "redacted_members": 142,
+      "members_original": 5076
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-R386-R405-研究增量-20261224.zip",
+      "original_bytes": 10910904,
+      "original_sha256": "2b533b6b8b553e63e624f87252c1636793e6e32c5634aae6c241e0b1ae6ce1c8",
+      "public_bytes": 11596351,
+      "public_sha256": "a30a96deec79ab64cfddb79ab1903f4a41aea173e73237b89630009837ac38e2",
+      "redacted_members": 37,
+      "members_original": 1521
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-R406-R425-研究增量-20261224.zip",
+      "original_bytes": 10034341,
+      "original_sha256": "7ea8b43bc21d35f7f160d3e90a22340b670683a5eea4f4b4a7f5601f2477735a",
+      "public_bytes": 10664153,
+      "public_sha256": "d047f5ea64c08a9fc10c54ceaa2d4a6d7c71b3fc851842397e75c099a2ed280e",
+      "redacted_members": 31,
+      "members_original": 1199
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-R426-R435-研究增量-20261224.zip",
+      "original_bytes": 4764293,
+      "original_sha256": "8d23f317c1f862839e86d98817d727cfa3d00120fc53455c81529c7d00eb53fa",
+      "public_bytes": 5084742,
+      "public_sha256": "7dbbcb4d5609c146d2ac89696d70a8f029b1ccbfae34f673517fbd0cc93dd7d1",
+      "redacted_members": 6,
+      "members_original": 302
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-R436-R445-研究增量-20261224.zip",
+      "original_bytes": 5796119,
+      "original_sha256": "021f60678e7b320a77406011b9d109511b926a267a9ab6a1d281e7884d135241",
+      "public_bytes": 6159544,
+      "public_sha256": "4726fff3b2496394bb4820eaec0af88b7e1589f4080c29f0db9c88f017b5d3b9",
+      "redacted_members": 12,
+      "members_original": 439
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-R446-R450-研究增量-20261224.zip",
+      "original_bytes": 3288686,
+      "original_sha256": "d02f1ab159ed706573d59b731ddc99be54e09a4e350454ceab7fd7ea3d02777f",
+      "public_bytes": 3467324,
+      "public_sha256": "a53c8e8e4adafea9a3c7d2ceadf99237605ff43cc46739998e6abef477b48bd7",
+      "redacted_members": 11,
+      "members_original": 328
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-旧单评分修正-隔离复验补丁-R449.zip",
+      "original_bytes": 2490670,
+      "original_sha256": "67a240e378f5662512c03c83e5054be31935d566185734174c2dae7ddda75338",
+      "public_bytes": 2644944,
+      "public_sha256": "651d26405f3ebeffe53e33bf064918e2fd333d4a8885c1da27cd0d88885deaed",
+      "redacted_members": 5,
+      "members_original": 216
+    },
+    {
+      "file": "CoPatrol-两日原始数据-01of04.zip",
+      "original_bytes": 4684538,
+      "original_sha256": "805b699e9876a1630ff44fb7910174b92af50857cecd18937e75fb5d65574e1b",
+      "public_bytes": 4390719,
+      "public_sha256": "cb781ea3f1b5db05cf48ba6ca370213a72a629ce6ecc4469838d27a2773cd401",
+      "redacted_members": 6,
+      "members_original": 387
+    },
+    {
+      "file": "CoPatrol-两日原始数据-02of04.zip",
+      "original_bytes": 5161420,
+      "original_sha256": "c5c502bd95d0ab4f37822746ba01f8e41812fe1fa91cf397b2ed557734470cdb",
+      "public_bytes": 4735931,
+      "public_sha256": "f55501edd3f6d1177c79e5af7a43eefe04f96aaa65ce9197a0da9cf1f2a2c1fb",
+      "redacted_members": 3,
+      "members_original": 297
+    },
+    {
+      "file": "CoPatrol-两日原始数据-03of04.zip",
+      "original_bytes": 3506013,
+      "original_sha256": "de77da3c4b03774485fc80c3317be5eb4520a95b8a06affc73ced27451c4b449",
+      "public_bytes": 3187871,
+      "public_sha256": "39c457dbdca7837747b8e8a6d4181ec1f260017aef48bda5ace177976e45e38c",
+      "redacted_members": 5,
+      "members_original": 193
+    },
+    {
+      "file": "CoPatrol-两日原始数据-04of04.zip",
+      "original_bytes": 3877930,
+      "original_sha256": "91bf01170dad8dffe2dd525127ca7c15737ebd841b425b20265768ceef24f19f",
+      "public_bytes": 3767811,
+      "public_sha256": "b1a8d97214fde673efbc91fbe9c44c29a0984d68e201fca18c287d791621138c",
+      "redacted_members": 11,
+      "members_original": 534
+    },
+    {
+      "file": "CoPatrol-两日完整研究记录与候选补丁.zip",
+      "original_bytes": 264560,
+      "original_sha256": "ae2d79b4ef841209eb56125ba286b3154760e7a5ad7ecd8e1bc3f476eb89b7d0",
+      "public_bytes": 264560,
+      "public_sha256": "ae2d79b4ef841209eb56125ba286b3154760e7a5ad7ecd8e1bc3f476eb89b7d0",
+      "redacted_members": 0,
+      "members_original": 77
+    },
+    {
+      "file": "CoPatrol-两日独立研发总报告-20261221-22.md",
+      "original_bytes": 26774,
+      "original_sha256": "c9174e7d68011b7a263f5d91df094e9802a8e0f43f674bfc22358d64d084c110",
+      "public_bytes": 26774,
+      "public_sha256": "c9174e7d68011b7a263f5d91df094e9802a8e0f43f674bfc22358d64d084c110",
+      "redacted_members": 0
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-R451-R454-阶段补充-20261224.zip",
+      "original_bytes": 340871,
+      "original_sha256": "8be550d9ee0fdd714179bd28f274c0ef4b4b44be96f5f2fb63b64a9c2dd16c8e",
+      "public_bytes": 364111,
+      "public_sha256": "5a68515477d392dd855f03273c05d14b5b1c10f758f2a4c1ba69457c0d53bb93",
+      "redacted_members": 1,
+      "members_original": 33
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-两日独立开发-续篇-R264-R454-20261224.md",
+      "original_bytes": 15240,
+      "original_sha256": "e4e386d061cadc9f4f9e673d2879398c05ddb3de0fb9d5406d99c7253fb1ef55",
+      "public_bytes": 15240,
+      "public_sha256": "e4e386d061cadc9f4f9e673d2879398c05ddb3de0fb9d5406d99c7253fb1ef55",
+      "redacted_members": 0
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-开发与验核任务表-R01-R454-20261224.md",
+      "original_bytes": 119484,
+      "original_sha256": "f551a23e75551fbbdefb4ba2622515fa590adec5e12b062f605b550115770599",
+      "public_bytes": 119484,
+      "public_sha256": "f551a23e75551fbbdefb4ba2622515fa590adec5e12b062f605b550115770599",
+      "redacted_members": 0
+    },
+    {
+      "file": "CoPatrol-交付清单与校验.json",
+      "original_bytes": 1240,
+      "original_sha256": "7f99ef970a6252af03fe3b147392f9f900c0a9f4e1942b4f8e414f62fe606b01",
+      "public_bytes": 2028,
+      "public_sha256": "f811eda7c8b9e26c00b62fc28d14e19a1d65fcc36cb38386bcafaee09e006a8d",
+      "redacted_members": 1
+    },
+    {
+      "file": "20261223-24续研增量/CoPatrol-续研交付清单-R264-R454.json",
+      "original_bytes": 2826,
+      "original_sha256": "90df41572264fe743dbb45f12f32b7e813fd1e059e83eb557e1a26e9ffd48e11",
+      "public_bytes": 4370,
+      "public_sha256": "78f057396501f08e43a6c8c6cff8480f0b13280e3ae64ba1b0eb9617be2bf2d2",
+      "redacted_members": 1
+    }
+  ]
+}
